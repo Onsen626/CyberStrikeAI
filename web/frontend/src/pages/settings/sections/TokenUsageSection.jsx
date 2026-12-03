@@ -1,11 +1,13 @@
 import { FluidDataTable } from '../../../components/fluid/FluidDataTable';
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
-import { Select, Space, Tag, Typography } from '@douyinfe/semi-ui';
+import { Select, Space } from '@douyinfe/semi-ui';
 import { RefreshCw, X } from 'lucide-react';
 import { Button } from '../../../components/fluid/Button';
 import { Input } from '../../../components/fluid/forms/TextFields';
 import { Select as FluidSelect, SelectContent, SelectItem, SelectTrigger } from '../../../components/fluid/vendor/base/select';
 import './token-usage-filters.css';
+import './token-usage-display.css';
+import { DisplayBadge } from '../../../components/fluid/DisplayBadge';
 import { api } from '../../../lib/http';
 import { useAuth } from '../../../lib/auth';
 import { useT } from '../../../lib/i18n';
@@ -16,7 +18,12 @@ import {
 import { formatDateTime, formatNumber, truncate } from '../../../lib/format';
 import { LoadingBlock, PermissionBanner } from './common';
 
-const { Text } = Typography;
+function SummaryBadge({ tone, children }) {
+    return <DisplayBadge tone={tone} className="usage-summary-badge" style={{
+        backgroundColor: `rgba(var(--semi-${tone}-5), 0.15)`,
+        color: `rgb(var(--semi-${tone}-8))`
+    }}>{children}</DisplayBadge>;
+}
 
 function count(value) {
     const number = Number(value);
@@ -41,7 +48,7 @@ const BREAKDOWN_COLUMNS = [
 
 function breakdownColumns(t, firstTitle) {
     return [
-        { title: firstTitle, dataIndex: 'key', render: (value, row) => <Text strong>{row.label || value || '—'}</Text> },
+        { title: firstTitle, dataIndex: 'key', render: (value, row) => <strong className="usage-breakdown-label">{row.label || value || '—'}</strong> },
         ...BREAKDOWN_COLUMNS.map(([dataIndex, key, fallback]) => ({
             title: t(key, null, fallback),
             dataIndex,
@@ -193,15 +200,15 @@ export default function TokenUsageSection() {
                     <>
                         <StatGrid metrics={metrics} columns={4} />
                         <Space spacing={8} wrap>
-                            <Tag size="small" color="blue">
+                            <SummaryBadge tone="blue">
                                 {t('tokenUsageUI.todayTotal', { total: formatNumber(count(today.totalTokens)) }, `今日 ${formatNumber(count(today.totalTokens))} tokens`)}
-                            </Tag>
-                            <Tag size="small" color="grey">
+                            </SummaryBadge>
+                            <SummaryBadge tone="grey">
                                 {t('tokenUsageUI.todayCalls', { calls: formatNumber(count(today.modelCalls)) }, `今日 ${formatNumber(count(today.modelCalls))} 次模型调用`)}
-                            </Tag>
-                            <Tag size="small" color="green">
+                            </SummaryBadge>
+                            <SummaryBadge tone="green">
                                 {t('tokenUsageUI.todayCache', { rate: cacheRate(today) }, `今日缓存命中 ${cacheRate(today)}`)}
-                            </Tag>
+                            </SummaryBadge>
                         </Space>
                     </>
                 )}
@@ -252,7 +259,7 @@ export default function TokenUsageSection() {
                                     title: t('settingsDisplay.conversation', null, '对话'),
                                     dataIndex: 'conversationId',
                                     width: 200,
-                                    render: value => <Text type="tertiary">{truncate(value || '—', 18)}</Text>
+                                    render: value => <span className="usage-record-reference">{truncate(value || '—', 18)}</span>
                                 }
                             ]}
                             dataSource={recent}
