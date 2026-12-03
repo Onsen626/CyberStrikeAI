@@ -133,6 +133,27 @@
 .mcp-monitor-tool-link:hover { text-decoration: underline; }
 .mcp-monitor-tool-link.mcp-monitor-link-active { font-weight: 600; }
 .mcp-monitor-danger { color: var(--semi-color-danger); }
+.mcp-monitor-execution-table :is(th, td) {
+    box-sizing: border-box;
+    padding-inline: 16px;
+    overflow-wrap: break-word;
+    vertical-align: middle;
+    border-bottom-color: var(--semi-color-border);
+}
+.mcp-monitor-execution-table thead th {
+    color: var(--semi-color-text-2);
+    background-color: var(--semi-color-fill-0);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 20px;
+    border-bottom-width: 2px;
+}
+.mcp-monitor-execution-table tbody tr:not([data-slot="table-empty"]) > td {
+    padding-block: 16px;
+    color: var(--semi-color-text-0);
+    font-size: 13px;
+    line-height: 20px;
+}
 .mcp-monitor-cell-tool { font-family: "SFMono-Regular", Consolas, monospace; font-size: 12.5px; word-break: break-all; }
 span.mcp-monitor-list-badge,
 span.mcp-monitor-rank-badge {

@@ -18,10 +18,11 @@ const noRows = [];
  * previous first record's page when the page size changes.
  * With resetOnDataChange, resetPageSizeOnDataChange also restores the initial
  * page size for callers whose legacy tables reset both values.
+ * A caller-owned toolbarAction can retain an existing trailing control.
  */
 export function FluidDataTable({
     columns, dataSource = noRows, rowKey = 'id', loading = false, pagination = false,
-    emptyText, onRefresh, toolbar, size = 'default', className = '', label, role,
+    emptyText, onRefresh, toolbar, toolbarAction, size = 'default', className = '', label, role,
     rowSelection, onRow, scroll
 }) {
     const t = useT();
@@ -63,14 +64,14 @@ export function FluidDataTable({
     };
     return (
         <div className={`cs-table-wrap cs-fluid-data-table ${className}`}>
-            {(toolbar || onRefresh) && (
+            {(toolbar || toolbarAction || onRefresh) && (
                 <div className="cs-table-toolbar">
                     <div className="cs-table-toolbar-main">{toolbar}</div>
-                    {onRefresh && (
+                    {toolbarAction ?? (onRefresh && (
                         <RefreshButton busy={loading} onClick={onRefresh}>
                             {t('common.refresh', null, '刷新')}
                         </RefreshButton>
-                    )}
+                    ))}
                 </div>
             )}
             <div className="cs-fluid-table-frame">

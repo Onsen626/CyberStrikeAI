@@ -1,11 +1,13 @@
 /** 执行记录列表：筛选、分页、批量选择、行操作。 */
 import { Button, Select, Space, Tag } from '@douyinfe/semi-ui';
+import { IconRefresh } from '@douyinfe/semi-icons';
 import { X } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { SearchField } from '../../components/fluid/forms/SearchField';
 import { typeClass } from '../../components/fluid/vendor/type-scale';
-import { DataTable, ErrorBanner } from '../../components/ui';
+import { ErrorBanner } from '../../components/ui';
 import { useT } from '../../lib/i18n';
 import { formatDateTime } from '../../lib/format';
 import {
@@ -111,6 +113,9 @@ export default function ExecutionTable({
         showSizeChanger: true,
         pageSizeOpts: [20, 50, 100],
         showTotal: true,
+        showRange: true,
+        hideOnEmpty: true,
+        preserveFirstRecord: true,
         onPageChange: next => onPageChange(next, pageSize),
         onPageSizeChange: size => onPageChange(1, size)
     };
@@ -118,16 +123,24 @@ export default function ExecutionTable({
     return (
         <>
             <ErrorBanner error={error} onRetry={onRefresh} />
-            <DataTable
+            <FluidDataTable
+                className="mcp-monitor-execution-table"
+                role="grid"
                 columns={columns}
                 dataSource={executions}
                 rowKey="id"
                 loading={loading}
                 pagination={pagination}
-                onRefresh={onRefresh}
+                scroll={{ x: 723 }}
+                toolbarAction={(
+                    <Button icon={<IconRefresh />} theme="borderless" onClick={onRefresh} loading={loading}>
+                        {t('common.refresh', null, '刷新')}
+                    </Button>
+                )}
                 emptyText={t('mcpMonitor.noExecutions', null, '暂无执行记录')}
                 rowSelection={{
                     selectedRowKeys: selected,
+                    getLabel: record => toolDisplayName(record.toolName) || record.id,
                     onChange: keys => onSelectionChange(keys || [])
                 }}
                 toolbar={(
