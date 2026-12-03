@@ -90,8 +90,10 @@
 | --- | --- | --- |
 | 表格 | `roles-management/index.jsx` | 角色列表的分页和行内操作；与角色运行有关的操作保留原状。 |
 | 编辑抽屉 | `roles-management/role-editor-drawer.jsx`、`platform-rbac/index.jsx`（角色和用户两个入口）、`platform-rbac/ResourceGrant.jsx` | 表单草稿、菜单和关闭后的焦点；权限判断保持原样。 |
-| 确认弹窗：资料 | `vulnerabilities/index.jsx`、`projects/conversations-panel.jsx`、`projects/fact-graph.jsx`、`chat/useConversationActions.js` | 身份与权限、取消、批量选择范围、删除或解绑失败后的反馈；保留与执行操作耦合的旧入口。 |
+| 确认弹窗：资料 | `vulnerabilities/index.jsx`、`projects/fact-graph.jsx`、`chat/useConversationActions.js` | 身份与权限、取消、批量选择范围、删除或解绑失败后的反馈；保留与执行操作耦合的旧入口。 |
 | 确认弹窗：管理 | `roles-management/index.jsx`、`skills-management/index.jsx`、`platform-rbac/index.jsx` | 按调用位置核对，保留权限及原有提交条件。 |
+
+项目对话解除绑定采用共享 Fluid 确认弹窗；同一页面的其他操作保留原实现。取消后焦点返回原按钮；模拟解绑失败时保留讨论记录，成功时刷新列表。
 
 ## 本地验证口径
 
