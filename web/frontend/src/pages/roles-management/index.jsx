@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Button, Space, Tag, Typography } from '@douyinfe/semi-ui';
-import { IconDelete, IconEdit, IconPlus, IconRefresh } from '@douyinfe/semi-icons';
+import { IconDelete, IconEdit, IconPlus } from '@douyinfe/semi-icons';
 import { X } from 'lucide-react';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
@@ -10,6 +10,7 @@ import { Button as FluidButton } from '../../components/fluid/Button';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { OverflowText } from '../../components/fluid/OverflowText';
+import { RefreshButton } from '../../components/fluid/RefreshButton';
 import { SearchField } from '../../components/fluid/forms/SearchField';
 import { typeClass } from '../../components/fluid/vendor/type-scale';
 import {
@@ -159,7 +160,7 @@ export default function RolesManagementPage() {
                 description="角色定义对话的系统提示词、可用工具与绑定工作流。"
                 extra={(
                     <Space>
-                        <Button icon={<IconRefresh />} onClick={() => roles.reload()} loading={roles.loading}>刷新</Button>
+                        <RefreshButton appearance="legacy-light" onClick={() => roles.reload()} busy={roles.loading}>刷新</RefreshButton>
                         {canWrite && (
                             <Button
                                 theme="solid"
