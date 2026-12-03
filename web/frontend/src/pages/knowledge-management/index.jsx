@@ -1,3 +1,4 @@
+import { RecordActions } from '../../components/fluid/RecordActions';
 import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { Pencil, Plus, RefreshCw, Trash2, X } from 'lucide-react';
@@ -114,13 +115,13 @@ export default function KnowledgeManagementPage() {
         { title: '更新时间', dataIndex: 'updatedAt', width: 180, render: value => formatDateTime(value) },
         {
             title: '操作', width: 150, render: (_, record) => (
-                <Space>
+                <RecordActions>
                     <FluidButton variant="ghost" size="compact" style={rowViewSize} onClick={() => setDetail(record)}>查看</FluidButton>
                     {canWrite && <FluidButton variant="ghost" size="icon-compact" style={rowIconSize}
                         aria-label={t('common.edit', null, '编辑')} onClick={() => setEditor({ item: record, form: {} })}><Pencil aria-hidden="true" /></FluidButton>}
                     {canWrite && <FluidButton variant="destructive" size="icon-compact" style={rowIconSize}
                         aria-label={t('common.delete', null, '删除')} onClick={() => remove(record)}><Trash2 aria-hidden="true" /></FluidButton>}
-                </Space>
+                </RecordActions>
             )
         }
     ];

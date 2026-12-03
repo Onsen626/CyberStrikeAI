@@ -48,6 +48,7 @@ for (const write of [false, true]) test.describe(write ? 'writer' : 'reader', ()
             await expect(actions).toHaveCount(write ? (i === 2 ? 1 : 2) : 0);
             if (i === 0) await expect(table.getByRole('row').filter({hasText:'系统目录组'}).getByRole('button')).toHaveCount(0);
             if (i < 2) {
+                await expect(row.getByRole('group', { name: '操作', exact: true })).toHaveCount(write ? 1 : 0);
                 const [title, detail] = await boxes(row.locator('.rbac-record-name, .rbac-record-description'));
                 expect(detail.x).toBe(title.x);
                 expect(detail.y - title.y).toBe(title.height);

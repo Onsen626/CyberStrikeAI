@@ -18,7 +18,8 @@ test.describe('knowledge writer', () => {
             await page.setViewportSize({ width, height: 800 });
             const cell = await openList(page, mockApi);
             const view = btn(cell, '查看'), edit = btn(cell, '编辑'), remove = btn(cell, '删除');
-            await expect(cell.getByRole('button')).toHaveCount(3);
+            const actions = cell.getByRole('group', { name: '操作', exact: true });
+            await expect(actions.getByRole('button')).toHaveCount(3, { timeout: 1800 });
             await view.focus();
             await view.press('Tab');
             await expect(edit).toBeFocused();
@@ -37,7 +38,7 @@ test.describe('knowledge writer', () => {
             await expect(details).toBeHidden();
             await edit.click();
             const editor = page.getByRole('dialog', { name: '编辑知识项' });
-            await expect(editor.getByLabel('标题', { exact: true })).toHaveValue(book.title);
+            await expect(editor.getByRole('textbox', { name: '标题', exact: true })).toHaveValue(book.title);
             await page.keyboard.press('Escape');
             await expect(editor).toBeHidden();
             expect(mockApi.writes()).toEqual([]);

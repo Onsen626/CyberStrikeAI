@@ -1,3 +1,4 @@
+import { RecordActions } from '../../components/fluid/RecordActions';
 import { useId, useMemo, useState } from 'react';
 import {
     Checkbox, Form, Input, Typography
@@ -194,10 +195,10 @@ export default function PlatformRbacPage() {
                                 { title: '系统内置', dataIndex: 'is_system', width: 100, render: value => (value ? <DisplayBadge className="rbac-record-badge" tone="blue">是</DisplayBadge> : '否') },
                                 {
                                     title: '操作', width: 160, render: (_, record) => (
-                                        <span className="rbac-record-actions">
+                                        <RecordActions>
                                             {canWrite && !record.is_system && <FluidButton variant="ghost" size="compact" className="rbac-record-edit" onClick={() => setRoleEditor({ role: record, permissions: record.permissions || [], form: {} })}><span className="rbac-action-label"><IconEdit />编辑</span></FluidButton>}
                                             {canWrite && !record.is_system && <FluidButton variant="ghost" size="icon-compact" className="rbac-record-delete" aria-label={t('common.delete', null, '删除')} onClick={() => removeRole(record)}><IconDelete /></FluidButton>}
-                                        </span>
+                                        </RecordActions>
                                     )
                                 }
                             ]}
@@ -219,10 +220,10 @@ export default function PlatformRbacPage() {
                                 { title: '状态', dataIndex: 'enabled', width: 100, render: value => (value === false ? <DisplayBadge className="rbac-record-badge" tone="gray">停用</DisplayBadge> : <DisplayBadge className="rbac-record-badge" tone="green">启用</DisplayBadge>) },
                                 {
                                     title: '操作', width: 160, render: (_, record) => (
-                                        <span className="rbac-record-actions">
+                                        <RecordActions>
                                             {canWrite && <FluidButton variant="ghost" size="compact" className="rbac-record-edit" onClick={() => setUserEditor({ user: record, form: {} })}><span className="rbac-action-label"><IconEdit />编辑</span></FluidButton>}
                                             {canWrite && <FluidButton variant="ghost" size="icon-compact" className="rbac-record-delete" aria-label={t('common.delete', null, '删除')} onClick={() => removeUser(record)}><IconDelete /></FluidButton>}
-                                        </span>
+                                        </RecordActions>
                                     )
                                 }
                             ]}
