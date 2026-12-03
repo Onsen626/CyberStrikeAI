@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { Banner, Button, List, Progress, Space, Spin, Tag, Typography } from '@douyinfe/semi-ui';
+import { Banner, Button, Progress, Space, Spin, Tag, Typography } from '@douyinfe/semi-ui';
 import {
     IconArrowRight, IconBolt, IconCheckCircleStroked, IconCheckList,
     IconComment, IconShield, IconTerminal
@@ -319,19 +319,18 @@ export default function DashboardPage() {
                         bodyClassName="dashboard-capability-body"
                         title={t('dashboard.capability', null, '能力与运行态')}
                     >
-                        <List
-                            className="dashboard-capabilities"
-                            split={false}
-                            dataSource={capability}
-                            renderItem={item => (
-                                <List.Item key={item.id}>
-                                    <Button block theme="borderless" type="tertiary" className="dashboard-capability" onClick={() => navigate(item.page)}>
-                                        <span>{item.label}</span>
-                                        <span className="dashboard-capability-value">{loading ? '…' : displayCount(item.value)}</span>
-                                    </Button>
-                                </List.Item>
-                            )}
-                        />
+                        <ul role="list" className="dashboard-summary-list dashboard-capabilities">
+                            {capability.map(item => (
+                                <li key={item.id}>
+                                    <FluidButton variant="ghost" className="dashboard-capability" onClick={() => navigate(item.page)}>
+                                        <span className="dashboard-capability-content">
+                                            <span>{item.label}</span>
+                                            <span className="dashboard-capability-value">{loading ? '…' : displayCount(item.value)}</span>
+                                        </span>
+                                    </FluidButton>
+                                </li>
+                            ))}
+                        </ul>
                     </SectionCard>
                 </div>
             </div>
