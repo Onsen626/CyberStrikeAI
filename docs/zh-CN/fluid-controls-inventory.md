@@ -40,7 +40,7 @@
 | 常用和高级筛选 | `AssetFilterBar.jsx`：Fluid Combobox、Select、Accordion、Input 和 Button | 模拟数据核对项目范围、关键词、自定义协议、清除条件、折叠计数、排序和重置。筛选后回到第一页并清除选择；重置保留项目范围。 |
 | 表单、操作按钮和文件选择 | `asset-library/index.jsx` 及各抽屉仍有 Semi 控件和原生控件 | 资产编辑的页面标题、部门、业务系统、国家或地区、省份或州、城市和负责人采用 Fluid Input，保留原字段标识、预填、键盘顺序和取消焦点。见[资产普通文字字段测试](../../web/frontend/tests/asset-editor-text-fields.spec.mjs)。编辑表单的状态和重要性采用 Fluid Select。运行环境仍保留原组件：清空后重开菜单时，原控件会先高亮上次选项；候选缺少保留这一步的公开配置。见[键盘对照](../../web/frontend/tests/asset-editor-environment-keyboard.md)。标签输入保留原控件。候选在中英文逗号拆分、重复标签、失焦录入和长度限制上有差异，见[标签行为对照](../../web/frontend/tests/asset-editor-tags.md)。其他字段和文件选择仍逐项核对。 |
 
-资产详情抽屉的普通标题、来源说明和关联记录文字采用 Fluid 字号；保留空值、长文字换行和关闭后的焦点。见[只读详情测试](../../web/frontend/tests/asset-detail-readonly.spec.mjs)。
+资产详情抽屉的普通标题、来源说明和关联记录文字采用 Fluid 字号；保留空值、长文字换行和关闭后的焦点。见[只读详情测试](../../web/frontend/tests/asset-detail-readonly.spec.mjs)。底部关闭按钮采用 Fluid Button，保留 52 × 32 像素、键盘顺序和焦点返回；前两条装饰分隔线保持原位。见[详情关闭测试](../../web/frontend/tests/asset-detail-footer.spec.mjs)。
 
 筛选栏使用 sharp-dark 参考项目的官方 Base UI 组件。仅弹出菜单加入原项目的样式范围，继续使用现有主题。Base UI 的日期组件未引入；安装依赖时把旧版 `date-fns-tz@1.3.8` 使用的 `date-fns` 固定到 `2.30.0`，避免旧版日期控件加载失败。页面现有查询、权限和操作回调均未修改。
 
@@ -312,7 +312,7 @@ API 参考目录的两个筛选框使用共享 SearchField 和 Fluid Select。�
 - [`asset-library/components/AssetBits.jsx`](../../web/frontend/src/pages/asset-library/components/AssetBits.jsx) — Semi：`Tooltip`、`Typography.Text`；Fluid：`DisplayBadge`、`Tooltip`
 - [`asset-library/components/AssetBulkEditModal.jsx`](../../web/frontend/src/pages/asset-library/components/AssetBulkEditModal.jsx) — Fluid：`Banner`、`BannerTitle`、`FluidDrawer`、`Input`；提示与确认函数：`toastSuccess`
 - [`asset-library/components/AssetChoice.jsx`](../../web/frontend/src/pages/asset-library/components/AssetChoice.jsx) — Fluid：`Button`、`Select`、`SelectContent`、`SelectItem`、`SelectTrigger`
-- [`asset-library/components/AssetDetailDrawer.jsx`](../../web/frontend/src/pages/asset-library/components/AssetDetailDrawer.jsx) — Semi：`Button`、`Divider`、`Space`、`Typography.Text`；共享：`CopyButton`、`KeyValueList`；Fluid：`FluidDrawer`
+- [`asset-library/components/AssetDetailDrawer.jsx`](../../web/frontend/src/pages/asset-library/components/AssetDetailDrawer.jsx) — Semi：`Button`、`Divider`、`Space`、`Typography.Text`；共享：`CopyButton`、`KeyValueList`；Fluid：`Button`、`FluidDrawer`
 - [`asset-library/components/AssetEditorModal.jsx`](../../web/frontend/src/pages/asset-library/components/AssetEditorModal.jsx) — Semi：`Banner`、`Button`、`Form`、`Form.Input`、`Form.InputNumber`、`Form.Select`、`Form.TagInput`、`Form.TextArea`、`Space`；Fluid：`Button`、`FluidDrawer`、`Input`、`Select`、`SelectContent`、`SelectItem`、`SelectTrigger`；提示与确认函数：`toastSuccess`、`toastWarning`
 - [`asset-library/components/AssetFilterBar.jsx`](../../web/frontend/src/pages/asset-library/components/AssetFilterBar.jsx) — Fluid：`Accordion`、`AccordionContent`、`AccordionItem`、`AccordionTrigger`、`Button`、`Combobox`、`ComboboxContent`、`ComboboxEmpty`、`ComboboxInput`、`ComboboxItem`、`ComboboxList`、`Input`
 - [`asset-library/components/AssetImportModal.jsx`](../../web/frontend/src/pages/asset-library/components/AssetImportModal.jsx) — Semi：`Banner`、`Button`、`RadioGroup`、`Space`、`TextArea`、`Typography.Text`；Fluid：`FluidDataTable`、`FluidDrawer`；原生：`input`；提示与确认函数：`toastSuccess`、`toastWarning`
