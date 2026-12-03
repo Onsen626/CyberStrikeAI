@@ -1,3 +1,5 @@
+import { Tooltip } from '../../../components/fluid/vendor/base/tooltip';
+import { typeClass } from '../../../components/fluid/vendor/type-scale';
 import { FluidDataTable } from '../../../components/fluid/FluidDataTable';
 /**
  * 存储清理：GET /storage/status、GET /storage/meta、POST /storage/cleanup（预览/执行）、
@@ -5,7 +7,7 @@ import { FluidDataTable } from '../../../components/fluid/FluidDataTable';
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-    Banner, Button, Input, Progress, Space, Switch, Tooltip, Typography
+    Banner, Button, Input, Progress, Space, Switch, Typography
 } from '@douyinfe/semi-ui';
 import { IconRefresh } from '@douyinfe/semi-icons';
 import { api } from '../../../lib/http';
@@ -16,9 +18,27 @@ import {
     ErrorBanner, KeyValueList, SectionCard, confirmAction, toastError, toastSuccess
 } from '../../../components/ui';
 import { formatBytes, formatDateTime, formatNumber } from '../../../lib/format';
-import { Hint, LoadingBlock, Mono, PermissionBanner } from './common';
+import { Hint, LoadingBlock, PermissionBanner } from './common';
 
 const { Text } = Typography;
+
+function CategoryLines({ title, detail, align = 'flex-start', ...props }) {
+    return (
+        <span {...props} style={{ display: 'inline-flex', flexDirection: 'column', alignItems: align, gap: 2 }}>
+            <span className={typeClass('subtitle')} style={{ color: 'var(--semi-color-text-0)' }}>
+                <strong style={{ fontWeight: 600 }}>{title}</strong>
+            </span>
+            {detail && <span className={typeClass('caption')} style={{ color: 'var(--semi-color-text-2)' }}>{detail}</span>}
+        </span>
+    );
+}
+
+function CategoryTip({ text, children }) {
+    if (!text) return children;
+    return <Tooltip content={<span style={{ display: 'block', maxWidth: 'min(280px, calc(100vw - 40px))', overflowWrap: 'anywhere' }}>{text}</span>}>
+        {children}
+    </Tooltip>;
+}
 
 function intOr(raw, fallback) {
     const value = parseInt(raw, 10);
@@ -167,21 +187,20 @@ export default function StorageSection() {
             dataIndex: 'label',
             width: 200,
             render: (_, row) => (
-                <Tooltip content={categoryHint(t, row)} position="topLeft">
-                    <Space vertical spacing={2} align="start">
-                        <Text strong>{categoryLabel(t, row)}</Text>
-                        {row.stat.missing && <Text type="tertiary" size="small">{t('settingsStorage.unused', null, '未使用')}</Text>}
-                    </Space>
-                </Tooltip>
+                <CategoryTip text={categoryHint(t, row)}>
+                    <CategoryLines title={categoryLabel(t, row)}
+                        detail={row.stat.missing && t('settingsStorage.unused', null, '未使用')} />
+                </CategoryTip>
             )
         },
         {
             title: t('settingsStorage.colRoot', null, '目录'),
             dataIndex: 'key',
             render: (_, row) => (
-                <Tooltip content={row.stat.root || ''} position="topLeft">
-                    <Mono>{row.stat.missing ? '—' : (row.stat.root || '—')}</Mono>
-                </Tooltip>
+                <CategoryTip text={row.stat.root}>
+                    <span className="settings-mono" tabIndex={row.stat.root ? 0 : undefined} style={{ display: '-webkit-box', minWidth: '7rem', overflow: 'hidden',
+                        WebkitBoxOrient: 'vertical', WebkitLineClamp: 2 }}>{row.stat.missing ? '—' : (row.stat.root || '—')}</span>
+                </CategoryTip>
             )
         },
         {
@@ -201,14 +220,11 @@ export default function StorageSection() {
             align: 'right',
             width: 190,
             render: (_, row) => (row.stat.missing ? '—' : (
-                <Space vertical spacing={2} align="end">
-                    <Text strong>{formatBytes(row.stat.reclaimable_bytes)}</Text>
-                    <Text type="tertiary" size="small">
-                        {`${formatNumber(row.stat.reclaimable_units)} ${t('settingsStorage.itemsUnit', null, '项')}`}
-                        {row.stat.orphan_units ? ` · ${t('settingsStorage.orphanSuffix', null, '含孤儿')} ${row.stat.orphan_units}` : ''}
-                        {row.stat.skipped_active ? ` · ${t('settingsStorage.skippedActive', null, '跳过活跃')} ${row.stat.skipped_active}` : ''}
-                    </Text>
-                </Space>
+                <CategoryLines align="flex-end" title={formatBytes(row.stat.reclaimable_bytes)} detail={<>
+                    {`${formatNumber(row.stat.reclaimable_units)} ${t('settingsStorage.itemsUnit', null, '项')}`}
+                    {row.stat.orphan_units ? ` · ${t('settingsStorage.orphanSuffix', null, '含孤儿')} ${row.stat.orphan_units}` : ''}
+                    {row.stat.skipped_active ? ` · ${t('settingsStorage.skippedActive', null, '跳过活跃')} ${row.stat.skipped_active}` : ''}
+                </>} />
             ))
         },
         {
