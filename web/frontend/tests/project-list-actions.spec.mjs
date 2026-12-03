@@ -51,22 +51,59 @@ test.describe('library project actions', () => {
         expect(mockApi.calls('GET', '/api/projects/library-c')).toHaveLength(0);
     });
 
-    test('refresh keeps its keyboard focus and visible label while the list is loading', async ({ page, mockApi }) => {
-        const { refresh } = await open(page, mockApi);
+    test('pending refresh retains pointer and keyboard behavior, dimensions and focus', async ({ page, mockApi }, testInfo) => {
+        const { refresh, create } = await open(page, mockApi);
+        const counts = () => ['/api/projects', '/api/projects/dashboard-summary'].map(path => mockApi.calls('GET', path).length);
+        const before = counts();
+        const icon = refresh.locator('svg');
+        await expect(icon).toHaveCSS('animation-name', 'none');
+        const dimensions = async () => {
+            const { width, height } = await refresh.boundingBox();
+            return [width, height];
+        };
+        expect(await dimensions()).toEqual([76, 32]);
         let release;
         const hold = new Promise(resolve => { release = resolve; });
         mockApi.respond('GET', '/api/projects', async () => {
             await hold;
             return { json: { projects, total: projects.length } };
         });
+        const observations = [];
         try {
-            const before = mockApi.calls('GET', '/api/projects').length;
-            await refresh.press('Enter');
-            await expect.poll(() => mockApi.calls('GET', '/api/projects').length).toBe(before + 1);
-            await expect(refresh).toBeEnabled();
+            for (const [index, action] of ['click', 'Enter', 'Space'].entries()) {
+                if (action === 'click') await refresh.click(); else await page.keyboard.press(action);
+                await expect.poll(counts).toEqual(before.map(n => n + index + 1));
+                await expect(icon).toBeVisible();
+                await expect(icon).not.toHaveCSS('animation-name', 'none');
+                await expect(refresh).toBeEnabled();
+                await expect(refresh).toBeFocused();
+                await expect(refresh.getByText('刷新', { exact: true })).toBeVisible();
+                expect(await dimensions()).toEqual([76, 32]);
+                observations.push({ action, counts: counts().map((n, i) => n - before[i]) });
+            }
+            // Click the original screen coordinates even when loading removes the button from pointer hit testing.
+            const box = await refresh.boundingBox();
+            const x = box.x + box.width / 2, y = box.y + box.height / 2;
+            expect(await refresh.evaluate((el, [x, y]) => el.contains(document.elementFromPoint(x, y)), [x, y])).toBe(false);
+            await page.mouse.click(x, y);
+            await expect(refresh).not.toBeFocused();
+            expect(counts()).toEqual(before.map(n => n + 3));
+            observations.push({ action: 'pending pointer click', counts: counts().map((n, i) => n - before[i]) });
+            await refresh.focus();
+            await page.keyboard.press('Tab');
+            await expect(create).toBeFocused();
+            await page.keyboard.press('Shift+Tab');
             await expect(refresh).toBeFocused();
-            await expect(refresh.getByText('刷新', { exact: true })).toBeVisible();
-        } finally { release(); }
+        } finally {
+            release();
+            await testInfo.attach('pending-refresh', { body: JSON.stringify(observations), contentType: 'application/json' });
+        }
+        await expect.poll(() => mockApi.calls('GET', '/api/projects').every(r => r.fulfilled)).toBe(true);
+        await expect(refresh).toBeFocused();
+        expect(counts()).toEqual(before.map(n => n + 3));
+        await expect(icon).toHaveCSS('animation-name', 'none');
+        await refresh.click();
+        await expect.poll(counts).toEqual(before.map(n => n + 4));
     });
 
     test('narrow screen retains the row action keyboard order and cancel focus', async ({ page, mockApi }) => {
