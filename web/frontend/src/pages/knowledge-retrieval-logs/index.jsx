@@ -76,7 +76,7 @@ export default function KnowledgeRetrievalLogsPage() {
             <PageHeader
                 title={t('knowledge.retrievalLogsTitle', null, '检索历史')}
                 description="记录智能体每次知识库检索的语句、命中项与会话，用于回溯回答依据。"
-                extra={<RefreshButton onClick={() => logs.reload()} busy={logs.loading}>刷新</RefreshButton>}
+                extra={<RefreshButton appearance="legacy-light" onClick={() => logs.reload()} busy={logs.loading}>刷新</RefreshButton>}
             />
             <SectionCard title={`检索记录（${rows.length}）`}>
                 <ErrorBanner error={logs.error} onRetry={() => logs.reload()} />

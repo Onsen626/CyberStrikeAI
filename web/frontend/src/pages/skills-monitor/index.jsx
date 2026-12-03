@@ -69,7 +69,7 @@ export default function SkillsMonitorPage() {
                 description={stats.data?.skills_dir ? `技能目录：${stats.data.skills_dir}` : '统计技能被调用的次数、成功率与最近使用时间。'}
                 extra={(
                     <Space>
-                        <RefreshButton className="skill-stats-refresh" busy={stats.loading} onClick={() => stats.reload()}>刷新</RefreshButton>
+                        <RefreshButton appearance="legacy-light" busy={stats.loading} onClick={() => stats.reload()}>刷新</RefreshButton>
                         {canDelete && <Button type="danger" theme="light" onClick={clearAll}>清空全部统计</Button>}
                     </Space>
                 )}
