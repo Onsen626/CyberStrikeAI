@@ -7,9 +7,9 @@ import { FluidDataTable } from '../../components/fluid/FluidDataTable';
  * 对话附件管理：列表/分页/搜索、文件夹浏览、上传、建目录、预览、下载、导出与删除。
  */
 import { useMemo, useRef, useState } from 'react';
-import { Button, Input, Space } from '@douyinfe/semi-ui';
-import { IconPlus, IconRefresh, IconUpload } from '@douyinfe/semi-icons';
-import { Search } from 'lucide-react';
+import { Button, Space } from '@douyinfe/semi-ui';
+import { IconRefresh, IconUpload } from '@douyinfe/semi-icons';
+import { Plus, Search } from 'lucide-react';
 import { Input as FluidInput } from '../../components/fluid/forms/TextFields';
 import { Select, SelectTrigger, SelectContent, SelectItem } from '../../components/fluid/vendor/base/select';
 import { OverflowText } from '../../components/fluid/OverflowText';
@@ -320,9 +320,10 @@ export default function ChatFilesPage() {
                 description={t('chatFilesPage.intro', null, '管理在对话中上传的文件，可复制路径供 AI 引用')}
                 extra={[
                     <Button key="export" onClick={exportCurrent}>{t('chatFilesPage.export', null, '导出当前结果')}</Button>,
-                    <Button key="mkdir" icon={<IconPlus />} disabled={!canWrite} onClick={() => setMkdir({ name: '' })}>
+                    <FluidButton key="mkdir" variant="secondary" leadingIcon={Plus}
+                        style={{ height: 32, paddingInline: 12, gap: 8, fontSize: 14 }} disabled={!canWrite} onClick={() => setMkdir({ name: '' })}>
                         {t('chatFilesPage.newFolderButton', null, '新建文件夹')}
-                    </Button>,
+                    </FluidButton>,
                     <Button key="upload" theme="solid" type="primary" icon={<IconUpload />} loading={uploading} disabled={!canWrite} onClick={pickFiles}>
                         {t('chatFilesPage.upload', null, '上传文件')}
                     </Button>,
@@ -434,11 +435,11 @@ export default function ChatFilesPage() {
                 <span className="chat-files-caption">
                     {t('chatFilesPage.newFolderLocation', null, '位置')}：{mode === 'browse' && currentDir ? currentDir : '/'}
                 </span>
-                <Input
+                <FluidInput
                     value={mkdir?.name || ''}
-                    onChange={value => setMkdir({ name: value })}
+                    onChange={event => setMkdir({ name: event.currentTarget.value })}
                     placeholder={t('chatFilesPage.newFolderNamePlaceholder', null, '仅名称，不含 /')}
-                    style={{ marginTop: 8 }}
+                    style={{ display: 'block', width: '100%', boxSizing: 'border-box', height: 32, marginTop: 8 }}
                 />
             </FluidDrawer>
         </div>
