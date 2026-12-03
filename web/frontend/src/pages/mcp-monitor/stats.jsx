@@ -1,8 +1,9 @@
 /** MCP 监控统计卡与工具调用排行。 */
 import { useMemo } from 'react';
-import { Tag } from '@douyinfe/semi-ui';
 import { SectionCard, StatGrid } from '../../components/ui';
+import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
+import { typeClass } from '../../components/fluid/vendor/type-scale';
 import { useT } from '../../lib/i18n';
 import { formatDateTime, formatPercent } from '../../lib/format';
 import { formatDurationMs, formatPercentValue, successRate, toolDisplayName } from './utils';
@@ -112,7 +113,12 @@ export function ToolRankCard({ topTools, loading, onFilterTool, activeTool }) {
             title: t('mcpMonitor.blockedColumn', null, '拦截'),
             dataIndex: 'blockedCalls',
             width: 90,
-            render: value => (value ? <Tag size="small" color="orange">{value}</Tag> : 0)
+            render: value => (value ? (
+                <DisplayBadge tone="orange" className={`mcp-monitor-rank-badge ${typeClass('caption')}`}
+                    style={{ color: 'rgb(var(--semi-orange-8))', backgroundColor: 'rgba(var(--semi-orange-5), 0.15)' }}>
+                    {value}
+                </DisplayBadge>
+            ) : 0)
         },
         {
             title: t('mcpMonitor.columnSuccessRate', null, '成功率'),
