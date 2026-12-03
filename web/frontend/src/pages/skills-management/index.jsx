@@ -1,12 +1,13 @@
 import { FluidDrawer } from '../../components/fluid/Drawer';
 import { SearchField } from '../../components/fluid/forms/SearchField';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
+import { OverflowText } from '../../components/fluid/OverflowText';
+import { typeClass } from '../../components/fluid/vendor/type-scale';
 import { useEffect, useId, useState } from 'react';
-import { Plus, RefreshCw } from 'lucide-react';
+import { Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { FormFields, FormInput, FormTextarea, Textarea } from '../../components/fluid/forms/TextFields';
-import { Button, Form, List, Space, Typography } from '@douyinfe/semi-ui';
-import { IconDelete } from '@douyinfe/semi-icons';
+import { Form, List } from '@douyinfe/semi-ui';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
@@ -15,8 +16,6 @@ import { ErrorBanner, KeyValueList, MarkdownView, PageHeader, SectionCard, confi
 import { formatBytes, formatDateTime } from '../../lib/format';
 
 import './page.css';
-
-const { Text } = Typography;
 
 export default function SkillsManagementPage() {
     const t = useT();
@@ -58,6 +57,7 @@ export default function SkillsManagementPage() {
         }
     };
 
+    // Keep the existing confirmation: Cancel remains available while the request is pending.
     const remove = row => confirmAction({
         title: `删除技能「${row.name}」？`,
         content: '该技能目录及其全部文件会被移除。',
@@ -71,10 +71,11 @@ export default function SkillsManagementPage() {
     const columns = [
         {
             title: '技能', dataIndex: 'name', render: (value, record) => (
-                <Space vertical spacing={0} align="start">
-                    <Text strong>{value || record.id}</Text>
-                    <Text type="tertiary" ellipsis={{ showTooltip: true }} style={{ maxWidth: 420 }}>{record.description}</Text>
-                </Space>
+                <div className="cs-skill-summary">
+                    <strong className={`cs-skill-label ${typeClass('subtitle')}`}>{value || record.id}</strong>
+                    {record.description && <OverflowText className={`cs-skill-muted cs-skill-summary-description ${typeClass('subtitle')}`}
+                        tooltipClassName="cs-skill-summary-tooltip">{record.description}</OverflowText>}
+                </div>
             )
         },
         { title: '版本', dataIndex: 'version', width: 100, render: value => value || '—' },
@@ -83,10 +84,13 @@ export default function SkillsManagementPage() {
         { title: '更新时间', dataIndex: 'mod_time', width: 170, render: value => (value ? formatDateTime(value) : '—') },
         {
             title: '操作', width: 140, render: (_, record) => (
-                <Space>
-                    <Button size="small" theme="borderless" onClick={() => setDetail(record)}>详情</Button>
-                    {canDelete && <Button size="small" theme="borderless" type="danger" icon={<IconDelete />} onClick={() => remove(record)} />}
-                </Space>
+                <div className="cs-skill-actions">
+                    <FluidButton size="compact" variant="ghost" style={{ minWidth: 52, height: 24 }} onClick={() => setDetail(record)}>详情</FluidButton>
+                    {canDelete && <FluidButton size="icon-compact" variant="destructive" style={{ width: 24, height: 24 }}
+                        aria-label={t('common.delete', null, '删除')} onClick={() => remove(record)}>
+                        <Trash2 aria-hidden="true" />
+                    </FluidButton>}
+                </div>
             )
         }
     ];
@@ -97,10 +101,10 @@ export default function SkillsManagementPage() {
                 title={t('skills.managementTitle', null, '技能管理')}
                 description="技能以目录形式存放在技能根目录，SKILL.md 描述触发条件与用法。"
                 extra={(
-                    <Space>
+                    <div className="cs-skill-actions">
                         <FluidButton variant="secondary" leadingIcon={RefreshCw} onClick={() => skills.reload()} loading={skills.loading}>刷新</FluidButton>
                         {canWrite && <FluidButton leadingIcon={Plus} onClick={() => setEditorOpen(true)}>新建技能</FluidButton>}
-                    </Space>
+                    </div>
                 )}
             />
             <SectionCard title={`技能（${total}）`}>
@@ -194,7 +198,7 @@ function SkillDetail({ skill, onClose, canWrite }) {
                         { label: '触发词', value: Array.isArray(skill.triggers) ? skill.triggers.join('、') : '—' },
                         { label: '标签', value: Array.isArray(skill.tags) ? skill.tags.join('、') : '—' }
                     ]} />
-                    <Text type="tertiary">{skill.description}</Text>
+                    <span className={`cs-skill-muted ${typeClass('subtitle')}`}>{skill.description}</span>
                     <div style={{ display: 'grid', gridTemplateColumns: '220px minmax(0, 1fr)', gap: 12 }}>
                         <div style={{ border: '1px solid var(--semi-color-border)', borderRadius: 8, maxHeight: 420, overflow: 'auto' }}>
                             <List
@@ -220,14 +224,14 @@ function SkillDetail({ skill, onClose, canWrite }) {
                             />
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                            <Space>
-                                <Text strong>{activeFile || '选择左侧文件查看内容'}</Text>
+                            <div className="cs-skill-actions">
+                                <strong className={`cs-skill-label ${typeClass('subtitle')}`}>{activeFile || '选择左侧文件查看内容'}</strong>
                                 {canWrite && activeFile && <FluidButton size="compact" loading={saving} onClick={saveFile}>保存</FluidButton>}
-                            </Space>
+                            </div>
                             {activeFile
                                 ? <Textarea aria-label={activeFile} value={content} onChange={event => setContent(event.currentTarget.value)} minRows={20} maxRows={30} disabled={!canWrite} />
                                 : <MarkdownView content={skill.description || '—'} />}
-                            {loading && <Text type="tertiary">读取中…</Text>}
+                            {loading && <span className={`cs-skill-muted ${typeClass('subtitle')}`}>读取中…</span>}
                         </div>
                     </div>
                 </div>
