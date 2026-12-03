@@ -7,7 +7,7 @@
 | `dashboard` | 部分已验证 | [指标卡及键盘跳转](../../web/frontend/tests/fluid-overview-records.spec.mjs)、[最近项目列表](../../web/frontend/tests/dashboard-recent-projects.md)、[调用排行显示](../../web/frontend/tests/dashboard-top-tools.md)、[近期记录](../../web/frontend/tests/dashboard-recent-records.md)、[共用状态](../../web/frontend/tests/shared-status.spec.mjs) | 页面专用筛选、图表和能力列表仍逐项核对。 |
 | `chat` | 部分已验证 | [空白提交提示和草稿换行](../../web/frontend/tests/ui.spec.mjs)；共用页面外壳 | 保留输入编辑、阅读位置、规划与审批操作；人工验收待填写。 |
 | `deep-assessments` | 仅核对公共外壳 | 继承主题、页面标题及公共卡片 | 测评表单、图表和任务操作未取得等效替换证据。 |
-| `hitl` | 部分已验证 | [审批日志的只读决策标签](../../web/frontend/tests/hitl-log-decision-badges.md) | 日志列表保留状态文字、未知值、尺寸和配色。筛选、详情、审批与管理操作保持原样。 |
+| `hitl` | 部分已验证 | [审批日志的只读决策标签](../../web/frontend/tests/hitl-log-decision-badges.md)、[审批日志搜索](../../web/frontend/tests/hitl-log-search.md) | 保留状态文字、未知值、颜色，以及搜索延迟、清空后的焦点和分页请求。下拉筛选、详情、审批与管理操作保持原样。 |
 | `tool-guard` | 仅核对公共外壳 | 继承主题、公共卡片及错误提示 | 规则编辑与测试界面保持原状。 |
 | `projects` | 部分已验证 | [普通目录筛选](../../web/frontend/tests/project-list-library.spec.mjs)、[资料表单](../../web/frontend/tests/project-list-form-a11y.spec.mjs)、[详情概要](../../web/frontend/tests/project-summary-display.spec.mjs)、[设置名称和说明](../../web/frontend/tests/project-settings-text.spec.mjs)、[对话列表文字与表格刷新](../../web/frontend/tests/project-conversation-display.spec.mjs) | 项目详情仍有旧控件；保留工作流程及对话相关操作。 |
 | `asset-overview` | 部分已验证 | [统计周期](../../web/frontend/tests/asset-overview-period.spec.mjs)、[进度条](../../web/frontend/tests/asset-overview-progress.spec.mjs)、[提示及空数据](../../web/frontend/tests/asset-overview-feedback.spec.mjs)、[只读文字](../../web/frontend/tests/asset-overview-text.spec.mjs) | 信息收集入口和页面原有工具栏排列保持原状。 |
@@ -15,7 +15,7 @@
 | `info-collect` | 仅核对公共外壳 | 继承主题、页面标题及公共提示 | 搜索、查询、结果操作保持原样。 |
 | `vulnerabilities` | 部分已验证 | [表格与权限](../../web/frontend/tests/fluid-record-tables.spec.mjs)、[状态文字](../../web/frontend/tests/shared-status.spec.mjs) | 操作权限下的嵌套抽屉及操作控件保持原状；只读覆盖范围见源码清单。 |
 | `tasks` | 仅核对公共外壳 | 继承主题、公共卡片、键值和反馈 | 队列、批量录入及运行控制未取得组件迁移证据。 |
-| `workflows` | 仅核对公共外壳 | 继承主题、公共卡片及提示 | 保留结构、运行列表与四个独立入口；整页等效替换尚待核对。 |
+| `workflows` | 部分已验证 | [待审批运行列表](../../web/frontend/tests/workflow-run-list.spec.mjs) | 列表保留记录区间、空结果、横向滚动、自动读取后返回第一页和详情入口；工作流结构、四个独立入口及审批操作保持原样。 |
 | `webshell` | 仅核对公共外壳 | 继承主题、页面标题及只读 JSON 展示 | 连接、文件、终端和执行控件保持原状。 |
 | `c2-listeners` | 仅核对公共外壳 | 继承主题、公共卡片和提示 | 监听配置、切换状态与执行入口保持原状。 |
 | `c2-sessions` | 仅核对公共外壳 | 继承主题、公共卡片及只读键值 | 会话命令、文件、任务页签及操作控件保持原状。 |
@@ -31,7 +31,7 @@
 | `skills-monitor` | 部分已验证 | [统计表排序、分页](../../web/frontend/tests/fluid-remaining-tables.spec.mjs)、[名称、计数及空值](../../web/frontend/tests/skill-stats-text.spec.mjs)、[页头刷新](../../web/frontend/tests/skill-stats-refresh.md) | 清空统计的操作和原有工具栏排列保持原状。 |
 | `skills-management` | 部分已验证 | [资料表单](../../web/frontend/tests/fluid-skills.spec.mjs)、[只读目录与删除确认](../../web/frontend/tests/skill-document-row-actions.spec.mjs) | 保留原字段校验绑定；两种主题的人工验收待填写。 |
 | `agents-management` | 部分已验证 | [目录搜索](../../web/frontend/tests/agent-catalog-search.spec.mjs)、[只读详情抽屉](../../web/frontend/tests/agent-catalog-detail.spec.mjs)、[目录表格及分页](../../web/frontend/tests/agent-catalog-table.spec.mjs) | Fluid 表格保留记录区间、空结果不显示分页、窄屏横向滚动及键盘顺序。编辑器仍待核对。 |
-| `roles-management` | 部分已验证 | [角色搜索、标签、说明与表格对照](../../web/frontend/tests/roles-catalog-display.md)、[共享截断提示](../../web/frontend/tests/overflow-text-tooltip.spec.mjs) | Fluid 表格保留每页 20 条、记录区间、空结果、窄屏滚动和长说明提示。页头刷新和表单仍待核对。 |
+| `roles-management` | 部分已验证 | [角色搜索、标签、说明与表格对照](../../web/frontend/tests/roles-catalog-display.md)、[共享截断提示](../../web/frontend/tests/overflow-text-tooltip.spec.mjs)、[页头刷新](../../web/frontend/tests/roles-catalog-refresh.md) | 表格保留每页 20 条、记录区间和窄屏滚动。刷新保留等待中的键盘操作和焦点；表单仍待核对。 |
 | `platform-rbac` | 部分已验证 | [列表页签](../../web/frontend/tests/rbac-list-tabs.spec.mjs)、[抽屉](../../web/frontend/tests/rbac-drawer-display/README.md)、[账户资料](../../web/frontend/tests/rbac-user-text.spec.mjs) | 只覆盖列表、普通字段和取消等路径；角色分配、密码和授权表单中仍有旧控件。 |
 | `settings` | 部分已验证 | [页签](../../web/frontend/tests/settings-tab-navigation.spec.mjs)、[外观](../../web/frontend/tests/fluid-appearance.spec.mjs)、[审计提示](../../web/frontend/tests/audit-disabled-notice.spec.mjs)、[安装状态](../../web/frontend/tests/update-status-badges.spec.mjs) | 审计日期保留原组件；设置中的操作和专用表单仍需逐项核对，人工验收待填写。 |
 | `api-docs` | 部分已验证 | [只读目录](../../web/frontend/tests/api-docs-catalog.spec.mjs)、[只读详情标签页](../../web/frontend/tests/api-readonly-tabs.spec.mjs) | 在线调试区域及请求执行保持原样。 |
