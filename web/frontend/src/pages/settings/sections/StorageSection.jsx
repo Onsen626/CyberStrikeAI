@@ -5,9 +5,9 @@ import { FluidDataTable } from '../../../components/fluid/FluidDataTable';
  * 存储清理：GET /storage/status、GET /storage/meta、POST /storage/cleanup（预览/执行）、
  * PUT /config（storage 段）保存保留策略。
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import {
-    Banner, Button, Input, Progress, Space, Switch, Typography
+    Banner, Button, Input, Space, Switch, Typography
 } from '@douyinfe/semi-ui';
 import { IconRefresh } from '@douyinfe/semi-icons';
 import { api } from '../../../lib/http';
@@ -19,6 +19,8 @@ import {
 } from '../../../components/ui';
 import { formatBytes, formatDateTime, formatNumber } from '../../../lib/format';
 import { Hint, LoadingBlock, PermissionBanner } from './common';
+
+import './storage-disk.css';
 
 const { Text } = Typography;
 
@@ -38,6 +40,26 @@ function CategoryTip({ text, children, side }) {
     return <Tooltip side={side} content={<span style={{ display: 'block', maxWidth: side === 'right' ? 'min(280px, 44vw)' : 'min(280px, calc(100vw - 40px))', overflowWrap: 'anywhere' }}>{text}</span>}>
         {children}
     </Tooltip>;
+}
+
+function DiskUsage({ filesystem, scannedAt }) {
+    const t = useT();
+    const descriptionId = useId();
+    const percent = Math.max(0, Math.min(100, Number(filesystem.used_percent) || 0));
+    return (
+        <div className="settings-disk">
+            <div className="settings-disk-reading" style={{ '--storage-disk-fill': percent >= 85
+                ? 'var(--semi-color-danger)' : 'var(--semi-color-success)' }}>
+                <progress value={percent} max={100} aria-label={t('settingsStorage.diskUsed', null, '磁盘已用')}
+                    aria-describedby={descriptionId} />
+                <span aria-hidden="true">{percent}%</span>
+            </div>
+            <span id={descriptionId} className="settings-hint">
+                {`${formatBytes(filesystem.free_bytes)} ${t('settingsStorage.free', null, '可用')} / ${formatBytes(filesystem.total_bytes)}`}
+                {scannedAt ? ` · ${t('settingsStorage.scannedAt', null, '扫描于')} ${formatDateTime(scannedAt)}` : ''}
+            </span>
+        </div>
+    );
 }
 
 function intOr(raw, fallback) {
@@ -310,21 +332,7 @@ export default function StorageSection() {
                     </Space>
                 )}
             >
-                {filesystem.available && (
-                    <div className="settings-disk">
-                        <Progress
-                            percent={Math.max(0, Math.min(100, Number(filesystem.used_percent) || 0))}
-                            stroke={Number(filesystem.used_percent) >= 85 ? 'var(--semi-color-danger)' : undefined}
-                            showInfo
-                        />
-                        <Hint>
-                            {`${formatBytes(filesystem.free_bytes)} ${t('settingsStorage.free', null, '可用')} / ${formatBytes(filesystem.total_bytes)}`}
-                            {status.data?.scanned_at
-                                ? ` · ${t('settingsStorage.scannedAt', null, '扫描于')} ${formatDateTime(status.data.scanned_at)}`
-                                : ''}
-                        </Hint>
-                    </div>
-                )}
+                {filesystem.available && <DiskUsage filesystem={filesystem} scannedAt={status.data?.scanned_at} />}
                 <KeyValueList items={overview} columns={4} />
             </SectionCard>
 
