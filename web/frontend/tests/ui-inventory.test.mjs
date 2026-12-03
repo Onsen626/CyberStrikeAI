@@ -25,6 +25,8 @@ test('inventory credits both implementations of a conditional drawer and separat
     const fixtureScript = join(dir, 'scripts/ui-inventory.mjs');
     copyFileSync(script, fixtureScript);
     writeFileSync(join(pages, 'registry.js'), "notes: lazy(() => import('./notes'))");
+    writeFileSync(join(pages, 'record-filter.jsx'), 'export default () => <input />;');
+    writeFileSync(join(pages, 'local-panels.js'), 'export const unusedHelper = 1;');
     writeFileSync(join(pages, 'notes.jsx'), `
         import RecordFilter from './record-filter';
         import { Details as RecordDetails, unusedHelper } from './local-panels';
@@ -40,6 +42,9 @@ test('inventory credits both implementations of a conditional drawer and separat
     assert.equal(cells[2], '`SideSheet`');
     assert.equal(cells[3], '`GraphNodeCard`');
     assert.equal(cells[4], '`FluidDrawer`');
+    assert.match(cells[8], /\(\.\.\/\.\.\/web\/frontend\/src\/pages\/notes\.jsx\)/);
+    assert.match(cells[8], /\(\.\.\/\.\.\/web\/frontend\/src\/pages\/record-filter\.jsx\)/);
+    assert.doesNotMatch(cells[8], /local-panels/);
     assert.equal(cells[6], '`RecordDetails`、`RecordFilter`');
     assert.equal(cells[7], '`confirmAction`、`toastSuccess`、`useFluidConfirmation`');
 });
