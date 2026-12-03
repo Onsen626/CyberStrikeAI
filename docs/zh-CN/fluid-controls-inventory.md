@@ -32,7 +32,10 @@
 | 资产详情、单条编辑、导入与合并 | Fluid Drawer：`AssetDetailDrawer.jsx`、`AssetEditorModal.jsx`、`AssetImportModal.jsx`、`AssetMergeModal.jsx` | 保留详情跳转、单条编辑重试、导入预览限制和合并主记录，见上文。 |
 | 资产列表、导入预览与资产标签 | Fluid Table：`AssetTable.jsx`、`AssetImportModal.jsx`；Fluid Badge：`AssetBits.jsx` | 保留分页、选择、窄屏滚动、导入预览行数限制和标签显示，见上文。 |
 | 页面卡片 | 通过 `asset-library/index.jsx` 的共享 `SectionCard` 继承 Fluid Card | 资产库首次加载及列表交互已纳入浏览器回归。 |
-| 筛选、表单、按钮和文件选择 | `AssetFilterBar.jsx`、`asset-library/index.jsx` 及各抽屉内的 Semi 控件和原生控件 | 仍需逐项核对筛选和排序、字段键盘操作、按钮禁用规则及文件选择，再判断能否等效替换。 |
+| 常用和高级筛选 | `AssetFilterBar.jsx`：Fluid Combobox、Select、Accordion、Input 和 Button | 模拟数据核对项目范围、关键词、自定义协议、清除条件、折叠计数、排序和重置。筛选后回到第一页并清除选择；重置保留项目范围。 |
+| 表单、操作按钮和文件选择 | `asset-library/index.jsx` 及各抽屉仍有 Semi 控件和原生控件 | 还需逐项核对字段键盘操作、按钮禁用规则和文件选择，并记录替换结果或保留原因。 |
+
+筛选栏使用 sharp-dark 参考项目的官方 Base UI 组件。仅弹出菜单加入原项目的样式范围，继续使用现有主题。Base UI 的日期组件未引入；安装依赖时把旧版 `date-fns-tz@1.3.8` 使用的 `date-fns` 固定到 `2.30.0`，避免旧版日期控件加载失败。页面现有查询、权限和操作回调均未修改。
 
 ## 未纳入已完成迁移
 
@@ -50,6 +53,8 @@
 - 资产新增、项目归属与批量编辑：替换前 4/4 项基线检查通过。替换后开发服务器 11/11 项定向检查、生产包 84/84 项回归通过，包含 31 页首次访问和静态资源加载。Node 4/4、Go 页面入口检查通过，两次构建输出逐一比对一致。
 - 项目事实新增与只读漏洞详情：替换前 4/4 项基线检查通过。替换后开发服务器 10/10 项定向检查、生产包 88/88 项回归通过，包含 31 页首次访问。验证了审核说明校验、草稿重试、关联记录切换、模拟报告下载及 390 像素宽度下的显示。带操作权限的详情仅核对入口仍在，未触发操作。Node 4/4、Go 页面入口检查通过，两次构建输出逐一比对一致。
 
+- 资产库筛选栏：旧界面 2/2 项基线检查通过；替换后开发服务器 6/6 项、生产包 40/40 项通过，包含 31 页首次访问、桌面和窄屏布局、深色菜单、项目切换以及分页和选择重置。Node 4/4 项和 Go 页面入口检查通过，两次生产构建输出一致。其余表单、按钮及文件选择继续按上表核查。
+
 #10 尚未达到全部适用控件已替换的条件；远端 CI 和人工验收待执行。
 
 ## 页面清单
@@ -64,7 +69,7 @@
 | `tool-guard` | `Banner`、`Button`、`Collapse`、`Collapse.Panel`、`Input`、`Space`、`Switch`、`Tag`、`TextArea`、`Typography.Text` | `ErrorBanner`、`PageHeader`、`SectionCard` | — | — | — |
 | `projects` | `Banner`、`Button`、`Checkbox`、`Divider`、`Empty`、`Form`、`Form.Input`、`Form.InputNumber`、`Form.Select`、`Form.TagInput`、`Form.TextArea`、`Input`、`Pagination`、`Popconfirm`、`Select`、`Space`、`Spin`、`Switch`、`Tabs`、`Tag`、`TextArea`、`Typography.Paragraph`、`Typography.Text`、`Typography.Title` | `ErrorBanner`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard`、`StatGrid` | `FluidDataTable`、`FluidDrawer` | `button` | `ConfidenceTag`、`GraphSearch` |
 | `asset-overview` | `Banner`、`Button`、`Empty`、`Progress`、`RadioGroup`、`Space`、`Tooltip`、`Typography.Text` | `ErrorBanner`、`PageHeader`、`SectionCard`、`StatGrid` | `Button`、`DisplayBadge`、`FluidDataTable` | — | `AssetBadge` |
-| `asset-library` | `Banner`、`Button`、`Collapse`、`Collapse.Panel`、`Divider`、`Form`、`Form.Input`、`Form.InputNumber`、`Form.Select`、`Form.TagInput`、`Form.TextArea`、`Input`、`Radio`、`RadioGroup`、`Select`、`Space`、`Switch`、`TextArea`、`Tooltip`、`Typography.Text` | `CopyButton`、`ErrorBanner`、`KeyValueList`、`PageHeader`、`SectionCard` | `DisplayBadge`、`FluidDataTable`、`FluidDrawer` | `input` | `AssetBadge`、`AssetLibraryWorkspace` |
+| `asset-library` | `Banner`、`Button`、`Divider`、`Form`、`Form.Input`、`Form.InputNumber`、`Form.Select`、`Form.TagInput`、`Form.TextArea`、`Input`、`Radio`、`RadioGroup`、`Select`、`Space`、`Switch`、`TextArea`、`Tooltip`、`Typography.Text` | `CopyButton`、`ErrorBanner`、`KeyValueList`、`PageHeader`、`SectionCard` | `Accordion`、`AccordionContent`、`AccordionItem`、`AccordionTrigger`、`Button`、`Combobox`、`ComboboxContent`、`ComboboxEmpty`、`ComboboxInput`、`ComboboxItem`、`ComboboxList`、`DisplayBadge`、`FluidDataTable`、`FluidDrawer`、`Input`、`Select`、`SelectContent`、`SelectItem`、`SelectTrigger` | `input` | `AssetBadge`、`AssetLibraryWorkspace`、`Choice`、`SearchChoice`、`TextFilter` |
 | `info-collect` | `Banner`、`Button`、`Empty`、`Input`、`InputNumber`、`Pagination`、`Select`、`SideSheet`、`Space`、`Spin`、`Switch`、`TextArea`、`Tooltip`、`Typography.Text` | `DataTable`、`Drawer`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard` | `DisplayBadge` | `a` | `AssetBadge` |
 | `vulnerabilities` | `Button`、`Collapse`、`Collapse.Panel`、`Form`、`Form.Input`、`Form.Select`、`Form.TextArea`、`Input`、`Radio`、`RadioGroup`、`Select`、`Space`、`Spin`、`Tabs`、`Tabs.TabPane`、`Tag`、`Timeline`、`Timeline.Item`、`Tree`、`Typography.Paragraph`、`Typography.Text` | `CopyButton`、`Drawer`、`ErrorBanner`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard`、`SeverityTag`、`StatGrid`、`StatusTag` | `FluidDataTable`、`FluidDrawer` | — | `DrawerShell`、`Narrative`、`RelatedFacts`、`Section`、`SourceCell`、`TitleLayout` |
 | `tasks` | `Button`、`Checkbox`、`Input`、`Progress`、`Select`、`SideSheet`、`Space`、`Tabs`、`Tag`、`TextArea`、`Typography.Text` | `DataTable`、`Drawer`、`ErrorBanner`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard`、`StatGrid` | — | `button` | `TaskStatusTag` |

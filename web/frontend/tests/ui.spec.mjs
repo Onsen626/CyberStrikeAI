@@ -329,7 +329,7 @@ test.describe('asset library project scope', () => {
         await readsCompleted(mockApi, ['/api/projects']);
         await expect(page).toHaveURL(/#\/asset-library$/);
         const scope = main.getByRole('combobox', { name: label('assets.scopeLabel') });
-        await expect(scope).toHaveText(label('assets.scopeAll'));
+        await expect(scope).toHaveValue(label('assets.scopeAll'));
         const search = main.getByPlaceholder(label('assets.searchPlaceholder'));
         expect(Math.abs((await scope.boundingBox()).y - (await search.boundingBox()).y)).toBeLessThan(10);
         for (const row of rows) {
@@ -2062,7 +2062,7 @@ test.describe('mobile @mobile', () => {
         await expect(page).toHaveURL(/#\/asset-library$/);
         await expect(nav).toHaveCount(0);
         const main = await ready(page);
-        await expect(main.getByRole('combobox', { name: label('assets.scopeLabel') })).toHaveText(label('assets.scopeAll'));
+        await expect(main.getByRole('combobox', { name: label('assets.scopeLabel') })).toHaveValue(label('assets.scopeAll'));
         await assertNoOverflow(page);
         await open.click();
         await expect(nav.getByRole('menuitem', { name: label('nav.assetLibrary', '资产库'), exact: true })).toHaveClass(/semi-navigation-item-selected/);

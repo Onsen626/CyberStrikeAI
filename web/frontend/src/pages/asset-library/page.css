@@ -8,7 +8,7 @@
     gap: 10px;
     align-items: center;
 }
-.asset-library-filter-row > :is(.semi-select, .semi-input-wrapper) {
+.asset-library-filter-row > .asset-filter-field {
     flex: 1 1 140px;
     min-width: 0;
 }
@@ -19,7 +19,22 @@
     gap: 10px;
     align-items: center;
 }
-.asset-library-filter-advanced { margin-top: 2px; }
+.asset-filter-field { min-width: 0; position: relative; }
+.asset-filter-text input { width: 100%; padding-right: 32px; }
+.asset-library-filter-search input { padding-left: 32px; }
+.asset-filter-search-icon, .asset-library-filters .asset-filter-clear {
+    position: absolute; top: 50%; transform: translateY(-50%);
+}
+.asset-filter-search-icon { left: 10px; pointer-events: none; color: var(--muted-foreground); }
+.asset-library-filters .asset-filter-clear { right: 3px; padding: 0; width: 26px; height: 26px; }
+.asset-filter-loading { font-size: 12px; color: var(--muted-foreground); }
+.asset-filter-menu { background-color: var(--semi-color-bg-2); box-shadow: var(--semi-shadow-elevated); }
+@layer base {
+    :where(.asset-library-filters, .asset-filter-portal) :where(button, input) {
+        font: inherit; border: 0 solid; background: transparent; color: inherit;
+    }
+}
+.asset-library-filter-advanced { width: 100%; margin-top: 2px; }
 
 .asset-library-toolbar {
     display: flex;
