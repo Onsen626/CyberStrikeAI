@@ -96,3 +96,5 @@ npx --no-install playwright test -c tests/audit-dates/public-trigger.config.mjs 
 ```
 
 执行结果：6 项各两次，12 次通过。原审计页面和夹具只接收拦截后的虚构馆藏历史 GET，没有打开导出。
+
+根目录 Playwright 和本目录专用配置使用各自的 `baseURL`。请求拦截只允许配置的本机来源；对照用例缺少参考目录或日历注册文件时，仍按原条件跳过。

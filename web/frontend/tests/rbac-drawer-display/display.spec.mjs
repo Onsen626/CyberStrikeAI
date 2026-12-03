@@ -2,12 +2,13 @@ import { test, expect } from '@playwright/test';
 
 for (const panel of ['legacy', 'fluid']) {
     for (const width of [820, 620, 560]) {
-        test(`${panel} ${width}: ordinary draft, menus, cancellation and focus`, async ({ page }) => {
+        test(`${panel} ${width}: ordinary draft, menus, cancellation and focus`, async ({ page, baseURL }) => {
+            const origin = new URL(baseURL).origin;
             const blocked = [], errors = [];
             page.on('pageerror', error => errors.push(error.message));
             await page.route('**/*', route => {
                 const req = route.request(), url = new URL(req.url());
-                if (req.method() === 'GET' && url.origin === 'http://127.0.0.1:5227' && !url.pathname.startsWith('/api/'))
+                if (req.method() === 'GET' && url.origin === origin && !url.pathname.startsWith('/api/'))
                     return route.continue();
                 blocked.push(req.method() + ' ' + url.href);
                 return route.abort();

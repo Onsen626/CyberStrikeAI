@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 
 for (const theme of ['light', 'dark']) {
     test(theme + ': published audit route shows library labels and read-only detail', async ({ page, context, baseURL }) => {
+        const origin = new URL(baseURL).origin;
         const log = { id: 'library-return', message: '图书管理员核对还书登记', level: 'warning',
             category: '图书流通', result: '等待复核', actor: '阅览室管理员' };
         const session = { token: 'library-demo', expiresAt: '2099-01-01',
@@ -15,15 +16,22 @@ for (const theme of ['light', 'dark']) {
             '/api/audit/summary': { total: 1 }, [detail]: { log }
         };
         const reads = [], blocked = [], errors = [];
+        let devRuntime = false;
         page.on('pageerror', e => errors.push(e.message));
-        await context.routeWebSocket('**/*', socket => { blocked.push(socket.url()); socket.close(); });
+        await context.routeWebSocket('**/*', socket => {
+            const url = new URL(socket.url());
+            if (url.origin === origin.replace('http:', 'ws:') && url.pathname === '/static/app/') return;
+            blocked.push(url.href);
+            socket.close();
+        });
         await context.route('**/*', route => {
             const req = route.request(), url = new URL(req.url());
-            if (url.origin === baseURL && req.method() === 'GET') {
+            if (url.origin === origin && req.method() === 'GET') {
                 if (Object.hasOwn(responses, url.pathname)) {
                     reads.push(url.pathname);
                     return route.fulfill({ json: responses[url.pathname] });
                 }
+                if (url.pathname === '/static/app/@vite/client') devRuntime = true;
                 if (url.pathname.startsWith('/static/')) return route.continue();
             }
             blocked.push(req.method() + ' ' + url.href);
@@ -62,7 +70,8 @@ for (const theme of ['light', 'dark']) {
         await dialog.getByRole('button', { name: '关闭', exact: true }).press('Enter');
         await expect(dialog).toBeHidden();
         await expect(row).toBeVisible();
-        expect(reads.filter(path => path === detail)).toHaveLength(1);
+        // React StrictMode mounts the detail effect twice in the development server.
+        expect(reads.filter(path => path === detail)).toHaveLength(devRuntime ? 2 : 1);
         expect(blocked).toEqual([]);
         expect(errors).toEqual([]);
     });

@@ -4,6 +4,7 @@ const paths = {
     original: '/static/app/tests/audit-dates/index.html',
     candidate: '/static/app/tests/audit-dates/public-trigger.html'
 };
+const activeOrigin = () => new URL(test.info().project.use.baseURL).origin;
 const session = { token: 'mock-library-audit', expiresAt: '2099-01-01', permissions: ['audit:read'] };
 const responses = {
     '/api/auth/validate': session,
@@ -21,7 +22,7 @@ async function open(page, mode = 'candidate') {
     await page.addInitScript(s => localStorage.setItem('cyberstrike-auth', JSON.stringify(s)), session);
     await page.route('**/*', async route => {
         const request = route.request(), url = new URL(request.url());
-        if (url.origin === 'http://127.0.0.1:5211' && request.method() === 'GET') {
+        if (url.origin === activeOrigin() && request.method() === 'GET') {
             if (!url.pathname.startsWith('/api/')) return route.continue();
             if (Object.hasOwn(responses, url.pathname)) {
                 queries.push({ path: url.pathname, params: Object.fromEntries(url.searchParams) });

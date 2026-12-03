@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 
 const path = '/static/app/tests/audit-dates/index.html';
+const activeOrigin = () => new URL(test.info().project.use.baseURL).origin;
 const session = { token: 'audit-example', expiresAt: '2099-01-01', permissions: ['audit:read'] };
 const responses = {
     '/api/auth/validate': session, '/api/audit/meta': { enabled: true },
@@ -13,7 +14,7 @@ async function open(page) {
     await page.addInitScript(s => localStorage.setItem('cyberstrike-auth', JSON.stringify(s)), session);
     await page.route('**/*', async route => {
         const url = new URL(route.request().url());
-        if (url.origin === 'http://127.0.0.1:5211' && route.request().method() === 'GET') {
+        if (url.origin === activeOrigin() && route.request().method() === 'GET') {
             if (!url.pathname.startsWith('/api/')) return route.continue();
             if (Object.hasOwn(responses, url.pathname)) {
                 queries.push({ path: url.pathname, params: Object.fromEntries(url.searchParams) });
@@ -175,7 +176,7 @@ test.describe('official Input + Calendar', () => {
     for (const lang of Object.keys(calendarLabels)) {
         test(`keyboard calendar and time affordances: ${lang}`, async ({ page }) => {
             const dir = lang === 'ar-SA' ? 'rtl' : 'ltr';
-            const origin = 'http://127.0.0.1:5211';
+            const origin = activeOrigin();
             const blocked = [];
             await page.route('**/*', route => {
                 const req = route.request();
@@ -234,7 +235,7 @@ test.describe('combined time columns', () => {
     });
     for (const lang of Object.keys(calendarLabels)) for (const mode of ['scroll', 'select']) {
         test(lang + ' ' + mode + ': seconds, manual entry and year navigation comparison', async ({ page }) => {
-            const origin = 'http://127.0.0.1:5211';
+            const origin = activeOrigin();
             const labels = JSON.parse(await readFile(new URL(`../../../static/i18n/${lang}.json`, import.meta.url))).settingsAudit;
             await page.addInitScript(labels => { window.libraryLabels = labels; }, labels);
             const blocked = [], reads = [];
