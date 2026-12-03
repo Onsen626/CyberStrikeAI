@@ -50,8 +50,8 @@ test.describe('shell with a restricted account', () => {
     test('hidden navigation does not grant access to a direct page link', async ({ page, mockApi }) => {
         await visit(page, 'dashboard');
         const sidebar = page.getByRole('complementary');
-        await expect(sidebar.getByRole('menuitem', { name: label('nav.dashboard', '仪表盘'), exact: true })).toBeVisible();
-        await expect(sidebar.getByRole('menuitem', { name: label('nav.security', '安全防护'), exact: true })).toHaveCount(0);
+        await expect(sidebar.getByRole('button', { name: label('nav.dashboard', '仪表盘'), exact: true })).toBeVisible();
+        await expect(sidebar.getByRole('button', { name: label('nav.security', '安全防护'), exact: true })).toHaveCount(0);
         await page.goto('/static/app/#/tool-guard');
         await expect(page.getByRole('main').getByText(label('common.forbidden', '当前账号没有访问该页面的权限'), { exact: true })).toBeVisible();
         expect(mockApi.calls('GET', '/api/tool-guard')).toHaveLength(0);

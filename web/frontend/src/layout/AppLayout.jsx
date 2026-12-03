@@ -19,13 +19,7 @@ import { Drawer, toastError, toastSuccess } from '../components/ui';
 import { FormFields, FormInput } from '../components/fluid/forms/TextFields';
 import { FluidDrawer } from '../components/fluid/Drawer';
 import { NotificationsBell } from './NotificationsBell';
-import { DesktopNavScroll } from '../components/fluid/nav/DesktopNavScroll';
-
-
-const sidebarSubmenuProps = {
-    position: 'right',
-    contentClassName: 'cs-nav-flyout cs-shell-popover'
-};
+import { DesktopNavigation } from '../components/fluid/nav/DesktopNavigation';
 
 function useIsMobile() {
     const [mobile, setMobile] = useState(() => window.matchMedia('(max-width: 900px)').matches);
@@ -223,7 +217,6 @@ export default function AppLayout() {
 
     const compact = collapsed && !mobile;
     const version = !compact && session?.appVersion;
-    const NavScroll = mobile ? 'div' : DesktopNavScroll;
     const BrandButton = mobile ? Button : FluidButton;
     const CollapseIcon = compact ? ChevronRight : ChevronLeft;
     const navNode = (
@@ -240,28 +233,27 @@ export default function AppLayout() {
                     </span>
                 )}
             </BrandButton>
-            <NavScroll className="cs-nav-scroll" id={mobile ? undefined : desktopNavId}>
+            {mobile ? <div className="cs-nav-scroll">
                 {NAV_SECTIONS.map(section => {
                     const items = navItems.filter(item => section.pages.includes(item.itemKey));
                     if (!items.length) return null;
                     return (
                         <section className="cs-nav-section" key={section.id} aria-label={t(section.i18n, null, section.fallback)}>
-                            {!compact && <div className="cs-nav-section-label">{t(section.i18n, null, section.fallback)}</div>}
+                            <div className="cs-nav-section-label">{t(section.i18n, null, section.fallback)}</div>
                             <Nav
                                 className="cs-nav"
                                 style={{ width: '100%' }}
                                 items={items}
                                 selectedKeys={selectedKeys}
                                 onSelect={onSelect}
-                                isCollapsed={compact}
-                                subDropdownProps={sidebarSubmenuProps}
                                 openKeys={openKeys}
                                 onOpenChange={({ openKeys: keys }) => setOpenKeys(keys)}
                             />
                         </section>
                     );
                 })}
-            </NavScroll>
+            </div> : <DesktopNavigation id={desktopNavId}
+                {...{ navItems, compact, pageId, openKeys, setOpenKeys, onSelect, t }} />}
             {!mobile && (
                 <div className="cs-nav-footer">
                     <FluidButton variant="ghost" size="compact" className="cs-nav-collapse"

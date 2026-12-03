@@ -82,8 +82,8 @@ test.describe('public route feedback', () => {
 test('desktop shared row highlight follows the safe navigation rows without changing their destinations', async ({ page, mockApi }) => {
     await visit(page, 'asset-library');
     const sidebar = page.getByRole('complementary');
-    const current = sidebar.getByRole('menuitem', { name: label('nav.assetLibrary'), exact: true });
-    const parent = sidebar.getByRole('menuitem', { name: label('nav.assets'), exact: true });
+    const current = sidebar.getByRole('button', { name: label('nav.assetLibrary'), exact: true });
+    const parent = sidebar.getByRole('button', { name: label('nav.assets'), exact: true });
     await expect(current).toBeVisible();
     const fill = sidebar.locator('[data-slot="fluid-hover-highlight"]');
     async function moveTo(row) {
@@ -111,11 +111,9 @@ test('desktop icon rail retains its width and the asset submenu stays beside its
     await expect(sidebar).toHaveCSS('width', '64px');
     await page.reload();
     await expect(sidebar).toHaveCSS('width', '64px');
-    const parent = sidebar.getByRole('menuitem', { name: label('nav.assets'), exact: true });
+    const parent = sidebar.getByRole('button', { name: label('nav.assets'), exact: true });
     await parent.hover();
-    const submenu = page.locator('.cs-nav-flyout').filter({
-        has: page.getByRole('menuitem', { name: label('nav.assetOverview'), exact: true })
-    });
+    const submenu = page.getByRole('menu', { name: label('nav.assets'), exact: true });
     await expect(submenu).toBeVisible();
     await expect(submenu).toHaveCSS('background-color', 'rgb(38, 38, 38)');
     await expect.poll(async () => {

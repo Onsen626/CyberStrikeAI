@@ -262,31 +262,31 @@ for (const [key, fallback, target] of [
     });
 }
 
-test('navigation: four Semi groups, parent expansion, child selection and collapse persistence', async ({ page }) => {
+test('navigation: four named groups, parent expansion, child selection and collapse persistence', async ({ page }) => {
     await visit(page, 'asset-library');
     const sidebar = page.locator('.cs-sider');
     const version = sidebar.getByText(APP_VERSION, { exact: true });
     await expect(version).toBeVisible();
     await expect(sidebar.locator('.cs-nav-section')).toHaveCount(4);
-    await expect(sidebar.getByRole('menu')).toHaveCount(4);
+    await expect(sidebar.getByRole('navigation')).toHaveCount(1);
     for (const [key, fallback] of [
         ['groupWorkspace', '工作台'], ['groupOperations', '安全作业'],
         ['groupCapabilities', '能力中心'], ['groupPlatform', '平台管理']
     ]) {
         const section = sidebar.getByRole('region', { name: label(`nav.${key}`, fallback), exact: true });
         await expect(section).toBeVisible();
-        await expect(section.getByRole('menu')).toHaveCount(1);
+        await expect(section.getByRole('button').first()).toBeVisible();
     }
-    const parent = sidebar.getByRole('menuitem', { name: label('nav.assets', '资产管理'), exact: true });
-    const selected = sidebar.getByRole('menuitem', { name: label('nav.assetLibrary', '资产库'), exact: true });
+    const parent = sidebar.getByRole('button', { name: label('nav.assets', '资产管理'), exact: true });
+    const selected = sidebar.getByRole('button', { name: label('nav.assetLibrary', '资产库'), exact: true });
     await expect(parent).toHaveAttribute('aria-expanded', 'true');
-    await expect(selected).toHaveClass(/semi-navigation-item-selected/);
-    await expect(sidebar.locator('.semi-navigation-item-selected')).toHaveCount(1);
-    const overview = sidebar.getByRole('menuitem', { name: label('nav.assetOverview', '资产概览'), exact: true });
+    await expect(selected).toHaveAttribute('aria-current', 'page');
+    await expect(sidebar.locator('[aria-current="page"]')).toHaveCount(1);
+    const overview = sidebar.getByRole('button', { name: label('nav.assetOverview', '资产概览'), exact: true });
     await overview.click();
     await expect(page).toHaveURL(/#\/asset-overview$/);
-    await expect(overview).toHaveClass(/semi-navigation-item-selected/);
-    await expect(selected).not.toHaveClass(/semi-navigation-item-selected/);
+    await expect(overview).toHaveAttribute('aria-current', 'page');
+    await expect(selected).not.toHaveAttribute('aria-current', 'page');
 
     const wide = await sidebar.boundingBox();
     await button(sidebar, label('nav.collapse', '收起菜单')).click();
@@ -300,7 +300,7 @@ test('navigation: four Semi groups, parent expansion, child selection and collap
     await expect(page.locator('.cs-shell')).not.toHaveClass(/is-collapsed/);
     await expect(version).toBeVisible();
     await expect(parent).toHaveAttribute('aria-expanded', 'true');
-    await expect(overview).toHaveClass(/semi-navigation-item-selected/);
+    await expect(overview).toHaveAttribute('aria-current', 'page');
     await expect.poll(() => page.evaluate(() => localStorage.getItem('csai-nav-collapsed'))).toBe('0');
 });
 
@@ -411,9 +411,9 @@ test('navigation: collapsed submenus fit their labels and center beside the pare
     await button(sidebar, label('nav.collapse', '收起菜单')).click();
     await expect(page.locator('.cs-shell')).toHaveClass(/is-collapsed/);
 
-    const mcp = sidebar.getByRole('menuitem', { name: 'MCP', exact: true });
+    const mcp = sidebar.getByRole('button', { name: 'MCP', exact: true });
     const monitor = page.getByRole('menuitem', { name: label('nav.mcpMonitor', 'MCP状态监控'), exact: true });
-    const mcpMenu = page.locator('.semi-navigation-popover').filter({ has: monitor });
+    const mcpMenu = page.getByRole('menu', { name: 'MCP', exact: true });
     await mcp.hover();
     await expect(monitor).toBeVisible();
     const mcpBox = await mcp.boundingBox();
@@ -423,18 +423,21 @@ test('navigation: collapsed submenus fit their labels and center beside the pare
     }).toBeLessThanOrEqual(1);
     // Read both boxes in the same frame: the portal may still be animating on entry.
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
-    await expect.poll(() => monitor.locator('.semi-navigation-item-text').evaluate(text => {
-        const menu = text.closest('.semi-navigation-popover').getBoundingClientRect();
+    await expect.poll(() => monitor.locator('.truncate:not([aria-hidden])').evaluate(text => {
+        const menu = text.closest('[role=menu]').getBoundingClientRect();
         const box = text.getBoundingClientRect();
         return Math.abs((box.left - menu.left) - (menu.right - box.right));
     })).toBeLessThanOrEqual(1);
     const menuBox = await mcpMenu.boundingBox();
     await screenshot(page, testInfo, 'collapsed-mcp-menu');
 
-    const c2 = sidebar.getByRole('menuitem', { name: 'C2', exact: true });
+    const c2 = sidebar.getByRole('button', { name: 'C2', exact: true });
     const profiles = page.getByRole('menuitem', { name: label('nav.c2Profiles', '流量伪装'), exact: true });
-    const c2Menu = page.locator('.semi-navigation-popover').filter({ has: profiles });
-    await c2.hover();
+    const c2Menu = page.getByRole('menu', { name: 'C2', exact: true });
+    // Move the physical pointer before checking the next trigger: while in a
+    // hover menu's corridor Base UI briefly suppresses other hit targets.
+    const destination = await c2.boundingBox();
+    await page.mouse.move(destination.x + destination.width / 2, destination.y + destination.height / 2, { steps: 8 });
     await expect(c2Menu.getByRole('menuitem')).toHaveCount(6);
     const c2Box = await c2.boundingBox();
     const c2Center = c2Box.y + c2Box.height / 2;
