@@ -1,0 +1,11 @@
+.settings-storage-policy-input.cs-fluid-text-field {
+    box-sizing: border-box;
+    height: 32px;
+    font-size: 14px;
+    line-height: 20px;
+}
+.settings-storage-policy-label {
+    color: var(--semi-color-text-2);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 400;
+}

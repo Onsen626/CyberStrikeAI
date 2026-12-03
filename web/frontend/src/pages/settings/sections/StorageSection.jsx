@@ -7,8 +7,9 @@ import { FluidDataTable } from '../../../components/fluid/FluidDataTable';
  */
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import {
-    Banner, Button, Input, Space, Switch, Typography
+    Banner, Button, Space, Switch, Typography
 } from '@douyinfe/semi-ui';
+import { Input } from '../../../components/fluid/forms/TextFields';
 import { RefreshButton } from '../../../components/fluid/RefreshButton';
 import { api } from '../../../lib/http';
 import { useAuth } from '../../../lib/auth';
@@ -18,9 +19,10 @@ import {
     ErrorBanner, KeyValueList, SectionCard, confirmAction, toastError, toastSuccess
 } from '../../../components/ui';
 import { formatBytes, formatDateTime, formatNumber } from '../../../lib/format';
-import { Hint, LoadingBlock, PermissionBanner } from './common';
+import { LoadingBlock, PermissionBanner } from './common';
 
 import './storage-disk.css';
+import './storage-policy.css';
 
 const { Text } = Typography;
 
@@ -67,6 +69,11 @@ function intOr(raw, fallback) {
     return Number.isFinite(value) && value >= 0 ? value : fallback;
 }
 
+function PolicyNumberInput({ onChange, ...props }) {
+    return <Input {...props} className="settings-storage-policy-input"
+        onChange={event => onChange(event.currentTarget.value)} />;
+}
+
 function categoryLabel(t, item) {
     return t(`settingsStorage.cat.${item.key}`, null, item.label || item.key);
 }
@@ -77,6 +84,7 @@ function categoryHint(t, item) {
 
 export default function StorageSection() {
     const t = useT();
+    const policyHintId = useId();
     const { hasPermission } = useAuth();
     const canRead = hasPermission('storage:read');
     const canClean = hasPermission('storage:write');
@@ -252,7 +260,9 @@ export default function StorageSection() {
             title: t('settingsStorage.colRetention', null, '保留天数'),
             width: 130,
             render: (_, row) => (
-                <Input
+                <PolicyNumberInput
+                    aria-label={`${t('settingsStorage.colRetention', null, '保留天数')} · ${categoryLabel(t, row)}`}
+                    aria-describedby={policyHintId}
                     value={String(policy?.categories?.[row.key]?.retention_days ?? 0)}
                     disabled={!canSavePolicy || busy === 'policy'}
                     onChange={value => setPolicy(current => current && ({
@@ -360,31 +370,33 @@ export default function StorageSection() {
                         />
                     </label>
                     <label className="settings-field">
-                        <Text type="tertiary" size="small">{t('settingsStorage.intervalMinutes', null, '清理间隔（分钟）')}</Text>
-                        <Input
+                        <span className={`settings-storage-policy-label ${typeClass('caption')}`}>{t('settingsStorage.intervalMinutes', null, '清理间隔（分钟）')}</span>
+                        <PolicyNumberInput
                             value={String(policy?.interval_minutes ?? '')}
                             disabled={!canSavePolicy}
                             onChange={value => setPolicy(current => current && ({ ...current, interval_minutes: value === '' ? '' : intOr(value, 5) }))}
                         />
                     </label>
                     <label className="settings-field">
-                        <Text type="tertiary" size="small">{t('settingsStorage.orphanGraceDays', null, '孤儿目录宽限（天）')}</Text>
-                        <Input
+                        <span className={`settings-storage-policy-label ${typeClass('caption')}`}>{t('settingsStorage.orphanGraceDays', null, '孤儿目录宽限（天）')}</span>
+                        <PolicyNumberInput
+                            aria-describedby={policyHintId}
                             value={String(policy?.orphan_grace_days ?? '')}
                             disabled={!canSavePolicy}
                             onChange={value => setPolicy(current => current && ({ ...current, orphan_grace_days: value === '' ? '' : intOr(value, 0) }))}
                         />
                     </label>
                     <label className="settings-field">
-                        <Text type="tertiary" size="small">{t('settingsStorage.activeGraceHours', null, '活跃会话保护（小时）')}</Text>
-                        <Input
+                        <span className={`settings-storage-policy-label ${typeClass('caption')}`}>{t('settingsStorage.activeGraceHours', null, '活跃会话保护（小时）')}</span>
+                        <PolicyNumberInput
+                            aria-describedby={policyHintId}
                             value={String(policy?.active_grace_hours ?? '')}
                             disabled={!canSavePolicy}
                             onChange={value => setPolicy(current => current && ({ ...current, active_grace_hours: value === '' ? '' : intOr(value, 1) }))}
                         />
                     </label>
                 </div>
-                <Hint>{t('settingsStorage.policyHint', null, '保留天数为 0 表示不按保留期清理，但孤儿目录仍会回收；最近有活动的会话不会被清理。')}</Hint>
+                <span id={policyHintId} className="settings-hint">{t('settingsStorage.policyHint', null, '保留天数为 0 表示不按保留期清理，但孤儿目录仍会回收；最近有活动的会话不会被清理。')}</span>
             </SectionCard>
 
             <SectionCard title={t('settingsStorage.categoriesTitle', null, '分类占用与保留策略')}>
