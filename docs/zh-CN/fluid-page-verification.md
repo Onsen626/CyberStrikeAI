@@ -4,7 +4,7 @@
 
 | 页面 | 进度 | 证据 | 保留项或待核对范围 |
 | --- | --- | --- | --- |
-| `dashboard` | 部分已验证 | [指标卡及键盘跳转](../../web/frontend/tests/fluid-overview-records.spec.mjs)、[最近项目列表](../../web/frontend/tests/dashboard-recent-projects.md)、[共用状态](../../web/frontend/tests/shared-status.spec.mjs) | 页面专用筛选、图表和通知列表仍逐项核对。 |
+| `dashboard` | 部分已验证 | [指标卡及键盘跳转](../../web/frontend/tests/fluid-overview-records.spec.mjs)、[最近项目列表](../../web/frontend/tests/dashboard-recent-projects.md)、[调用排行显示](../../web/frontend/tests/dashboard-top-tools.md)、[共用状态](../../web/frontend/tests/shared-status.spec.mjs) | 页面专用筛选、图表和其他记录列表仍逐项核对。 |
 | `chat` | 部分已验证 | [空白提交提示和草稿换行](../../web/frontend/tests/ui.spec.mjs)；共用页面外壳 | 保留输入编辑、阅读位置、规划与审批操作；人工验收待填写。 |
 | `deep-assessments` | 仅核对公共外壳 | 继承主题、页面标题及公共卡片 | 测评表单、图表和任务操作未取得等效替换证据。 |
 | `hitl` | 仅核对公共外壳 | 继承主题、页面标题及公共提示 | 审批筛选、抽屉、分页与处理流程保持原状。 |
@@ -24,7 +24,7 @@
 | `c2-events` | 仅核对公共外壳 | 继承主题、公共卡片和只读键值 | 事件页专用筛选和抽屉未取得等效验证证据。 |
 | `c2-profiles` | 仅核对公共外壳 | 继承主题、公共卡片和反馈 | 配置表单与操作控件保持原状。 |
 | `chat-files` | 已验证普通控件 | [筛选](../../web/frontend/tests/chat-files-filters.spec.mjs)、[文件名及预览](../../web/frontend/tests/chat-files-preview-name.spec.mjs)、[页头按钮](../../web/frontend/tests/chat-files-header-buttons.spec.mjs)、[文件夹导航](../../web/frontend/tests/chat-files-row-navigation.spec.mjs)、[新建文件夹草稿](../../web/frontend/tests/chat-files-folder-field.spec.mjs) | 文件输入保留原生；未执行真实上传、下载或新建文件夹。 |
-| `mcp-monitor` | 部分已验证 | [页头刷新对照](../../web/frontend/tests/mcp-monitor-header-refresh.md)、[记录筛选对照](../../web/frontend/tests/mcp-monitor-record-filters.md) | 文本筛选采用 Fluid；状态选择器保留原键盘查询规则。刷新候选与原按钮在减少动画和读屏名称上有差异，保留原实现。 |
+| `mcp-monitor` | 部分已验证 | [页头刷新对照](../../web/frontend/tests/mcp-monitor-header-refresh.md)、[记录筛选对照](../../web/frontend/tests/mcp-monitor-record-filters.md)、[列表状态标签](../../web/frontend/tests/mcp-monitor-list-badges.md) | 文本筛选和列表状态标签采用 Fluid；状态选择器保留原键盘查询规则。页头刷新和详情保持原样。 |
 | `mcp-management` | 仅核对公共外壳 | 继承主题、公共卡片和反馈 | 接入启停、工具表格及权限操作保持原状。 |
 | `knowledge-retrieval-logs` | 已验证普通控件 | [筛选与行操作](../../web/frontend/tests/retrieval-history-controls.spec.mjs)、[详情、截断提示和刷新键盘操作](../../web/frontend/tests/retrieval-history-display.spec.mjs) | 自动检查包含等待期间按键刷新、鼠标防止重复点击及取消后焦点恢复；两种主题的人工验收待填写。 |
 | `knowledge-management` | 部分已验证 | [目录筛选](../../web/frontend/tests/knowledge-catalog-filters.spec.mjs)、[正文及自适应高度](../../web/frontend/tests/knowledge-entry-body.spec.mjs) | 检索测试和索引操作保持原状。 |
