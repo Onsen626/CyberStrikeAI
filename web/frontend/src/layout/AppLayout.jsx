@@ -18,7 +18,7 @@ import { useInterval } from '../components/hooks';
 const { Text } = Typography;
 const sidebarSubmenuProps = {
     position: 'right',
-    contentClassName: 'cs-nav-flyout'
+    contentClassName: 'cs-nav-flyout cs-shell-popover'
 };
 
 function useIsMobile() {
@@ -64,6 +64,7 @@ function ThemeMenu() {
     return (
         <Dropdown
             trigger="click"
+            contentClassName="cs-shell-popover"
             position="bottomRight"
             menu={options.map(option => ({
                 node: 'item',
@@ -82,6 +83,7 @@ function LanguageMenu() {
     return (
         <Dropdown
             trigger="click"
+            contentClassName="cs-shell-popover"
             position="bottomRight"
             menu={LANGUAGES.map(item => ({
                 node: 'item',
@@ -164,7 +166,7 @@ function NotificationsBell({ navigate }) {
     );
 
     return (
-        <Popover content={content} trigger="click" position="bottomRight" visible={visible} onVisibleChange={setVisible}>
+        <Popover content={content} contentClassName="cs-shell-popover" trigger="click" position="bottomRight" visible={visible} onVisibleChange={setVisible}>
             <Badge count={pending || null} overflowCount={99} type="danger">
                 <Button theme="borderless" type="tertiary" icon={<IconBell />} aria-label={t('notifications.title', null, '通知')} />
             </Badge>
@@ -198,6 +200,7 @@ function UserMenu({ navigate }) {
         <>
             <Dropdown
                 trigger="click"
+                contentClassName="cs-shell-popover"
                 position="bottomRight"
                 menu={[
                         { node: 'title', name: user?.display_name || user?.username || 'admin' },
@@ -230,6 +233,7 @@ function UserMenu({ navigate }) {
                 title={t('auth.changePassword', null, '修改密码')}
                 visible={passwordOpen}
                 onCancel={() => setPasswordOpen(false)}
+                className="cs-shell-drawer"
                 formId={passwordFormId}
                 okText={t('common.save', null, '保存')}
                 confirmLoading={saving}
@@ -350,6 +354,7 @@ export default function AppLayout() {
                     placement="left"
                     width={264}
                     title={t('nav.navigation', null, '导航')}
+                    aria-label={t('nav.navigation', null, '导航')}
                     bodyStyle={{ padding: 0 }}
                     className="cs-mobile-nav"
                 >

@@ -420,11 +420,14 @@ test('navigation: collapsed submenus fit their labels and center beside the pare
         const menu = await mcpMenu.boundingBox();
         return Math.abs(menu.y + menu.height / 2 - (mcpBox.y + mcpBox.height / 2));
     }).toBeLessThanOrEqual(1);
+    // Read both boxes in the same frame: the portal may still be animating on entry.
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await expect.poll(() => monitor.locator('.semi-navigation-item-text').evaluate(text => {
+        const menu = text.closest('.semi-navigation-popover').getBoundingClientRect();
+        const box = text.getBoundingClientRect();
+        return Math.abs((box.left - menu.left) - (menu.right - box.right));
+    })).toBeLessThanOrEqual(1);
     const menuBox = await mcpMenu.boundingBox();
-    const monitorText = await monitor.locator('.semi-navigation-item-text').boundingBox();
-    const leftPadding = monitorText.x - menuBox.x;
-    const rightPadding = menuBox.x + menuBox.width - monitorText.x - monitorText.width;
-    expect(Math.abs(leftPadding - rightPadding)).toBeLessThanOrEqual(1);
     await screenshot(page, testInfo, 'collapsed-mcp-menu');
 
     const c2 = sidebar.getByRole('menuitem', { name: 'C2', exact: true });
