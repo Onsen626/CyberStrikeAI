@@ -120,11 +120,28 @@ for (const [width, colorScheme] of [[1440, 'light'], [390, 'dark']]) {
         }
         await expect(long).toHaveCSS('max-width', '460px');
         await expect(long).toHaveCSS('text-overflow', 'ellipsis');
+        await short.hover();
+        await page.waitForTimeout(350);
+        await expect(page.getByRole('tooltip')).toHaveCount(0);
         await long.hover({ position: { x: 10, y: 10 } });
         const tooltip = page.getByRole('tooltip').filter({ hasText: longDescription });
         await expect(tooltip).toBeVisible();
         await expect(tooltip).toHaveText(longDescription);
+        const tooltipId = await tooltip.getAttribute('id');
+        expect(tooltipId).toMatch(/\S/);
+        await expect(long).toHaveAttribute('aria-describedby', tooltipId);
         await main.getByRole('heading', { name: label('roles.title', '角色管理') }).hover();
+        await expect(tooltip).toBeHidden();
+        await main.getByPlaceholder('搜索角色名称').focus();
+        await page.keyboard.press('Tab');
+        await expect(long).toBeFocused();
+        await expect(tooltip).toBeVisible();
+        await expect(long).toHaveAccessibleDescription(longDescription);
+        await page.keyboard.press('Escape');
+        await expect(tooltip).toBeHidden();
+        await expect(long).toBeFocused();
+        await page.keyboard.press('Tab');
+        await expect(main.getByRole('button', { name: 'Page 1', exact: true })).toBeFocused();
         await expect(tooltip).toBeHidden();
         expect(rolesReads()).toBe(initialReads);
     });

@@ -8,6 +8,7 @@ import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
+import { OverflowText } from '../../components/fluid/OverflowText';
 import { SearchField } from '../../components/fluid/forms/SearchField';
 import { typeClass } from '../../components/fluid/vendor/type-scale';
 import {
@@ -84,10 +85,10 @@ export default function RolesManagementPage() {
                                 {record.enabled === false && <RoleCatalogBadge>已停用</RoleCatalogBadge>}
                             </Space>
                             <span className="cs-fluid-scope">
-                                <Text className={typeClass('subtitle')} type="tertiary"
-                                    ellipsis={{ showTooltip: true }} style={{ maxWidth: 460 }}>
+                                <OverflowText className={`roles-catalog-description ${typeClass('subtitle')}`}
+                                    tooltipClassName="roles-catalog-description-tooltip" focusableWhenClipped>
                                     {record.description || '—'}
-                                </Text>
+                                </OverflowText>
                             </span>
                         </Space>
                     </div>
