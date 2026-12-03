@@ -84,3 +84,13 @@ test('the published inventory locates the shared controls rendered by both appli
     assert.match(entry('App.jsx'), /Fluid：`FluidConfirmationProvider`、`Loading`、`StatusPage`/);
     assert.match(entry('main.jsx'), /Semi：`ConfigProvider`；Fluid：`FluidToastHost`/);
 });
+
+test('direct Base UI and Radix controls retain their separate entries in the page inventory', () => {
+    const rows = run(script).split('\n');
+    const route = id => rows.find(row => row.startsWith('| `' + id + '`'));
+    const source = path => rows.find(row => row.startsWith('- [`' + path + '`]'));
+    assert.match(route('asset-overview'), /Base UI：.*`Radio\.Root`/);
+    assert.match(route('settings'), /Base UI：.*`Tabs\.Tab`/);
+    assert.match(source('settings/SettingsTabs.jsx'), /Base UI：.*`Tabs\.Root`/);
+    assert.match(source('components/fluid/Drawer.jsx'), /Radix UI：.*`DialogPrimitive\.Content`/);
+});
