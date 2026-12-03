@@ -1,9 +1,12 @@
 /** 新建/编辑资产：Form + 目标自动解析（host/ip/domain/port/protocol 联动）。 */
+import { X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Banner, Button, Form, Space, withField } from '@douyinfe/semi-ui';
 import { api, errorMessage } from '../../../lib/http';
 import { useT } from '../../../lib/i18n';
 import { Input as FluidInput } from '../../../components/fluid/forms/TextFields';
+import { Button as FluidButton } from '../../../components/fluid/Button';
+import { Select, SelectContent, SelectItem, SelectTrigger } from '../../../components/fluid/vendor/base/select';
 import { FluidDrawer } from '../../../components/fluid/Drawer';
 import { toastSuccess, toastWarning } from '../../../components/ui';
 import {
@@ -28,6 +31,34 @@ const AssetTextInput = withField(function AssetTextControl({ value, onChange, va
         </div>
     );
 }, { maintainCursor: true });
+
+// Keep Semi's field IDs, labels, validation and draft values.
+const AssetClassificationSelect = withField(function AssetClassificationControl({
+    value, onChange, optionList, showClear, disabled, validateStatus, placeholder = '—', ...triggerProps
+}) {
+    const t = useT();
+    const trigger = useRef(null);
+    const canClear = showClear && value && !disabled;
+    return (
+        <div className="cs-fluid-scope">
+            <div className="asset-editor-choice">
+                <Select value={value ?? ''} onValueChange={onChange} disabled={disabled}>
+                    <SelectTrigger {...triggerProps} ref={trigger} placeholder={placeholder}
+                        style={{ width: '100%', minWidth: 0, height: 32 }} />
+                    <SelectContent className="asset-filter-menu">
+                        {optionList.map(({ value: key, label }) => <SelectItem key={key} value={key}>{label}</SelectItem>)}
+                    </SelectContent>
+                </Select>
+                {canClear && (
+                    <FluidButton variant="ghost" size="icon-compact" leadingIcon={X} tabIndex={-1}
+                        className="asset-editor-choice-clear"
+                        aria-label={t('assets.clearSelection', null, '清除选择')}
+                        onClick={() => { onChange(''); trigger.current?.focus(); }} />
+                )}
+            </div>
+        </div>
+    );
+});
 
 function initialValues(asset, defaultProjectId) {
     return {
@@ -346,20 +377,18 @@ export default function AssetEditorModal({ visible, asset, defaultProjectId = ''
                                 showClear
                                 placeholder={t('assets.unboundProject', null, '暂不绑定')}
                             />
-                            <Form.Select field="status" label={t('assets.status', null, '状态')} optionList={STATUS_OPTIONS} getPopupContainer={getPopupContainer} />
-                            <Form.Select
+                            <AssetClassificationSelect field="status" label={t('assets.status', null, '状态')} optionList={STATUS_OPTIONS} />
+                            <AssetClassificationSelect
                                 field="environment"
                                 label={t('assets.environment', null, '环境')}
                                 optionList={ENVIRONMENT_OPTIONS}
-                                getPopupContainer={getPopupContainer}
                                 showClear
                                 placeholder="—"
                             />
-                            <Form.Select
+                            <AssetClassificationSelect
                                 field="criticality"
                                 label={t('assets.criticality', null, '重要性')}
                                 optionList={CRITICALITY_OPTIONS}
-                                getPopupContainer={getPopupContainer}
                                 showClear
                                 placeholder="—"
                             />

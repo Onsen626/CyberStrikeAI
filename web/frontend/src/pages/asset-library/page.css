@@ -102,6 +102,25 @@
 
 
 .asset-library-editor .semi-form-field { margin-bottom: 12px; }
+.asset-editor-choice { position: relative; }
+.asset-editor-choice .asset-editor-choice-clear {
+    position: absolute;
+    inset-inline-end: 6px;
+    inset-block-start: 4px;
+    width: 24px;
+    height: 24px;
+    opacity: 0;
+    pointer-events: none;
+}
+.asset-editor-choice:hover .asset-editor-choice-clear,
+.asset-editor-choice:focus-within .asset-editor-choice-clear {
+    opacity: 1;
+    pointer-events: auto;
+}
+.asset-editor-choice:has(.asset-editor-choice-clear):is(:hover, :focus-within) [role="combobox"] > svg {
+    visibility: hidden;
+}
+
 .asset-library-form-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
