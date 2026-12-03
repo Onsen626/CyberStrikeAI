@@ -109,6 +109,8 @@
 
 Base UI 运行依赖的许可文本随生产包发布，路径为 `/static/app/licenses/Fluid-Base-notices.txt`。本地 Node 测试读取锁定版本和已安装包中的许可文件，逐项核对生产包。
 
+知识新增与编辑抽屉的分类和标题采用 Fluid FormInput。正文保留原控件：同一份内容从 10 行增至 24 行时，原控件从 210 增至 490 像素；Fluid 在固定尺寸计算条件下保持 216 像素。[测量与校验记录](../../web/frontend/tests/knowledge-entry-fields.md)。
+
 ## 本地验证口径
 
 - 知识列表的编辑与删除图标：读屏名称随中文、英文、俄语和阿拉伯语切换。原有删除名称正确，本次补充编辑名称。名称和公共反馈的定向用例在开发环境与生产包各通过 5 项。
@@ -173,7 +175,7 @@ Base UI 运行依赖的许可文本随生产包发布，路径为 `/static/app/l
 | `mcp-monitor` | `Banner`、`Button`、`Input`、`Modal`、`Select`、`SideSheet`、`Space`、`Spin`、`Tag`、`TextArea`、`Typography.Text` | `CopyButton`、`DataTable`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard`、`StatCard`、`StatGrid` | `FluidDataTable` | `button` | `CallsTimeline`、`ExecutionDetail`、`ExecutionStatusTag`、`ExecutionTable`、`MonitorStats`、`ToolRankCard` | `confirmAction`、`toastError`、`toastSuccess`、`toastWarning` |
 | `mcp-management` | `Banner`、`Button`、`Checkbox`、`Input`、`Select`、`Space`、`Switch`、`Tag`、`TextArea`、`Typography.Text` | `CopyButton`、`DataTable`、`Drawer`、`ErrorBanner`、`PageHeader`、`SectionCard`、`StatGrid` | — | — | `ExternalMcpPanel`、`ToolsPanel` | `confirmAction`、`toastError`、`toastSuccess` |
 | `knowledge-retrieval-logs` | `Space`、`Typography.Text` | `ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard` | `Button`、`DisplayBadge`、`FluidDataTable`、`FluidDrawer`、`Input` | `button` | — | `toastError`、`toastSuccess`、`useFluidConfirmation` |
-| `knowledge-management` | `Button`、`Form`、`Form.Input`、`Form.TextArea`、`Space`、`Typography.Text` | `ErrorBanner`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard`、`StatGrid` | `Button`、`DisplayBadge`、`FluidDataTable`、`FluidDrawer`、`Input`、`Select`、`SelectContent`、`SelectItem`、`SelectTrigger` | — | — | `toastError`、`toastSuccess`、`useFluidConfirmation` |
+| `knowledge-management` | `Button`、`Form`、`Form.Input`、`Form.TextArea`、`Space`、`Typography.Text` | `ErrorBanner`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard`、`StatGrid` | `Button`、`DisplayBadge`、`FluidDataTable`、`FluidDrawer`、`FormFields`、`FormInput`、`Input`、`Select`、`SelectContent`、`SelectItem`、`SelectTrigger` | — | — | `toastError`、`toastSuccess`、`useFluidConfirmation` |
 | `skills-monitor` | `Button`、`Space`、`Typography.Text` | `ErrorBanner`、`PageHeader`、`SectionCard`、`StatGrid` | `Button`、`FluidDataTable` | — | — | `confirmAction`、`toastError`、`toastSuccess` |
 | `skills-management` | `Button`、`Form`、`Input`、`List`、`List.Item`、`Space`、`Typography.Text` | `ErrorBanner`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard` | `Button`、`FluidDataTable`、`FluidDrawer`、`FormFields`、`FormInput`、`FormTextarea`、`Textarea` | — | `SkillDetail` | `confirmAction`、`toastError`、`toastSuccess` |
 | `agents-management` | `Button`、`Form`、`Form.Input`、`Form.Select`、`Form.TextArea`、`Input`、`Space`、`Tag`、`Typography.Text` | `DataTable`、`Drawer`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard` | — | — | — | `confirmAction`、`toastError`、`toastSuccess` |
