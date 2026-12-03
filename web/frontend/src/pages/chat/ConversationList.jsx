@@ -3,11 +3,12 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import {
     Button, Empty, Input, Tooltip, Typography
 } from '@douyinfe/semi-ui';
-import { IconChevronDown, IconEdit, IconFolder, IconPlus, IconRefresh, IconStar } from '@douyinfe/semi-icons';
+import { IconChevronDown, IconEdit, IconFolder, IconPlus, IconStar } from '@douyinfe/semi-icons';
 import { Trash2 } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { CompactPagination } from '../../components/fluid/CompactPagination';
 import { ConfirmationPopover } from '../../components/fluid/ConfirmationPopover';
+import { RefreshButton } from '../../components/fluid/RefreshButton';
 import { SkeletonParagraph } from '../../components/fluid/SkeletonParagraph';
 import { SearchField } from '../../components/fluid/forms/SearchField';
 import { Checkbox } from '../../components/fluid/vendor/base/checkbox';
@@ -114,6 +115,7 @@ export default function ConversationList({
     const groupContentId = useId();
     const selectPageId = useId();
     const selectPageLabel = t('chat.selectPage', null, '全选本页');
+    const refreshLabel = t('chat.refreshConversationList', null, '刷新会话列表');
     const [editingId, setEditingId] = useState('');
     const [editingTitle, setEditingTitle] = useState('');
     const [batchMode, setBatchMode] = useState(false);
@@ -240,12 +242,12 @@ export default function ConversationList({
                             {batchMode ? t('common.cancel', null, '取消') : t('chat.batchManage', null, '批量管理')}
                         </Button>
                     )}
-                    <Button
-                        size="small"
-                        theme="borderless"
-                        aria-label={t('chat.refreshConversationList', null, '刷新会话列表')}
-                        title={t('chat.refreshConversationList', null, '刷新会话列表')}
-                        icon={<IconRefresh />}
+                    <RefreshButton
+                        variant="ghost"
+                        appearance="legacy-ghost-icon"
+                        className="chat-sidebar-refresh"
+                        iconLabel={refreshLabel}
+                        title={refreshLabel}
                         onClick={onRetry}
                     />
                 </div>

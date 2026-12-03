@@ -34,6 +34,8 @@ for (const [width, colorScheme, hasTouch] of [[1440, 'light', false], [390, 'dar
             const select = sidebar.getByRole('combobox', { name: projectFilterLabel, exact: true });
             const clear = sidebar.getByRole('button', { name: clearLabel, exact: true });
             const listbox = page.getByRole('listbox');
+            const allOption = listbox.getByRole('option', { name: allProjects, exact: true });
+            const eastOption = listbox.getByRole('option', { name: east.name, exact: true });
             const requestCount = () => mockApi.calls('GET', endpoint).length;
             const lastRead = () => new URLSearchParams(mockApi.calls('GET', endpoint).at(-1).query);
             const point = note => sidebar.getByText(note.title, { exact: true });
@@ -51,20 +53,21 @@ for (const [width, colorScheme, hasTouch] of [[1440, 'light', false], [390, 'dar
             const before = requestCount();
             if (!hasTouch) {
                 await select.press('Enter');
-                await expect(listbox).toBeVisible();
+                await expect(allOption).toBeFocused();
                 await page.keyboard.press('Escape');
                 await expect(listbox).toBeHidden();
                 await expect(select).toBeFocused();
                 expect(requestCount()).toBe(before);
 
                 await select.press('Enter');
-                await expect(listbox).toBeVisible();
+                await expect(allOption).toBeFocused();
                 await page.keyboard.press('ArrowDown');
+                await expect(eastOption).toBeFocused();
                 await page.keyboard.press('Enter');
             } else {
                 await select.tap();
                 await expect(listbox).toBeVisible();
-                await listbox.getByRole('option').filter({ hasText: east.name }).tap();
+                await eastOption.tap();
             }
             await expect(listbox).toBeHidden();
             await expect(select).toContainText(east.name);
@@ -103,7 +106,7 @@ for (const [width, colorScheme, hasTouch] of [[1440, 'light', false], [390, 'dar
             await page.clock.resume();
 
             await touchOrClick(select);
-            await touchOrClick(listbox.getByRole('option').filter({ hasText: allProjects }));
+            await touchOrClick(allOption);
             await expect(listbox).toBeHidden();
             await expect(point(notes[0])).toBeVisible();
             await expect(select).toContainText(allProjects);
