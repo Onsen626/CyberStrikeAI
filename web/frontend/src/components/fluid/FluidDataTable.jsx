@@ -4,6 +4,7 @@ import { RefreshCw } from 'lucide-react';
 import { useT } from '../../lib/i18n';
 import { Button } from './Button';
 import { Table, TableHeader, TableBody, TableRow, TableCell, TableHead, TableEmpty } from './vendor/table/table';
+import { Checkbox } from './vendor/base/checkbox';
 import { Skeleton } from './vendor/skeleton';
 import './data-table.css';
 
@@ -74,14 +75,13 @@ export function FluidDataTable({
                             <TableRow>
                                 {rowSelection && (
                                     <TableHead scope="col" className="cs-fluid-table-select">
-                                        <input
-                                            type="checkbox"
+                                        <Checkbox
                                             className="cs-fluid-table-checkbox"
                                             aria-label={t('common.selectAllOnPage', null, '全选本页')}
-                                            ref={node => { if (node) node.indeterminate = mixed; }}
+                                            indeterminate={mixed}
                                             checked={allChecked}
                                             disabled={loading || selectableKeys.length === 0}
-                                            onChange={event => changeSelection(selectableKeys, event.currentTarget.checked)}
+                                            onCheckedChange={checked => changeSelection(selectableKeys, checked)}
                                         />
                                     </TableHead>
                                 )}
@@ -117,13 +117,12 @@ export function FluidDataTable({
                                     >
                                         {rowSelection && (
                                             <TableCell>
-                                                <input
-                                                    type="checkbox"
+                                                <Checkbox
                                                     className="cs-fluid-table-checkbox"
                                                     aria-label={rowSelection.getLabel?.(record) || String(id)}
                                                     disabled={loading || selectionRows[index].disabled}
                                                     checked={selected.has(id)}
-                                                    onChange={event => changeSelection([id], event.currentTarget.checked)}
+                                                    onCheckedChange={checked => changeSelection([id], checked)}
                                                 />
                                             </TableCell>
                                         )}

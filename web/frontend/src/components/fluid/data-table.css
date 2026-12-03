@@ -26,7 +26,12 @@ html[data-theme="dark"] .cs-fluid-data-table {
     height: 16px;
     margin: 0;
     vertical-align: middle;
-    accent-color: var(--semi-color-primary);
+    box-sizing: border-box;
+}
+/* Keep a disabled box as the click target so the row underneath stays closed. */
+.cs-fluid-data-table .cs-fluid-table-checkbox[data-disabled] {
+    pointer-events: auto;
+    cursor: default;
 }
 .cs-fluid-table-pagination {
     display: flex;

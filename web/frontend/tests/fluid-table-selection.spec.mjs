@@ -20,9 +20,17 @@ test('table header toggles only loaded and selectable rows and reports their rec
     const records = scope.getByRole('status', { name: '选中记录' });
     const activity = scope.getByRole('status', { name: '操作记录' });
     await expect(unavailable).toBeDisabled();
+    // A physical click on the disabled box must not open its containing row.
+    await unavailable.click({ force: true });
+    await expect(activity).toHaveText('无');
     await expect(header).not.toBeChecked();
     await first.press('Space');
-    await expect(header).toHaveJSProperty('indeterminate', true);
+    await expect(header).toHaveAttribute('aria-checked', 'mixed');
+    await expect(header).toBeChecked({ indeterminate: true });
+    await page.keyboard.press('Shift+Tab');
+    await expect(header).toBeFocused();
+    expect(await header.evaluate(node => node.matches(':focus-visible') &&
+        (getComputedStyle(node).outlineStyle !== 'none' || getComputedStyle(node).boxShadow !== 'none'))).toBe(true);
     await expect(records).toHaveText('纸质笔记');
     await header.press('Space');
     await expect(header).toBeChecked();
@@ -33,7 +41,7 @@ test('table header toggles only loaded and selectable rows and reports their rec
     await expect(records).toHaveText('纸质笔记,会议纪要');
     await header.press('Space');
     await expect(header).not.toBeChecked();
-    await expect(header).toHaveJSProperty('indeterminate', false);
+    await expect(header).toHaveAttribute('aria-checked', 'false');
     await expect(selected).toHaveText('other-page');
     await expect(records).toHaveText('无');
     await expect(activity).toHaveText('无');

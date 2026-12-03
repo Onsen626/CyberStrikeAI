@@ -73,7 +73,7 @@ test.describe('finding records with existing delete permission', () => {
         const row = table.getByRole('checkbox', { name: first.title, exact: true });
         await expect(table.getByText(second.title, { exact: true })).toBeVisible();
         await row.check();
-        await expect(header).toHaveJSProperty('indeterminate', true);
+        await expect(header).toBeChecked({ indeterminate: true });
         await header.check();
         await expect(table.getByRole('checkbox', { name: second.title, exact: true })).toBeChecked();
         await expect(main.getByText(label('vulnerabilityPage.selectedCount', '已选 {{count}} 项').replace('{{count}}', '2'), { exact: true })).toBeVisible();
@@ -90,5 +90,21 @@ test('finding readers do not get selection controls', async ({ page, mockApi }) 
     const table = main.getByRole('table', { name: label('vulnerabilityPage.listTitle', '漏洞记录'), exact: true });
     await expect(table).toBeVisible();
     await expect(table.getByRole('checkbox')).toHaveCount(0);
+    expect(mockApi.writes()).toEqual([]);
+});
+
+test('asset readers can select records locally without edit or delete controls', async ({ page, mockApi }) => {
+    const assets = ['notes', 'index'].map(id => ({ id, host: id + '.example.test' }));
+    mockApi.respond('GET', '/api/assets', { json: { assets, total: 2 } });
+    const main = await visit(page, 'asset-library');
+    const table = main.getByRole('table', { name: label('nav.assetLibrary', '资产库') });
+    const header = headerSelection(table);
+    await table.getByRole('checkbox', { name: assets[0].host }).press('Space');
+    await expect(header).toHaveAttribute('aria-checked', 'mixed');
+    await header.press('Space');
+    await expect(table.getByRole('checkbox', { name: assets[1].host })).toBeChecked();
+    for (const action of [label('common.edit', '编辑'), label('common.delete', '删除')]) {
+        await expect(table.getByRole('button', { name: action, exact: true })).toHaveCount(0);
+    }
     expect(mockApi.writes()).toEqual([]);
 });

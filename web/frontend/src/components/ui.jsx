@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
-    Button, Descriptions, Empty, Modal, SideSheet, Space, Table, Toast, Typography
+    Button, Empty, Modal, SideSheet, Table, Toast, Typography
 } from '@douyinfe/semi-ui';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
@@ -19,7 +19,10 @@ import { Skeleton as FluidSkeleton } from './fluid/vendor/skeleton';
 import { DisplayBadge } from './fluid/DisplayBadge';
 import { Card as FluidCard, CardContent, CardHeader } from './fluid/vendor/card';
 
-const { Title, Text, Paragraph } = Typography;
+import { fontWeights } from './fluid/vendor/font-weight';
+import './page-header.css';
+
+const { Text, Paragraph } = Typography;
 
 export function toastSuccess(content) {
     Toast.success({ content, duration: 2 });
@@ -37,11 +40,11 @@ export function PageHeader({ title, description, extra, children }) {
     return (
         <header className="cs-page-header">
             <div className="cs-page-header-main">
-                <Title heading={3} className="cs-page-title">{title}</Title>
-                {description && <Text type="tertiary" className="cs-page-desc">{description}</Text>}
+                <h1 className="cs-page-title" style={{ fontVariationSettings: fontWeights.bold }}>{title}</h1>
+                {description && <p className="cs-page-desc">{description}</p>}
                 {children}
             </div>
-            {extra && <Space className="cs-page-header-extra" wrap>{extra}</Space>}
+            {extra && <div className="cs-page-header-extra">{extra}</div>}
         </header>
     );
 }
@@ -244,12 +247,7 @@ export function JsonViewer({ value, collapsed = false, title }) {
     );
 }
 
-export function KeyValueList({ items, columns = 2 }) {
-    return (
-        <Descriptions className="cs-description-list" layout="horizontal" align="plain" column={columns}
-            data={items.filter(Boolean).map(item => ({ key: item.label, value: item.value ?? '—' }))} />
-    );
-}
+export { KeyValueList } from './fluid/KeyValueList';
 
 export function confirmAction({ title, content, okText, danger = true, onOk }) {
     Modal.confirm({

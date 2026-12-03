@@ -1,9 +1,25 @@
 import { useState } from 'react';
-import { Banner, Button, Card, Form, Typography } from '@douyinfe/semi-ui';
+import { Form, Typography, withField } from '@douyinfe/semi-ui';
 import { IconArticle, IconBranch, IconBriefcase, IconLock, IconShield, IconUser } from '@douyinfe/semi-icons';
 import { useAuth } from '../lib/auth';
 import { useT } from '../lib/i18n';
 import { errorMessage } from '../lib/http';
+
+import { Button } from '../components/fluid/Button';
+import { Input } from '../components/fluid/forms/TextFields';
+import { Banner, BannerTitle } from '../components/fluid/vendor/banner';
+import { Card } from '../components/fluid/vendor/card';
+import './login-page.css';
+
+// Keep the icon inside the focus outline and let the existing Form manage validation.
+const LoginInput = withField(function LoginInput({ prefix, value, onChange, validateStatus, ...props }) {
+    return (
+        <span className="semi-input-wrapper cs-login-input">
+            <span aria-hidden="true">{prefix}</span>
+            <Input {...props} value={value ?? ''} onChange={event => onChange(event.currentTarget.value, event)} />
+        </span>
+    );
+});
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -45,36 +61,36 @@ export default function LoginPage() {
                 <Text type="tertiary" size="small">{t('login.platformTagline', null, 'AI 驱动的安全研究工作台')}</Text>
             </section>
             <section className="cs-login-form-panel">
-                <Card className="cs-login-card" bordered={false}>
-                    <Title heading={2} className="cs-login-form-heading">{t('login.welcome', null, '欢迎回来')}</Title>
-                    <Text type="tertiary">{t('login.welcomeHint', null, '登录你的安全工作台，继续探索。')}</Text>
-                    <Form onSubmit={submit} className="cs-login-form">
-                        {error && <Banner type="danger" description={error} closeIcon={null} className="cs-error-banner" />}
-                        <Form.Input
-                            field="username"
-                            label={t('login.username', null, '用户名')}
-                            prefix={<IconUser />}
-                            placeholder={t('login.usernamePlaceholder', null, '请输入用户名')}
-                            size="large"
-                            autoComplete="username"
-                            rules={[{ required: true, message: t('login.usernameRequired', null, '请输入用户名') }]}
-                        />
-                        <Form.Input
-                            field="password"
-                            label={t('login.password', null, '密码')}
-                            prefix={<IconLock />}
-                            type="password"
-                            size="large"
-                            autoComplete="current-password"
-                            placeholder={t('login.passwordPlaceholder', null, '请输入密码')}
-                            rules={[{ required: true, message: t('login.passwordRequired', null, '请输入密码') }]}
-                        />
-                        <Button htmlType="submit" theme="solid" type="primary" size="large" block loading={loading}>
-                            {t('login.submit', null, '登录')}
-                        </Button>
-                    </Form>
-                    <Text type="tertiary" className="cs-login-note">{t('login.authorizedOnly', null, '仅在明确授权的范围内开展安全测试')}</Text>
-                </Card>
+                <div className="cs-fluid-scope">
+                    <Card className="cs-login-card">
+                        <Title heading={2} className="cs-login-form-heading">{t('login.welcome', null, '欢迎回来')}</Title>
+                        <Text type="tertiary">{t('login.welcomeHint', null, '登录你的安全工作台，继续探索。')}</Text>
+                        <Form onSubmit={submit} className="cs-login-form">
+                            {error && <Banner status="error" contrast="high" className="cs-error-banner"><BannerTitle>{error}</BannerTitle></Banner>}
+                            <LoginInput
+                                field="username"
+                                label={t('login.username', null, '用户名')}
+                                prefix={<IconUser />}
+                                placeholder={t('login.usernamePlaceholder', null, '请输入用户名')}
+                                autoComplete="username"
+                                rules={[{ required: true, message: t('login.usernameRequired', null, '请输入用户名') }]}
+                            />
+                            <LoginInput
+                                field="password"
+                                label={t('login.password', null, '密码')}
+                                prefix={<IconLock />}
+                                type="password"
+                                autoComplete="current-password"
+                                placeholder={t('login.passwordPlaceholder', null, '请输入密码')}
+                                rules={[{ required: true, message: t('login.passwordRequired', null, '请输入密码') }]}
+                            />
+                            <Button type="submit" className="cs-login-submit" loading={loading}>
+                                {t('login.submit', null, '登录')}
+                            </Button>
+                        </Form>
+                        <Text type="tertiary" className="cs-login-note">{t('login.authorizedOnly', null, '仅在明确授权的范围内开展安全测试')}</Text>
+                    </Card>
+                </div>
             </section>
         </main>
     );
