@@ -1,9 +1,12 @@
 /** 左侧会话列表：搜索、项目过滤、分页、新建/重命名/置顶/删除/批量删除。 */
 import { useEffect, useId, useMemo, useState } from 'react';
 import {
-    Button, Checkbox, Empty, Input, List, Pagination, Popconfirm, Select, Skeleton, Tooltip, Typography
+    Button, Checkbox, Empty, Input, List, Pagination, Select, Skeleton, Tooltip, Typography
 } from '@douyinfe/semi-ui';
-import { IconChevronDown, IconDelete, IconEdit, IconFolder, IconPlus, IconRefresh, IconSearch, IconStar } from '@douyinfe/semi-icons';
+import { IconChevronDown, IconEdit, IconFolder, IconPlus, IconRefresh, IconSearch, IconStar } from '@douyinfe/semi-icons';
+import { Trash2 } from 'lucide-react';
+import { Button as FluidButton } from '../../components/fluid/Button';
+import { ConfirmationPopover } from '../../components/fluid/ConfirmationPopover';
 import { ErrorBanner } from '../../components/ui';
 import { useT } from '../../lib/i18n';
 import { formatDateTime } from '../../lib/format';
@@ -75,12 +78,12 @@ function ConversationRow({
                                 </Tooltip>
                             )}
                             {canDelete && (
-                                <Popconfirm
+                                <ConfirmationPopover
                                     title={t('chat.deleteConversationConfirm', null, '确认删除该对话？删除后不可恢复。')}
                                     onConfirm={() => onDelete(item)}
-                                >
-                                    <Button size="small" theme="borderless" type="danger" aria-label={t('chat.deleteConversationTitle', null, '删除对话')} icon={<IconDelete />} />
-                                </Popconfirm>
+                                    trigger={<FluidButton className="chat-conv-delete" size="icon-compact" variant="ghost"
+                                        aria-label={t('chat.deleteConversationTitle', null, '删除对话')}><Trash2 aria-hidden="true" /></FluidButton>}
+                                />
                             )}
                         </div>
                     )}
