@@ -4,8 +4,8 @@ import { FluidDrawer } from '../../components/fluid/Drawer';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { RefreshCw, Search, Trash2 } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
-import { useLayoutEffect, useRef, useState } from 'react';
-import { Tooltip } from '../../components/fluid/vendor/base/tooltip';
+import { useState } from 'react';
+import { OverflowText } from '../../components/fluid/OverflowText';
 import { Input } from '../../components/fluid/forms/TextFields';
 import './controls.css';
 import { api } from '../../lib/http';
@@ -15,24 +15,6 @@ import { useResource } from '../../components/hooks';
 import { ErrorBanner, JsonViewer, KeyValueList, PageHeader, SectionCard, toastError, toastSuccess } from '../../components/ui';
 import { formatDateTime } from '../../lib/format';
 
-function ConversationId({ value }) {
-    const label = useRef(null);
-    const [clipped, setClipped] = useState(false);
-    useLayoutEffect(() => {
-        const el = label.current;
-        const measure = () => setClipped(el.scrollWidth > el.clientWidth);
-        measure();
-        const observer = new ResizeObserver(measure);
-        observer.observe(el);
-        return () => observer.disconnect();
-    }, [value]);
-
-    return (
-        <Tooltip content={value} className="retrieval-history-tooltip" forceOpen={clipped ? undefined : false}>
-            <span ref={label} className="retrieval-history-muted retrieval-history-id">{value}</span>
-        </Tooltip>
-    );
-}
 
 export default function KnowledgeRetrievalLogsPage() {
     const t = useT();
@@ -72,7 +54,7 @@ export default function KnowledgeRetrievalLogsPage() {
             title: '命中知识项', dataIndex: 'retrievedItems', width: 120,
             render: value => <span className="retrieval-history-muted">{Array.isArray(value) ? value.length : 0} 条</span>
         },
-        { title: '会话', dataIndex: 'conversationId', width: 200, render: value => <ConversationId value={value || '—'} /> },
+        { title: '会话', dataIndex: 'conversationId', width: 200, render: value => <OverflowText className="retrieval-history-muted retrieval-history-id" tooltipClassName="retrieval-history-tooltip">{value || '—'}</OverflowText> },
         { title: '时间', dataIndex: 'createdAt', width: 180, render: value => formatDateTime(value) },
         {
             title: '操作', width: 110, render: (_, record) => (

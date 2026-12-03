@@ -5,13 +5,13 @@ import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 /**
  * 对话附件管理：列表/分页/搜索、文件夹浏览、上传、建目录、预览、下载、导出与删除。
  */
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Button, Input, Space } from '@douyinfe/semi-ui';
 import { IconPlus, IconRefresh, IconUpload } from '@douyinfe/semi-icons';
 import { Search } from 'lucide-react';
 import { Input as FluidInput } from '../../components/fluid/forms/TextFields';
 import { Select, SelectTrigger, SelectContent, SelectItem } from '../../components/fluid/vendor/base/select';
-import { Tooltip } from '../../components/fluid/vendor/base/tooltip';
+import { OverflowText } from '../../components/fluid/OverflowText';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useDebounced, useResource } from '../../components/hooks';
@@ -24,24 +24,6 @@ import * as api from './api';
 import PreviewDrawer from './PreviewDrawer';
 import './page.css';
 
-function ConversationTitle({ text }) {
-    const label = useRef(null);
-    const [clipped, setClipped] = useState(false);
-    useLayoutEffect(() => {
-        const el = label.current;
-        const measure = () => setClipped(el.scrollWidth > el.clientWidth);
-        measure();
-        const observer = new ResizeObserver(measure);
-        observer.observe(el);
-        return () => observer.disconnect();
-    }, [text]);
-
-    return (
-        <Tooltip content={text} hoverable={false} className="chat-files-title-tip" forceOpen={clipped ? undefined : false}>
-            <span ref={label} className="chat-files-caption chat-files-conversation-title">{text}</span>
-        </Tooltip>
-    );
-}
 
 const SOURCE_OPTIONS = [
     { value: 'all', label: '全部' },
@@ -244,7 +226,7 @@ export default function ChatFilesPage() {
             title: t('chatFilesPage.colConversation', null, '会话'),
             dataIndex: 'conversationTitle',
             width: 180,
-            render: (value, item) => <ConversationTitle text={value || item.conversationId || '—'} />
+            render: (value, item) => <OverflowText className="chat-files-caption chat-files-conversation-title" tooltipClassName="chat-files-title-tip" hoverable={false}>{value || item.conversationId || '—'}</OverflowText>
         },
         {
             title: t('chatFilesPage.colSubPath', null, '路径'),
