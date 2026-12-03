@@ -1,5 +1,7 @@
 # 架构说明
 
+本 fork 的架构决策、变更和验证结果统一记录在[架构现状与决策记录](fork-architecture-review.html)。涉及架构的修改请在同一拉取请求中更新该记录。
+
 CyberStrikeAI 是一个以 Web 管理面为入口、以 Agent 和 MCP 工具为执行核心的安全测试编排平台。
 
 ## 总览

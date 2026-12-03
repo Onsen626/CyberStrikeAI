@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CyberStrikeAI fork｜架构现状与决策记录</title><style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f3f5f7;color:#192b36;font:16px/1.7 system-ui,sans-serif}header{background:#173746;color:white;padding:48px max(5vw,calc((100vw - 1080px)/2))}header p{color:#c9e8e1}h1{font-size:clamp(28px,4vw,44px);margin:.2em 0}main,nav{max-width:1120px;margin:auto;padding:18px}nav a{display:inline-block;margin-right:20px}section{background:white;border:1px solid #d6dfe4;border-radius:12px;margin-bottom:18px;padding:24px}h2{font-size:24px;margin:0 0 12px}h3{font-size:18px;margin:18px 0 3px}p{margin:6px 0 12px}a{color:#12587a}code{overflow-wrap:anywhere}.row{display:grid;grid-template-columns:minmax(125px,22%) 1fr;border-top:1px solid #d8e3e7;gap:18px;padding:12px 0}.row strong{color:#15574c}.tag{font:600 13px system-ui;letter-spacing:.07em;color:#246251}li{margin:.4em 0}@media(max-width:650px){.row{display:block}section{padding:16px}}@media print{header{padding:16px}nav{display:none}.row{break-inside:avoid}}</style>
+<header><small>工程评审　/　2026-12-03</small><h1>CyberStrikeAI fork 架构现状与决策记录</h1><p>可进入公共 UI 重构。保留路由、权限、业务状态和静态部署方式；表格与抽屉的行为等效仍须通过浏览器验证。</p></header>
+<nav><a href="#current">01 现状</a><a href="#decision">02 决策</a><a href="#impact">03 必须考虑的问题</a><a href="#components">04 组件核对</a><a href="#ready">05 开工依据</a><a href="#log">06 变更记录</a></nav><main>
+<section id="current"><h2>01 现状</h2>
+<p>评审对象：Onsen626/CyberStrikeAI。已核实远端 main 与本地基准为 <code>32481b8a</code>。考察前端与宿主交界处；未运行生产服务或评测后端执行能力。</p>
+<div class="row"><strong>浏览器 → 页面</strong><div>React 19 + HashRouter。<code>main.jsx</code> 装配主题、语言与认证；<code>App.jsx / PageHost</code> 检查页面权限；<code>pages/registry.js</code> 按需加载 31 个页面。导航过滤和页面访问判断各有作用。</div></div>
+<div class="row"><strong>页面 → 业务数据</strong><div>页面和现有业务模块管理查询、选择、表单及会话事件。<code>lib/http.js</code> 处理请求及会话失效。服务端保留最终权限判断。公共 UI 只接收数据和回调。</div></div>
+<div class="row"><strong>前端 → 宿主</strong><div>Vite 编译到 <code>web/static/app/</code>，资源前缀 <code>/static/app/</code>。Go/Gin 从这里提供界面，通过既有接口连接处理模块、存储和运行时。本轮没有后端迁移需求。</div></div>
+<div class="row"><strong>组件与主题</strong><div>132 个前端文件直接从 Semi UI 导入，其中 127 个位于页面目录。<code>components/ui.jsx</code> 已有项目级组件；<code>lib/theme.jsx</code> 是主题偏好的唯一来源。当前 CSS、语言配置和 React 19 适配均有 Semi 依赖。</div></div>
+<p>源码入口：<a href="../../web/frontend/src/App.jsx">页面与权限</a> · <a href="../../web/frontend/src/lib/theme.jsx">主题</a> · <a href="../../web/frontend/src/components/ui.jsx">公共组件</a> · <a href="../../web/frontend/vite.config.mjs">生产构建</a> · <a href="architecture.md">宿主架构说明</a></p>
+</section>
+<section id="decision"><h2>02 决策</h2>
+<div class="row"><strong>D01｜范围</strong><div>环 0、1 覆盖全部 31 页的公共界面，包含页面内直接调用的 Semi 组件。工作流同步公共外观。保留入口、布局、分区、权限和操作；技能管理、技能监控、知识管理、检索记录继续独立。移动端保持现状。</div></div>
+<div class="row"><strong>D02｜视觉</strong><div>使用 Fluid 规范重新设计。以 #6B97FF 为强调色起点；Inter Variable、Geist Mono 和系统中文字体；普通与紧凑控件参考 36px 和 28px。浅色和深色独立检查，保留焦点反馈、减少动效设置、按钮文字及专用图形，通用图标优先 Lucide。</div></div>
+<div class="row"><strong>D03｜依赖</strong><div>以开工时最新的 Fluid 官方实现为来源。保留版本、许可证、来源及锁文件；无版本号的源码记录获取日期和校验值。优先使用或组合已有组件，有明确缺口再增加依赖。设计工具仅服务项目开发。字体和图标随包，部署后界面资源无需公网；不要求离线构建。</div></div>
+<div class="row"><strong>D04｜文案与布局</strong><div>环 2 只共用跨页且含义与文字均相同的状态文案；专用文案留在功能目录，未知值保持现有显示。环 3 针对具体使用问题另行设计，不因文件行数拆页。</div></div>
+<div class="row"><strong>D05｜验收</strong><div>基础 CI 沿用现有前端工作流。首个涉及前端代码的拉取请求保存实际运行链接。视觉与交互由用户手动验收，重点为技能管理、检索记录、设置、聊天四页的浅色与深色。</div></div>
+</section>
+<section id="impact"><h2>03 必须考虑的问题</h2>
+<div class="row"><strong>主题与弹层</strong><div>保留 cyberstrike-theme 和 system/light/dark。Fluid 与保留的 Semi 控件共用解析后的主题；弹窗挂载到页面根节点之外时也要继承颜色、语言和方向。剩余调用消除后才移除 Semi 的全局配置。</div></div>
+<div class="row"><strong>鉴权与内容显示</strong><div>公共按钮接收页面计算好的显隐及可用状态。保留菜单、页面入口和行内操作三个位置的权限判断。Markdown 继续通过现有内容清理流程；认证、会话及 API 响应字段维持原状。</div></div>
+<div class="row"><strong>直接依赖与样式</strong><div>公共行为集中在项目组件；普通输入框和按钮可直接采用 Fluid。核对全局 CSS 对两套组件的影响、页面局部样式及图标按钮的可访问名称。保留路由按需加载，避免把表格等大型依赖引入所有页面的入口。</div></div>
+<div class="row"><strong>测试依赖控件内部样式</strong><div>8 个测试相关文件出现 <code>.semi-</code>。例如 ui.spec.mjs 用 Semi 类名定位选择器。迁移同一控件时改用角色、名称或稳定的项目标识，保留原有行为断言。当前主题测试还验证旧品牌色；新颜色确定后更新预期，同时保留主题切换和刷新后偏好恢复的断言。</div></div>
+<div class="row"><strong>构建与更新</strong><div>保留 /static/app/ 和随源码提交构建产物的约定。检查字体、图标、动态分包路径，确保部署包完整。历史方案提出冻结业务基底、避免应用内更新覆盖定制；本次未验证部署环境的更新设置，发布前单独确认。</div></div>
+<div class="row"><strong>文档一致性</strong><div>现有 docs/ui-design-system.md 与 web/frontend/CONTRACT.md 仍以 Semi 描述开发方式。首个实现 PR 同步更新当前适用规则，明确仍保留的例外。接口文档覆盖、设置保存结构、接口契约测试、页面公共结构、会话显示测试及工具描述一致性沿用历史评审的独立议题；这些工作不作为 UI 开工的前置项目。</div></div>
+</section>
+<section id="components"><h2>04 组件核对</h2>
+<div class="row"><strong>DataTable｜需要适配</strong><div>官方 DataTable 基于 TanStack。保留现有公开参数，转换列渲染、行标识、服务端页码、选择和行点击。Fluid 分页栏使用当前加载行数并带英文文案；项目用服务端总数和中文，支持 10/20/50/100 及关闭分页。验证 35 条记录的第 2 页仍显示总数 35、切换每页条数返回首页、点击行内按钮不会误开详情。</div></div>
+<div class="row"><strong>Drawer｜暂留现有实现</strong><div>官方 Dialog 默认居中，MobileDrawer 为左侧移动导航。现有桌面侧栏有可配置宽度、无页脚模式、外部表单提交和焦点恢复。保存时禁止点击背景关闭；Esc 按页面设置处理。只有浏览器验证上述行为等效后才替换。</div></div>
+<p>依据：<a href="https://www.fluidfunctionalism.com/r/data-table.json">Fluid DataTable</a> · <a href="https://www.fluidfunctionalism.com/r/dialog.json">Dialog</a> · <a href="https://www.fluidfunctionalism.com/r/mobile-drawer.json">MobileDrawer</a>。这是源码兼容性核对，尚未安装替代实现。</p>
+</section>
+<section id="ready"><h2>05 开工依据</h2>
+<div class="row"><strong>本地已通过</strong><div>使用现有依赖、Node v24.13.1：<code>node --test tests/*.test.mjs</code>，2/2 通过。在临时输出目录运行生产构建，通过；用 <code>diff -qr</code> 与 web/static/app 逐文件比较一致。未覆盖仓库内构建文件。</div></div>
+<div class="row"><strong>浏览器已验证</strong><div><code>playwright test ui.spec.mjs -g "theme: menu switches"</code>：本地 Chrome，主题切换、原品牌色及刷新后偏好恢复测试 1/1 通过。<code>playwright test --list</code> 实际列出 14 个文件、182 项；未执行全套。历史报告中的 126 项不作为当前数量。</div></div>
+<div class="row"><strong>仍待验证</strong><div>开工时取得 Fluid 官方源码并固定来源、日期及校验值；核实字体和组件许可，在现有 Vite 工程验证必要依赖、生产资源路径与离线显示。尚无 Fluid 浏览器等效性、远端前端 CI 或四页人工验收结论。</div></div>
+<div class="row"><strong>首个实现 PR</strong><div>建议仅包含公共主题及首个普通控件（如按钮），连同真实调用方、稳定的测试定位和组件清单。配套更新前端设计规范及契约。保持表格与抽屉当前实现，等兼容性用例通过再替换。首个 PR 保存 CI、测试和构建证据，回退时同步还原源码、依赖锁文件和构建文件。</div></div>
+</section>
+<section id="log"><h2>06 变更记录</h2>
+<p>本文件是 fork 的长期架构记录。涉及模块职责、共享状态、公共组件接口、依赖、认证权限、路由、构建部署或验收方式的修改，应在同一个拉取请求中更新。保留旧结论并注明被哪条记录替代。普通文案或局部样式无需新增架构记录。</p>
+<div class="row"><strong>2026-12-03｜ARCH-001</strong><div>已确认 D01–D05；基准 32481b8a。选择保留已有状态所有者和项目公共行为，原因是页面已依赖这些接口。当前结果：静态审查完成，原实现构建及主题测试通过；Fluid 替换待验证。</div></div>
+<div class="row"><strong>后续条目格式</strong><div>日期与编号 → 状态（提议、已确认、已验证、已替代）→ 影响模块 → 决定与原因 → 提交或 PR → 实测结果和剩余事项。</div></div>
+<p>相关材料：<a href="frontend-refactor-plan.md">前端实施范围与验收</a> · <a href="../ui-design-system.md">现有设计规范</a> · <a href="../../web/frontend/CONTRACT.md">现有页面契约</a> · <a href="../../.github/workflows/frontend-build.yml">CI 配置</a>。</p>
+</section></main></html>
