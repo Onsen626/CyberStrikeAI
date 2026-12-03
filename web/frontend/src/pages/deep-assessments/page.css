@@ -104,9 +104,10 @@
     gap: 4px;
 }
 
-.assessment-progress .semi-progress-track {
-    min-width: 120px;
+.assessment-progress .cs-progress-track {
+    min-inline-size: 120px;
 }
+.assessment-acceptance-progress { inline-size: 220px; }
 
 .assessment-pre {
     margin: 0;

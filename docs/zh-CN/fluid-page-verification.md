@@ -5,8 +5,8 @@
 | 页面 | 进度 | 证据 | 保留项或待核对范围 |
 | --- | --- | --- | --- |
 | `dashboard` | 部分已验证 | [指标卡及键盘跳转](../../web/frontend/tests/fluid-overview-records.spec.mjs)、[最近项目列表](../../web/frontend/tests/dashboard-recent-projects.md)、[调用排行及风险进度条](../../web/frontend/tests/dashboard-top-tools.md)、[近期记录](../../web/frontend/tests/dashboard-recent-records.md)、[能力与运行态](../../web/frontend/tests/dashboard-capability.md)、[共用状态](../../web/frontend/tests/shared-status.spec.mjs) | 页面专用筛选和图表仍逐项核对。能力列表保留八个导航地址、顺序和焦点。 |
-| `chat` | 部分已验证 | [空白提交提示和草稿换行](../../web/frontend/tests/ui.spec.mjs)；共用页面外壳 | 保留输入编辑、阅读位置、规划与审批操作；人工验收待填写。 |
-| `deep-assessments` | 仅核对公共外壳 | 继承主题、页面标题及公共卡片 | 测评表单、图表和任务操作未取得等效替换证据。 |
+| `chat` | 部分已验证 | [空白提交提示和草稿换行](../../web/frontend/tests/ui.spec.mjs)、[计划进度与草稿](../../web/frontend/tests/read-only-progress-surfaces.md) | 保留输入编辑、阅读位置、规划与审批操作；人工验收待填写。 |
+| `deep-assessments` | 部分已验证 | 继承主题、页面标题及公共卡片；[列表与验收覆盖进度](../../web/frontend/tests/read-only-progress-surfaces.md) | 测评表单、图表和任务操作未取得等效替换证据。 |
 | `hitl` | 部分已验证 | [审批日志的只读决策标签](../../web/frontend/tests/hitl-log-decision-badges.md)、[审批日志搜索](../../web/frontend/tests/hitl-log-search.md)、[审批日志分页与选择对照](../../web/frontend/tests/hitl-log-table.md)、[详情抽屉对照](../../web/frontend/tests/hitl-log-detail.md) | Fluid 表格保留原记录位置。详情使用 FluidDrawer，保留关闭时的遮罩和自然 Tab 顺序，支持减少动态效果。审批与管理操作保持原样。 |
 | `tool-guard` | 仅核对公共外壳 | 继承主题、公共卡片及错误提示 | 规则编辑与测试界面保持原状。 |
 | `projects` | 部分已验证 | [普通目录筛选](../../web/frontend/tests/project-list-library.spec.mjs)、[资料表单](../../web/frontend/tests/project-list-form-a11y.spec.mjs)、[详情概要](../../web/frontend/tests/project-summary-display.spec.mjs)、[详情刷新](../../web/frontend/tests/project-detail-refresh.md)、[详情页签](../../web/frontend/tests/project-detail-tabs.md)、[设置名称和说明](../../web/frontend/tests/project-settings-text.spec.mjs)、[设置状态与分隔线](../../web/frontend/tests/project-settings-status.md)、[对话列表文字与表格刷新](../../web/frontend/tests/project-conversation-display.spec.mjs) | 项目详情仍有旧控件；保留工作流程及对话相关操作。 |

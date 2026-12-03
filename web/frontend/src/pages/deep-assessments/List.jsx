@@ -1,11 +1,12 @@
 /** 深度测评列表：筛选、进度、新建、删除与进入工作台。 */
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Input, Progress, RadioGroup, Select, Space, Typography } from '@douyinfe/semi-ui';
+import { Button, Input, RadioGroup, Select, Space, Typography } from '@douyinfe/semi-ui';
 import { IconDelete, IconPlus, IconRefresh, IconSearch } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth';
 import { useDebounced, useResource } from '../../components/hooks';
+import { ProgressTrack } from '../../components/fluid/ProgressTrack';
 import {
     PageHeader, SectionCard, DataTable, ErrorBanner, StatusTag, confirmAction, toastError, toastSuccess
 } from '../../components/ui';
@@ -140,10 +141,12 @@ export default function AssessmentList({ onOpen }) {
                 const summary = summaries[`${record.id}:${record.updated_at}`];
                 if (!summary) return <Text type="tertiary">—</Text>;
                 const progress = countsProgress(summary.counts, summary.total);
+                const count = `${progress.done} / ${progress.total} 意图`;
                 return (
                     <div className="assessment-progress">
-                        <Progress percent={progress.percent} showInfo size="small" strokeWidth={6} />
-                        <Text type="tertiary" size="small">{progress.done} / {progress.total} 意图</Text>
+                        <ProgressTrack value={progress.percent} valueText={count} showPercent
+                            label={`${t('deepAssessments.plan', null, '意图队列')} · ${record.name || record.id}`} />
+                        <Text type="tertiary" size="small">{count}</Text>
                     </div>
                 );
             }

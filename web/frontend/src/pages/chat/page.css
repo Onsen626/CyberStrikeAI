@@ -525,7 +525,7 @@
     border-top: 1px solid var(--semi-color-border);
     background: var(--semi-color-bg-2);
 }
-.chat-plan-strip-bar { flex: 1 1 auto; margin: 0; min-width: 80px; }
+.chat-plan-strip-bar.cs-progress { flex: 1 1 auto; margin: 0; min-width: 80px; }
 
 /* ---------- 窄屏与输入方式 ---------- */
 

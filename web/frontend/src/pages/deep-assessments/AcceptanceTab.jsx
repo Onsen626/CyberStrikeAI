@@ -1,10 +1,11 @@
 /** 验收证据：覆盖度、证据关联与来源检索。 */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Checkbox, Input, Progress, Select, Space, Tag, TextArea, Typography } from '@douyinfe/semi-ui';
+import { Button, Checkbox, Input, Select, Space, Tag, TextArea, Typography } from '@douyinfe/semi-ui';
 import { IconSearch } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useDebounced, useResource } from '../../components/hooks';
+import { ProgressTrack } from '../../components/fluid/ProgressTrack';
 import {
     SectionCard, StatGrid, DataTable, ErrorBanner, KeyValueList, JsonViewer, Drawer, toastError, toastSuccess
 } from '../../components/ui';
@@ -315,7 +316,8 @@ export default function AcceptanceTab({ id, criterion, canWrite, reloadToken }) 
             >
                 <div className="assessment-toolbar">
                     <Space>
-                        <Progress percent={percent} showInfo size="small" strokeWidth={8} style={{ width: 220 }} />
+                        <ProgressTrack value={percent} label="已有证据覆盖" valueText={`${percent}%（${counts.has_evidence}/${rows.length}）`}
+                            className="assessment-acceptance-progress" showPercent />
                         <Text type="tertiary">已有证据覆盖 {percent}%</Text>
                     </Space>
                     <Select
