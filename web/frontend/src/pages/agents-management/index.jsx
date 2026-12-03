@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Button, Form, Input, Select, Space, Switch, Tag, Typography } from '@douyinfe/semi-ui';
-import { IconDelete, IconEdit, IconPlus, IconRefresh, IconSearch } from '@douyinfe/semi-icons';
+import { Button, Form, Select, Space, Switch, Tag, Typography } from '@douyinfe/semi-ui';
+import { IconDelete, IconEdit, IconPlus, IconRefresh } from '@douyinfe/semi-icons';
+import { SearchField } from '../../components/fluid/forms/SearchField';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
@@ -111,7 +112,8 @@ export default function AgentsManagementPage() {
                     rowKey="filename"
                     loading={agents.loading}
                     pagination={{ pageSize: 20 }}
-                    toolbar={<Input prefix={<IconSearch />} value={search} onChange={setSearch} placeholder="搜索名称或文件名" style={{ width: 280 }} />}
+                    toolbar={<SearchField width={280} value={search} onChange={event => setSearch(event.currentTarget.value)}
+                        aria-label="搜索名称或文件名" placeholder="搜索名称或文件名" />}
                 />
             </SectionCard>
 
