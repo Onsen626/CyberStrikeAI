@@ -126,3 +126,14 @@
 
 .chat-files-page .chat-files-source-badge { font-size: 12px; padding-inline: 8px; }
 .chat-files-list-count { font-size: 12px; line-height: 16px; color: var(--semi-color-text-2); }
+
+.chat-files-caption { font-size: 12px; line-height: 16px; color: var(--semi-color-text-2); }
+.chat-files-conversation-title {
+    display: inline-block;
+    vertical-align: top;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.chat-files-title-tip { max-width: min(32rem, calc(100vw - 16px)); overflow-wrap: anywhere; }

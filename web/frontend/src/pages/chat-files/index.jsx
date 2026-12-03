@@ -5,12 +5,13 @@ import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 /**
  * 对话附件管理：列表/分页/搜索、文件夹浏览、上传、建目录、预览、下载、导出与删除。
  */
-import { useMemo, useRef, useState } from 'react';
-import { Button, Input, Space, Typography } from '@douyinfe/semi-ui';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Button, Input, Space } from '@douyinfe/semi-ui';
 import { IconPlus, IconRefresh, IconUpload } from '@douyinfe/semi-icons';
 import { Search } from 'lucide-react';
 import { Input as FluidInput } from '../../components/fluid/forms/TextFields';
 import { Select, SelectTrigger, SelectContent, SelectItem } from '../../components/fluid/vendor/base/select';
+import { Tooltip } from '../../components/fluid/vendor/base/tooltip';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useDebounced, useResource } from '../../components/hooks';
@@ -23,7 +24,24 @@ import * as api from './api';
 import PreviewDrawer from './PreviewDrawer';
 import './page.css';
 
-const { Text } = Typography;
+function ConversationTitle({ text }) {
+    const label = useRef(null);
+    const [clipped, setClipped] = useState(false);
+    useLayoutEffect(() => {
+        const el = label.current;
+        const measure = () => setClipped(el.scrollWidth > el.clientWidth);
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [text]);
+
+    return (
+        <Tooltip content={text} hoverable={false} className="chat-files-title-tip" forceOpen={clipped ? undefined : false}>
+            <span ref={label} className="chat-files-caption chat-files-conversation-title">{text}</span>
+        </Tooltip>
+    );
+}
 
 const SOURCE_OPTIONS = [
     { value: 'all', label: '全部' },
@@ -226,7 +244,7 @@ export default function ChatFilesPage() {
             title: t('chatFilesPage.colConversation', null, '会话'),
             dataIndex: 'conversationTitle',
             width: 180,
-            render: (value, item) => <Text type="tertiary" size="small" ellipsis={{ showTooltip: true }}>{value || item.conversationId || '—'}</Text>
+            render: (value, item) => <ConversationTitle text={value || item.conversationId || '—'} />
         },
         {
             title: t('chatFilesPage.colSubPath', null, '路径'),
@@ -430,9 +448,9 @@ export default function ChatFilesPage() {
                 onCancel={() => setMkdir(null)}
                 onOk={submitMkdir}
             >
-                <Text type="tertiary" size="small">
+                <span className="chat-files-caption">
                     {t('chatFilesPage.newFolderLocation', null, '位置')}：{mode === 'browse' && currentDir ? currentDir : '/'}
-                </Text>
+                </span>
                 <Input
                     value={mkdir?.name || ''}
                     onChange={value => setMkdir({ name: value })}
