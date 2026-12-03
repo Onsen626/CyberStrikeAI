@@ -4,8 +4,9 @@ import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { OverflowText } from '../../components/fluid/OverflowText';
 import { typeClass } from '../../components/fluid/vendor/type-scale';
 import { useEffect, useId, useState } from 'react';
-import { Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
+import { RefreshButton } from '../../components/fluid/RefreshButton';
 import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { FormFields, FormInput, FormTextarea, Textarea } from '../../components/fluid/forms/TextFields';
 import { Form } from '@douyinfe/semi-ui';
@@ -106,7 +107,7 @@ export default function SkillsManagementPage() {
                 description="技能以目录形式存放在技能根目录，SKILL.md 描述触发条件与用法。"
                 extra={(
                     <div className="cs-skill-actions">
-                        <FluidButton variant="secondary" leadingIcon={RefreshCw} onClick={() => skills.reload()} loading={skills.loading}>刷新</FluidButton>
+                        <RefreshButton busy={skills.loading} onClick={() => skills.reload()}>刷新</RefreshButton>
                         {canWrite && <FluidButton leadingIcon={Plus} onClick={() => setEditorOpen(true)}>新建技能</FluidButton>}
                     </div>
                 )}
