@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Button, Form, Select, Space, Switch, Tag, Typography } from '@douyinfe/semi-ui';
-import { IconDelete, IconEdit, IconPlus, IconRefresh } from '@douyinfe/semi-icons';
+import { IconDelete, IconEdit, IconPlus } from '@douyinfe/semi-icons';
 import { FluidDrawer } from '../../components/fluid/Drawer';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
+import { RefreshButton } from '../../components/fluid/RefreshButton';
 import { SearchField } from '../../components/fluid/forms/SearchField';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
@@ -101,7 +102,7 @@ export default function AgentsManagementPage() {
                 description={agents.data?.dir ? `目录：${agents.data.dir}` : '以 Markdown 文件定义的子智能体与编排器。'}
                 extra={(
                     <Space>
-                        <Button icon={<IconRefresh />} onClick={() => agents.reload()} loading={agents.loading}>刷新</Button>
+                        <RefreshButton appearance="legacy-light" onClick={() => agents.reload()} busy={agents.loading}>刷新</RefreshButton>
                         {canWrite && <Button theme="solid" type="primary" icon={<IconPlus />} onClick={() => setEditor({ record: null, form: {} })}>新建智能体</Button>}
                     </Space>
                 )}
