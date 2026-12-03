@@ -23,7 +23,7 @@
     background-color: color-mix(in srgb, var(--vulnerability-stat-accent) 9%, var(--semi-color-bg-1));
 }
 
-.vulnerability-list-card .semi-card-header {
+.vulnerability-list-card .cs-card-header {
     flex-wrap: wrap;
     gap: 10px;
 }

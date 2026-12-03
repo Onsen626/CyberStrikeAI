@@ -1,3 +1,5 @@
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
+import { FluidDrawer } from '../../components/fluid/Drawer';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { RefreshCw } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
@@ -8,7 +10,7 @@ import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
-import { DataTable, ErrorBanner, JsonViewer, KeyValueList, PageHeader, SectionCard, confirmAction, toastError, toastSuccess, Drawer } from '../../components/ui';
+import { ErrorBanner, JsonViewer, KeyValueList, PageHeader, SectionCard, confirmAction, toastError, toastSuccess } from '../../components/ui';
 import { formatDateTime } from '../../lib/format';
 
 const { Text } = Typography;
@@ -71,7 +73,8 @@ export default function KnowledgeRetrievalLogsPage() {
             />
             <SectionCard title={`检索记录（${rows.length}）`}>
                 <ErrorBanner error={logs.error} onRetry={() => logs.reload()} />
-                <DataTable
+                <FluidDataTable
+                    label="检索记录"
                     columns={columns}
                     dataSource={rows}
                     rowKey="id"
@@ -97,7 +100,7 @@ export default function KnowledgeRetrievalLogsPage() {
                     )}
                 />
             </SectionCard>
-            <Drawer title="检索日志详情" visible={Boolean(detail)} onCancel={() => setDetail(null)} width={560}>
+            <FluidDrawer footer={null} title="检索日志详情" visible={Boolean(detail)} onCancel={() => setDetail(null)} width={560}>
                 {detail && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                         <KeyValueList items={[
@@ -111,7 +114,7 @@ export default function KnowledgeRetrievalLogsPage() {
                         <JsonViewer value={detail.retrievedItems || []} title="命中知识项" />
                     </div>
                 )}
-            </Drawer>
+            </FluidDrawer>
         </div>
     );
 }

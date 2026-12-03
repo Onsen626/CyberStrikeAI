@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-    Banner, Button, Card, Collapsible, Descriptions, Empty, Modal, SideSheet, Skeleton, Space, Table, Toast, Typography
+    Banner, Button, Collapsible, Descriptions, Empty, Modal, SideSheet, Skeleton, Space, Table, Toast, Typography
 } from '@douyinfe/semi-ui';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
@@ -13,6 +13,7 @@ import { useT } from '../lib/i18n';
 import { SEVERITY_LABEL, SEVERITY_ORDER, severityColor, statusColor } from '../lib/format';
 import { errorMessage } from '../lib/http';
 import { DisplayBadge } from './fluid/DisplayBadge';
+import { Card as FluidCard, CardContent, CardHeader } from './fluid/vendor/card';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -43,15 +44,20 @@ export function PageHeader({ title, description, extra, children }) {
 
 export function SectionCard({ title, description, extra, children, className = '', bodyClassName = '' }) {
     return (
-        <Card
-            className={`cs-section-card ${className}`}
-            title={title ? <span className="cs-section-title">{title}</span> : undefined}
-            headerExtraContent={extra}
-            bordered={false}
-        >
-            {description && <Paragraph type="tertiary" className="cs-section-desc">{description}</Paragraph>}
-            <div className={bodyClassName}>{children}</div>
-        </Card>
+        <FluidCard className={`cs-section-card ${className}`}>
+            {(title || extra) && (
+                <CardHeader className="cs-card-header">
+                    <div className="cs-card-heading">
+                        {extra && <div className="cs-card-extra">{extra}</div>}
+                        {title && <div className="cs-card-heading-title"><span className="cs-section-title">{title}</span></div>}
+                    </div>
+                </CardHeader>
+            )}
+            <CardContent className="cs-card-content">
+                {description && <Paragraph type="tertiary" className="cs-section-desc">{description}</Paragraph>}
+                <div className={bodyClassName}>{children}</div>
+            </CardContent>
+        </FluidCard>
     );
 }
 
@@ -92,7 +98,9 @@ export function StatCard({ label, value, valueTitle, detail, tone, severity, ico
             {content}
         </Button>
     ) : (
-        <Card className="cs-stat-card" data-severity={severity} bordered={false}>{content}</Card>
+        <FluidCard className="cs-stat-card cs-stat-card-static" data-severity={severity}>
+            <CardContent className="cs-card-content">{content}</CardContent>
+        </FluidCard>
     );
 }
 

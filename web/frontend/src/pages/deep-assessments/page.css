@@ -53,7 +53,7 @@
     margin: 8px 0 0;
 }
 
-.assessment-list-card .semi-card-header {
+.assessment-list-card .cs-card-header {
     flex-wrap: wrap;
     gap: 10px;
 }

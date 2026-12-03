@@ -2070,7 +2070,7 @@ test.describe('mobile @mobile', () => {
     test('info collection: the results title and actions fit in the card header', async ({ page }) => {
         const main = await visit(page, 'info-collect');
         const titleText = label('infoCollectPage.queryResults', '查询结果');
-        const header = main.locator('.semi-card-header-wrapper').filter({ hasText: titleText });
+        const header = main.locator('.cs-card-heading').filter({ hasText: titleText });
         const title = header.getByText(titleText, { exact: true });
         const importButton = button(header, label('assets.importSelected', '入库所选'));
 

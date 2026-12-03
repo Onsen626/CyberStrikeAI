@@ -9,6 +9,7 @@ import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
+import { FluidDrawer } from '../../components/fluid/Drawer';
 import { ErrorBanner, KeyValueList, MarkdownView, PageHeader, SectionCard, StatGrid, confirmAction, toastError, toastSuccess, Drawer } from '../../components/ui';
 import { formatDateTime, formatNumber } from '../../lib/format';
 
@@ -182,7 +183,7 @@ export default function KnowledgeManagementPage() {
                 </Form>
             </Drawer>
 
-            <Drawer title={detail?.title || '知识项'} visible={Boolean(detail)} onCancel={() => setDetail(null)} width={640}>
+            <FluidDrawer footer={null} title={detail?.title || '知识项'} visible={Boolean(detail)} onCancel={() => setDetail(null)} width={640}>
                 {detail && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                         <KeyValueList items={[
@@ -194,7 +195,7 @@ export default function KnowledgeManagementPage() {
                         <MarkdownView content={detail.content || '（内容需要打开原文查看）'} />
                     </div>
                 )}
-            </Drawer>
+            </FluidDrawer>
 
             <Drawer title="知识检索测试" visible={searchOpen} onCancel={() => { setSearchOpen(false); setSearchResult(null); }} footer={null} width={720}>
                 <Form onSubmit={({ query }) => runSearch(query)}>

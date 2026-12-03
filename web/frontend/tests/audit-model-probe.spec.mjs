@@ -79,6 +79,7 @@ test.describe('audit model configuration and connection test', () => {
         await page.getByRole('option').filter({ hasText: '兼容 OpenAI 的接口' }).click();
         await expect(save).toBeEnabled();
 
+        await expect(page.getByRole('option').filter({ hasText: '兼容 OpenAI 的接口' })).toBeHidden();
         await card.getByRole('button', { name: '撤销修改', exact: true }).click();
         await expect(save).toBeDisabled();
         await expect(card.getByLabel('模型', { exact: true })).toHaveValue('');

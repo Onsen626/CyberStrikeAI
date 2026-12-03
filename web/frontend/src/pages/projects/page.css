@@ -12,7 +12,7 @@
 }
 
 .project-list-card { display: flex; flex-direction: column; }
-.project-list-card > .semi-card-body { display: flex; flex: 1; padding-top: 8px; }
+.project-list-card > .cs-card-content { display: flex; flex: 1; padding-top: 8px; }
 .project-list-body { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .project-list-pagination { display: flex; justify-content: center; margin-top: auto; padding-top: 16px; }
 .project-list-pagination .semi-page { white-space: nowrap; }
@@ -53,7 +53,7 @@
 
 .project-detail-summary { display: contents; }
 
-.project-detail-head .semi-card-body {
+.project-detail-head .cs-card-content {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
@@ -144,7 +144,7 @@
 .project-layout--graph .project-detail-summary { display: block; min-width: 0; }
 .project-layout--graph .project-tabs { margin-bottom: 0; }
 .project-layout--graph .project-graph-card { grid-column: 1 / -1; }
-.project-graph-card, .project-graph-card .semi-card-body { min-width: 0; }
+.project-graph-card, .project-graph-card .cs-card-content { min-width: 0; }
 .project-graph-toolbar { margin-bottom: 12px; }
 .project-graph-edges-toggle { margin-inline-start: auto; }
 .project-graph-search {

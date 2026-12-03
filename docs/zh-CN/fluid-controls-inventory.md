@@ -7,19 +7,20 @@
 - 31 个入口继续共用应用外壳和主题。此条描述继承范围，不代表所有页面控件已替换。
 - 共享 `StatusTag` 与 `SeverityTag` 使用官方 Fluid Badge。状态文字、未知值的原样显示、缺失值占位、严重等级编码和可读配色保持不变。
 - 知识管理及检索历史：分类和编号显示改用 Fluid Badge。知识管理、检索历史、技能状态、资产概览、API 文档的刷新或重新加载控件改用 Fluid Button。保留现有读请求和回调。
-- 技能管理继承 #7 的表单视觉迁移。知识管理继承 #8 的表格适配，桌面账户抽屉继承 #9；本次未扩大这两个适配器的使用范围。
+- 技能管理保留 #7 的表单视觉迁移。知识管理保留 #8 的表格适配，桌面账户抽屉保留 #9 的适配。检索历史的不分页列表使用 Fluid Table；知识管理与检索历史的只读详情改用 Fluid Drawer，保留各自宽度和返回焦点。
+- 共享 SectionCard 和无点击操作的 StatCard 采用官方 Fluid Card。标题、操作区、正文的排列和断点规则继续沿用项目现有样式；可点击指标卡保持原调用。
 
 ## 未纳入已完成迁移
 
 - 项目共享 `DataTable` 的其他调用会传递排序、分页、选中行、展开区域和额外参数。#8 仅验证知识列表使用的服务端分页和独立的选择示例；其余调用需要逐项验证。
-- 旧 `Drawer` 的其他调用有自定义页脚、遮罩、表单或焦点约定；仅桌面账户抽屉完成了 #9 的针对性验证。移动导航与原页面分区继续保持现状。
-- 共享 `SectionCard` 同时承担既有页面布局。仪表盘与信息收集页面依赖原卡片标题、内容和按钮排列。官方 Fluid Card 有不同内容结构，直接替换会改变间距和窄屏排布；本次保留。
+- 其他 `Drawer` 调用有自定义页脚、遮罩、提交或焦点约定；已替换桌面账户及两个只读详情。移动导航、各编辑窗口和其他浮层仍待分别验证。
+- 直接使用 Semi Card 的页面及自建组合仍待逐项核对。共享卡片已迁移；仪表盘与信息收集页面的原有间距和窄屏排布已做回归。
 - 既有状态标签有部分由页面直接渲染，可能包含关闭按钮或业务条件。编辑、提交、工作流操作、权限、聊天输入及阅读位置未修改；本次未迁移这些操作控件。
 - 其余直接使用的 Semi 和自建控件列在下表。尚未逐项证明功能等效的部分保留，且不计入迁移完成。首次访问测试只验证使用模拟数据时能加载页面，不等同于全面交互验收。
 
 ## 本地验证口径
 
-生产包由本地静态文件服务提供，浏览器中的业务请求全部由测试夹具模拟。生产包测试 35/35 通过，其中 31 项是页面首次访问，另外四项验证本地字体、主题切换、折叠菜单及移动导航。Node 2/2、Go 页面入口检查及生产构建通过，两次生成的文件逐一比对一致。远端 CI 和人工验收待执行。
+生产包由本地静态文件服务提供，浏览器中的业务请求全部由测试夹具模拟。生产包测试 39/39 通过，含 31 页首次访问，以及卡片、知识详情、文案、字体和导航。针对受影响的页面、窄屏布局和既有审计设置测试另做 10 项定向回归，全部通过。Node 4/4、Go 页面入口检查及生产构建通过，两次生成的文件逐一比对一致。其他控件仍待完成；远端 CI 和人工验收待执行。
 
 ## 页面清单
 
@@ -48,8 +49,8 @@
 | `chat-files` | `Button`、`Input`、`Select`、`SideSheet`、`Space`、`Spin`、`Tag`、`Typography.Text` | `CopyButton`、`DataTable`、`Drawer`、`ErrorBanner`、`PageHeader`、`SectionCard` | — | `button`、`input` | — |
 | `mcp-monitor` | `Banner`、`Button`、`Input`、`Modal`、`Select`、`SideSheet`、`Space`、`Spin`、`Tag`、`TextArea`、`Typography.Text` | `CopyButton`、`DataTable`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard`、`StatCard`、`StatGrid` | — | `button` | `ExecutionStatusTag` |
 | `mcp-management` | `Banner`、`Button`、`Checkbox`、`Input`、`Select`、`Space`、`Switch`、`Tag`、`TextArea`、`Typography.Text` | `CopyButton`、`DataTable`、`Drawer`、`ErrorBanner`、`PageHeader`、`SectionCard`、`StatGrid` | — | — | — |
-| `knowledge-retrieval-logs` | `Button`、`Input`、`Space`、`Typography.Text` | `DataTable`、`Drawer`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard` | `Button`、`DisplayBadge` | `button` | — |
-| `knowledge-management` | `Button`、`Form`、`Form.Input`、`Form.TextArea`、`Input`、`Select`、`Space`、`Typography.Text` | `Drawer`、`ErrorBanner`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard`、`StatGrid` | `Button`、`DisplayBadge`、`FluidDataTable` | — | — |
+| `knowledge-retrieval-logs` | `Button`、`Input`、`Space`、`Typography.Text` | `ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard` | `Button`、`DisplayBadge`、`FluidDataTable`、`FluidDrawer` | `button` | — |
+| `knowledge-management` | `Button`、`Form`、`Form.Input`、`Form.TextArea`、`Input`、`Select`、`Space`、`Typography.Text` | `Drawer`、`ErrorBanner`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard`、`StatGrid` | `Button`、`DisplayBadge`、`FluidDataTable`、`FluidDrawer` | — | — |
 | `skills-monitor` | `Button`、`Space`、`Typography.Text` | `DataTable`、`ErrorBanner`、`PageHeader`、`SectionCard`、`StatGrid` | `Button` | — | — |
 | `skills-management` | `Button`、`Form`、`Input`、`List`、`List.Item`、`Space`、`Typography.Text` | `DataTable`、`Drawer`、`ErrorBanner`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard` | `Button`、`FormFields`、`FormInput`、`FormTextarea`、`Textarea` | — | `SkillDetail` |
 | `agents-management` | `Button`、`Form`、`Form.Input`、`Form.Select`、`Form.TextArea`、`Input`、`Space`、`Tag`、`Typography.Text` | `DataTable`、`Drawer`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard` | — | — | — |
