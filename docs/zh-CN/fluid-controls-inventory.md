@@ -49,7 +49,7 @@
 | 加载占位 | Fluid Skeleton | 指标卡保留原有占位尺寸；Fluid 表格在首次读取时显示占位，刷新期间保留原来的行和选择，加载时禁用选择，系统减少动态效果时停用占位动画。 |
 | 错误提示与重试 | Fluid Banner 和 BannerAction | 保留原来的错误文案和重试回调，错误继续向屏幕阅读器报告。 |
 | 复制与 JSON 详情 | Fluid Button | 复制的内容、成功与失败提示不变。JSON 可折叠、可展开、不可编辑。 |
-| 普通记录确认 | Fluid Dialog 外壳和 Button | 知识条目、检索日志、对话文件和项目记录可用。取消返回焦点；保存请求未完成时禁用确认；失败后保留弹窗和重试入口。 |
+| 普通记录确认 | Fluid Dialog 外壳和 Button | 知识条目、检索日志、对话文件和项目记录可用。取消后焦点返回入口，提交期间禁用确认。知识条目删除失败后可以在弹窗内重试；资产删除、项目归档和项目对话解绑沿用原来的错误提示，关闭弹窗后可从原入口重试。详见[知识条目](../../web/frontend/tests/fluid-shared-feedback.spec.mjs)、[资产](../../web/frontend/tests/fluid-asset-delete.spec.mjs)和[项目解绑](../../web/frontend/tests/project-conversation-unbind.spec.mjs)用例。 |
 | 只读工具统计表 | Fluid Table | 保留显示顺序和点击工具名筛选现有记录，只读取模拟数据验证。 |
 | 表格分页 | Fluid Button、Select 与 Base UI Popover | 接入 `FluidDataTable`。保留省略页码菜单、按需跳页和每页条数切换。浏览器内分页保留原记录的位置；知识库等服务端分页由页面继续管理。旧 `DataTable` 和页面直接引用的分页器尚未替换。 |
 | 全局短消息 | Fluid Banner | 三个共享提示函数保留原接口和 2、3、4 秒提示时长；多条消息依次排列，悬浮暂停，离开后重新计时。键盘关闭后返回原按钮，关闭详情抽屉后仍保持提示原有显示时间。 |
@@ -75,7 +75,7 @@
 | 桌面导航 | Fluid Accordion、Dropdown、Button 与 Hover Highlight | 保留四个分区、224 像素侧栏、64 像素图标栏和折叠菜单；悬浮时子菜单在触发按钮旁居中，短窗口内自动调整位置。保留现有路由和权限、键盘展开、选择与焦点返回。手机导航保留现状。 |
 | 全屏加载与路由状态 | 已采用 Fluid Skeleton 与文字样式 | 保留位置、403/404 文案和权限判断；系统要求减少动画时占位保持静止。 |
 | 面包屑 | 已采用 Fluid Breadcrumb 和 Tooltip | 桌面工作台入口是真实链接；面包屑标注当前页面，手机仍只显示当前页面名称。 |
-| 登录页 | Fluid Card、Input、Button、Banner，标题采用 Fluid 字重 | 桌面与手机、浅色与深色均验证了标题层级、提示文字、字号及手机隐藏的介绍区。 保留 Semi 表单校验、浏览器自动填充和认证调用；请求未结束时禁用提交，手机布局保持原有分区。 |
+| 登录页 | Fluid Card、Input、Button、Banner，标题采用 Fluid 字重 | 桌面与手机、浅色与深色均验证了标题层级、提示文字、字号及手机隐藏的介绍区。保留 Semi 表单校验、浏览器自动填充和认证调用；请求未结束时禁用提交，手机布局保持原有分区。 |
 | 公共标题区 | Fluid 标题与正文样式 | 保留操作排列、显示文字和测试入口；标题为一级标题，长文字能换行并留在标题区域内。 |
 | 共享表格复选框 | Fluid Base UI Checkbox | 保留局部选中、仅选当前页、隐藏或禁用规则及选择与打开详情互不干扰。 |
 | 公共表格与抽屉 | Fluid 适配已用于部分页面，旧适配仍存在 | 平台权限页的角色、用户和资源授权表格已采用 `FluidDataTable`，每页仍默认显示 20 条。其他使用点继续核对行点击、排序、选择、分页、嵌套弹窗、外部表单、遮罩和焦点；需要操作控制的页面保留既有操作路径。 |
@@ -84,7 +84,7 @@
 
 ### 普通记录仍使用的旧公共组件
 
-以下记录来自对导入来源和实际调用的静态核查。使用 `useFluidConfirmation` 的页面已经排除。此清单用于安排交互测试，源码核对不代表人工验收。
+以下记录来自对导入来源和实际调用的静态核查。已经迁移到 `useFluidConfirmation` 的调用已经排除。同一页面可以使用不同的确认弹窗，此处按具体调用区分。源码核对不代表人工验收。
 
 | 组件 | 仍使用的位置（相对于 `web/frontend/src/pages`） | 需要保留的行为 |
 | --- | --- | --- |
@@ -115,7 +115,7 @@ Base UI 运行依赖的许可文本随生产包发布，路径为 `/static/app/l
 
 检索历史页面已移除直接使用的 Semi 控件。长检索文字可换行，语句和行内按钮均可打开详情，关闭后焦点返回原入口；会话编号仅在文字实际被截断时显示完整提示。见 `retrieval-history-display.spec.mjs`。
 
-普通项目目录的搜索和状态筛选采用 Fluid Input 和 Select。保留 250 毫秒的搜索延迟、每页十条、本地筛选及原有项目深链接。
+普通项目目录的搜索和状态筛选采用 Fluid Input 和 Select。分页单独组合两个 Fluid 按钮与只读页码（例如 1/3）；首尾页禁用相应按钮，只有一页时仍显示 1/1。保留 250 毫秒的搜索延迟、每页十条、本地筛选及原有项目深链接。
 
 ## 本地验证口径
 
@@ -124,6 +124,8 @@ Base UI 运行依赖的许可文本随生产包发布，路径为 `/static/app/l
 - 公共文档和顶栏账户：开发环境 12/12 项、生产包 12/12 项定向检查通过。两次生产构建的文件内容一致。
 
 生产包由本地静态文件服务提供，浏览器中的业务请求全部由测试夹具模拟。
+
+在提交 `937b911b` 的生产包中，公共卡片、字段说明、文档文字、登录页文字、设置外观和错误反馈合计 28 项回归通过。此次检查覆盖模拟页面的指定交互，四个重点页面的人工验收另行记录。
 
 - 资产批量导入与合并：替换前 3 项基线检查通过。替换后生产包 80/80 项、开发服务器 9 项定向检查通过，覆盖无有效行时禁用确认、项目范围限制、保存期间防止重复提交、主记录选择、失败重试、窄屏预览和取消后返回焦点。
 - 资产新增、项目归属与批量编辑：替换前 4/4 项基线检查通过。替换后开发服务器 11/11 项定向检查、生产包 84/84 项回归通过，包含 31 页首次访问和静态资源加载。Node 4/4、Go 页面入口检查通过，两次构建输出逐一比对一致。
@@ -163,7 +165,7 @@ Base UI 运行依赖的许可文本随生产包发布，路径为 `/static/app/l
 | `deep-assessments` | `Banner`、`Button`、`Checkbox`、`Empty`、`Form`、`Form.Input`、`Form.InputNumber`、`Form.RadioGroup`、`Form.Select`、`Form.Slot`、`Form.Switch`、`Form.TextArea`、`Input`、`InputNumber`、`Progress`、`RadioGroup`、`Select`、`Space`、`Spin`、`Switch`、`Tabs`、`Tag`、`TextArea`、`Timeline`、`Timeline.Item`、`Typography.Paragraph`、`Typography.Text` | `CopyButton`、`DataTable`、`Drawer`、`ErrorBanner`、`GraphNodeCard`、`GraphNodeIcon`、`JsonViewer`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard`、`SeverityTag`、`StatGrid`、`StatusTag` | `FluidDrawer` | `details`、`form`、`summary` | `AcceptanceTab`、`ActiveElapsed`、`AssessmentList`、`AssetPicker`、`AssetsTab`、`CollectionNote`、`CreateAssessmentDrawer`、`EvidenceTab`、`FactsTab`、`FindingsTab`、`GraphBrief`、`GraphCanvas`、`GraphTab`、`IntentsTab`、`LinkedEndpoints`、`OverviewTab`、`ProgressQuestions`、`ProjectAssetScope`、`ProjectFormModal`、`ReportTab`、`SourceBrowser`、`SurfaceItemEditor`、`SurfaceItems`、`Workbench` | `confirmAction`、`toastError`、`toastSuccess`、`toastWarning` |
 | `hitl` | `Badge`、`Banner`、`Button`、`Empty`、`Input`、`Pagination`、`Radio`、`RadioGroup`、`Select`、`SideSheet`、`Space`、`Spin`、`Tabs`、`Tabs.TabPane`、`Tag`、`TextArea`、`Typography.Text` | `CopyButton`、`DataTable`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard` | — | — | `ContextBlocks`、`LogDetail`、`LogsPanel`、`PendingItem`、`PendingPanel`、`StrategyPanel`、`WhitelistPanel` | `confirmAction`、`toastError`、`toastSuccess`、`toastWarning` |
 | `tool-guard` | `Banner`、`Button`、`Collapse`、`Collapse.Panel`、`Input`、`Space`、`Switch`、`Tag`、`TextArea`、`Typography.Text` | `ErrorBanner`、`PageHeader`、`SectionCard` | — | — | `RuleCard`、`TestPanel` | `confirmAction`、`toastError`、`toastSuccess` |
-| `projects` | `Banner`、`Button`、`Checkbox`、`Divider`、`Empty`、`Form`、`Form.Input`、`Form.InputNumber`、`Form.Select`、`Form.TagInput`、`Form.TextArea`、`Input`、`Pagination`、`Popconfirm`、`Select`、`Space`、`Spin`、`Switch`、`Tabs`、`Tag`、`TextArea`、`Typography.Paragraph`、`Typography.Text`、`Typography.Title` | `ErrorBanner`、`GraphNodeCard`、`GraphNodeIcon`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard`、`StatGrid` | `Button`、`FluidDataTable`、`FluidDrawer`、`Input`、`Select`、`SelectContent`、`SelectItem`、`SelectTrigger` | `button` | `AssetEditorModal`、`ConfidenceTag`、`ConversationsPanel`、`FactDetailSheet`、`FactFormModal`、`FactGraphCanvas`、`FactGraphPanel`、`FactsPanel`、`GraphSearch`、`ProjectDetail`、`ProjectFormModal`、`SettingsPanel` | `confirmAction`、`toastError`、`toastSuccess`、`toastWarning`、`useFluidConfirmation` |
+| `projects` | `Banner`、`Button`、`Checkbox`、`Divider`、`Empty`、`Form`、`Form.Input`、`Form.InputNumber`、`Form.Select`、`Form.TagInput`、`Form.TextArea`、`Input`、`Popconfirm`、`Select`、`Space`、`Spin`、`Switch`、`Tabs`、`Tag`、`TextArea`、`Typography.Paragraph`、`Typography.Text`、`Typography.Title` | `ErrorBanner`、`GraphNodeCard`、`GraphNodeIcon`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard`、`StatGrid` | `Button`、`FluidDataTable`、`FluidDrawer`、`Input`、`Select`、`SelectContent`、`SelectItem`、`SelectTrigger` | `button` | `AssetEditorModal`、`ConfidenceTag`、`ConversationsPanel`、`FactDetailSheet`、`FactFormModal`、`FactGraphCanvas`、`FactGraphPanel`、`FactsPanel`、`GraphSearch`、`ProjectDetail`、`ProjectFormModal`、`SettingsPanel` | `confirmAction`、`toastError`、`toastSuccess`、`toastWarning`、`useFluidConfirmation` |
 | `asset-overview` | `Banner`、`Button`、`Empty`、`Progress`、`RadioGroup`、`Space`、`Tooltip`、`Typography.Text` | `ErrorBanner`、`PageHeader`、`SectionCard`、`StatGrid` | `Button`、`DisplayBadge`、`FluidDataTable` | — | `AssetBadge`、`ProtocolTag`、`RiskTag`、`TooltipText` | — |
 | `asset-library` | `Banner`、`Button`、`Divider`、`Form`、`Form.Input`、`Form.InputNumber`、`Form.Select`、`Form.TagInput`、`Form.TextArea`、`Input`、`Radio`、`RadioGroup`、`Select`、`Space`、`Switch`、`TextArea`、`Tooltip`、`Typography.Text` | `CopyButton`、`ErrorBanner`、`KeyValueList`、`PageHeader`、`SectionCard` | `Accordion`、`AccordionContent`、`AccordionItem`、`AccordionTrigger`、`Button`、`Combobox`、`ComboboxContent`、`ComboboxEmpty`、`ComboboxInput`、`ComboboxItem`、`ComboboxList`、`DisplayBadge`、`FluidDataTable`、`FluidDrawer`、`Input`、`Select`、`SelectContent`、`SelectItem`、`SelectTrigger` | `input` | `AssetBadge`、`AssetBulkEditModal`、`AssetDetailDrawer`、`AssetEditorModal`、`AssetFilterBar`、`AssetImportModal`、`AssetLibraryWorkspace`、`AssetMergeModal`、`AssetProjectModal`、`AssetStatusTag`、`AssetTable`、`Choice`、`ProtocolTag`、`RiskTag`、`SearchChoice`、`TagList`、`TextFilter`、`TooltipText` | `toastError`、`toastSuccess`、`toastWarning`、`useFluidConfirmation` |
 | `info-collect` | `Banner`、`Button`、`Empty`、`Input`、`InputNumber`、`Pagination`、`Select`、`SideSheet`、`Space`、`Spin`、`Switch`、`TextArea`、`Tooltip`、`Typography.Text` | `DataTable`、`Drawer`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard` | `DisplayBadge` | `a` | `AssetBadge`、`FofaParseModal`、`FofaResultTable`、`TooltipText` | `toastError`、`toastSuccess`、`toastWarning` |
