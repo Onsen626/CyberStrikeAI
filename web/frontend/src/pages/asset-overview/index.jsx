@@ -7,12 +7,15 @@ import { typeClass } from '../../components/fluid/vendor/type-scale';
 /** 资产概览：统计卡、协议分布、扫描覆盖、最近资产。 */
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, RadioGroup, Space, Typography } from '@douyinfe/semi-ui';
+import { Button, Space, Typography } from '@douyinfe/semi-ui';
+import { DirectionProvider } from '@base-ui/react/direction-provider';
+import { RadioGroup } from '@base-ui/react/radio-group';
+import { Radio } from '@base-ui/react/radio';
 import { IconSearch } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { formatNumber, relativeTime } from '../../lib/format';
-import { useT } from '../../lib/i18n';
+import { useI18n, useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
 import {
     ErrorBanner, PageHeader, SectionCard, StatGrid
@@ -28,6 +31,22 @@ const PERIODS = [
     { value: 30, label: '30 天' },
     { value: 90, label: '90 天' }
 ];
+
+function PeriodSelector({ value, onChange }) {
+    const { lang } = useI18n();
+    return (
+        <DirectionProvider direction={lang === 'ar-SA' ? 'rtl' : 'ltr'}>
+            <RadioGroup className="asset-overview-period" value={value}
+                onValueChange={value => onChange({ target: { value } })}>
+                {PERIODS.map(({ value, label }) => (
+                    <Radio.Root className="asset-overview-period-option" key={value} value={value}>
+                        <span>{label}</span>
+                    </Radio.Root>
+                ))}
+            </RadioGroup>
+        </DirectionProvider>
+    );
+}
 
 function percentOf(count, total) {
     const value = Number(count || 0);
@@ -170,10 +189,8 @@ export default function AssetOverviewPage() {
                 description="汇总资产规模、服务类型、扫描覆盖与最近发现情况。"
                 extra={(
                     <Space>
-                        <RadioGroup
-                            type="button"
+                        <PeriodSelector
                             value={days}
-                            options={PERIODS}
                             onChange={event => setDays(Number(event.target.value) || 30)}
                         />
                         <FluidButton variant="secondary" leadingIcon={RefreshCw} onClick={() => { statsRes.reload(); recentRes.reload(); }}>
