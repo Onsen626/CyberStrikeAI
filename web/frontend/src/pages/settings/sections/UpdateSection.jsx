@@ -2,7 +2,8 @@
  * 更新源配置、远端版本检查和更新进度。
  */
 import { useEffect, useState } from 'react';
-import { Banner, Button, Input, Space, Tag, Timeline, Typography } from '@douyinfe/semi-ui';
+import { Banner, Button, Input, Space, Timeline, Typography } from '@douyinfe/semi-ui';
+import { DisplayBadge } from '../../../components/fluid/DisplayBadge';
 import { IconDownload, IconRefresh } from '@douyinfe/semi-icons';
 import { api, errorMessage } from '../../../lib/http';
 import { useAuth } from '../../../lib/auth';
@@ -11,6 +12,7 @@ import { useResource } from '../../../components/hooks';
 import { ErrorBanner, KeyValueList, SectionCard, toastSuccess, toastWarning } from '../../../components/ui';
 import { formatDateTime, formatNumber, truncate } from '../../../lib/format';
 import { Hint, LoadingBlock, Mono, PermissionBanner } from './common';
+import './update-status-badges.css';
 
 const { Text } = Typography;
 
@@ -19,10 +21,17 @@ function shortCommit(commit) {
     return value ? value.slice(0, 12) : '—';
 }
 
+function UpdateStatusBadge({ tone, children }) {
+    return <DisplayBadge tone={tone} className="settings-update-badge" style={{
+        color: `rgb(var(--semi-${tone}-8))`,
+        backgroundColor: `rgba(var(--semi-${tone}-5), 0.15)`
+    }}>{children}</DisplayBadge>;
+}
+
 function yesNo(t, value) {
     return value
-        ? <Tag size="small" color="green">{t('common.yes', null, '是')}</Tag>
-        : <Tag size="small" color="grey">{t('common.no', null, '否')}</Tag>;
+        ? <UpdateStatusBadge tone="green">{t('common.yes', null, '是')}</UpdateStatusBadge>
+        : <UpdateStatusBadge tone="grey">{t('common.no', null, '否')}</UpdateStatusBadge>;
 }
 
 function jobStateLabel(t, state) {
@@ -215,9 +224,9 @@ export default function UpdateSection() {
         {
             label: t('update.restartPending', null, '需重启激活'),
             value: needsRestart
-                ? <Space spacing={4}><Tag size="small" color="amber">{t('common.yes', null, '是')}</Tag>
+                ? <Space spacing={4}><UpdateStatusBadge tone="amber">{t('common.yes', null, '是')}</UpdateStatusBadge>
                     {binaryBuiltAt && <Text type="tertiary" size="small">{formatDateTime(binaryBuiltAt)}</Text>}</Space>
-                : <Tag size="small" color="green">{t('common.no', null, '否')}</Tag>
+                : <UpdateStatusBadge tone="green">{t('common.no', null, '否')}</UpdateStatusBadge>
         },
         { label: t('updateUi.localChanges', null, '本机改动文件数'), value: formatNumber((snapshot.localChanges || []).length) },
         { label: t('updateUi.blockingChanges', null, '阻止更新的文件数'), value: formatNumber((snapshot.blockingChanges || []).length) }
@@ -312,17 +321,17 @@ export default function UpdateSection() {
                         ) : (
                             <Space wrap spacing={8}>
                                 {checkResult.installed && (
-                                    <Tag size="small" color={checkResult.updateAvailable || checkResult.buildPending || needsRestart ? 'amber' : 'green'}>
+                                    <UpdateStatusBadge tone={checkResult.updateAvailable || checkResult.buildPending || needsRestart ? 'amber' : 'green'}>
                                         {checkResult.updateAvailable ? t('update.behindCount', { n: checkResult.behind })
                                             : checkResult.buildPending ? t('updateUi.buildPending')
                                             : needsRestart ? t('update.restartNeeded')
                                             : t(checkResult.ahead > 0 ? 'updateUi.noNewerVersion' : 'updateUi.currentVersion')}
-                                    </Tag>
+                                    </UpdateStatusBadge>
                                 )}
                                 {checkResult.ahead > 0 && (
-                                    <Tag size="small" color="blue">{t('update.aheadCount', { n: checkResult.ahead }, `领先 ${checkResult.ahead} 个提交`)}</Tag>
+                                    <UpdateStatusBadge tone="blue">{t('update.aheadCount', { n: checkResult.ahead }, `领先 ${checkResult.ahead} 个提交`)}</UpdateStatusBadge>
                                 )}
-                                {checkResult.diverged && <Tag size="small" color="red">{t('updateUi.diverged', null, '本机与远端提交历史已分叉')}</Tag>}
+                                {checkResult.diverged && <UpdateStatusBadge tone="red">{t('updateUi.diverged', null, '本机与远端提交历史已分叉')}</UpdateStatusBadge>}
                                 <Text type="tertiary">
                                     {t('update.remoteHead', null, '远端 HEAD')}：<Mono>{shortCommit(checkResult.remoteCommit)}</Mono>
                                     {checkResult.targetBranch ? `（${checkResult.targetBranch}）` : ''}
@@ -350,7 +359,7 @@ export default function UpdateSection() {
 
             <SectionCard
                 title={t('update.jobTitle', null, '更新任务进度')}
-                extra={job ? <Tag size="small" color={jobStateColor(job.state)}>{jobStateLabel(t, job.state)}</Tag> : null}
+                extra={job ? <UpdateStatusBadge tone={jobStateColor(job.state)}>{jobStateLabel(t, job.state)}</UpdateStatusBadge> : null}
             >
                 {restarting && <Hint>{t('update.restartRequestedToast')}</Hint>}
                 {needsRestart && !busy && <Hint>{t('update.needsRestartToast')}</Hint>}

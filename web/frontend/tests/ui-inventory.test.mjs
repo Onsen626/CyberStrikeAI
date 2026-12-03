@@ -69,7 +69,7 @@ test('the source index locates controls in their actual modules', () => {
 test('the shell and shared adapters identify their own controls without crediting each page for them', () => {
     const lines = run(script).split('\n');
     const line = file => lines.find(s => s.startsWith('- [`' + file + '`]')) || '';
-    assert.match(line('layout/AppLayout.jsx'), /Semi：.*`Nav`/);
+    assert.doesNotMatch(line('layout/AppLayout.jsx'), /Semi：.*`Nav`/);
     assert.doesNotMatch(line('layout/AppLayout.jsx'), /`SideSheet`/);
     assert.match(line('layout/AppLayout.jsx'), /Fluid：.*`FluidDrawer`/);
     assert.match(line('components/fluid/FluidDataTable.jsx'), /Fluid：.*`Checkbox`/);

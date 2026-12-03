@@ -26,7 +26,7 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
                 const dialog = page.getByRole('dialog', { name: label('nav.navigation', '导航') });
                 await expect(dialog).toBeVisible();
                 await expect(dialog.locator('.cs-sidebar-inner')).toHaveCSS('background-color', surface);
-                await dialog.getByRole('menuitem', { name: label('nav.dashboard', '仪表盘'), exact: true }).click();
+                await dialog.getByRole('button', { name: label('nav.dashboard', '仪表盘'), exact: true }).click();
                 await expect(dialog).toBeHidden();
                 await page.goto('/static/app/#/settings?section=models');
                 await expect(header).toContainText(label('nav.settings', '系统设置'));
