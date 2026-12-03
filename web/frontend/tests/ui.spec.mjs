@@ -377,6 +377,7 @@ test.describe('asset library project scope', () => {
         await selectAll(3).click();
         await expect(main.getByText(label('assets.mixedProjectSelection'), { exact: true })).toBeVisible();
         await expect(bulkDelete).toBeDisabled();
+        await expect(button(main, label('assets.mergeDuplicates', '合并重复资产'))).toBeDisabled();
         expect(mockApi.writes()).toEqual([]);
         expect(mockApi.unexpected).toEqual([]);
     });
@@ -2005,9 +2006,10 @@ test.describe('import drawers on a narrow screen', () => {
             const open = button(main, trigger);
             await open.click();
             const drawer = page.getByRole('dialog', { name: title });
-            await expect(drawer).toHaveClass(/semi-sidesheet-inner/);
+            const fluid = id === 'asset-library';
+            await expect(drawer).toHaveClass(fluid ? /cs-fluid-drawer/ : /semi-sidesheet-inner/);
             await assertDrawerFits(page, drawer);
-            const submit = drawer.locator('.semi-sidesheet-footer').getByRole('button', { name: action });
+            const submit = drawer.locator(fluid ? '.cs-fluid-drawer-footer' : '.semi-sidesheet-footer').getByRole('button', { name: action });
             await expect(submit).toBeDisabled();
             await expect(submit).toBeInViewport({ ratio: 1 });
             await page.keyboard.press('Escape');
@@ -2017,7 +2019,7 @@ test.describe('import drawers on a narrow screen', () => {
             await page.setViewportSize({ width: 1440, height: 1000 });
             await open.click();
             await expect(drawer).toBeVisible();
-            await page.locator('.semi-sidesheet-mask').click({ position: { x: 32, y: 300 } });
+            await page.locator(fluid ? '.cs-fluid-drawer-backdrop' : '.semi-sidesheet-mask').click({ position: { x: 32, y: 300 } });
             await expect(drawer).toHaveCount(0);
             expect(mockApi.writes()).toEqual([]);
         });

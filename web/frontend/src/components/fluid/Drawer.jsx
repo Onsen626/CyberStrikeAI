@@ -12,17 +12,18 @@ const tabbableSelector = 'a[href], button, input, select, textarea, iframe, [tab
 export function FluidDrawer({
     title, visible, onCancel, width = 560, footer, children, className = '',
     closeOnEsc = true, mask = true, maskClosable = true, onOk, formId,
-    okText, cancelText, confirmLoading, returnFocusId, closable = true, cancelButtonProps
+    okText, cancelText, confirmLoading, returnFocusId, closable = true, cancelButtonProps, okDisabled = false
 }) {
     const t = useT();
     const contentRef = useRef(null);
     const previousFocus = useRef(null);
     const [pending, setPending] = useState(false);
     const loading = confirmLoading ?? pending;
+    const confirmDisabled = loading || okDisabled;
 
     const cancel = () => onCancel?.();
     const handleOk = event => {
-        if (loading) return;
+        if (confirmDisabled) return;
         const result = onOk?.(event);
         if (confirmLoading === undefined && typeof result?.then === 'function') {
             setPending(true);
@@ -37,7 +38,7 @@ export function FluidDrawer({
             <Button
                 variant="primary"
                 loading={loading}
-                disabled={loading}
+                disabled={confirmDisabled}
                 form={formId}
                 type={formId ? 'submit' : 'button'}
                 onClick={formId ? undefined : handleOk}

@@ -17,18 +17,19 @@
 - API 文档页面的卡片通过共享 SectionCard 使用 Fluid Card；搜索、接口说明与现有表单行为不变。仪表盘刷新、资产概览的资料查看入口和检索历史的行内详情改用 Fluid Button。
 - 项目事实列表改用 Fluid Table，保留现有读取和筛选接口、每页 20 条和行内操作；已加载的记录在浏览器内翻页。资产风险、状态、协议和标签清单改用 Fluid Badge，保留文字、标签折叠数量和端口显示。
 - 生产包检查发现部分 Fluid 色值被 CSS 压缩器改写为无效的组合。浅色与深色色值现在直接读取现有的 `html[data-theme]`，沿用主题偏好和原色值。检查覆盖资产标签文字、底色和抽屉底色。
+- 资产批量导入和合并抽屉改用 Fluid Drawer，导入预览改用 Fluid Table，仍只展示前 10 行。确认按钮沿用原有禁用条件；有效行校验、项目范围、合并主记录、请求内容和失败重试行为保持不变。
 
 ## 未纳入已完成迁移
 
 - 其他使用旧表格的页面还需分别核对，见下方清单。Fluid 表格的分页和加载提示沿用 Semi 组件；本批次的表头和行复选框使用原生控件。
-- 移动导航、资产新增、项目事实新增、漏洞详情和其他未列出的抽屉仍保留旧组件。资产批量导入与合并抽屉依赖旧版确定按钮的禁用条件，尚未做等效验证。扫描、复测、工具执行与代理编排的操作入口保持原状；本批次没有替换表单字段。
+- 移动导航、资产新增、资产项目归属与批量编辑、项目事实新增、漏洞详情和其他未列出的抽屉仍保留旧组件。扫描、复测、工具执行与代理编排的操作入口保持原状；本批次没有替换表单字段。
 - 聊天内的人机审批卡片保留原实现，既有审批行为未修改。
 - 既有状态标签有部分由页面直接渲染，可能包含关闭按钮或业务条件。工作流操作、权限、聊天输入及阅读位置未修改。
 - 其余直接使用的 Semi 和自建控件列在下表。尚未逐项证明功能等效的部分保留，且不计入迁移完成。首次访问测试只验证使用模拟数据时能加载页面，不等同于全面交互验收。
 
 ## 本地验证口径
 
-本批次生产包由本地静态文件服务提供，浏览器中的业务请求全部由测试夹具模拟。生产包复查 75/75 通过，包括 31 页首次访问；开发服务器上的 11 项定向检查通过。检查覆盖指标卡的键盘操作和筛选状态、390 像素宽度下的排列、项目事实列表翻页和详情、资产标签与抽屉的浅深色显示。Node 4/4、Go 页面入口检查通过，两次构建输出逐一比对一致。#10 尚未达到全部适用控件已替换的条件；首次访问通过不代表页面全部交互通过。远端 CI 和人工验收待执行。
+本批次生产包由本地静态文件服务提供，浏览器中的业务请求全部由测试夹具模拟。替换前，批量导入和合并的 3 项基线检查通过。替换后，生产包 80/80 项通过，包括 31 页首次访问；开发服务器 9 项定向检查通过。检查覆盖无有效行时禁用确认、不同项目的选择限制、保存期间阻止重复提交、主记录选择、失败重试、窄屏预览以及取消后返回焦点。Node 4/4、Go 页面入口检查通过，两次构建输出逐一比对一致。#10 尚未达到全部适用控件已替换的条件；远端 CI 和人工验收待执行。
 
 ## 页面清单
 
@@ -42,7 +43,7 @@
 | `tool-guard` | `Banner`、`Button`、`Collapse`、`Collapse.Panel`、`Input`、`Space`、`Switch`、`Tag`、`TextArea`、`Typography.Text` | `ErrorBanner`、`PageHeader`、`SectionCard` | — | — | — |
 | `projects` | `Banner`、`Button`、`Checkbox`、`Divider`、`Empty`、`Form`、`Form.Input`、`Form.InputNumber`、`Form.Select`、`Form.TagInput`、`Form.TextArea`、`Input`、`Pagination`、`Popconfirm`、`Select`、`Space`、`Spin`、`Switch`、`Tabs`、`Tag`、`TextArea`、`Typography.Paragraph`、`Typography.Text`、`Typography.Title` | `ErrorBanner`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard`、`StatGrid` | `FluidDataTable`、`FluidDrawer` | `button` | `ConfidenceTag`、`EditorDrawer`、`GraphSearch` |
 | `asset-overview` | `Banner`、`Button`、`Empty`、`Progress`、`RadioGroup`、`Space`、`Tooltip`、`Typography.Text` | `ErrorBanner`、`PageHeader`、`SectionCard`、`StatGrid` | `Button`、`DisplayBadge`、`FluidDataTable` | — | `AssetBadge` |
-| `asset-library` | `Banner`、`Button`、`Collapse`、`Collapse.Panel`、`Divider`、`Form`、`Form.Input`、`Form.InputNumber`、`Form.Select`、`Form.TagInput`、`Form.TextArea`、`Input`、`Radio`、`RadioGroup`、`Select`、`Space`、`Switch`、`Table`、`TextArea`、`Tooltip`、`Typography.Text` | `CopyButton`、`Drawer`、`ErrorBanner`、`KeyValueList`、`PageHeader`、`SectionCard` | `DisplayBadge`、`FluidDataTable`、`FluidDrawer` | `input` | `AssetBadge`、`AssetLibraryWorkspace`、`EditorDrawer` |
+| `asset-library` | `Banner`、`Button`、`Collapse`、`Collapse.Panel`、`Divider`、`Form`、`Form.Input`、`Form.InputNumber`、`Form.Select`、`Form.TagInput`、`Form.TextArea`、`Input`、`Radio`、`RadioGroup`、`Select`、`Space`、`Switch`、`TextArea`、`Tooltip`、`Typography.Text` | `CopyButton`、`Drawer`、`ErrorBanner`、`KeyValueList`、`PageHeader`、`SectionCard` | `DisplayBadge`、`FluidDataTable`、`FluidDrawer` | `input` | `AssetBadge`、`AssetLibraryWorkspace`、`EditorDrawer` |
 | `info-collect` | `Banner`、`Button`、`Empty`、`Input`、`InputNumber`、`Pagination`、`Select`、`SideSheet`、`Space`、`Spin`、`Switch`、`TextArea`、`Tooltip`、`Typography.Text` | `DataTable`、`Drawer`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard` | `DisplayBadge` | `a` | `AssetBadge` |
 | `vulnerabilities` | `Button`、`Collapse`、`Collapse.Panel`、`Form`、`Form.Input`、`Form.Select`、`Form.TextArea`、`Input`、`Radio`、`RadioGroup`、`Select`、`SideSheet`、`Space`、`Spin`、`Tabs`、`Tabs.TabPane`、`Tag`、`Timeline`、`Timeline.Item`、`Tree`、`Typography.Paragraph`、`Typography.Text` | `CopyButton`、`Drawer`、`ErrorBanner`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard`、`SeverityTag`、`StatGrid`、`StatusTag` | `FluidDataTable`、`FluidDrawer` | — | `Narrative`、`RelatedFacts`、`Section`、`SourceCell` |
 | `tasks` | `Button`、`Checkbox`、`Input`、`Progress`、`Select`、`SideSheet`、`Space`、`Tabs`、`Tag`、`TextArea`、`Typography.Text` | `DataTable`、`Drawer`、`ErrorBanner`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard`、`StatGrid` | — | `button` | `TaskStatusTag` |
