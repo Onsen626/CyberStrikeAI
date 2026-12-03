@@ -100,7 +100,9 @@ test.describe('audit reader', () => {
             await expect(action).toHaveAttribute('aria-expanded', 'false');
             await result.press('Enter');
             await expect(option(t.result.success)).toBeVisible();
+            await expect(option(t.filterAll)).toBeFocused();
             await page.keyboard.press('ArrowDown');
+            await expect(option(t.result.success)).toBeFocused();
             await page.keyboard.press('Enter');
             await expect(result).toHaveAttribute('aria-expanded', 'false');
             await expect(result).toContainText(t.result.success);
