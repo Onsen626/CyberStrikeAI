@@ -27,6 +27,7 @@
   },
   "common": {
     "expandPanel": "Развернуть панель",
+    "selectAllOnPage": "Выбрать всё на этой странице",
     "ok": "ОК",
     "cancel": "Отмена",
     "refresh": "Обновить",

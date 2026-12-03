@@ -1,7 +1,8 @@
 /** 漏洞列表：服务端分页表格 + 行内操作 + 多选。 */
 import { Button, Select, Tag, Typography } from '@douyinfe/semi-ui';
 import { formatDateTime } from '../../lib/format';
-import { DataTable, SeverityTag, StatusTag } from '../../components/ui';
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
+import { SeverityTag, StatusTag } from '../../components/ui';
 import { PAGE_SIZE_OPTIONS, shortId, sortOptions, statusText, targetText } from './shared';
 
 const { Text } = Typography;
@@ -144,7 +145,8 @@ export default function VulnTable({
     ) : null;
 
     return (
-        <DataTable
+        <FluidDataTable
+            label={t('vulnerabilityPage.listTitle', null, '漏洞记录')}
             columns={columns}
             dataSource={Array.isArray(data) ? data : []}
             loading={loading}
@@ -155,6 +157,7 @@ export default function VulnTable({
             scroll={{ x: 1200 }}
             rowSelection={canDelete ? {
                 selectedRowKeys: selection,
+                getLabel: record => record.title || record.id,
                 onChange: keys => onSelectionChange(Array.isArray(keys) ? keys : [])
             } : undefined}
             onRow={record => ({

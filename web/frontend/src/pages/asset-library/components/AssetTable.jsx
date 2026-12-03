@@ -2,7 +2,8 @@
 import { Button, Space, Typography } from '@douyinfe/semi-ui';
 import { formatDateTime } from '../../../lib/format';
 import { useT } from '../../../lib/i18n';
-import { DataTable, confirmAction, toastError } from '../../../components/ui';
+import { FluidDataTable } from '../../../components/fluid/FluidDataTable';
+import { confirmAction, toastError } from '../../../components/ui';
 import { AssetStatusTag, ProtocolTag, RiskTag, TooltipText } from './AssetBits';
 import { assetTargetLabel } from './assetTarget';
 
@@ -99,14 +100,17 @@ export default function AssetTable({
     ];
 
     return (
-        <DataTable
+        <FluidDataTable
+            label={t('nav.assetLibrary', null, '资产库')}
             columns={columns}
             dataSource={assets}
             loading={loading}
             rowKey="id"
             onRefresh={onRefresh}
+            scroll={{ x: 1248 }}
             rowSelection={{
                 selectedRowKeys,
+                getLabel: assetTargetLabel,
                 onChange: (keys, rows) => onSelectionChange(keys, rows)
             }}
             pagination={{

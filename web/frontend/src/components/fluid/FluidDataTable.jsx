@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Checkbox, Pagination, Spin } from '@douyinfe/semi-ui';
+import { Pagination, Spin } from '@douyinfe/semi-ui';
 import { RefreshCw } from 'lucide-react';
 import { useT } from '../../lib/i18n';
 import { Button } from './Button';
@@ -17,7 +17,7 @@ const noRows = [];
 export function FluidDataTable({
     columns, dataSource = noRows, rowKey = 'id', loading = false, pagination = false,
     emptyText, onRefresh, toolbar, size = 'default', className = '', label,
-    rowSelection, onRow
+    rowSelection, onRow, scroll
 }) {
     const t = useT();
     const [localPage, setLocalPage] = useState(1);
@@ -30,9 +30,24 @@ export function FluidDataTable({
     const total = client ? dataSource.length : pagination?.total;
     const selected = new Set(rowSelection?.selectedRowKeys || []);
     const keyFor = record => (typeof rowKey === 'function' ? rowKey(record) : record[rowKey]);
-    const selectedIndices = rowSelection
-        ? rows.flatMap((record, index) => selected.has(keyFor(record)) ? [index] : [])
+    const selectionRows = rowSelection
+        ? rows.map(record => ({ id: keyFor(record), disabled: rowSelection.getCheckboxProps?.(record)?.disabled }))
         : noRows;
+    const selectedIndices = selectionRows.flatMap(({ id }, index) => selected.has(id) ? [index] : []);
+    const selectableKeys = selectionRows.filter(({ disabled }) => !disabled).map(({ id }) => id);
+    const selectedCount = selectableKeys.filter(id => selected.has(id)).length;
+    const allChecked = selectedCount > 0 && selectedCount === selectableKeys.length;
+    const mixed = selectedCount > 0 && !allChecked;
+
+    const changeSelection = (ids, checked) => {
+        const keys = new Set(selected);
+        for (const id of ids) {
+            if (checked) keys.add(id);
+            else keys.delete(id);
+        }
+        // As with the legacy table, keys may include other pages; records come from loaded data.
+        rowSelection.onChange([...keys], dataSource.filter(record => keys.has(keyFor(record))));
+    };
     return (
         <div className={`cs-table-wrap cs-fluid-data-table ${className}`}>
             {(toolbar || onRefresh) && (
@@ -47,10 +62,28 @@ export function FluidDataTable({
             )}
             <Spin spinning={loading}>
                 <div className="cs-table-scroll cs-fluid-scope">
-                    <Table aria-label={label} aria-busy={loading} size={size === 'small' ? 'compact' : 'default'} selectedIndices={selectedIndices}>
+                    <Table
+                        aria-label={label}
+                        aria-busy={loading}
+                        size={size === 'small' ? 'compact' : 'default'}
+                        selectedIndices={selectedIndices}
+                        style={scroll?.x ? { minWidth: scroll.x, tableLayout: 'fixed' } : undefined}
+                    >
                         <TableHeader>
                             <TableRow>
-                                {rowSelection && <TableHead scope="col">{t('common.select', null, '选择')}</TableHead>}
+                                {rowSelection && (
+                                    <TableHead scope="col" className="cs-fluid-table-select">
+                                        <input
+                                            type="checkbox"
+                                            className="cs-fluid-table-checkbox"
+                                            aria-label={t('common.selectAllOnPage', null, '全选本页')}
+                                            ref={node => { if (node) node.indeterminate = mixed; }}
+                                            checked={allChecked}
+                                            disabled={loading || selectableKeys.length === 0}
+                                            onChange={event => changeSelection(selectableKeys, event.currentTarget.checked)}
+                                        />
+                                    </TableHead>
+                                )}
                                 {columns.map((column, index) => (
                                     <TableHead key={column.key ?? column.dataIndex ?? index} scope="col" style={{ width: column.width, textAlign: column.align }}>
                                         {column.title}
@@ -73,16 +106,13 @@ export function FluidDataTable({
                                     >
                                         {rowSelection && (
                                             <TableCell>
-                                                <Checkbox
+                                                <input
+                                                    type="checkbox"
+                                                    className="cs-fluid-table-checkbox"
                                                     aria-label={rowSelection.getLabel?.(record) || String(id)}
-                                                    disabled={rowSelection.getCheckboxProps?.(record)?.disabled}
+                                                    disabled={loading || selectionRows[index].disabled}
                                                     checked={selected.has(id)}
-                                                    onChange={({ target }) => {
-                                                        const keys = new Set(selected);
-                                                        if (target.checked) keys.add(id);
-                                                        else keys.delete(id);
-                                                        rowSelection.onChange([...keys]);
-                                                    }}
+                                                    onChange={event => changeSelection([id], event.currentTarget.checked)}
                                                 />
                                             </TableCell>
                                         )}

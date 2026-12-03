@@ -27,6 +27,7 @@
   },
   "common": {
         "expandPanel": "توسيع اللوحة",
+    "selectAllOnPage": "تحديد جميع الصفوف في هذه الصفحة",
     "ok": "موافق",
     "cancel": "إلغاء",
     "refresh": "تحديث",

@@ -97,7 +97,7 @@ test('an unpaged Fluid table retains row identifiers, selection and independent 
     await first.getByRole('button', { name: '标记' }).click();
     await expect(scope.getByRole('status', { name: '操作标识' })).toHaveText('a-17');
     await expect(opened).toHaveText('无');
-    await first.getByRole('cell', { name: '橙色笔记', exact: true }).click();
+    await first.getByText('橙色笔记', { exact: true }).click();
     await expect(opened).toHaveText('a-17');
     await first.getByRole('checkbox', { name: '橙色笔记' }).press('Space');
     await expect(selected).toHaveText('无');

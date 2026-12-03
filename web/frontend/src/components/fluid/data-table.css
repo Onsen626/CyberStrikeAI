@@ -13,6 +13,17 @@
 .cs-fluid-data-table th {
     text-align: start;
 }
+.cs-fluid-table-select {
+    width: 48px;
+    box-sizing: border-box;
+}
+.cs-fluid-table-checkbox {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    vertical-align: middle;
+    accent-color: var(--semi-color-primary);
+}
 .cs-fluid-table-pagination {
     display: flex;
     align-items: center;

@@ -27,6 +27,7 @@
   },
   "common": {
     "expandPanel": "展开面板",
+    "selectAllOnPage": "全选本页",
     "ok": "确定",
     "cancel": "取消",
     "refresh": "刷新",

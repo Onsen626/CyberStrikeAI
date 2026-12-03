@@ -27,6 +27,7 @@
   },
   "common": {
     "expandPanel": "Expand panel",
+    "selectAllOnPage": "Select all on this page",
     "ok": "OK",
     "cancel": "Cancel",
     "refresh": "Refresh",
