@@ -7,9 +7,8 @@ import { FluidDataTable } from '../../components/fluid/FluidDataTable';
  * 对话附件管理：列表/分页/搜索、文件夹浏览、上传、建目录、预览、下载、导出与删除。
  */
 import { useMemo, useRef, useState } from 'react';
-import { Button } from '@douyinfe/semi-ui';
-import { IconRefresh, IconUpload } from '@douyinfe/semi-icons';
-import { Plus, Search } from 'lucide-react';
+import { LoaderCircle, Plus, Search, Upload } from 'lucide-react';
+import { RefreshButton } from '../../components/fluid/RefreshButton';
 import { Input as FluidInput } from '../../components/fluid/forms/TextFields';
 import { Select, SelectTrigger, SelectContent, SelectItem } from '../../components/fluid/vendor/base/select';
 import { OverflowText } from '../../components/fluid/OverflowText';
@@ -312,15 +311,19 @@ export default function ChatFilesPage() {
                 title={t('chatFilesPage.title', null, '文件管理')}
                 description={t('chatFilesPage.intro', null, '管理在对话中上传的文件，可复制路径供 AI 引用')}
                 extra={[
-                    <Button key="export" onClick={exportCurrent}>{t('chatFilesPage.export', null, '导出当前结果')}</Button>,
+                    <FluidButton key="export" className="chat-files-standard-action" variant="secondary" onClick={exportCurrent}>{t('chatFilesPage.export', null, '导出当前结果')}</FluidButton>,
                     <FluidButton key="mkdir" variant="secondary" leadingIcon={Plus}
                         style={{ height: 32, paddingInline: 12, gap: 8, fontSize: 14 }} disabled={!canWrite} onClick={() => setMkdir({ name: '' })}>
                         {t('chatFilesPage.newFolderButton', null, '新建文件夹')}
                     </FluidButton>,
-                    <Button key="upload" theme="solid" type="primary" icon={<IconUpload />} loading={uploading} disabled={!canWrite} onClick={pickFiles}>
+                    <FluidButton key="upload" className="chat-files-standard-action chat-files-icon-action" variant="primary"
+                        leadingIcon={uploading && canWrite ? LoaderCircle : Upload} aria-busy={uploading || undefined}
+                        disabled={!canWrite} onClick={pickFiles}>
                         {t('chatFilesPage.upload', null, '上传文件')}
-                    </Button>,
-                    <Button key="refresh" icon={<IconRefresh />} onClick={reload} loading={loading}>{t('common.refresh', null, '刷新')}</Button>
+                    </FluidButton>,
+                    <RefreshButton key="refresh" className="chat-files-standard-action" busy={loading} onClick={reload}>
+                        {t('common.refresh', null, '刷新')}
+                    </RefreshButton>
                 ]}
             />
 

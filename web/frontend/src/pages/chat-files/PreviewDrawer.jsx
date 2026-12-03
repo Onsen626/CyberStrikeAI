@@ -2,7 +2,7 @@
  * 附件预览 Drawer：文本走 /chat-uploads/content，图片走 /chat-uploads/download 二进制。
  */
 import { useEffect, useState } from 'react';
-import { Button } from '@douyinfe/semi-ui';
+import { Button } from '../../components/fluid/Button';
 import { FluidDrawer } from '../../components/fluid/Drawer';
 import { Loading } from '../../components/fluid/PageFeedback';
 import { typeClass } from '../../components/fluid/vendor/type-scale';
@@ -94,7 +94,7 @@ export default function PreviewDrawer({ item, onClose }) {
             onCancel={onClose}
             closeOnEsc={false}
             footer={(
-                <Button onClick={download}>{t('chatFilesPage.download', null, '下载')}</Button>
+                <Button className="chat-files-standard-action" variant="secondary" onClick={download}>{t('chatFilesPage.download', null, '下载')}</Button>
             )}
         >
             {item && (

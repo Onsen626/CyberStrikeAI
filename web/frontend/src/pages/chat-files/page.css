@@ -165,3 +165,20 @@
 }
 .chat-files-breadcrumb-item .cs-fluid-control > span:not([aria-hidden]),
 .chat-files-breadcrumb-item .cs-fluid-control > span > span { display: inline; }
+
+.cs-fluid-control.chat-files-standard-action {
+    height: 32px;
+    padding-inline: 12px;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+}
+
+/* Semi loading ignored pointer hits without disabling keyboard activation. */
+.chat-files-icon-action[aria-busy="true"] { pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+    .chat-files-icon-action[aria-busy="true"]:not(:disabled) svg {
+        animation: spinner-turn 600ms linear infinite;
+    }
+}
