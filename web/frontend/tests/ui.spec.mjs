@@ -934,30 +934,32 @@ test.describe('chat: batch selection', () => {
             await button(sidebar, label('chat.batchManage', '批量管理')).click();
             const bar = sidebar.locator('.chat-batch-bar');
             const selectPage = bar.getByRole('checkbox', { name: label('chat.selectPage') });
+            const rowLabel = new RegExp('^' + label('chat.selectConversation', '选择对话') + '：');
             const rows = sidebar.locator('.chat-conv-check');
+            const checked = sidebar.getByRole('checkbox', { name: rowLabel, checked: true });
             const deleteButton = button(bar, label('chat.batchDelete', '批量删除'));
             await expect(selectPage).not.toBeChecked();
             await expect(deleteButton).toBeDisabled();
 
             await bar.getByText(label('chat.selectPage'), { exact: true }).click();
-            await expect(sidebar.locator('.chat-conv-check input:checked')).toHaveCount(20);
+            await expect(checked).toHaveCount(20);
             await expect(bar).toContainText('已选 20');
             await bar.getByText(label('chat.selectPage'), { exact: true }).click();
-            await expect(sidebar.locator('.chat-conv-check input:checked')).toHaveCount(0);
+            await expect(checked).toHaveCount(0);
             await expect(deleteButton).toBeDisabled();
 
             await rows.first().click();
-            await expect(bar.locator('.chat-batch-select-all')).toHaveClass(/semi-checkbox-indeterminate/);
+            await expect(selectPage).toHaveAttribute('aria-checked', 'mixed', { timeout: 3000 });
             await bar.getByText(label('chat.selectPage'), { exact: true }).click();
             await rows.last().click();
             await expect(bar).toContainText('已选 19');
-            await expect(bar.locator('.chat-batch-select-all')).toHaveClass(/semi-checkbox-indeterminate/);
+            await expect(selectPage).toHaveAttribute('aria-checked', 'mixed');
             await rows.last().click();
             await expect(selectPage).toBeChecked();
-            await expect(bar.locator('.chat-batch-select-all')).not.toHaveClass(/semi-checkbox-indeterminate/);
+            await expect(selectPage).toHaveAttribute('aria-checked', 'true');
             await selectPage.focus();
             await page.keyboard.press('Space');
-            await expect(sidebar.locator('.chat-conv-check input:checked')).toHaveCount(0);
+            await expect(checked).toHaveCount(0);
             await bar.getByText(label('chat.selectPage'), { exact: true }).click();
             await expect(deleteButton).toBeInViewport({ ratio: 1 });
             await expect(selectPage).toBeInViewport({ ratio: 1 });
@@ -972,6 +974,53 @@ test.describe('chat: batch selection', () => {
             expect(mockApi.writes().map(call => `${call.method} ${call.path}`).sort()).toEqual(
                 conversations.slice(0, 20).map(item => `DELETE /api/conversations/${item.id}`).sort()
             );
+        });
+    }
+
+    for (const width of [1440, 390]) {
+        test(`compact pager announces the current list page at ${width}px`, async ({ page, mockApi }) => {
+            await page.setViewportSize({ width, height: 900 });
+            const main = await visit(page, 'chat');
+            if (width < 900) await button(main, label('chat.conversations', '会话')).click();
+            const sidebar = page.locator('.chat-sidebar-inner:visible');
+            const pager = sidebar.locator('.chat-sidebar-pager');
+            const previous = button(pager, 'Previous');
+            const next = button(pager, 'Next');
+            const current = pager.getByRole('status');
+            const records = sidebar.locator('.chat-conv-item');
+            await expect(records).toHaveCount(20);
+            await expect(pager).toContainText('1/2');
+            await expect(pager.getByRole('button')).toHaveCount(2);
+            await expect(previous).toBeDisabled();
+            await expect(pager).toBeInViewport({ ratio: 0.99 });
+            const box = await pager.evaluate(el => {
+                const bounds = el.firstElementChild.getBoundingClientRect();
+                return { width: bounds.width, height: bounds.height, left: bounds.left, right: bounds.right };
+            });
+            console.log('chat compact pager layout', width, JSON.stringify(box));
+            const named = await pager.getByRole('navigation', { name: label('chat.conversations', '会话'), exact: true }).count();
+            const firstMessage = await current.count() ? await current.textContent() : null;
+            const calls = mockApi.calls('GET', '/api/conversations');
+            const before = calls.length;
+            await next.press('Enter');
+            await expect(records).toHaveCount(3);
+            await expect(pager).toContainText('2/2');
+            await expect(next).toBeDisabled();
+            expect(mockApi.calls('GET', '/api/conversations').slice(before).map(call => {
+                const query = new URLSearchParams(call.query);
+                return [query.get('limit'), query.get('offset')];
+            })).toEqual([['20', '20']]);
+            const secondMessage = await current.count() ? await current.textContent() : null;
+            await previous.press('Space');
+            await expect(records).toHaveCount(20);
+            await expect(pager).toContainText('1/2');
+            await expect(previous).toBeDisabled();
+            expect(mockApi.writes()).toEqual([]);
+            expect(named).toBe(1);
+            expect([firstMessage, secondMessage]).toEqual(['1/2', '2/2']);
+            expect(box).toMatchObject({ width: 124, height: 32 });
+            expect(box.left).toBeGreaterThanOrEqual(0);
+            expect(box.right).toBeLessThanOrEqual(width);
         });
     }
 
@@ -1772,7 +1821,7 @@ for (const width of [1440, 1024, 390]) {
         const detailBox = await main.locator('.project-detail').boundingBox();
         const detailBottom = await main.locator('.project-detail .cs-section-card').last().boundingBox();
         const pagerBox = await pager.boundingBox();
-        const controlsBox = await pager.locator('.semi-page').boundingBox();
+        const controlsBox = await pager.getByRole('navigation', { name: label('projects.projectList', '项目列表') }).boundingBox();
         expect(controlsBox.height).toBeLessThanOrEqual(36);
         expect(controlsBox.x).toBeGreaterThanOrEqual(listBox.x);
         expect(controlsBox.x + controlsBox.width).toBeLessThanOrEqual(listBox.x + listBox.width);

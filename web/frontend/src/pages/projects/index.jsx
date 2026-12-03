@@ -4,9 +4,10 @@ import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Tag, Typography } from '@douyinfe/semi-ui';
-import { ChevronLeft, ChevronRight, Plus, Search, X } from 'lucide-react';
+import { Plus, Search, X } from 'lucide-react';
 import { RefreshButton } from '../../components/fluid/RefreshButton';
 import { Button as FluidButton } from '../../components/fluid/Button';
+import { CompactPagination } from '../../components/fluid/CompactPagination';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { Input } from '../../components/fluid/forms/TextFields';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '../../components/fluid/vendor/base/select';
@@ -276,17 +277,8 @@ export default function ProjectsPage() {
                     />
                     {filtered.length > 0 && (
                         <div className="project-list-pagination">
-                            <div className="project-list-pager">
-                                <FluidButton variant="ghost" size="icon-compact" aria-label="Previous"
-                                    disabled={currentPage <= 1} onClick={() => setListPage(currentPage - 1)}>
-                                    <ChevronLeft aria-hidden="true" />
-                                </FluidButton>
-                                <span className="project-list-page-count">{currentPage}/{pageCount}</span>
-                                <FluidButton variant="ghost" size="icon-compact" aria-label="Next"
-                                    disabled={currentPage >= pageCount} onClick={() => setListPage(currentPage + 1)}>
-                                    <ChevronRight aria-hidden="true" />
-                                </FluidButton>
-                            </div>
+                            <CompactPagination label={t('projects.projectList', null, '项目列表')}
+                                currentPage={currentPage} pageCount={pageCount} onPageChange={setListPage} />
                         </div>
                     )}
                 </SectionCard>

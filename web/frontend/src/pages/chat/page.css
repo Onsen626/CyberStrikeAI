@@ -58,6 +58,7 @@
 
 .chat-sidebar-pager {
     display: flex;
+    flex: none;
     justify-content: center;
     padding: 12px 8px;
     border-top: 1px solid var(--semi-color-border);
@@ -69,7 +70,15 @@
     margin-bottom: 8px;
     background: var(--semi-color-fill-0);
 }
-.chat-batch-select-all { flex-basis: 100%; }
+.chat-batch-select-all {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-basis: 100%;
+    font-size: 14px;
+    line-height: 20px;
+    cursor: pointer;
+}
 
 .chat-conv-item {
     display: flex;
@@ -84,7 +93,13 @@
 .chat-conv-item:focus-within { background: var(--semi-color-fill-0); }
 .chat-conv-item.is-active { background: var(--semi-color-primary-light-default); }
 .chat-conv-item.is-active .chat-conv-title { color: var(--semi-color-primary); }
-.chat-conv-check { flex: 0 0 auto; }
+.chat-conv-check {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    block-size: 20px;
+    cursor: pointer;
+}
 
 .chat-conv-main {
     flex: 1 1 auto;

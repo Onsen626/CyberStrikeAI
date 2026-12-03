@@ -1,12 +1,14 @@
 /** 左侧会话列表：搜索、项目过滤、分页、新建/重命名/置顶/删除/批量删除。 */
 import { useEffect, useId, useMemo, useState } from 'react';
 import {
-    Button, Checkbox, Empty, Input, List, Pagination, Select, Skeleton, Tooltip, Typography
+    Button, Empty, Input, List, Select, Skeleton, Tooltip, Typography
 } from '@douyinfe/semi-ui';
 import { IconChevronDown, IconEdit, IconFolder, IconPlus, IconRefresh, IconSearch, IconStar } from '@douyinfe/semi-icons';
 import { Trash2 } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
+import { CompactPagination } from '../../components/fluid/CompactPagination';
 import { ConfirmationPopover } from '../../components/fluid/ConfirmationPopover';
+import { Checkbox } from '../../components/fluid/vendor/base/checkbox';
 import { ErrorBanner } from '../../components/ui';
 import { useT } from '../../lib/i18n';
 import { formatDateTime } from '../../lib/format';
@@ -18,16 +20,17 @@ function ConversationRow({
     onSelect, onPin, onDelete, canWrite, canDelete, selected, onToggleSelect, batchMode
 }) {
     const t = useT();
+    const checkboxId = useId();
     const title = String(item.title || t('chat.untitled', null, '未命名对话'));
     return (
         <div className={`chat-conv-item ${active ? 'is-active' : ''}`}>
             {batchMode && (
-                <Checkbox
-                    className="chat-conv-check"
-                    aria-label={`${t('chat.selectConversation', null, '选择对话')}：${title}`}
-                    checked={selected}
-                    onChange={event => onToggleSelect(item.id, event.target.checked)}
-                />
+                <label className="chat-conv-check" htmlFor={checkboxId}>
+                    <span className="cs-fluid-scope">
+                        <Checkbox id={checkboxId} aria-label={`${t('chat.selectConversation', null, '选择对话')}：${title}`}
+                            checked={selected} onCheckedChange={checked => onToggleSelect(item.id, checked)} />
+                    </span>
+                </label>
             )}
             {editing ? (
                 <div className="chat-conv-edit">
@@ -104,6 +107,8 @@ export default function ConversationList({
     const t = useT();
     const list = items;
     const groupContentId = useId();
+    const selectPageId = useId();
+    const selectPageLabel = t('chat.selectPage', null, '全选本页');
     const [editingId, setEditingId] = useState('');
     const [editingTitle, setEditingTitle] = useState('');
     const [batchMode, setBatchMode] = useState(false);
@@ -232,15 +237,14 @@ export default function ConversationList({
             </div>
             {batchMode && (
                 <div className="chat-batch-bar">
-                    <Checkbox
-                        className="chat-batch-select-all"
-                        checked={allSelected}
-                        indeterminate={partiallySelected}
-                        disabled={loading || !list.length}
-                        onChange={event => setSelectedIds(event.target.checked ? list.map(item => item.id) : [])}
-                    >
-                        {t('chat.selectPage', null, '全选本页')}
-                    </Checkbox>
+                    <label className="chat-batch-select-all" htmlFor={selectPageId}>
+                        <span className="cs-fluid-scope">
+                            <Checkbox id={selectPageId} aria-label={selectPageLabel} checked={allSelected}
+                                indeterminate={partiallySelected} disabled={loading || !list.length}
+                                onCheckedChange={checked => setSelectedIds(checked ? list.map(item => item.id) : [])} />
+                        </span>
+                        <span>{selectPageLabel}</span>
+                    </label>
                     <Text size="small">{t('chat.selectedCount', null, '已选')} {selectedIds.length}</Text>
                     <Button
                         size="small"
@@ -288,13 +292,11 @@ export default function ConversationList({
             </div>
             {expandedGroup && groupTotal > pageSize && (
                 <div className="chat-sidebar-pager">
-                    <Pagination
-                        size="small"
-                        total={groupTotal}
-                        pageSize={pageSize}
+                    <CompactPagination
+                        label={t('chat.conversations', null, '会话')}
+                        pageCount={Math.ceil(groupTotal / pageSize)}
                         currentPage={page}
                         onPageChange={onPageChange}
-                        showSizeChanger={false}
                     />
                 </div>
             )}
