@@ -3,8 +3,8 @@ import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Space, Tabs } from '@douyinfe/semi-ui';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
+import { RefreshButton } from '../../components/fluid/RefreshButton';
 import { typeClass } from '../../components/fluid/vendor/type-scale';
-import { IconRefresh } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth';
@@ -110,10 +110,11 @@ export default function ProjectDetail({ projectId, tab, refreshToken = 0, onTabC
                                 {t('assets.projectAssets', null, '项目资产')}
                             </Button>
                         )}
-                        <Button
-                            icon={<IconRefresh />}
-                            theme="borderless"
-                            loading={project.loading || stats.loading}
+                        <RefreshButton
+                            variant="ghost"
+                            appearance="legacy-ghost-icon"
+                            iconLabel={t('common.refresh', null, '刷新')}
+                            busy={project.loading || stats.loading}
                             onClick={() => { project.reload(); stats.reload(); }}
                         />
                         <Button type="primary" disabled={!canWrite} onClick={() => openFactForm('')}>

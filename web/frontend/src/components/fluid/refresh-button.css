@@ -21,3 +21,18 @@
     outline-offset: 3px;
     box-shadow: none;
 }
+
+.cs-refresh-button[data-refresh-appearance="legacy-ghost-icon"] {
+    --hover: var(--semi-color-fill-0);
+    --active: var(--semi-color-fill-1);
+    width: 32px;
+    height: 32px;
+    padding-inline: 8px;
+    border-radius: var(--semi-border-radius-small);
+    color: var(--semi-color-primary);
+}
+.cs-refresh-button[data-refresh-appearance="legacy-ghost-icon"]:focus-visible {
+    outline: 2px solid var(--semi-color-primary-light-active);
+    outline-offset: 3px;
+    box-shadow: none;
+}

@@ -120,6 +120,8 @@ Base UI 运行依赖的许可文本随生产包发布，路径为 `/static/app/l
 
 `FluidDataTable` 的刷新入口复用同一组件。项目关联对话的浏览器用例验证了刷新期间保留原行和键盘焦点，Enter 和空格各发送一次读取，鼠标不重复读取；路由、查询参数和分页规则保持原状。见[项目关联对话测试](../../web/frontend/tests/project-conversation-display.spec.mjs)。
 
+项目详情概要复用 `RefreshButton` 的纯图标模式。保留原尺寸、焦点和资料、统计的两次读取；等待时仍可用键盘刷新。见[项目详情刷新对照](../../web/frontend/tests/project-detail-refresh.md)。
+
 普通项目目录的搜索和状态筛选采用 Fluid Input 和 Select。分页单独组合两个 Fluid 按钮与只读页码（例如 1/3）；首尾页禁用相应按钮，只有一页时仍显示 1/1。保留 250 毫秒的搜索延迟、每页十条、本地筛选及原有项目深链接。
 
 项目新建与编辑表单的名称与说明采用 Fluid Input 和 Textarea。保留字段 ID、名称 120 字限制、四行说明、字符计数与超限草稿。说明字段的无障碍描述包含填写提示和当前字符计数；名称和说明仍各自保留原有校验规则。从正式项目目录打开表单后取消会返回原按钮，重新打开显示保存的记录，见[项目目录表单测试](../../web/frontend/tests/project-list-form-a11y.spec.mjs)。
@@ -444,7 +446,7 @@ API 参考目录的两个筛选框使用共享 SearchField 和 Fluid Select。�
 - [`platform-rbac/ResourceGrant.jsx`](../../web/frontend/src/pages/platform-rbac/ResourceGrant.jsx) — Semi：`Button`、`Form`、`Form.Select`、`Form.Slot`、`Form.TextArea`、`Input`、`Select`、`Space`、`Typography.Text`；共享：`ErrorBanner`；Fluid：`FluidDrawer`；提示与确认函数：`toastSuccess`
 - [`platform-rbac/index.jsx`](../../web/frontend/src/pages/platform-rbac/index.jsx) — Semi：`Checkbox`、`Form`、`Form.Input`、`Form.Select`、`Form.Slot`、`Form.Switch`、`Typography.Text`；共享：`ErrorBanner`、`PageHeader`、`SectionCard`；Fluid：`Button`、`DisplayBadge`、`FluidDataTable`、`FluidDrawer`、`Input`、`RecordActions`、`Tabs`、`TabsItem`、`TabsPanel`；提示与确认函数：`toastError`、`toastSuccess`、`useFluidConfirmation`
 - [`projects/conversations-panel.jsx`](../../web/frontend/src/pages/projects/conversations-panel.jsx) — Semi：`Button`、`Space`；共享：`ErrorBanner`、`SectionCard`；Fluid：`DisplayBadge`、`FluidDataTable`；原生：`button`；提示与确认函数：`confirmAction`、`toastError`、`toastSuccess`、`useFluidConfirmation`
-- [`projects/detail.jsx`](../../web/frontend/src/pages/projects/detail.jsx) — Semi：`Button`、`Space`、`Tabs`；共享：`ErrorBanner`、`SectionCard`、`StatGrid`；Fluid：`DisplayBadge`
+- [`projects/detail.jsx`](../../web/frontend/src/pages/projects/detail.jsx) — Semi：`Button`、`Space`、`Tabs`；共享：`ErrorBanner`、`SectionCard`、`StatGrid`；Fluid：`DisplayBadge`、`RefreshButton`
 - [`projects/fact-detail.jsx`](../../web/frontend/src/pages/projects/fact-detail.jsx) — Semi：`Button`、`Empty`、`Space`、`Tag`、`Typography.Paragraph`、`Typography.Text`；共享：`ErrorBanner`、`KeyValueList`、`MarkdownView`；Fluid：`FluidDrawer`
 - [`projects/fact-form.jsx`](../../web/frontend/src/pages/projects/fact-form.jsx) — Semi：`Checkbox`、`Input`、`Select`、`TextArea`、`Typography.Text`；Fluid：`FluidDrawer`；提示与确认函数：`toastError`、`toastSuccess`
 - [`projects/fact-graph-canvas.jsx`](../../web/frontend/src/pages/projects/fact-graph-canvas.jsx) — 共享：`GraphNodeCard`、`GraphNodeIcon`
