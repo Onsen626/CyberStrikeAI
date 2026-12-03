@@ -1,20 +1,10 @@
 .knowledge-catalog-filters { max-width: 100%; }
-.knowledge-catalog-search, .knowledge-catalog-category { position: relative; max-width: 100%; }
-.knowledge-catalog-search { width: 220px; }
+.knowledge-catalog-category { position: relative; max-width: 100%; }
 .knowledge-catalog-category { width: 180px; }
-.knowledge-catalog-search input, .knowledge-catalog-category [role="combobox"] {
+.knowledge-catalog-category [role="combobox"] {
     width: 100%;
     height: 32px;
     font-family: inherit;
-}
-.knowledge-catalog-search input { padding-inline-start: 32px; }
-.knowledge-catalog-search > .semi-icon {
-    position: absolute;
-    inset-inline-start: 10px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--muted-foreground);
-    pointer-events: none;
 }
 .knowledge-catalog-selected > span:first-child { padding-inline-end: 24px; }
 .knowledge-catalog-category .knowledge-catalog-clear {

@@ -4,15 +4,15 @@ import { Pencil, Plus, RefreshCw, Trash2, X } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Form, Space, Typography } from '@douyinfe/semi-ui';
-import { FormFields, FormInput, Input } from '../../components/fluid/forms/TextFields';
+import { FormFields, FormInput } from '../../components/fluid/forms/TextFields';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '../../components/fluid/vendor/base/select';
 import './catalog-filters.css';
 import { KnowledgeBodyField } from './KnowledgeBodyField';
-import { IconSearch } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
+import { SearchField } from '../../components/fluid/forms/SearchField';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { FluidDrawer } from '../../components/fluid/Drawer';
 import { ErrorBanner, KeyValueList, MarkdownView, PageHeader, SectionCard, StatGrid, toastError, toastSuccess } from '../../components/ui';
@@ -167,11 +167,8 @@ export default function KnowledgeManagementPage() {
                     }}
                     toolbar={(
                         <Space wrap className="knowledge-catalog-filters">
-                            <div className="knowledge-catalog-search">
-                                <IconSearch aria-hidden="true" />
-                                <Input value={keyword} onChange={event => { setKeyword(event.target.value); setPage(1); }}
-                                    aria-label="搜索标题或内容" placeholder="搜索标题或内容" />
-                            </div>
+                            <SearchField width={220} value={keyword} onChange={event => { setKeyword(event.target.value); setPage(1); }}
+                                aria-label="搜索标题或内容" placeholder="搜索标题或内容" />
                             <div className="knowledge-catalog-category">
                                 <span className="cs-fluid-scope">
                                     <Select value={category} onValueChange={value => { setCategory(value || ''); setPage(1); }}>

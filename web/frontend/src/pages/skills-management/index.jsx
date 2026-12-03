@@ -1,11 +1,12 @@
 import { FluidDrawer } from '../../components/fluid/Drawer';
+import { SearchField } from '../../components/fluid/forms/SearchField';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { useEffect, useId, useState } from 'react';
 import { Plus, RefreshCw } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { FormFields, FormInput, FormTextarea, Textarea } from '../../components/fluid/forms/TextFields';
-import { Button, Form, Input, List, Space, Typography } from '@douyinfe/semi-ui';
-import { IconDelete, IconSearch } from '@douyinfe/semi-icons';
+import { Button, Form, List, Space, Typography } from '@douyinfe/semi-ui';
+import { IconDelete } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
@@ -116,7 +117,7 @@ export default function SkillsManagementPage() {
                         onPageChange: setPage,
                         onPageSizeChange: size => { setPageSize(size); setPage(1); }
                     }}
-                    toolbar={<Input prefix={<IconSearch />} value={search} onChange={value => { setSearch(value); setPage(1); }} placeholder="搜索技能名称或描述" style={{ width: 280 }} />}
+                    toolbar={<SearchField width={280} value={search} onChange={event => { setSearch(event.currentTarget.value); setPage(1); }} placeholder="搜索技能名称或描述" />}
                 />
             </SectionCard>
 

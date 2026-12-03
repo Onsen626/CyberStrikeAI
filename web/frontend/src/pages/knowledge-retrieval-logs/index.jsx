@@ -1,8 +1,9 @@
 import { useFluidConfirmation } from '../../components/fluid/Confirmation';
+import { SearchField } from '../../components/fluid/forms/SearchField';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { FluidDrawer } from '../../components/fluid/Drawer';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
-import { RefreshCw, Search, Trash2 } from 'lucide-react';
+import { RefreshCw, Trash2 } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { useState } from 'react';
 import { OverflowText } from '../../components/fluid/OverflowText';
@@ -87,11 +88,8 @@ export default function KnowledgeRetrievalLogsPage() {
                     pagination={false}
                     toolbar={(
                         <div className="retrieval-history-group">
-                            <span className="retrieval-history-filter retrieval-history-conversation">
-                                <Input placeholder="按会话 ID 过滤" value={conversationId}
-                                    onChange={event => setConversationId(event.currentTarget.value)} />
-                                <Search size={16} aria-hidden="true" />
-                            </span>
+                            <SearchField width={260} placeholder="按会话 ID 过滤" value={conversationId}
+                                onChange={event => setConversationId(event.currentTarget.value)} />
                             <span className="retrieval-history-filter retrieval-history-limit">
                                 <Input placeholder="条数" value={String(limit)}
                                     onChange={event => setLimit(Math.min(Math.max(Number(event.currentTarget.value) || 50, 1), 500))} />

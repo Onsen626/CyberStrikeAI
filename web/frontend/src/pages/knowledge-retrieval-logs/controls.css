@@ -1,7 +1,5 @@
 .retrieval-history-filter { position: relative; display: inline-flex; flex: none; }
 .retrieval-history-filter input { box-sizing: border-box; width: 100%; height: 32px; }
-.retrieval-history-conversation { width: 260px; }
-.retrieval-history-conversation input { padding-inline-start: 32px; }
 .retrieval-history-limit { width: 100px; }
 .retrieval-history-limit input { padding-inline-end: 28px; }
 .retrieval-history-filter > [aria-hidden] {
@@ -11,7 +9,6 @@
     color: var(--semi-color-text-2);
     pointer-events: none;
 }
-.retrieval-history-conversation > svg { inset-inline-start: 8px; }
 .retrieval-history-limit > [aria-hidden] { inset-inline-end: 8px; }
 
 .retrieval-history-group { display: inline-flex; align-items: center; gap: 8px; }
