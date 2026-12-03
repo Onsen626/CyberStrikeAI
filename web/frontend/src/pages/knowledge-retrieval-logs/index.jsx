@@ -2,11 +2,12 @@ import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { FluidDrawer } from '../../components/fluid/Drawer';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw, Search, Trash2 } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { useState } from 'react';
-import { Button, Input, Space, Typography } from '@douyinfe/semi-ui';
-import { IconDelete, IconSearch } from '@douyinfe/semi-icons';
+import { Space, Typography } from '@douyinfe/semi-ui';
+import { Input } from '../../components/fluid/forms/TextFields';
+import './controls.css';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
@@ -60,8 +61,10 @@ export default function KnowledgeRetrievalLogsPage() {
             title: '操作', width: 110, render: (_, record) => (
                 <Space>
                     <FluidButton variant="ghost" size="compact" onClick={() => setDetail(record)}>详情</FluidButton>
-                    {canDelete && <Button size="small" theme="borderless" type="danger" icon={<IconDelete />}
-                        aria-label={t('common.delete', null, '删除')} onClick={() => remove(record)} />}
+                    {canDelete && <FluidButton variant="destructive" size="icon-compact" style={{ width: 24, height: 24 }}
+                        aria-label={t('common.delete', null, '删除')} onClick={() => remove(record)}>
+                        <Trash2 aria-hidden="true" />
+                    </FluidButton>}
                 </Space>
             )
         }
@@ -85,20 +88,16 @@ export default function KnowledgeRetrievalLogsPage() {
                     pagination={false}
                     toolbar={(
                         <Space>
-                            <Input
-                                prefix={<IconSearch />}
-                                placeholder="按会话 ID 过滤"
-                                value={conversationId}
-                                onChange={setConversationId}
-                                style={{ width: 260 }}
-                            />
-                            <Input
-                                placeholder="条数"
-                                value={String(limit)}
-                                onChange={value => setLimit(Math.min(Math.max(Number(value) || 50, 1), 500))}
-                                style={{ width: 100 }}
-                                suffix={<Text type="tertiary">条</Text>}
-                            />
+                            <span className="retrieval-history-filter retrieval-history-conversation">
+                                <Input placeholder="按会话 ID 过滤" value={conversationId}
+                                    onChange={event => setConversationId(event.currentTarget.value)} />
+                                <Search size={16} aria-hidden="true" />
+                            </span>
+                            <span className="retrieval-history-filter retrieval-history-limit">
+                                <Input placeholder="条数" value={String(limit)}
+                                    onChange={event => setLimit(Math.min(Math.max(Number(event.currentTarget.value) || 50, 1), 500))} />
+                                <span aria-hidden="true">条</span>
+                            </span>
                         </Space>
                     )}
                 />
