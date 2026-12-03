@@ -1,0 +1,11 @@
+{
+  "registry": "https://www.fluidfunctionalism.com/r/base/radio-group.json",
+  "registrySha256": "3c7459b48d5fd389602a6b38860e4b719329e9dddceec223981dfac17711e368",
+  "upstreamFileSha256": "966e77d14b3cb2704d14af669cf6560556b2309d853bb9dbcbfa1d33bb00788b",
+  "referenceProject": "cyberstrikeai-fluid/components/ui/radio-group.tsx",
+  "referenceCommit": "73ee7fb5610ff67ce542ec3211b1a29f7526ac23",
+  "referenceFileSha256": "ffea911d7c61bfcded132edcf75901caf89ddacdc8bf058225df099e330b31e7",
+  "localFileSha256": "3b4e3dbeec84d185ea3281c2a73a177c144c14f60e53265c14af3c2f1e8c604e",
+  "localChanges": "Relative imports reuse installed Fluid modules; horizontal arrow keys follow the document reading direction.",
+  "license": "../../../../components/fluid/vendor/LICENSE"
+}

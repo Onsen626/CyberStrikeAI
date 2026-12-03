@@ -1,3 +1,14 @@
+@reference "tailwindcss/theme.css";
+@source "./appearance/radio-group.tsx";
+@scope (.settings-appearance-radios) {
+    @tailwind utilities source(none);
+}
+.settings-appearance-radios[role="radiogroup"] {
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: fit-content;
+}
+
 .settings-appearance-row {
     display: flex;
     flex-wrap: wrap;

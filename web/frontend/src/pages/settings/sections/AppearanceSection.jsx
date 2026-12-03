@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { RadioGroup, RadioItem } from './appearance/radio-group';
 import { useTheme } from '../../../lib/theme';
 import { LANGUAGES, useI18n, useT } from '../../../lib/i18n';
 import { SectionCard } from '../../../components/ui';
@@ -9,9 +9,9 @@ import { Hint } from './common';
 import './appearance.css';
 
 const themes = [
-    { id: 'system', fallback: '跟随系统', icon: Monitor },
-    { id: 'light', fallback: '浅色', icon: Sun },
-    { id: 'dark', fallback: '暗色', icon: Moon }
+    { id: 'system', fallback: '跟随系统' },
+    { id: 'light', fallback: '浅色' },
+    { id: 'dark', fallback: '暗色' }
 ];
 
 // A direction change remounts the settings subtree. Keep the focus request
@@ -22,11 +22,10 @@ function AppearanceChoice({ label, options, value, onChange, triggerRef }) {
     return (
         <div className="cs-fluid-scope">
             <Select value={value} onValueChange={onChange}>
-                <SelectTrigger ref={triggerRef} className="settings-appearance-select" aria-label={label}
-                    icon={options.find(option => option.id === value)?.icon} />
+                <SelectTrigger ref={triggerRef} className="settings-appearance-select" aria-label={label} />
                 <SelectContent className="settings-appearance-options">
-                    {options.map(({ id, label: name, icon }, index) => (
-                        <SelectItem key={id} value={id} index={index} icon={icon}>{name}</SelectItem>
+                    {options.map(({ id, label: name }, index) => (
+                        <SelectItem key={id} value={id} index={index}>{name}</SelectItem>
                     ))}
                 </SelectContent>
             </Select>
@@ -56,9 +55,14 @@ export default function AppearanceSection() {
         <>
             <SectionCard title={themeTitle}
                 description={t('settings.appearanceThemeDesc', null, '主题与语言只保存在当前浏览器（localStorage），不会写入服务端配置。')}>
-                <AppearanceChoice label={themeTitle} options={themes.map(option => ({
-                    ...option, label: t('theme.' + option.id, null, option.fallback)
-                }))} value={preference} onChange={setPreference} />
+                <div className="cs-fluid-scope">
+                    <RadioGroup className="settings-appearance-radios" aria-label={themeTitle}
+                        size="compact" selectedIndex={themes.findIndex(option => option.id === preference)}>
+                        {themes.map(({ id, fallback }, index) => (
+                            <RadioItem key={id} index={index} onSelect={() => setPreference(id)} label={t('theme.' + id, null, fallback)} />
+                        ))}
+                    </RadioGroup>
+                </div>
                 <div className="settings-appearance-row settings-appearance-status">
                     <DisplayBadge tone="blue" role="status">
                         {t('settings.currentTheme', null, '当前生效')}：{theme === 'dark' ? t('theme.dark', null, '暗色') : t('theme.light', null, '浅色')}

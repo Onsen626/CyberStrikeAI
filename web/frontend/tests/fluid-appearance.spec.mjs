@@ -11,40 +11,40 @@ for (const width of [390, 1440]) {
         test('theme selection follows the OS only in system mode and survives refresh', async ({ page, mockApi }) => {
             const main = await visit(page, route);
             const html = page.locator('html');
-            const trigger = main.getByRole('combobox', { name: label('theme.titleSystem', '外观主题'), exact: true });
-            const badge = main.getByRole('status').filter({ hasText: label('settings.currentTheme', '当前生效') });
+            const choice = id => main.getByRole('radio', { name: label('theme.' + id), exact: true });
+            const current = main.getByText(new RegExp('^' + label('settings.currentTheme', '当前生效') + '：'));
             const show = async (preference, resolved) => {
                 await expect(html).toHaveAttribute('data-theme-preference', preference);
                 await expect(html).toHaveAttribute('data-theme', resolved);
+                await expect(choice(preference)).toBeChecked();
                 await expect(main.getByText('preference = ' + preference, { exact: true })).toBeVisible();
-                await expect(badge).toContainText(label('theme.' + resolved));
-                await expect(trigger).toContainText(label('theme.' + preference));
+                await expect(current).toContainText(label('theme.' + resolved));
             };
+            // Before any interaction, all three choices must be directly available on one row.
+            await expect(main.getByRole('radio')).toHaveCount(3);
+            const tops = [];
+            for (const id of ['system', 'light', 'dark']) {
+                await expect(choice(id)).toBeInViewport({ ratio: 1 });
+                tops.push((await choice(id).boundingBox()).y);
+            }
+            expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(2);
             await show('system', 'light');
             await page.emulateMedia({ colorScheme: 'dark' });
             await show('system', 'dark');
-            await trigger.press('Enter');
-            await expect(page.getByRole('option')).toHaveCount(3);
-            await expect(page.getByRole('listbox')).toBeInViewport({ ratio: 1 });
-            await page.keyboard.press('Escape');
-            await expect(trigger).toBeFocused();
-            await trigger.press('Enter');
-            await page.getByRole('option', { name: label('theme.light'), exact: true }).click();
+            await choice('light').click();
+            await expect(choice('light')).toBeFocused();
             await show('light', 'light');
-            await expect(trigger).toHaveAttribute('aria-expanded', 'false');
-            await trigger.press('Enter');
-            await expect(page.getByRole('option').last()).toBeVisible();
-            await page.keyboard.press('End');
-            await page.keyboard.press('Enter');
+            await choice('light').press('ArrowRight');
+            await expect(choice('dark')).toBeFocused();
             await show('dark', 'dark');
             await page.emulateMedia({ colorScheme: 'light' });
             await show('dark', 'dark');
             await page.reload();
             await show('dark', 'dark');
-            await trigger.press('Enter');
-            await expect(page.getByRole('option').first()).toBeVisible();
-            await page.keyboard.press('Home');
-            await page.keyboard.press('Enter');
+            await choice('dark').press('ArrowLeft');
+            await expect(choice('light')).toBeFocused();
+            await choice('light').press('ArrowLeft');
+            await expect(choice('system')).toBeFocused();
             await show('system', 'light');
             expect(mockApi.writes()).toEqual([]);
         });
@@ -70,6 +70,10 @@ for (const width of [390, 1440]) {
                     await page.reload();
                     await expect(selected).toBeVisible();
                     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+                    const radios = main.getByRole('radio');
+                    await radios.first().press('ArrowLeft');
+                    await expect(radios.nth(1)).toBeChecked();
+                    await expect(radios.nth(1)).toBeFocused();
                 }
                 current = name;
             }
