@@ -1,0 +1,19 @@
+{
+  "docs": "https://www.fluidfunctionalism.com/docs/date-picker",
+  "registry": "https://www.fluidfunctionalism.com/r/base/date-picker.json",
+  "registrySha256": "2065f3df87ad3f9bde96be0e6a259c76e0f1a4ffebd1fcd9396e3bf6af7a2f1e",
+  "filesReviewed": [
+    "registry/base/date-picker.tsx",
+    "registry/default/date-picker-core.tsx"
+  ],
+  "projectSourceReference": "SOURCE.json",
+  "api": "Single date: value/onValueChange; typed date: typeable; time: HH:mm or null, onTimeChange; step: minutes; clearable; hourCycle: 12 or 24.",
+  "decision": "Retain the existing Semi dateTime controls: audit boundaries include seconds. No Fluid files installed.",
+  "verification": "Run tests/audit-dates/check-fluid-time.mjs with the pinned registry JSON. The seconds compatibility assertion is expected to fail. Run the separate Playwright tests for the retained audit controls.",
+  "checkedOn": "2026-12-03",
+  "parserObservation": {
+    "23:59": 1439,
+    "23:59:59": null
+  },
+  "existingLimitation": "With the initially empty Semi end field, entering 2023-02-29 23:59:59 and pressing Enter then Tab applies the current clock time. Verified with a fixed browser clock; unchanged in this review."
+}
