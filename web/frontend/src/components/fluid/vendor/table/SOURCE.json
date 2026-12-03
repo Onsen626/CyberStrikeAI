@@ -4,7 +4,7 @@
   "retrieved": "2026-12-03",
   "registry": "https://www.fluidfunctionalism.com/r/table.json",
   "license": "../LICENSE",
-  "localChanges": "Only module import paths were rewritten. Existing upstream imports are reused from ../utils, ../shape-context and ../size-context.",
+  "localChanges": "Only module import paths were rewritten. Existing upstream imports are reused from ../utils, ../shape-context, ../size-context and ../font-weight.",
   "originalFiles": {
     "registry/default/table.tsx": "5fabc08d0d47abb6784e0ba14ced9b93082a7c8c1be3d3a5dfbad1d10bc2cbde",
     "registry/default/fluid-hover-highlight.tsx": "0a65bbf6fe18175efde2bd4661265271ac705fe20e991c2e22bd20c2775fe415",

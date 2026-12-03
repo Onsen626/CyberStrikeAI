@@ -19,7 +19,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "../utils";
-import { fontWeights } from "./font-weight";
+import { fontWeights } from "../font-weight";
 import { SizeProvider, useSize, type SizeVariant } from "../size-context";
 import {
   useFluidHover,
