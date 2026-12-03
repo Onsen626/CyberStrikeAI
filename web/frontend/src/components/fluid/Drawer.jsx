@@ -9,11 +9,11 @@ import './drawer.css';
 
 const tabbableSelector = 'a[href], button, input, select, textarea, iframe, [tabindex], [contenteditable="true"]';
 
-// Opt-in desktop adapter. Callers needing unverified legacy props still use ui.jsx's Drawer.
+// Fluid drawer adapter. Mobile navigation can retain the page's existing focus order.
 export function FluidDrawer({
     title, visible, onCancel, width = 560, footer, children, className = '',
     closeOnEsc = true, mask = true, maskClosable = true, onOk, formId,
-    okText, cancelText, confirmLoading, returnFocusId, closable = true, cancelButtonProps, okDisabled = false
+    okText, cancelText, confirmLoading, returnFocusId, closable = true, cancelButtonProps, okDisabled = false, preservePageFocus = false
 }) {
     const t = useT();
     const contentRef = useRef(null);
@@ -22,6 +22,7 @@ export function FluidDrawer({
     const [pending, setPending] = useState(false);
     const loading = confirmLoading ?? pending;
     const confirmDisabled = loading || okDisabled;
+    const modal = mask && !preservePageFocus;
 
     const cancel = () => onCancel?.();
     const handleOk = event => {
@@ -51,18 +52,27 @@ export function FluidDrawer({
     ) : footer;
 
     return (
-        <Dialog open={visible} modal={mask} onOpenChange={next => { if (!next) cancel(); }}>
+        <Dialog open={visible} modal={modal} onOpenChange={next => { if (!next) cancel(); }}>
             <DialogPrimitive.Portal>
-                {mask && <DialogPrimitive.Overlay className="cs-fluid-drawer-backdrop" />}
+                {modal && <DialogPrimitive.Overlay className="cs-fluid-drawer-backdrop" />}
+                {mask && preservePageFocus && visible && (
+                    <div className="cs-fluid-drawer-backdrop" aria-hidden="true"
+                        onClick={maskClosable && !loading && onCancel ? cancel : undefined} />
+                )}
                 <DialogPrimitive.Content
                     ref={contentRef}
                     className={`cs-fluid-drawer ${className}`}
                     style={{ inlineSize: width }}
-                    aria-modal={mask || undefined}
+                    aria-modal={modal || undefined}
                     aria-describedby={undefined}
+                    onKeyDownCapture={preservePageFocus ? event => {
+                        // Radix loops at the tab stops even in non-modal mode. Let the browser
+                        // keep its normal page order without cancelling the native Tab action.
+                        if (event.key === 'Tab') event.stopPropagation();
+                    } : undefined}
                     onKeyDown={event => {
                         // The existing drawer starts on the panel itself; Shift+Tab starts at its last control.
-                        if (!mask || event.key !== 'Tab' || !event.shiftKey || event.target !== event.currentTarget) return;
+                        if (!modal || event.key !== 'Tab' || !event.shiftKey || event.target !== event.currentTarget) return;
                         const controls = [...event.currentTarget.querySelectorAll(tabbableSelector)]
                             .filter(node => node.tabIndex >= 0 && !node.matches(':disabled') && node.getClientRects().length);
                         if (controls.length) {
@@ -71,14 +81,16 @@ export function FluidDrawer({
                         }
                     }}
                     onEscapeKeyDown={event => { if (!closeOnEsc || !onCancel) event.preventDefault(); }}
-                    onInteractOutside={event => { if (!mask || !maskClosable || loading || !onCancel) event.preventDefault(); }}
+                    onInteractOutside={event => { if (preservePageFocus || !mask || !maskClosable || loading || !onCancel) event.preventDefault(); }}
                     onOpenAutoFocus={event => {
+                        if (preservePageFocus) { event.preventDefault(); return; }
                         previousFocus.current = document.activeElement;
                         if (!mask) return;
                         event.preventDefault();
                         contentRef.current?.focus({ preventScroll: true });
                     }}
                     onCloseAutoFocus={event => {
+                        if (preservePageFocus) { event.preventDefault(); return; }
                         if (!mask) return;
                         const target = (returnFocusId && document.getElementById(returnFocusId)) || previousFocus.current;
                         if (target?.isConnected && typeof target.focus === 'function') {

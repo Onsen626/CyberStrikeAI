@@ -135,7 +135,21 @@ body[theme-mode="dark"] .semi-button-primary.semi-button-solid:not(.semi-button-
 .cs-nav-footer .cs-nav-collapse { width: 100%; min-height: 32px; justify-content: flex-start; font-size: 12px; }
 .is-compact .cs-nav-footer { padding-inline: 8px; }
 .is-compact .cs-nav-footer .cs-nav-collapse { justify-content: center; padding-inline: 0; }
-.cs-mobile-nav .semi-sidesheet-body { overflow: hidden; }
+.cs-fluid-drawer.cs-mobile-nav {
+    left: auto;
+    right: auto;
+    inset-inline-start: 0;
+    color: var(--semi-color-text-0);
+}
+.cs-mobile-nav .cs-fluid-drawer-header {
+    align-items: flex-start;
+    padding: 24px 24px 20px;
+    border-block-end: 0;
+}
+.cs-mobile-nav .cs-fluid-drawer-title { font-size: 18px; line-height: 24px; }
+.cs-mobile-nav .cs-fluid-drawer-header button { flex: none; width: 24px; height: 24px; }
+.cs-mobile-nav .cs-fluid-drawer-body { overflow: hidden; padding: 0; }
+body:has(.cs-mobile-nav[data-state="open"]) { overflow: hidden; }
 .cs-shell-popover { background-color: var(--cs-shell-elevated); border-radius: var(--semi-border-radius-medium); }
 .cs-mobile-account-drawer .cs-fluid-drawer-header {
     height: 68px;
@@ -145,7 +159,6 @@ body[theme-mode="dark"] .semi-button-primary.semi-button-solid:not(.semi-button-
 .cs-mobile-account-drawer .cs-fluid-drawer-header button { width: 24px; height: 24px; }
 .cs-mobile-account-drawer .cs-fluid-drawer-body { padding-block-start: 0; }
 .cs-mobile-account-drawer .cs-fluid-drawer-footer button { height: 32px; padding-inline: 13px; }
-.cs-mobile-nav .semi-sidesheet-inner { background-color: var(--cs-shell-surface); }
 
 .cs-main { flex: 1; min-width: 0; display: flex; flex-direction: column; height: 100%; }
 .cs-header { height: var(--cs-header-height); flex: 0 0 var(--cs-header-height); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 28px; border-bottom: 1px solid var(--semi-color-border); background: var(--cs-shell-surface); }

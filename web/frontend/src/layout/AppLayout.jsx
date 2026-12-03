@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-    Form, Nav, SideSheet, withField
+    Form, Nav, withField
 } from '@douyinfe/semi-ui';
 import { IconMenu } from '@douyinfe/semi-icons';
 import { ChevronLeft, ChevronRight, KeyRound, Languages, LogOut, Moon, RefreshCw, Sun } from 'lucide-react';
@@ -293,18 +293,17 @@ export default function AppLayout() {
         <div className={`cs-shell ${collapsed && !mobile ? 'is-collapsed' : ''}`}>
             {!mobile && <aside className="cs-sider">{navNode}</aside>}
             {mobile && (
-                <SideSheet
+                <FluidDrawer
                     visible={drawerOpen}
                     onCancel={() => setDrawerOpen(false)}
-                    placement="left"
+                    preservePageFocus
+                    closeOnEsc={false}
                     width={264}
                     title={t('nav.navigation', null, '导航')}
-                    aria-label={t('nav.navigation', null, '导航')}
-                    bodyStyle={{ padding: 0 }}
                     className="cs-mobile-nav"
                 >
                     {navNode}
-                </SideSheet>
+                </FluidDrawer>
             )}
             <div className="cs-main">
                 <header className="cs-header">
