@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react';
-import { Button, Input, Space, Tag, Typography } from '@douyinfe/semi-ui';
-import { IconDelete, IconEdit, IconPlus, IconRefresh, IconSearch } from '@douyinfe/semi-icons';
+import { Button, Space, Tag, Typography } from '@douyinfe/semi-ui';
+import { IconDelete, IconEdit, IconPlus, IconRefresh } from '@douyinfe/semi-icons';
+import { X } from 'lucide-react';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
+import { Button as FluidButton } from '../../components/fluid/Button';
+import { SearchField } from '../../components/fluid/forms/SearchField';
 import {
     DataTable, ErrorBanner, PageHeader, SectionCard, confirmAction, toastError, toastSuccess
 } from '../../components/ui';
@@ -162,14 +165,22 @@ export default function RolesManagementPage() {
                     loading={roles.loading}
                     pagination={{ pageSize: 20 }}
                     toolbar={
-                        <Input
-                            prefix={<IconSearch />}
-                            value={search}
-                            onChange={setSearch}
-                            placeholder="搜索角色名称"
-                            showClear
-                            style={{ width: 260 }}
-                        />
+                        <div className="roles-catalog-search">
+                            <SearchField
+                                width="100%"
+                                value={search}
+                                onChange={event => setSearch(event.currentTarget.value)}
+                                placeholder="搜索角色名称"
+                            />
+                            {search && (
+                                <FluidButton variant="ghost" size="icon-compact" tabIndex={-1}
+                                    className="roles-catalog-search-clear"
+                                    aria-label={t('common.clearSearch', null, '清除搜索')}
+                                    onClick={() => setSearch('')}>
+                                    <X size={14} aria-hidden="true" />
+                                </FluidButton>
+                            )}
+                        </div>
                     }
                 />
             </SectionCard>

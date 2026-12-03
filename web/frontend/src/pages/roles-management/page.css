@@ -1,3 +1,29 @@
+.roles-catalog-search {
+    position: relative;
+    width: 260px;
+    max-width: 100%;
+}
+
+.roles-catalog-search input.cs-fluid-text-field {
+    padding-inline-end: 30px;
+    font-size: 14px;
+}
+
+.roles-catalog-search .roles-catalog-search-clear {
+    position: absolute;
+    inset-inline-end: 3px;
+    top: 3px;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    visibility: hidden;
+}
+
+.roles-catalog-search:hover .roles-catalog-search-clear,
+.roles-catalog-search:focus-within .roles-catalog-search-clear {
+    visibility: visible;
+}
+
 .cs-role-name-cell {
     display: flex;
     align-items: flex-start;
