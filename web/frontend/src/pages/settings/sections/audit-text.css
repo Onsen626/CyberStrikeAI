@@ -5,3 +5,33 @@
 }
 .settings-audit-text.muted { color: var(--semi-color-text-2); }
 .settings-audit-text.small { font-size: 12px; line-height: 16px; font-weight: 400; }
+
+.audit-message-trigger { display: inline-flex; align-items: center; gap: 6px; }
+
+div.audit-tooltip-positioner { --audit-tooltip-bg: rgb(var(--semi-grey-7)); z-index: 1060; }
+div.audit-tooltip-bubble {
+    box-sizing: border-box;
+    max-width: min(240px, calc(100vw - 16px));
+    min-width: 36px;
+    padding: 8px 12px;
+    border-radius: var(--semi-border-radius-medium);
+    color: var(--semi-color-bg-0);
+    background: var(--audit-tooltip-bg);
+    font: 14px/20px "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    overflow-wrap: break-word;
+    text-box: normal;
+}
+.audit-tooltip-arrow {
+    display: block;
+    width: 14px;
+    height: 6px;
+    background: var(--audit-tooltip-bg);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.audit-tooltip-positioner [data-side="bottom"] > .audit-tooltip-arrow { transform: rotate(180deg); }
+.audit-tooltip-positioner [data-side="left"] > .audit-tooltip-arrow { transform: rotate(-90deg); }
+.audit-tooltip-positioner [data-side="right"] > .audit-tooltip-arrow { transform: rotate(90deg); }
+.audit-tooltip-positioner [data-side="top"]:has(> .audit-tooltip-arrow) { bottom: -6px; }
+.audit-tooltip-positioner [data-side="bottom"]:has(> .audit-tooltip-arrow) { top: -6px; }
+.audit-tooltip-positioner [data-side="left"]:has(> .audit-tooltip-arrow) { right: -10px; }
+.audit-tooltip-positioner [data-side="right"]:has(> .audit-tooltip-arrow) { left: -10px; }

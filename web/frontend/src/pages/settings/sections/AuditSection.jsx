@@ -1,3 +1,4 @@
+import { Tooltip } from '../../../components/fluid/vendor/base/tooltip';
 import { DisplayBadge } from '../../../components/fluid/DisplayBadge';
 import { FluidDataTable } from '../../../components/fluid/FluidDataTable';
 import { FluidDrawer } from '../../../components/fluid/Drawer';
@@ -5,9 +6,9 @@ import { FluidDrawer } from '../../../components/fluid/Drawer';
  * 审计日志：GET /audit/logs（分页/筛选）、GET /audit/logs/:id、GET /audit/logs/export、
  * GET /audit/summary、GET /audit/meta。表格、详情抽屉和 JSON/CSV 导出。
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { cloneElement, useCallback, useEffect, useId, useMemo, useState } from 'react';
 import {
-    Banner, Button, DatePicker, Space, Tooltip
+    Banner, Button, DatePicker, Space
 } from '@douyinfe/semi-ui';
 import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { Search, X } from 'lucide-react';
@@ -63,6 +64,15 @@ function buildQuery(filters) {
     if (filters.since) query.since = filters.since.toISOString();
     if (filters.until) query.until = filters.until.toISOString();
     return query;
+}
+
+function AuditCellTooltip({ content, children }) {
+    const id = useId();
+    return <Tooltip content={<span id={id} role="tooltip">{content}</span>} side="top" align="start" delayDuration={50}
+        contentClassName="audit-tooltip-positioner" className="audit-tooltip-bubble"
+        arrow={<span className="audit-tooltip-arrow" aria-hidden="true" />}>
+        {cloneElement(children, { 'aria-describedby': id })}
+    </Tooltip>;
 }
 
 function ResultTag({ result, label }) {
@@ -205,14 +215,14 @@ export default function AuditSection() {
             title: t('settingsAudit.colMessage', null, '说明'),
             dataIndex: 'message',
             render: (value, row) => (
-                <Tooltip content={value || '—'} position="topLeft">
-                    <Space spacing={6}>
+                <AuditCellTooltip content={value || '—'}>
+                    <span className="audit-message-trigger">
                         {row.level && row.level !== 'info' && (
                             <DisplayBadge tone={row.level === 'error' ? 'red' : 'amber'}>{row.level}</DisplayBadge>
                         )}
                         <span className="settings-audit-text">{truncate(value || '—', 68)}</span>
-                    </Space>
-                </Tooltip>
+                    </span>
+                </AuditCellTooltip>
             )
         },
         {
@@ -244,9 +254,9 @@ export default function AuditSection() {
             dataIndex: 'resourceId',
             width: 200,
             render: (value, row) => (
-                <Tooltip content={[row.resourceType, value].filter(Boolean).join(' · ') || '—'} position="topLeft">
-                    <span className="settings-audit-text muted">{truncate(value || '—', 22)}</span>
-                </Tooltip>
+                <AuditCellTooltip content={[row.resourceType, value].filter(Boolean).join(' · ') || '—'}>
+                    <span className="settings-audit-text muted" tabIndex={0}>{truncate(value || '—', 22)}</span>
+                </AuditCellTooltip>
             )
         }
     ];

@@ -90,6 +90,8 @@ interface TooltipProps {
   shortcut?: string | readonly string[];
   children: React.ReactElement;
   side?: TooltipSide;
+  align?: TooltipPrimitive.Positioner.Props["align"];
+  arrow?: ReactNode;
   sideOffset?: number;
   /** Hover delay before this tooltip opens, in ms. Defaults to 200, or to the
    *  ambient TooltipProvider's delayDuration when one is present. */
@@ -554,6 +556,8 @@ function Tooltip({
   shortcut,
   children,
   side: sideProp = "top",
+  align,
+  arrow,
   sideOffset = 8,
   delayDuration,
   className,
@@ -645,6 +649,7 @@ function Tooltip({
       <TooltipPrimitive.Portal className="cs-fluid-scope" container={portalContainer ?? undefined}>
         <TooltipPrimitive.Positioner
           side={side}
+          align={align}
           sideOffset={sideOffset}
           className={cn(
             "z-[var(--z-tooltip,70)]",
@@ -683,6 +688,7 @@ function Tooltip({
                         : {}),
                   }}
                 >
+                  {arrow && <TooltipPrimitive.Arrow>{arrow}</TooltipPrimitive.Arrow>}
                   {groupStore ? (
                     <GroupBubble
                       store={groupStore}
