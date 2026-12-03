@@ -65,3 +65,14 @@ test('the source index locates controls in their actual modules', () => {
     assert.match(sourceLine, /Fluid：`Textarea`/);
     assert.doesNotMatch(sourceLine, /FluidDataTable|FormInput/, 'controls from the parent page must not leak into the field');
 });
+
+test('the shell and shared adapters identify their own controls without crediting each page for them', () => {
+    const lines = run(script).split('\n');
+    const line = file => lines.find(s => s.startsWith('- [`' + file + '`]')) || '';
+    assert.match(line('layout/AppLayout.jsx'), /Semi：.*`SideSheet`/);
+    assert.match(line('layout/AppLayout.jsx'), /Fluid：.*`FluidDrawer`/);
+    assert.match(line('components/fluid/FluidDataTable.jsx'), /Fluid：.*`Checkbox`/);
+    assert.match(line('components/fluid/forms/CompactSwitch.jsx'), /Base UI：`Switch.Root`、`Switch.Thumb`/);
+    const row = lines.find(s => s.startsWith('| `knowledge-management`'));
+    assert.doesNotMatch(row, /Switch.Thumb|SideSheet/);
+});

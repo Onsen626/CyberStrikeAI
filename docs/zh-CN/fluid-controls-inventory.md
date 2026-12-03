@@ -5,7 +5,7 @@
 ## 已替换或继承
 
 - 检索详情的 JSON 标题采用 Fluid 副标题样式，保留折叠、复制及长行滚动。知识详情沿用原有 Markdown 解析和过滤规则。桌面与手机、浅色与深色的用例见 `fluid-document-text.spec.mjs`。
-- 桌面顶栏使用普通文本元素显示账户头像，保留原有首字符、24px 圆形外观及账户菜单的键盘操作。按钮间距保持 4px；手机布局保持原样。用例见 `account-avatar.spec.mjs`。
+- 桌面和手机顶栏使用普通文本元素显示账户头像，保留原有首字符、24px 圆形外观及账户菜单的键盘操作。按钮间距保持 4px；手机布局保持原样。用例见 `account-avatar.spec.mjs`。
 
 - 31 个入口继续共用应用外壳和主题。此条描述继承范围，不代表所有页面控件已替换。
 - 共享 `StatusTag` 与 `SeverityTag` 使用官方 Fluid Badge。状态文字、未知值的原样显示、缺失值占位、严重等级编码和可读配色保持不变。
@@ -79,7 +79,7 @@
 | 公共标题区 | Fluid 标题与正文样式 | 保留操作排列、显示文字和测试入口；标题为一级标题，长文字能换行并留在标题区域内。 |
 | 共享表格复选框 | Fluid Base UI Checkbox | 保留局部选中、仅选当前页、隐藏或禁用规则及选择与打开详情互不干扰。 |
 | 公共表格与抽屉 | Fluid 适配已用于部分页面，旧适配仍存在 | 平台权限页的角色、用户和资源授权表格已采用 `FluidDataTable`，每页仍默认显示 20 条。其他使用点继续核对行点击、排序、选择、分页、嵌套弹窗、外部表单、遮罩和焦点；需要操作控制的页面保留既有操作路径。 |
-| 账户密码表单 | 桌面密码字段采用 Fluid Input | 保留必填与长度校验、两次密码一致性、提交期间禁用、失败后的草稿与重试。手机保留原有输入组件。 |
+| 账户密码表单 | 桌面和手机密码字段采用 Fluid Input | 保留必填与长度校验、两次密码一致性、提交期间禁用、失败后的草稿与重试。手机使用原有抽屉、字段标签和校验，三个密码输入框保留各自的自动填充设置。 |
 | 各页面直接调用的复选框、表单类控件及其他控件 | 待核对共享能力与页面调用 | 31 页首次访问与交互测试分别记录；需要逐项区分已迁移、待验证和有实际缺口。 |
 
 ### 普通记录仍使用的旧公共组件
@@ -227,6 +227,10 @@ Base UI 运行依赖的许可文本随生产包发布，路径为 `/static/app/l
 
 平台角色名称与说明沿用原有字段 ID 和校验规则，输入框使用 Fluid Input，见[角色资料表单](../../web/frontend/tests/rbac-role-text-fields.spec.mjs)。项目置顶草稿使用 40 × 24 像素的开关，资产归属使用 26 × 16 像素的开关；二者共用 `RecordSwitch`，项目只读时禁用。见[项目置顶测试](../../web/frontend/tests/project-pin-switch.spec.mjs)。
 
+手机顶栏的导航按钮和侧栏品牌按钮使用 Fluid Button，保留原有 264 像素侧栏、菜单内容及文字方向。见[手机导航](../../web/frontend/tests/mobile-nav-buttons.spec.mjs)和[账户字段](../../web/frontend/tests/mobile-account-fields.spec.mjs)。
+
+API 参考目录的两个筛选框使用共享 SearchField 和 Fluid Select。输入文字或选择方法只筛选已读取的规范；恢复筛选条件后仍可看到原先选中的文档。见[图书目录测试](../../web/frontend/tests/api-docs-catalog.spec.mjs)。
+
 ## 页面清单
 
 “导入的公共提示与确认函数”列记录页面及其局部组件的依赖。最后一列链接到对应的页面源码。`useFluidConfirmation` 使用 Fluid 弹窗，`confirmAction` 是旧弹窗入口；同一页面可能两者并存。导入记录只说明源码依赖，交互测试结果见上文。
@@ -264,14 +268,14 @@ Base UI 运行依赖的许可文本随生产包发布，路径为 `/static/app/l
 | `roles-management` | `Banner`、`Button`、`Checkbox`、`Empty`、`Input`、`Pagination`、`Radio`、`RadioGroup`、`Select`、`Space`、`Spin`、`Switch`、`Tag`、`TextArea`、`Typography.Text` | `DataTable`、`Drawer`、`ErrorBanner`、`PageHeader`、`SectionCard` | — | — | `RoleEditorDrawer` | `confirmAction`、`toastError`、`toastSuccess` | [`roles-management/index.jsx`](../../web/frontend/src/pages/roles-management/index.jsx)、[`roles-management/role-editor-drawer.jsx`](../../web/frontend/src/pages/roles-management/role-editor-drawer.jsx) |
 | `platform-rbac` | `Button`、`Checkbox`、`Form`、`Form.Input`、`Form.Select`、`Form.Slot`、`Form.Switch`、`Form.TextArea`、`Input`、`Select`、`Space`、`Typography.Text` | `ErrorBanner`、`PageHeader`、`SectionCard` | `Button`、`DisplayBadge`、`FluidDataTable`、`FluidDrawer`、`Input`、`RecordActions`、`Tabs`、`TabsItem`、`TabsPanel` | — | `PermissionPicker`、`ResourceGrant`、`RoleTextInput` | `toastError`、`toastSuccess`、`useFluidConfirmation` | [`platform-rbac/ResourceGrant.jsx`](../../web/frontend/src/pages/platform-rbac/ResourceGrant.jsx)、[`platform-rbac/index.jsx`](../../web/frontend/src/pages/platform-rbac/index.jsx) |
 | `settings` | `Banner`、`Button`、`Collapse`、`Collapse.Panel`、`DatePicker`、`Input`、`Select`、`SideSheet`、`Space`、`Switch`、`Tabs`、`Tabs.TabPane`、`Tag`、`TextArea`、`Timeline`、`Timeline.Item`、`Tooltip`、`Typography.Paragraph`、`Typography.Text` | `CopyButton`、`DataTable`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard`、`StatGrid` | `Banner`、`BannerTitle`、`Button`、`DisplayBadge`、`FluidDataTable`、`FluidDrawer`、`FluidHoverHighlight`、`Input`、`RefreshButton`、`Select`、`SelectContent`、`SelectItem`、`SelectTrigger`、`SizeProvider`、`Skeleton`、`Tooltip` | `form` | `AppearanceChoice`、`AppearanceSection`、`AuditCellTooltip`、`AuditDetail`、`AuditFilterInput`、`AuditFilterSelect`、`AuditSection`、`BasicSection`、`CategoryLines`、`CategoryTip`、`ConversationPicker`、`DiskUsage`、`HTMLAttributes`、`HTMLDivElement`、`Hint`、`LoadingBlock`、`ModelsSection`、`Mono`、`NumberFilter`、`PermissionBanner`、`ProbeOutput`、`ProbePanel`、`RadioGroup`、`RadioGroupContext.Provider`、`RadioGroupContextValue`、`RadioItem`、`ResultTag`、`SchemaBody`、`StorageSection`、`SummaryBadge`、`TokenUsageSection`、`ToolsPanel`、`UpdateSection` | `confirmAction`、`toastError`、`toastSuccess`、`toastWarning` | [`settings/index.jsx`](../../web/frontend/src/pages/settings/index.jsx)、[`settings/sections/AppearanceSection.jsx`](../../web/frontend/src/pages/settings/sections/AppearanceSection.jsx)、[`settings/sections/AuditSection.jsx`](../../web/frontend/src/pages/settings/sections/AuditSection.jsx)、[`settings/sections/BasicSection.jsx`](../../web/frontend/src/pages/settings/sections/BasicSection.jsx)、[`settings/sections/ModelsSection.jsx`](../../web/frontend/src/pages/settings/sections/ModelsSection.jsx)、[`settings/sections/ProbePanel.jsx`](../../web/frontend/src/pages/settings/sections/ProbePanel.jsx)、[`settings/sections/StorageSection.jsx`](../../web/frontend/src/pages/settings/sections/StorageSection.jsx)、[`settings/sections/TokenUsageSection.jsx`](../../web/frontend/src/pages/settings/sections/TokenUsageSection.jsx)、[`settings/sections/ToolsPanel.jsx`](../../web/frontend/src/pages/settings/sections/ToolsPanel.jsx)、[`settings/sections/UpdateSection.jsx`](../../web/frontend/src/pages/settings/sections/UpdateSection.jsx)、[`settings/sections/appearance/radio-group.tsx`](../../web/frontend/src/pages/settings/sections/appearance/radio-group.tsx)、[`settings/sections/common.jsx`](../../web/frontend/src/pages/settings/sections/common.jsx) |
-| `api-docs` | `Button`、`Divider`、`Input`、`Select`、`Space`、`Tabs`、`Tabs.TabPane`、`Tag`、`TextArea`、`Typography.Paragraph`、`Typography.Text` | `JsonViewer`、`PageHeader`、`SectionCard` | `Button` | `button` | `TryPanel` | `toastError` | [`api-docs/index.jsx`](../../web/frontend/src/pages/api-docs/index.jsx) |
+| `api-docs` | `Button`、`Divider`、`Input`、`Space`、`Tabs`、`Tabs.TabPane`、`Tag`、`TextArea`、`Typography.Paragraph`、`Typography.Text` | `JsonViewer`、`PageHeader`、`SectionCard` | `Button`、`SearchField`、`Select`、`SelectContent`、`SelectItem`、`SelectTrigger` | `button` | `TryPanel` | `toastError` | [`api-docs/index.jsx`](../../web/frontend/src/pages/api-docs/index.jsx) |
 
 ### 按源文件查找控件
 
 下列每行列出该文件直接渲染的 Semi、共享、Fluid 和原生控件，以及导入的公共提示与确认函数。多个页面引用同一文件时只列一次。条件分支可能只显示其中一种控件；此处记录源码位置，浏览器验证结果见上文。
 
 - [`agents-management/index.jsx`](../../web/frontend/src/pages/agents-management/index.jsx) — Semi：`Button`、`Form`、`Form.Input`、`Form.Select`、`Form.TextArea`、`Input`、`Space`、`Tag`、`Typography.Text`；共享：`DataTable`、`Drawer`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard`；提示与确认函数：`confirmAction`、`toastError`、`toastSuccess`
-- [`api-docs/index.jsx`](../../web/frontend/src/pages/api-docs/index.jsx) — Semi：`Button`、`Divider`、`Input`、`Select`、`Space`、`Tabs`、`Tabs.TabPane`、`Tag`、`TextArea`、`Typography.Paragraph`、`Typography.Text`；共享：`JsonViewer`、`PageHeader`、`SectionCard`；Fluid：`Button`；原生：`button`；提示与确认函数：`toastError`
+- [`api-docs/index.jsx`](../../web/frontend/src/pages/api-docs/index.jsx) — Semi：`Button`、`Divider`、`Input`、`Space`、`Tabs`、`Tabs.TabPane`、`Tag`、`TextArea`、`Typography.Paragraph`、`Typography.Text`；共享：`JsonViewer`、`PageHeader`、`SectionCard`；Fluid：`Button`、`SearchField`、`Select`、`SelectContent`、`SelectItem`、`SelectTrigger`；原生：`button`；提示与确认函数：`toastError`
 - [`asset-library/components/AssetBits.jsx`](../../web/frontend/src/pages/asset-library/components/AssetBits.jsx) — Semi：`Tooltip`、`Typography.Text`；Fluid：`DisplayBadge`、`Tooltip`
 - [`asset-library/components/AssetBulkEditModal.jsx`](../../web/frontend/src/pages/asset-library/components/AssetBulkEditModal.jsx) — Fluid：`Banner`、`BannerTitle`、`FluidDrawer`、`Input`；提示与确认函数：`toastSuccess`
 - [`asset-library/components/AssetChoice.jsx`](../../web/frontend/src/pages/asset-library/components/AssetChoice.jsx) — Fluid：`Button`、`Select`、`SelectContent`、`SelectItem`、`SelectTrigger`
@@ -405,3 +409,27 @@ Base UI 运行依赖的许可文本随生产包发布，路径为 `/static/app/l
 - [`workflows/runs-panel.jsx`](../../web/frontend/src/pages/workflows/runs-panel.jsx) — Semi：`Button`、`Space`、`Tag`、`Typography.Text`；共享：`DataTable`、`ErrorBanner`、`SectionCard`
 - [`workflows/workflow-detail.jsx`](../../web/frontend/src/pages/workflows/workflow-detail.jsx) — Semi：`Button`、`SideSheet`、`Space`、`Table`、`Tag`、`Typography.Text`；共享：`ErrorBanner`、`JsonViewer`、`KeyValueList`；提示与确认函数：`confirmAction`、`toastError`、`toastSuccess`
 - [`workflows/workflow-form.jsx`](../../web/frontend/src/pages/workflows/workflow-form.jsx) — Semi：`Banner`、`Button`、`Checkbox`、`Input`、`InputNumber`、`Space`、`TextArea`、`Typography.Text`；共享：`Drawer`；提示与确认函数：`toastError`、`toastSuccess`
+
+### 公共外壳与共享组件内部使用的控件
+
+每个位置单独列出直接使用的控件。页面通过外壳或公共组件继承的实现不重复计入页面表格；本清单不包括第三方组件的内部源码。
+
+- [`components/fluid/Button.tsx`](../../web/frontend/src/components/fluid/Button.tsx) — Fluid：`Button`
+- [`components/fluid/Confirmation.jsx`](../../web/frontend/src/components/fluid/Confirmation.jsx) — Fluid：`Button`、`Dialog`、`DialogFooter`、`DialogHeader`；Radix UI：`DialogPrimitive.Content`、`DialogPrimitive.Description`、`DialogPrimitive.Overlay`、`DialogPrimitive.Portal`、`DialogPrimitive.Title`
+- [`components/fluid/DisplayBadge.jsx`](../../web/frontend/src/components/fluid/DisplayBadge.jsx) — Fluid：`Badge`
+- [`components/fluid/Drawer.jsx`](../../web/frontend/src/components/fluid/Drawer.jsx) — Fluid：`Button`、`Dialog`、`DialogFooter`、`DialogHeader`、`TooltipPortalContainer`；Radix UI：`DialogPrimitive.Content`、`DialogPrimitive.Overlay`、`DialogPrimitive.Portal`、`DialogPrimitive.Title`
+- [`components/fluid/FluidDataTable.jsx`](../../web/frontend/src/components/fluid/FluidDataTable.jsx) — Fluid：`Button`、`Checkbox`、`FluidPagination`、`Skeleton`、`Table`、`TableBody`、`TableCell`、`TableEmpty`、`TableHead`、`TableHeader`、`TableRow`
+- [`components/fluid/FluidPagination.jsx`](../../web/frontend/src/components/fluid/FluidPagination.jsx) — Fluid：`Button`、`Select`、`SelectContent`、`SelectItem`、`SelectTrigger`；原生：`input`；Base UI：`Popover.Popup`、`Popover.Portal`、`Popover.Positioner`、`Popover.Root`、`Popover.Trigger`
+- [`components/fluid/FluidToast.jsx`](../../web/frontend/src/components/fluid/FluidToast.jsx) — Fluid：`Banner`、`BannerTitle`
+- [`components/fluid/OverflowText.jsx`](../../web/frontend/src/components/fluid/OverflowText.jsx) — Fluid：`Tooltip`
+- [`components/fluid/PageFeedback.jsx`](../../web/frontend/src/components/fluid/PageFeedback.jsx) — Fluid：`Skeleton`
+- [`components/fluid/RefreshButton.jsx`](../../web/frontend/src/components/fluid/RefreshButton.jsx) — Fluid：`Button`
+- [`components/fluid/forms/CompactSwitch.jsx`](../../web/frontend/src/components/fluid/forms/CompactSwitch.jsx) — 原生：`button`；Base UI：`Switch.Root`、`Switch.Thumb`
+- [`components/fluid/forms/SearchField.jsx`](../../web/frontend/src/components/fluid/forms/SearchField.jsx) — Fluid：`Input`
+- [`components/fluid/forms/TextFields.jsx`](../../web/frontend/src/components/fluid/forms/TextFields.jsx) — Fluid：`Field`、`FieldError`、`FieldGroup`、`FieldLabel`、`Input`、`Textarea`
+- [`components/fluid/nav/DesktopNavigation.jsx`](../../web/frontend/src/components/fluid/nav/DesktopNavigation.jsx) — Fluid：`Accordion`、`AccordionContent`、`AccordionItem`、`AccordionTrigger`、`Button`、`DropdownContent`、`DropdownMenu`、`DropdownTrigger`、`FluidHoverHighlight`、`MenuItem`、`Tooltip`
+- [`components/graph-card.jsx`](../../web/frontend/src/components/graph-card.jsx) — 原生：`button`
+- [`components/ui.jsx`](../../web/frontend/src/components/ui.jsx) — Semi：`Button`、`Empty`、`SideSheet`、`Table`；Fluid：`Banner`、`BannerAction`、`BannerActions`、`BannerTitle`、`Button`、`Card`、`CardContent`、`CardDescription`、`CardHeader`、`DisplayBadge`、`Skeleton`
+- [`layout/AppLayout.jsx`](../../web/frontend/src/layout/AppLayout.jsx) — Semi：`Form`、`Nav`、`SideSheet`；共享：`Drawer`；Fluid：`Breadcrumb`、`BreadcrumbItem`、`BreadcrumbLink`、`BreadcrumbList`、`BreadcrumbPage`、`Button`、`DesktopNavigation`、`DropdownContent`、`DropdownLabel`、`DropdownMenu`、`DropdownSeparator`、`DropdownTrigger`、`FluidDrawer`、`FormFields`、`FormInput`、`Input`、`MenuItem`；提示与确认函数：`toastError`、`toastSuccess`；Base UI：`DirectionProvider`
+- [`layout/LoginPage.jsx`](../../web/frontend/src/layout/LoginPage.jsx) — Semi：`Form`；Fluid：`Banner`、`BannerTitle`、`Button`、`Card`、`Input`
+- [`layout/NotificationsBell.jsx`](../../web/frontend/src/layout/NotificationsBell.jsx) — Fluid：`Button`、`DisplayBadge`；原生：`button`；提示与确认函数：`toastError`；Base UI：`Popover.Popup`、`Popover.Portal`、`Popover.Positioner`、`Popover.Root`、`Popover.Title`、`Popover.Trigger`

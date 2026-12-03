@@ -2,7 +2,7 @@
  * Static review aid for the route migration. Traverses page-local source imports,
  * including cross-page imports, but does not inline shared components.
  */
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -27,7 +27,11 @@ function findModule(base) {
 // Route totals include child modules; this index keeps the controls belonging to each file separate.
 const moduleIndex = new Map();
 
-function collect(entry) {
+const srcRoot = resolve(frontend, 'src');
+const shellIndex = new Map();
+function collect(entry, sharedSource = false) {
+    const root = sharedSource ? srcRoot : pagesRoot;
+    const index = sharedSource ? shellIndex : moduleIndex;
     const seen = new Set();
     const locations = new Set();
     const semi = new Set();
@@ -36,15 +40,17 @@ function collect(entry) {
     const native = new Set();
     const custom = new Set();
     const feedback = new Set();
+    const base = new Set();
+    const radix = new Set();
 
     function read(file) {
         if (!file || seen.has(file)) return;
         seen.add(file);
         const source = readFileSync(file, 'utf8');
         const tags = names(source);
-        if (tags.length) locations.add(relative(pagesRoot, file));
+        if (tags.length) locations.add(relative(root, file));
         const known = new Set();
-        const localKinds = new Map([semi, shared, fluid, native, feedback].map(kind => [kind, new Set()]));
+        const localKinds = new Map([semi, shared, fluid, native, feedback, base, radix].map(kind => [kind, new Set()]));
         function record(kind, name) {
             kind.add(name);
             localKinds.get(kind).add(name);
@@ -58,16 +64,19 @@ function collect(entry) {
         for (const [, bindings, specifier] of source.matchAll(/\bimport\s+([\w\s{},*$]+?)\s+from\s+['"]([^'"]+)['"]/g)) {
             const pageLocal = specifier.startsWith('.') && resolve(dirname(file), specifier).startsWith(pagesRoot + sep);
             const imports = bindings.replace(/[{}]/g, '').split(',').map(value => value.trim()).filter(Boolean);
+            const importedPath = specifier.startsWith('.') ? relative(srcRoot, resolve(dirname(file), specifier)) : '';
             const classified = specifier === '@douyinfe/semi-ui' ? semi
-                : /\/components\/(?:ui|graph-card)(?:\.jsx)?$/.test(specifier) ? shared
-                : /\/components\/fluid\//.test(specifier) ? fluid : null;
+                : /^components\/(?:ui|graph-card)(?:\.jsx)?$/.test(importedPath) ? shared
+                : importedPath.startsWith('components/fluid/') ? fluid
+                : sharedSource && specifier.startsWith('@base-ui/react/') ? base
+                : sharedSource && specifier.startsWith('@radix-ui/') ? radix : null;
             for (const item of imports) {
                 const [original, local = original] = item.split(/\s+as\s+/);
                 if ((/\/components\/ui(?:\.jsx)?$/.test(specifier) &&
                     ['confirmAction', 'useConfirmDelete', 'toastError', 'toastWarning', 'toastSuccess'].includes(original)) ||
                     (/\/components\/fluid\/Confirmation(?:\.jsx)?$/.test(specifier) && original === 'useFluidConfirmation')) {
                     record(feedback, original);
-                    locations.add(relative(pagesRoot, file));
+                    locations.add(relative(root, file));
                 }
                 known.add(local);
                 if (pageLocal && /^[A-Z]/.test(local)) {
@@ -75,7 +84,7 @@ function collect(entry) {
                 }
                 if (!classified) continue;
                 for (const tag of tags) {
-                    if (tag === local || tag.startsWith(local + '.')) record(classified, original + tag.slice(local.length));
+                    if (tag === local || tag.startsWith(local + '.')) record(classified, (original === '*' ? local : original) + tag.slice(local.length));
                 }
                 for (const [, fields, from] of source.matchAll(/\b(?:const|let)\s+\{([^{}]+)\}\s*=\s*(\w+)\s*;/g)) {
                     if (from !== local) continue;
@@ -90,7 +99,7 @@ function collect(entry) {
             }
             if (specifier.startsWith('.')) {
                 const child = resolve(dirname(file), specifier);
-                if (child.startsWith(pagesRoot + sep)) read(findModule(child));
+                if (!sharedSource && child.startsWith(pagesRoot + sep)) read(findModule(child));
             }
         }
         for (const tag of tags) {
@@ -98,8 +107,8 @@ function collect(entry) {
             else if (/^[A-Z]/.test(tag) && !known.has(tag.split('.')[0]) && !tag.startsWith('Icon')) custom.add(tag);
         }
         const groups = [...localKinds.values()].map((items, i) =>
-            items.size ? ['Semi', '共享', 'Fluid', '原生', '提示与确认函数'][i] + '：' + display(items) : null).filter(Boolean);
-        if (groups.length) moduleIndex.set(relative(pagesRoot, file), groups);
+            items.size ? ['Semi', '共享', 'Fluid', '原生', '提示与确认函数', 'Base UI', 'Radix UI'][i] + '：' + display(items) : null).filter(Boolean);
+        if (groups.length) index.set(relative(root, file), groups);
     }
 
     read(findModule(entry));
@@ -117,4 +126,19 @@ console.log('\n### 按源文件查找控件\n');
 console.log('下列每行列出该文件直接渲染的 Semi、共享、Fluid 和原生控件，以及导入的公共提示与确认函数。多个页面引用同一文件时只列一次。条件分支可能只显示其中一种控件；此处记录源码位置，浏览器验证结果见上文。\n');
 for (const file of [...moduleIndex.keys()].sort()) {
     console.log(`- [\`${file}\`](../../web/frontend/src/pages/${file}) — ${moduleIndex.get(file).join('；')}`);
+}
+
+console.log('\n### 公共外壳与共享组件内部使用的控件\n');
+console.log('每个位置单独列出直接使用的控件。页面通过外壳或公共组件继承的实现不重复计入页面表格；本清单不包括第三方组件的内部源码。\n');
+function indexSharedDirectory(dir) {
+    if (!existsSync(dir)) return;
+    for (const item of readdirSync(dir, { withFileTypes: true })) {
+        const file = resolve(dir, item.name);
+        if (item.isDirectory() && item.name !== 'vendor') indexSharedDirectory(file);
+        else if (item.isFile() && /\.[jt]sx$/.test(item.name)) collect(file, true);
+    }
+}
+for (const dir of ['layout', 'components']) indexSharedDirectory(resolve(srcRoot, dir));
+for (const [file, groups] of [...shellIndex].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) {
+    console.log(`- [\`${file}\`](../../web/frontend/src/${file}) — ${groups.join('；')}`);
 }
