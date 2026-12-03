@@ -12,6 +12,7 @@ import { IconChevronDown, IconChevronUp, IconCopy, IconInbox, IconRefresh } from
 import { useT } from '../lib/i18n';
 import { SEVERITY_LABEL, SEVERITY_ORDER, severityColor, statusColor } from '../lib/format';
 import { errorMessage } from '../lib/http';
+import { Button as FluidButton } from './fluid/Button';
 import { DisplayBadge } from './fluid/DisplayBadge';
 import { Card as FluidCard, CardContent, CardHeader } from './fluid/vendor/card';
 
@@ -87,16 +88,17 @@ export function StatCard({ label, value, valueTitle, detail, tone, severity, ico
         </>
     );
     return onClick ? (
-        <Button
-            className="cs-stat-card is-clickable"
-            theme="borderless"
-            onClick={onClick}
-            aria-label={String(label)}
-            aria-pressed={pressed}
-            data-severity={severity}
-        >
-            {content}
-        </Button>
+        <FluidCard className="cs-stat-card is-clickable" data-severity={severity}>
+            <FluidButton
+                variant="ghost"
+                className="cs-stat-action"
+                onClick={onClick}
+                aria-label={String(label)}
+                aria-pressed={pressed}
+            >
+                {content}
+            </FluidButton>
+        </FluidCard>
     ) : (
         <FluidCard className="cs-stat-card cs-stat-card-static" data-severity={severity}>
             <CardContent className="cs-card-content">{content}</CardContent>

@@ -8,8 +8,9 @@ import { IconPlus, IconRefresh, IconSearch } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useDebounced, useResource } from '../../components/hooks';
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import {
-    DataTable, ErrorBanner, SectionCard, confirmAction, toastError, toastSuccess
+    ErrorBanner, SectionCard, confirmAction, toastError, toastSuccess
 } from '../../components/ui';
 import { formatDateTime } from '../../lib/format';
 import {
@@ -252,12 +253,13 @@ export default function FactsPanel({
                     {t('projects.sparseOnly', null, '仅待补全')}
                 </Checkbox>
             </div>
-            <DataTable
+            <FluidDataTable
+                label={t('projects.tabFacts', null, '事实黑板')}
                 columns={columns}
                 dataSource={rows}
                 rowKey="id"
                 loading={facts.loading}
-                pagination={{ pageSize: 20 }}
+                pagination={{ client: true, pageSize: 20 }}
                 emptyText={search || category !== 'all' || confidence !== 'all'
                     ? t('projects.noMatchingFacts', null, '无匹配事实，请调整筛选条件')
                     : t('projects.noFacts', null, '暂无事实，点击「添加事实」或由 Agent 自动写入')}
