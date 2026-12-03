@@ -177,6 +177,22 @@
 .chat-conv-group-toggle[aria-expanded="true"] .chat-conv-group-chevron { transform: rotate(180deg); }
 .chat-conv-group-content { margin-inline-start: 8px; }
 .chat-conv-actions { display: flex; gap: 2px; flex: 0 0 auto; }
+.chat-conv-action.cs-fluid-control {
+    --hover: var(--semi-color-fill-0);
+    --active: var(--semi-color-fill-1);
+    inline-size: 24px;
+    block-size: 24px;
+    color: var(--semi-color-primary);
+    border-radius: var(--semi-border-radius-small);
+}
+.chat-conv-action[data-tone="tertiary"] { color: var(--semi-color-text-1); }
+.chat-conv-action[data-tone="warning"] { color: var(--semi-color-warning); }
+.chat-conv-action.cs-fluid-control:focus-visible {
+    outline: 2px solid var(--semi-color-primary-light-active);
+    outline-offset: 3px;
+}
+.chat-conv-action svg { display: block; }
+.chat-conv-tooltip { --z-tooltip: var(--semi-z-tooltip, 1060); }
 .chat-conv-delete.cs-fluid-control {
     inline-size: 24px;
     block-size: 24px;

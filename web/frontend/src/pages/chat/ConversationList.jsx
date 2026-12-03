@@ -1,8 +1,8 @@
 /** 左侧会话列表：搜索、项目过滤、分页、新建/重命名/置顶/删除/批量删除。 */
 import { useEffect, useId, useMemo, useState } from 'react';
-import { Button, Empty, Tooltip, Typography } from '@douyinfe/semi-ui';
-import { IconChevronDown, IconEdit, IconFolder, IconPlus, IconStar } from '@douyinfe/semi-icons';
-import { Trash2 } from 'lucide-react';
+import { Button, Empty, Typography } from '@douyinfe/semi-ui';
+import { IconChevronDown, IconFolder, IconPlus, IconStar } from '@douyinfe/semi-icons';
+import { PencilLine, Star, Trash2 } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { CompactPagination } from '../../components/fluid/CompactPagination';
 import { ConfirmationPopover } from '../../components/fluid/ConfirmationPopover';
@@ -12,6 +12,7 @@ import { SearchField } from '../../components/fluid/forms/SearchField';
 import { Input } from '../../components/fluid/forms/TextFields';
 import { Checkbox } from '../../components/fluid/vendor/base/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '../../components/fluid/vendor/base/select';
+import { Tooltip } from '../../components/fluid/vendor/base/tooltip';
 import { ErrorBanner } from '../../components/ui';
 import { useT } from '../../lib/i18n';
 import { formatDateTime } from '../../lib/format';
@@ -19,6 +20,20 @@ import { formatDateTime } from '../../lib/format';
 const { Text } = Typography;
 const allProjectsValue = 'all';
 const filterValue = id => id ? `project:${id}` : allProjectsValue;
+
+function ConversationAction({ label, icon: Icon, tone, onClick }) {
+    const hintId = useId();
+    const [hintOpen, setHintOpen] = useState(false);
+    return (
+        <Tooltip content={<span id={hintId} role="tooltip" aria-hidden={!hintOpen || undefined}>{label}</span>}
+            contentClassName="chat-conv-tooltip" delayDuration={50} onOpenChange={setHintOpen}>
+            <FluidButton className="chat-conv-action" data-tone={tone} size="icon" variant="ghost"
+                aria-label={label} aria-describedby={hintOpen ? hintId : undefined} onClick={onClick}>
+                <Icon aria-hidden="true" />
+            </FluidButton>
+        </Tooltip>
+    );
+}
 
 function ConversationRow({
     item, active, editing, editingTitle, onStartEdit, onEditingTitle, onCommitEdit, onCancelEdit,
@@ -71,23 +86,11 @@ function ConversationRow({
                     </button>
                     {!batchMode && (
                         <div className="chat-conv-actions">
-                            {canWrite && (
-                                <Tooltip content={renameLabel}>
-                                    <Button size="small" theme="borderless" aria-label={renameLabel} icon={<IconEdit />} onClick={() => onStartEdit(item)} />
-                                </Tooltip>
-                            )}
-                            {canWrite && (
-                                <Tooltip content={item.pinned ? t('chat.unpin', null, '取消置顶') : t('chat.pin', null, '置顶')}>
-                                    <Button
-                                        size="small"
-                                        theme="borderless"
-                                        icon={<IconStar />}
-                                        aria-label={item.pinned ? t('chat.unpin', null, '取消置顶') : t('chat.pin', null, '置顶')}
-                                        type={item.pinned ? 'warning' : 'tertiary'}
-                                        onClick={() => onPin(item)}
-                                    />
-                                </Tooltip>
-                            )}
+                            {canWrite && <>
+                                <ConversationAction label={renameLabel} icon={PencilLine} onClick={() => onStartEdit(item)} />
+                                <ConversationAction label={item.pinned ? t('chat.unpin', null, '取消置顶') : t('chat.pin', null, '置顶')}
+                                    icon={Star} tone={item.pinned ? 'warning' : 'tertiary'} onClick={() => onPin(item)} />
+                            </>}
                             {canDelete && (
                                 <ConfirmationPopover
                                     title={t('chat.deleteConversationConfirm', null, '确认删除该对话？删除后不可恢复。')}
