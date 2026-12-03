@@ -123,3 +123,6 @@
     background-color: var(--semi-color-bg-2);
     box-shadow: var(--semi-shadow-elevated);
 }
+
+.chat-files-page .chat-files-source-badge { font-size: 12px; padding-inline: 8px; }
+.chat-files-list-count { font-size: 12px; line-height: 16px; color: var(--semi-color-text-2); }

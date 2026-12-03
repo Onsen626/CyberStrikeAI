@@ -1,11 +1,12 @@
 import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { FluidDrawer } from '../../components/fluid/Drawer';
+import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 /**
  * 对话附件管理：列表/分页/搜索、文件夹浏览、上传、建目录、预览、下载、导出与删除。
  */
 import { useMemo, useRef, useState } from 'react';
-import { Button, Input, Space, Tag, Typography } from '@douyinfe/semi-ui';
+import { Button, Input, Space, Typography } from '@douyinfe/semi-ui';
 import { IconPlus, IconRefresh, IconUpload } from '@douyinfe/semi-icons';
 import { Search } from 'lucide-react';
 import { Input as FluidInput } from '../../components/fluid/forms/TextFields';
@@ -219,7 +220,7 @@ export default function ChatFilesPage() {
             title: t('chatFilesPage.sourceFilter', null, '来源'),
             dataIndex: 'source',
             width: 110,
-            render: value => <Tag size="small">{(SOURCE_LABEL[value] || value || '对话附件')}</Tag>
+            render: value => <DisplayBadge className="chat-files-source-badge">{SOURCE_LABEL[value] || value || '对话附件'}</DisplayBadge>
         },
         {
             title: t('chatFilesPage.colConversation', null, '会话'),
@@ -394,10 +395,10 @@ export default function ChatFilesPage() {
                 title={mode === 'browse'
                     ? t('chatFilesPage.browseRoot', null, '文件')
                     : t('chatFilesPage.listTitle', null, '附件列表')}
-                extra={<Text type="tertiary" size="small">{t('chatFilesPage.paginationInfo', null, '显示 {{start}}-{{end}} / {{total}} 个文件')
+                extra={<span className="chat-files-list-count">{t('chatFilesPage.paginationInfo', null, '显示 {{start}}-{{end}} / {{total}} 个文件')
                     .replace('{{start}}', rows.length ? '1' : '0')
                     .replace('{{end}}', String(rows.length))
-                    .replace('{{total}}', String(mode === 'browse' ? rows.length : total))}</Text>}
+                    .replace('{{total}}', String(mode === 'browse' ? rows.length : total))}</span>}
             >
                 <FluidDataTable label={mode === 'browse'
                     ? t('chatFilesPage.browseRoot', null, '文件')
