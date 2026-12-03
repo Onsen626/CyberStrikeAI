@@ -1,8 +1,9 @@
 import { RecordActions } from '../../components/fluid/RecordActions';
 import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
-import { Pencil, Plus, RefreshCw, Trash2, X } from 'lucide-react';
+import { Pencil, Plus, Trash2, X } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
+import { RefreshButton } from '../../components/fluid/RefreshButton';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Form, Space, Typography } from '@douyinfe/semi-ui';
 import { FormFields, FormInput } from '../../components/fluid/forms/TextFields';
@@ -133,7 +134,8 @@ export default function KnowledgeManagementPage() {
                 description="知识条目会参与智能体检索；修改后需要重建索引才能生效。"
                 extra={(
                     <Space>
-                        <FluidButton variant="secondary" leadingIcon={RefreshCw} onClick={refreshAll}>刷新</FluidButton>
+                        {/* Allow repeat clicks while the catalog reads are pending. */}
+                        <RefreshButton onClick={refreshAll}>刷新</RefreshButton>
                         {canWrite && <Button onClick={() => buildIndex(false)}>构建索引</Button>}
                         {canWrite && <Button onClick={() => buildIndex(true)}>全量重建</Button>}
                         {canWrite && <FluidButton variant="primary" leadingIcon={Plus} style={{ width: 104, height: 32 }}
