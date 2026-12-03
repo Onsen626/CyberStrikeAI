@@ -9,7 +9,7 @@
 | `deep-assessments` | 仅核对公共外壳 | 继承主题、页面标题及公共卡片 | 测评表单、图表和任务操作未取得等效替换证据。 |
 | `hitl` | 仅核对公共外壳 | 继承主题、页面标题及公共提示 | 审批筛选、抽屉、分页与处理流程保持原状。 |
 | `tool-guard` | 仅核对公共外壳 | 继承主题、公共卡片及错误提示 | 规则编辑与测试界面保持原状。 |
-| `projects` | 部分已验证 | [普通目录筛选](../../web/frontend/tests/project-list-library.spec.mjs)、[资料表单](../../web/frontend/tests/project-list-form-a11y.spec.mjs)、[详情概要](../../web/frontend/tests/project-summary-display.spec.mjs) | 项目详情仍有旧控件；保留工作流程及对话相关操作。 |
+| `projects` | 部分已验证 | [普通目录筛选](../../web/frontend/tests/project-list-library.spec.mjs)、[资料表单](../../web/frontend/tests/project-list-form-a11y.spec.mjs)、[详情概要](../../web/frontend/tests/project-summary-display.spec.mjs)、[设置名称和说明](../../web/frontend/tests/project-settings-text.spec.mjs)、[对话列表文字](../../web/frontend/tests/project-conversation-display.spec.mjs) | 项目详情仍有旧控件；保留工作流程及对话相关操作。 |
 | `asset-overview` | 部分已验证 | [统计周期](../../web/frontend/tests/asset-overview-period.spec.mjs)、[进度条](../../web/frontend/tests/asset-overview-progress.spec.mjs)、[提示及空数据](../../web/frontend/tests/asset-overview-feedback.spec.mjs)、[只读文字](../../web/frontend/tests/asset-overview-text.spec.mjs) | 信息收集入口和页面原有工具栏排列保持原状。 |
 | `asset-library` | 部分已验证 | [筛选](../../web/frontend/tests/fluid-asset-filters.spec.mjs)、[分类](../../web/frontend/tests/asset-editor-classification.spec.mjs)、[详情](../../web/frontend/tests/asset-detail-readonly.spec.mjs) | 运行环境及标签保留有已记录差异的旧控件；其他表单、文件选择和操作继续分别核对。 |
 | `info-collect` | 仅核对公共外壳 | 继承主题、页面标题及公共提示 | 搜索、查询、结果操作保持原样。 |
@@ -23,10 +23,10 @@
 | `c2-payloads` | 仅核对公共外壳 | 继承主题、页面标题和反馈 | 载荷参数、模板和生成入口保持原状。 |
 | `c2-events` | 仅核对公共外壳 | 继承主题、公共卡片和只读键值 | 事件页专用筛选和抽屉未取得等效验证证据。 |
 | `c2-profiles` | 仅核对公共外壳 | 继承主题、公共卡片和反馈 | 配置表单与操作控件保持原状。 |
-| `chat-files` | 已验证普通控件 | [筛选](../../web/frontend/tests/chat-files-filters.spec.mjs)、[文件名及预览](../../web/frontend/tests/chat-files-preview-name.spec.mjs)、[页头按钮](../../web/frontend/tests/chat-files-header-buttons.spec.mjs) | 文件输入保留原生；上传等待仅核对源码，未执行真实上传或下载。 |
+| `chat-files` | 已验证普通控件 | [筛选](../../web/frontend/tests/chat-files-filters.spec.mjs)、[文件名及预览](../../web/frontend/tests/chat-files-preview-name.spec.mjs)、[页头按钮](../../web/frontend/tests/chat-files-header-buttons.spec.mjs)、[文件夹导航](../../web/frontend/tests/chat-files-row-navigation.spec.mjs)、[新建文件夹草稿](../../web/frontend/tests/chat-files-folder-field.spec.mjs) | 文件输入保留原生；未执行真实上传、下载或新建文件夹。 |
 | `mcp-monitor` | 仅核对公共外壳 | 继承主题、公共卡片及文档展示 | 执行详情、筛选及管理操作保持原状。 |
 | `mcp-management` | 仅核对公共外壳 | 继承主题、公共卡片和反馈 | 接入启停、工具表格及权限操作保持原状。 |
-| `knowledge-retrieval-logs` | 已验证普通控件 | [筛选与行操作](../../web/frontend/tests/retrieval-history-controls.spec.mjs)、[详情、截断提示及焦点](../../web/frontend/tests/retrieval-history-display.spec.mjs) | 当前普通控件有定向检查；两种主题的人工验收待填写。 |
+| `knowledge-retrieval-logs` | 已验证普通控件 | [筛选与行操作](../../web/frontend/tests/retrieval-history-controls.spec.mjs)、[详情、截断提示和刷新键盘操作](../../web/frontend/tests/retrieval-history-display.spec.mjs) | 自动检查包含等待期间按键刷新、鼠标防止重复点击及取消后焦点恢复；两种主题的人工验收待填写。 |
 | `knowledge-management` | 部分已验证 | [目录筛选](../../web/frontend/tests/knowledge-catalog-filters.spec.mjs)、[正文及自适应高度](../../web/frontend/tests/knowledge-entry-body.spec.mjs) | 检索测试和索引操作保持原状。 |
 | `skills-monitor` | 部分已验证 | [统计表排序、分页](../../web/frontend/tests/fluid-remaining-tables.spec.mjs)、[名称、计数及空值](../../web/frontend/tests/skill-stats-text.spec.mjs) | 清空统计的操作和原有工具栏排列保持原状。 |
 | `skills-management` | 部分已验证 | [资料表单](../../web/frontend/tests/fluid-skills.spec.mjs)、[只读目录与删除确认](../../web/frontend/tests/skill-document-row-actions.spec.mjs) | 保留原字段校验绑定；两种主题的人工验收待填写。 |
