@@ -105,7 +105,8 @@ export default function KnowledgeManagementPage() {
             title: '操作', width: 150, render: (_, record) => (
                 <Space>
                     <Button size="small" theme="borderless" onClick={() => setDetail(record)}>查看</Button>
-                    {canWrite && <Button size="small" theme="borderless" icon={<IconEdit />} onClick={() => setEditor({ item: record, form: {} })} />}
+                    {canWrite && <Button size="small" theme="borderless" icon={<IconEdit />}
+                        aria-label={t('common.edit', null, '编辑')} onClick={() => setEditor({ item: record, form: {} })} />}
                     {canWrite && <Button size="small" theme="borderless" type="danger" icon={<IconDelete />}
                         aria-label={t('common.delete', null, '删除')} onClick={() => remove(record)} />}
                 </Space>
