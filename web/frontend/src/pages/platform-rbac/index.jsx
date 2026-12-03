@@ -86,6 +86,7 @@ export default function PlatformRbacPage() {
     const roleForm = useDrawerForm();
     const userForm = useDrawerForm();
     const [saving, setSaving] = useState(false);
+    const UserIdentityInput = userEditor?.user ? RoleTextInput : Form.Input;
 
     const metadata = useResource(() => api.get('/rbac/metadata'), []);
     const roles = useResource(() => api.get('/rbac/roles'), []);
@@ -342,8 +343,8 @@ export default function PlatformRbacPage() {
                             roles: userEditor.user.roles || []
                         } : { enabled: true, roles: [] }}
                     >
-                        <Form.Input field="username" label="用户名" disabled={Boolean(userEditor.user)} rules={[{ required: true, message: '请输入用户名' }]} />
-                        <Form.Input field="display_name" label="显示名称" />
+                        <UserIdentityInput field="username" label="用户名" disabled={Boolean(userEditor.user)} rules={[{ required: true, message: '请输入用户名' }]} />
+                        <UserIdentityInput field="display_name" label="显示名称" />
                         <Form.Input field="password" label={userEditor.user ? '重置密码（留空不修改）' : '密码'} mode="password" rules={userEditor.user ? [] : [{ required: true, min: 8, message: '至少 8 位' }]} />
                         <Form.Select getPopupContainer={userForm.getPopupContainer} field="roles" label="角色" multiple optionList={roleOptions} />
                         <Form.Slot label="启用"><Form.Switch field="enabled" /></Form.Slot>
