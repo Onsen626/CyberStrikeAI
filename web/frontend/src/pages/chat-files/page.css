@@ -35,10 +35,6 @@
     word-break: break-all;
 }
 
-.chat-files-name.is-dir {
-    font-weight: 600;
-}
-
 .chat-files-path {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 12px;
@@ -52,14 +48,6 @@
     align-items: center;
     gap: 2px;
     font-size: 12px;
-}
-
-.chat-files-breadcrumb-item button {
-    border: none;
-    background: none;
-    padding: 2px 4px;
-    cursor: pointer;
-    color: var(--semi-color-link);
 }
 
 .chat-files-breadcrumb-sep {
@@ -149,3 +137,31 @@
 }
 .chat-files-name.cs-fluid-control > span:not([aria-hidden]),
 .chat-files-name.cs-fluid-control > span > span { display: inline; }
+
+.chat-files-row-actions {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+.chat-files-row-actions .cs-fluid-control {
+    height: 24px;
+    padding-inline: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    color: var(--semi-color-primary);
+}
+.chat-files-row-actions .chat-files-row-danger { color: var(--semi-color-danger); }
+.chat-files-name.cs-fluid-control.is-dir { font-weight: 600; }
+.chat-files-breadcrumb-item .cs-fluid-control {
+    height: auto;
+    display: inline-block;
+    padding: 2px 4px;
+    white-space: normal;
+    font: 400 13.3333px Arial, sans-serif;
+    color: var(--semi-color-link);
+}
+.chat-files-breadcrumb-item .cs-fluid-control > span:not([aria-hidden]),
+.chat-files-breadcrumb-item .cs-fluid-control > span > span { display: inline; }

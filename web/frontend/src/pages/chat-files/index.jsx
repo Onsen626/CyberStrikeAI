@@ -7,7 +7,7 @@ import { FluidDataTable } from '../../components/fluid/FluidDataTable';
  * 对话附件管理：列表/分页/搜索、文件夹浏览、上传、建目录、预览、下载、导出与删除。
  */
 import { useMemo, useRef, useState } from 'react';
-import { Button, Space } from '@douyinfe/semi-ui';
+import { Button } from '@douyinfe/semi-ui';
 import { IconRefresh, IconUpload } from '@douyinfe/semi-icons';
 import { Plus, Search } from 'lucide-react';
 import { Input as FluidInput } from '../../components/fluid/forms/TextFields';
@@ -207,6 +207,17 @@ export default function ChatFilesPage() {
         }
     };
 
+    const fileActions = item => (
+        <span className="chat-files-row-actions">
+            <FluidButton size="compact" variant="ghost" onClick={() => setPreview(item)}>{t('chatFilesPage.preview', null, '预览')}</FluidButton>
+            <FluidButton size="compact" variant="ghost" onClick={() => copyPath(item)}>{t('chatFilesPage.copyPath', null, '复制路径')}</FluidButton>
+            <FluidButton size="compact" variant="ghost" onClick={() => download(item)}>{t('chatFilesPage.download', null, '下载')}</FluidButton>
+            <FluidButton size="compact" variant="ghost" className="chat-files-row-danger" disabled={!canDelete} onClick={() => remove(item)}>
+                {t('chatFilesPage.delete', null, '删除')}
+            </FluidButton>
+        </span>
+    );
+
     const fileColumns = [
         {
             title: t('chatFilesPage.colName', null, '文件名'),
@@ -246,16 +257,7 @@ export default function ChatFilesPage() {
             title: t('chatFilesPage.colActions', null, '操作'),
             dataIndex: 'actions',
             width: 260,
-            render: (_, item) => (
-                <Space spacing={4} wrap>
-                    <Button size="small" theme="borderless" onClick={() => setPreview(item)}>{t('chatFilesPage.preview', null, '预览')}</Button>
-                    <Button size="small" theme="borderless" onClick={() => copyPath(item)}>{t('chatFilesPage.copyPath', null, '复制路径')}</Button>
-                    <Button size="small" theme="borderless" onClick={() => download(item)}>{t('chatFilesPage.download', null, '下载')}</Button>
-                    <Button size="small" theme="borderless" type="danger" disabled={!canDelete} onClick={() => remove(item)}>
-                        {t('chatFilesPage.delete', null, '删除')}
-                    </Button>
-                </Space>
-            )
+            render: (_, item) => fileActions(item)
         }
     ];
 
@@ -264,9 +266,9 @@ export default function ChatFilesPage() {
             title: t('chatFilesPage.colName', null, '文件名'),
             dataIndex: 'name',
             render: (name, item) => (item.isDir ? (
-                <button type="button" className="chat-files-name is-dir" onClick={() => setCurrentDir(item.path)}>
+                <FluidButton variant="ghost" className="chat-files-name is-dir" onClick={() => setCurrentDir(item.path)}>
                     {name}/
-                </button>
+                </FluidButton>
             ) : (
                 <FluidButton variant="ghost" className="chat-files-name" onClick={() => setPreview(item)} title={item.relativePath}>
                     {name}
@@ -285,19 +287,10 @@ export default function ChatFilesPage() {
             dataIndex: 'actions',
             width: 240,
             render: (_, item) => (item.isDir ? (
-                <Space spacing={4}>
-                    <Button size="small" theme="borderless" onClick={() => setCurrentDir(item.path)}>{t('chatFilesPage.enterFolder', null, '进入')}</Button>
-                </Space>
-            ) : (
-                <Space spacing={4} wrap>
-                    <Button size="small" theme="borderless" onClick={() => setPreview(item)}>{t('chatFilesPage.preview', null, '预览')}</Button>
-                    <Button size="small" theme="borderless" onClick={() => copyPath(item)}>{t('chatFilesPage.copyPath', null, '复制路径')}</Button>
-                    <Button size="small" theme="borderless" onClick={() => download(item)}>{t('chatFilesPage.download', null, '下载')}</Button>
-                    <Button size="small" theme="borderless" type="danger" disabled={!canDelete} onClick={() => remove(item)}>
-                        {t('chatFilesPage.delete', null, '删除')}
-                    </Button>
-                </Space>
-            ))
+                <span className="chat-files-row-actions">
+                    <FluidButton size="compact" variant="ghost" onClick={() => setCurrentDir(item.path)}>{t('chatFilesPage.enterFolder', null, '进入')}</FluidButton>
+                </span>
+            ) : fileActions(item))
         }
     ];
 
@@ -387,7 +380,7 @@ export default function ChatFilesPage() {
                     {breadcrumb.map((segment, index) => (
                         <span key={segment.path || 'root'} className="chat-files-breadcrumb-item">
                             {index > 0 && <span className="chat-files-breadcrumb-sep">/</span>}
-                            <button type="button" onClick={() => setCurrentDir(segment.path)}>{segment.label}</button>
+                            <FluidButton variant="ghost" onClick={() => setCurrentDir(segment.path)}>{segment.label}</FluidButton>
                         </span>
                     ))}
                 </nav>

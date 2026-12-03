@@ -15,7 +15,7 @@ for (const mode of ['list', 'browse']) {
             await main.getByRole('combobox', { name: '分组方式' }).click();
             await page.getByRole('option').filter({ hasText: '按文件夹' }).click();
             const folder = main.getByRole('button', { name: '书库/', exact: true });
-            await expect(folder).not.toHaveClass(/cs-fluid-control/);
+            await expect(folder).toHaveClass(/cs-fluid-control/);
             await folder.press('Enter');
             expect(mockApi.calls('GET', collection + '/content')).toHaveLength(0);
         }
