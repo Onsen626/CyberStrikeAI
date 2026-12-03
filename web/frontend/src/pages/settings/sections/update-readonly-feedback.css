@@ -1,0 +1,29 @@
+/* Match the original full-width notice and keep the error copy readable on its tint. */
+.settings-update-failure[data-slot="banner"] {
+    --destructive: var(--semi-color-danger);
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    border-radius: 0;
+    color: var(--semi-color-danger);
+    background-color: var(--semi-color-danger-light-default);
+}
+.settings-update-failure[data-slot="banner"] > [aria-hidden="true"] {
+    flex: none;
+    margin-inline: 0 12px;
+}
+.settings-update-failure-copy, .settings-update-notice {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.settings-update-failure-copy {
+    min-width: 0;
+    color: var(--semi-color-text-0);
+}
+.settings-update-failure-copy > ul {
+    margin-block: 1em;
+    padding-inline-start: 40px;
+    list-style: disc;
+}
+.settings-update-notice { color: var(--semi-color-text-2); }

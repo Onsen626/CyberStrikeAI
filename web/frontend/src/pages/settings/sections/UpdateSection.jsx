@@ -4,6 +4,8 @@
 import { useEffect, useState } from 'react';
 import { Banner, Button, Input, Space, Typography } from '@douyinfe/semi-ui';
 import { DisplayBadge } from '../../../components/fluid/DisplayBadge';
+import { Banner as FluidBanner } from '../../../components/fluid/vendor/banner';
+import { typeClass } from '../../../components/fluid/vendor/type-scale';
 import { RefreshButton } from '../../../components/fluid/RefreshButton';
 import { IconDownload } from '@douyinfe/semi-icons';
 import { api, errorMessage } from '../../../lib/http';
@@ -14,6 +16,7 @@ import { ErrorBanner, KeyValueList, SectionCard, toastSuccess, toastWarning } fr
 import { formatDateTime, formatNumber, truncate } from '../../../lib/format';
 import { Hint, LoadingBlock, Mono, PermissionBanner } from './common';
 import './update-status-badges.css';
+import './update-readonly-feedback.css';
 
 const { Text } = Typography;
 
@@ -308,7 +311,7 @@ export default function UpdateSection() {
             <SectionCard title={t('update.remoteTitle', null, '远端版本')}>
                 <ErrorBanner error={actionError} onRetry={canManage && !sourceBusy && !sourceChanged ? update : undefined} />
                 {!checkResult && !actionError && (
-                    <Text type="tertiary">{t('updateUi.versionUnchecked', null, '尚未检查远端版本。')}</Text>
+                    <span className={`settings-update-notice ${typeClass('subtitle')}`}>{t('updateUi.versionUnchecked', null, '尚未检查远端版本。')}</span>
                 )}
                 {checkResult && (
                     <>
@@ -365,7 +368,7 @@ export default function UpdateSection() {
                 {restarting && <Hint>{t('update.restartRequestedToast')}</Hint>}
                 {needsRestart && !busy && <Hint>{t('update.needsRestartToast')}</Hint>}
                 {snapshot.buildPending && !busy && <Hint>{t('updateUi.resumeBuild')}</Hint>}
-                {!job && <Text type="tertiary">{t('update.noJob', null, '暂无更新任务记录。')}</Text>}
+                {!job && <span className={`settings-update-notice ${typeClass('subtitle')}`}>{t('update.noJob', null, '暂无更新任务记录。')}</span>}
                 {job && (
                     <>
                         <KeyValueList
@@ -404,12 +407,10 @@ export default function UpdateSection() {
                             />
                         )}
                         {job.failure && (
-                            <Banner
-                                type="danger"
-                                bordered
-                                closeIcon={null}
-                                description={(
-                                    <div>
+                            <div className="cs-fluid-scope">
+                                <FluidBanner status="error" contrast="high" className="settings-update-failure"
+                                    style={{ backgroundImage: 'none' }}>
+                                    <div className={`settings-update-failure-copy ${typeClass('subtitle')}`}>
                                         <div>{job.failure.message || job.failure.reason}</div>
                                         {(job.failure.items || []).length > 0 && (
                                             <ul>
@@ -417,8 +418,8 @@ export default function UpdateSection() {
                                             </ul>
                                         )}
                                     </div>
-                                )}
-                            />
+                                </FluidBanner>
+                            </div>
                         )}
                     </>
                 )}
