@@ -418,6 +418,7 @@ API 参考目录的两个筛选框使用共享 SearchField 和 Fluid Select。�
 
 每个位置单独列出直接使用的控件。页面通过外壳或公共组件继承的实现不重复计入页面表格；本清单不包括第三方组件的内部源码。
 
+- [`App.jsx`](../../web/frontend/src/App.jsx) — Fluid：`FluidConfirmationProvider`、`Loading`、`StatusPage`
 - [`components/fluid/Button.tsx`](../../web/frontend/src/components/fluid/Button.tsx) — Fluid：`Button`
 - [`components/fluid/Confirmation.jsx`](../../web/frontend/src/components/fluid/Confirmation.jsx) — Fluid：`Button`、`Dialog`、`DialogFooter`、`DialogHeader`；Radix UI：`DialogPrimitive.Content`、`DialogPrimitive.Description`、`DialogPrimitive.Overlay`、`DialogPrimitive.Portal`、`DialogPrimitive.Title`
 - [`components/fluid/DisplayBadge.jsx`](../../web/frontend/src/components/fluid/DisplayBadge.jsx) — Fluid：`Badge`
@@ -437,3 +438,4 @@ API 参考目录的两个筛选框使用共享 SearchField 和 Fluid Select。�
 - [`layout/AppLayout.jsx`](../../web/frontend/src/layout/AppLayout.jsx) — Semi：`Form`、`Nav`、`SideSheet`；共享：`Drawer`；Fluid：`Breadcrumb`、`BreadcrumbItem`、`BreadcrumbLink`、`BreadcrumbList`、`BreadcrumbPage`、`Button`、`DesktopNavigation`、`DropdownContent`、`DropdownLabel`、`DropdownMenu`、`DropdownSeparator`、`DropdownTrigger`、`FluidDrawer`、`FormFields`、`FormInput`、`Input`、`MenuItem`；提示与确认函数：`toastError`、`toastSuccess`；Base UI：`DirectionProvider`
 - [`layout/LoginPage.jsx`](../../web/frontend/src/layout/LoginPage.jsx) — Semi：`Form`；Fluid：`Banner`、`BannerTitle`、`Button`、`Card`、`Input`
 - [`layout/NotificationsBell.jsx`](../../web/frontend/src/layout/NotificationsBell.jsx) — Fluid：`Button`、`DisplayBadge`；原生：`button`；提示与确认函数：`toastError`；Base UI：`Popover.Popup`、`Popover.Portal`、`Popover.Positioner`、`Popover.Root`、`Popover.Title`、`Popover.Trigger`
+- [`main.jsx`](../../web/frontend/src/main.jsx) — Semi：`ConfigProvider`；Fluid：`FluidToastHost`

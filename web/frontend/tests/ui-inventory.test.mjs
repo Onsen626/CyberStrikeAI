@@ -76,3 +76,10 @@ test('the shell and shared adapters identify their own controls without creditin
     const row = lines.find(s => s.startsWith('| `knowledge-management`'));
     assert.doesNotMatch(row, /Switch.Thumb|SideSheet/);
 });
+
+test('the published inventory locates the shared controls rendered by both application entry modules', () => {
+    const entries = run(script).split('\n');
+    const entry = file => entries.find(line => line.startsWith('- [`' + file + '`]')) || '';
+    assert.match(entry('App.jsx'), /Fluid：`FluidConfirmationProvider`、`Loading`、`StatusPage`/);
+    assert.match(entry('main.jsx'), /Semi：`ConfigProvider`；Fluid：`FluidToastHost`/);
+});

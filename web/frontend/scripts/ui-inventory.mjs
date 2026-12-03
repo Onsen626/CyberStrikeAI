@@ -138,6 +138,10 @@ function indexSharedDirectory(dir) {
         else if (item.isFile() && /\.[jt]sx$/.test(item.name)) collect(file, true);
     }
 }
+for (const name of ['App.jsx', 'main.jsx']) {
+    const entry = resolve(srcRoot, name);
+    if (existsSync(entry)) collect(entry, true);
+}
 for (const dir of ['layout', 'components']) indexSharedDirectory(resolve(srcRoot, dir));
 for (const [file, groups] of [...shellIndex].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) {
     console.log(`- [\`${file}\`](../../web/frontend/src/${file}) — ${groups.join('；')}`);
