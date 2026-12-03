@@ -113,6 +113,8 @@ Base UI 运行依赖的许可文本随生产包发布，路径为 `/static/app/l
 
 设置外观沿用三个同时可见的横向主题单选项，使用官方 Fluid RadioGroup；语言采用 Fluid Select，当前主题采用 Badge。测试覆盖一次点击、方向键、系统主题变化、刷新记忆以及阿拉伯语的文字方向与焦点。
 
+检索历史页面已移除直接使用的 Semi 控件。长检索文字可换行，语句和行内按钮均可打开详情，关闭后焦点返回原入口；会话编号仅在文字实际被截断时显示完整提示。见 `retrieval-history-display.spec.mjs`。
+
 ## 本地验证口径
 
 - 知识列表的编辑与删除图标：读屏名称随中文、英文、俄语和阿拉伯语切换。原有删除名称正确，本次补充编辑名称。名称和公共反馈的定向用例在开发环境与生产包各通过 5 项。
@@ -176,7 +178,7 @@ Base UI 运行依赖的许可文本随生产包发布，路径为 `/static/app/l
 | `chat-files` | `Button`、`Input`、`Select`、`Space`、`Spin`、`Tag`、`Typography.Text` | `CopyButton`、`ErrorBanner`、`PageHeader`、`SectionCard` | `FluidDataTable`、`FluidDrawer` | `button`、`input` | `PreviewDrawer` | `toastError`、`toastSuccess`、`toastWarning`、`useFluidConfirmation` |
 | `mcp-monitor` | `Banner`、`Button`、`Input`、`Modal`、`Select`、`SideSheet`、`Space`、`Spin`、`Tag`、`TextArea`、`Typography.Text` | `CopyButton`、`DataTable`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard`、`StatCard`、`StatGrid` | `FluidDataTable` | `button` | `CallsTimeline`、`ExecutionDetail`、`ExecutionStatusTag`、`ExecutionTable`、`MonitorStats`、`ToolRankCard` | `confirmAction`、`toastError`、`toastSuccess`、`toastWarning` |
 | `mcp-management` | `Banner`、`Button`、`Checkbox`、`Input`、`Select`、`Space`、`Switch`、`Tag`、`TextArea`、`Typography.Text` | `CopyButton`、`DataTable`、`Drawer`、`ErrorBanner`、`PageHeader`、`SectionCard`、`StatGrid` | — | — | `ExternalMcpPanel`、`ToolsPanel` | `confirmAction`、`toastError`、`toastSuccess` |
-| `knowledge-retrieval-logs` | `Space`、`Typography.Text` | `ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard` | `Button`、`DisplayBadge`、`FluidDataTable`、`FluidDrawer`、`Input` | `button` | — | `toastError`、`toastSuccess`、`useFluidConfirmation` |
+| `knowledge-retrieval-logs` | — | `ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard` | `Button`、`DisplayBadge`、`FluidDataTable`、`FluidDrawer`、`Input`、`Tooltip` | — | `ConversationId` | `toastError`、`toastSuccess`、`useFluidConfirmation` |
 | `knowledge-management` | `Button`、`Form`、`Form.Input`、`Form.TextArea`、`Space`、`Typography.Text` | `ErrorBanner`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard`、`StatGrid` | `Button`、`DisplayBadge`、`FluidDataTable`、`FluidDrawer`、`FormFields`、`FormInput`、`Input`、`Select`、`SelectContent`、`SelectItem`、`SelectTrigger` | — | — | `toastError`、`toastSuccess`、`useFluidConfirmation` |
 | `skills-monitor` | `Button`、`Space`、`Typography.Text` | `ErrorBanner`、`PageHeader`、`SectionCard`、`StatGrid` | `Button`、`FluidDataTable` | — | — | `confirmAction`、`toastError`、`toastSuccess` |
 | `skills-management` | `Button`、`Form`、`Input`、`List`、`List.Item`、`Space`、`Typography.Text` | `ErrorBanner`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard` | `Button`、`FluidDataTable`、`FluidDrawer`、`FormFields`、`FormInput`、`FormTextarea`、`Textarea` | — | `SkillDetail` | `confirmAction`、`toastError`、`toastSuccess` |
