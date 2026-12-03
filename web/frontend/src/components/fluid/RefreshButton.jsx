@@ -1,0 +1,11 @@
+import { LoaderCircle, RefreshCw } from 'lucide-react';
+import { Button } from './Button';
+import './refresh-button.css';
+
+// These read-only refresh controls stay keyboard-operable while a read is pending.
+export function RefreshButton({ busy, className = '', variant = 'secondary', onClick, children }) {
+    return <Button variant={variant} className={`cs-refresh-button ${className}`}
+        aria-busy={busy || undefined} leadingIcon={busy ? LoaderCircle : RefreshCw} onClick={onClick}>
+        {children}
+    </Button>;
+}

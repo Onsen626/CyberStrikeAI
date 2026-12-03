@@ -460,10 +460,3 @@
 .project-list-header-actions .cs-fluid-control { height: 32px; gap: 8px; }
 .project-list-card .project-list-badge { height: 20px; padding-inline: 8px; font-size: 12px; }
 .project-list-secondary { font-size: 12px; line-height: 16px; font-weight: 400; color: var(--semi-color-text-2); }
-
-/* While refreshing, pointer clicks pass through; Enter and Space still reload. */
-.project-list-refresh[aria-busy="true"] { pointer-events: none; }
-@media (prefers-reduced-motion: no-preference) {
-    .project-list-refresh[aria-busy="true"] svg { animation: project-refresh-turn 600ms linear infinite; }
-}
-@keyframes project-refresh-turn { to { transform: rotate(1turn); } }

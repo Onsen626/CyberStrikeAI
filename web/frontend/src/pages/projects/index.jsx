@@ -4,7 +4,8 @@ import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Tag, Typography } from '@douyinfe/semi-ui';
-import { ChevronLeft, ChevronRight, LoaderCircle, Plus, RefreshCw, Search, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Search, X } from 'lucide-react';
+import { RefreshButton } from '../../components/fluid/RefreshButton';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { Input } from '../../components/fluid/forms/TextFields';
@@ -216,10 +217,9 @@ export default function ProjectsPage() {
                 description={t('projects.selectOrCreateHint', null, '项目用于跨对话共享「事实黑板」：目标、环境、认证等信息会在绑定项目的对话中自动注入。')}
                 extra={(
                     <span className="project-list-header-actions">
-                        <FluidButton className="project-list-refresh" variant="ghost" aria-busy={overview.loading || undefined}
-                            leadingIcon={overview.loading ? LoaderCircle : RefreshCw} onClick={() => overview.reload()}>
+                        <RefreshButton className="project-list-refresh" variant="ghost" busy={overview.loading} onClick={() => overview.reload()}>
                             {t('common.refresh', null, '刷新')}
-                        </FluidButton>
+                        </RefreshButton>
                         <FluidButton leadingIcon={Plus} variant="secondary" disabled={!canWrite} onClick={() => setModal({ visible: true, project: null })}>
                             {t('projects.newProjectCta', null, '+ 新建项目')}
                         </FluidButton>

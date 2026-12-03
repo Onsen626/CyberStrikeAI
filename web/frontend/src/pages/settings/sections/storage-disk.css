@@ -29,9 +29,3 @@
     font-size: 14px;
     font-weight: 600;
 }
-/* The original busy control ignores pointer clicks but keeps keyboard focus and activation. */
-.settings-storage-refresh[aria-busy="true"] { pointer-events: none; }
-@media (prefers-reduced-motion: no-preference) {
-    .settings-storage-refresh[aria-busy="true"] svg { animation: storage-refresh-turn 600ms linear infinite; }
-}
-@keyframes storage-refresh-turn { to { transform: rotate(1turn); } }

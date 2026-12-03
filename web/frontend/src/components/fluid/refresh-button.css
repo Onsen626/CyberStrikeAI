@@ -1,0 +1,5 @@
+.cs-refresh-button[aria-busy="true"] { pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+    .cs-refresh-button[aria-busy="true"] svg { animation: cs-refresh-turn 600ms linear infinite; }
+}
+@keyframes cs-refresh-turn { to { transform: rotate(1turn); } }

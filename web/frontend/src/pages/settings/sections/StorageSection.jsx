@@ -9,8 +9,7 @@ import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import {
     Banner, Button, Input, Space, Switch, Typography
 } from '@douyinfe/semi-ui';
-import { LoaderCircle, RefreshCw } from 'lucide-react';
-import { Button as FluidButton } from '../../../components/fluid/Button';
+import { RefreshButton } from '../../../components/fluid/RefreshButton';
 import { api } from '../../../lib/http';
 import { useAuth } from '../../../lib/auth';
 import { useT } from '../../../lib/i18n';
@@ -302,11 +301,9 @@ export default function StorageSection() {
                 description={t('settingsStorage.subtitle', null, '统计并清理运行期间产生的磁盘垃圾。删除不可逆，建议先预览再执行。')}
                 extra={(
                     <Space>
-                        <FluidButton variant="secondary" className="settings-storage-refresh"
-                            leadingIcon={busy === 'status' ? LoaderCircle : RefreshCw}
-                            aria-busy={busy === 'status' || undefined} onClick={refreshStatus}>
+                        <RefreshButton className="settings-storage-refresh" busy={busy === 'status'} onClick={refreshStatus}>
                             {t('settingsStorage.refresh', null, '重新扫描')}
-                        </FluidButton>
+                        </RefreshButton>
                         <Button
                             loading={busy === 'preview'}
                             disabled={!canClean}
