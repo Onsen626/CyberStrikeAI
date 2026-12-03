@@ -1,6 +1,9 @@
+import { DisplayBadge } from '../../components/fluid/DisplayBadge';
+import { RefreshCw } from 'lucide-react';
+import { Button as FluidButton } from '../../components/fluid/Button';
 import { useState } from 'react';
-import { Button, Input, Space, Tag, Typography } from '@douyinfe/semi-ui';
-import { IconDelete, IconRefresh, IconSearch } from '@douyinfe/semi-icons';
+import { Button, Input, Space, Typography } from '@douyinfe/semi-ui';
+import { IconDelete, IconSearch } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
@@ -42,7 +45,7 @@ export default function KnowledgeRetrievalLogsPage() {
                 </button>
             )
         },
-        { title: '风险类型', dataIndex: 'riskType', width: 140, render: value => (value ? <Tag size="small">{value}</Tag> : '—') },
+        { title: '风险类型', dataIndex: 'riskType', width: 140, render: value => (value ? <DisplayBadge>{value}</DisplayBadge> : '—') },
         {
             title: '命中知识项', dataIndex: 'retrievedItems', width: 120,
             render: value => <Text type="tertiary">{Array.isArray(value) ? value.length : 0} 条</Text>
@@ -64,7 +67,7 @@ export default function KnowledgeRetrievalLogsPage() {
             <PageHeader
                 title={t('knowledge.retrievalLogsTitle', null, '检索历史')}
                 description="记录智能体每次知识库检索的语句、命中项与会话，用于回溯回答依据。"
-                extra={<Button icon={<IconRefresh />} onClick={() => logs.reload()} loading={logs.loading}>刷新</Button>}
+                extra={<FluidButton variant="secondary" leadingIcon={RefreshCw} onClick={() => logs.reload()} loading={logs.loading}>刷新</FluidButton>}
             />
             <SectionCard title={`检索记录（${rows.length}）`}>
                 <ErrorBanner error={logs.error} onRetry={() => logs.reload()} />

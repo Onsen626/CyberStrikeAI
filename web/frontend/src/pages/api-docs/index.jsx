@@ -1,8 +1,10 @@
+import { RefreshCw } from 'lucide-react';
+import { Button as FluidButton } from '../../components/fluid/Button';
 import { useEffect, useMemo, useState } from 'react';
 import {
     Button, Card, Divider, Input, Select, Space, Tabs, Tag, TextArea, Typography
 } from '@douyinfe/semi-ui';
-import { IconRefresh, IconSearch, IconSend } from '@douyinfe/semi-icons';
+import { IconSearch, IconSend } from '@douyinfe/semi-icons';
 import { api, errorMessage, request } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { PageHeader, SectionCard, JsonViewer, toastError } from '../../components/ui';
@@ -195,7 +197,7 @@ export default function ApiDocsPage() {
             <PageHeader
                 title={t('apiDocs.title', null, 'API 文档')}
                 description={spec?.info?.description || 'CyberStrikeAI 开放接口'}
-                extra={<Button icon={<IconRefresh />} onClick={load} loading={loading}>重新加载</Button>}
+                extra={<FluidButton variant="secondary" leadingIcon={RefreshCw} onClick={load} loading={loading}>重新加载</FluidButton>}
             />
             <div className="api-docs-layout">
                 <Card className="api-docs-sidebar" bordered={false}>

@@ -11,7 +11,7 @@
     --color-destructive: var(--semi-color-danger);
 }
 
-.cs-fluid-scope { display: contents; }
+.cs-fluid-scope { display: contents; --accent: var(--hover); }
 @scope (.cs-fluid-scope) {
     @tailwind utilities source(none);
 }

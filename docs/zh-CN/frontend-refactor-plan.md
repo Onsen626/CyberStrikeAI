@@ -1,6 +1,6 @@
 # 前端重构实施计划
 
-[架构现状、长期决策记录与开工检查](fork-architecture-review.html)
+[架构现状、长期决策记录与开工检查](fork-architecture-review.html) · [31 页组件迁移盘点](fluid-controls-inventory.md)
 
 ## 实施范围
 

@@ -1,5 +1,7 @@
+import { RefreshCw } from 'lucide-react';
+import { Button as FluidButton } from '../../components/fluid/Button';
 import { Button, Space, Typography } from '@douyinfe/semi-ui';
-import { IconDelete, IconRefresh } from '@douyinfe/semi-icons';
+import { IconDelete } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
@@ -65,7 +67,7 @@ export default function SkillsMonitorPage() {
                 description={stats.data?.skills_dir ? `技能目录：${stats.data.skills_dir}` : '统计技能被调用的次数、成功率与最近使用时间。'}
                 extra={(
                     <Space>
-                        <Button icon={<IconRefresh />} onClick={() => stats.reload()} loading={stats.loading}>刷新</Button>
+                        <FluidButton variant="secondary" leadingIcon={RefreshCw} onClick={() => stats.reload()} loading={stats.loading}>刷新</FluidButton>
                         {canDelete && <Button type="danger" theme="light" onClick={clearAll}>清空全部统计</Button>}
                     </Space>
                 )}

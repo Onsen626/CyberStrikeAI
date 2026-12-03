@@ -1,6 +1,9 @@
+import { DisplayBadge } from '../../components/fluid/DisplayBadge';
+import { RefreshCw } from 'lucide-react';
+import { Button as FluidButton } from '../../components/fluid/Button';
 import { useCallback, useEffect, useState } from 'react';
-import { Button, Form, Input, Select, Space, Tag, TextArea, Typography } from '@douyinfe/semi-ui';
-import { IconDelete, IconEdit, IconPlus, IconRefresh, IconSearch } from '@douyinfe/semi-icons';
+import { Button, Form, Input, Select, Space, TextArea, Typography } from '@douyinfe/semi-ui';
+import { IconDelete, IconEdit, IconPlus, IconSearch } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
@@ -91,7 +94,7 @@ export default function KnowledgeManagementPage() {
 
     const columns = [
         { title: '标题', dataIndex: 'title', render: (value, record) => <Text strong>{value || record.filePath}</Text> },
-        { title: '分类', dataIndex: 'category', width: 160, render: value => (value ? <Tag size="small">{value}</Tag> : '—') },
+        { title: '分类', dataIndex: 'category', width: 160, render: value => (value ? <DisplayBadge>{value}</DisplayBadge> : '—') },
         { title: '更新时间', dataIndex: 'updatedAt', width: 180, render: value => formatDateTime(value) },
         {
             title: '操作', width: 150, render: (_, record) => (
@@ -111,7 +114,7 @@ export default function KnowledgeManagementPage() {
                 description="知识条目会参与智能体检索；修改后需要重建索引才能生效。"
                 extra={(
                     <Space>
-                        <Button icon={<IconRefresh />} onClick={refreshAll}>刷新</Button>
+                        <FluidButton variant="secondary" leadingIcon={RefreshCw} onClick={refreshAll}>刷新</FluidButton>
                         {canWrite && <Button onClick={() => buildIndex(false)}>构建索引</Button>}
                         {canWrite && <Button onClick={() => buildIndex(true)}>全量重建</Button>}
                         {canWrite && <Button theme="solid" type="primary" icon={<IconPlus />} onClick={() => setEditor({ item: null, form: {} })}>新增知识</Button>}
@@ -203,7 +206,7 @@ export default function KnowledgeManagementPage() {
                         {(searchResult.results || []).map((hit, index) => (
                             <div key={hit.id || index} style={{ border: '1px solid var(--semi-color-border)', borderRadius: 8, padding: 12 }}>
                                 <Space>
-                                    <Tag color="blue">#{index + 1}</Tag>
+                                    <DisplayBadge tone="blue">#{index + 1}</DisplayBadge>
                                     <Text strong>{hit.item?.title || hit.title || hit.id}</Text>
                                     {hit.score !== undefined && <Text type="tertiary">相似度 {Number(hit.score).toFixed(3)}</Text>}
                                 </Space>

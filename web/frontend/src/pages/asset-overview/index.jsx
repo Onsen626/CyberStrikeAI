@@ -1,8 +1,10 @@
+import { RefreshCw } from 'lucide-react';
+import { Button as FluidButton } from '../../components/fluid/Button';
 /** 资产概览：统计卡、协议分布、扫描覆盖、最近资产。 */
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Banner, Button, Empty, Progress, RadioGroup, Space, Typography } from '@douyinfe/semi-ui';
-import { IconArrowRight, IconRefresh, IconSearch } from '@douyinfe/semi-icons';
+import { IconArrowRight, IconSearch } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { formatNumber, relativeTime } from '../../lib/format';
@@ -170,9 +172,9 @@ export default function AssetOverviewPage() {
                             options={PERIODS}
                             onChange={event => setDays(Number(event.target.value) || 30)}
                         />
-                        <Button icon={<IconRefresh />} onClick={() => { statsRes.reload(); recentRes.reload(); }}>
+                        <FluidButton variant="secondary" leadingIcon={RefreshCw} onClick={() => { statsRes.reload(); recentRes.reload(); }}>
                             {t('common.refresh', null, '刷新')}
-                        </Button>
+                        </FluidButton>
                         <Button icon={<IconArrowRight />} onClick={() => navigate('/asset-library')}>
                             {t('assets.viewLibrary', null, '查看资产库')}
                         </Button>

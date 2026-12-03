@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-    Banner, Button, Card, Collapsible, Descriptions, Empty, Modal, SideSheet, Skeleton, Space, Table, Tag, Toast, Typography
+    Banner, Button, Card, Collapsible, Descriptions, Empty, Modal, SideSheet, Skeleton, Space, Table, Toast, Typography
 } from '@douyinfe/semi-ui';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
@@ -12,6 +12,7 @@ import { IconChevronDown, IconChevronUp, IconCopy, IconInbox, IconRefresh } from
 import { useT } from '../lib/i18n';
 import { SEVERITY_LABEL, SEVERITY_ORDER, severityColor, statusColor } from '../lib/format';
 import { errorMessage } from '../lib/http';
+import { DisplayBadge } from './fluid/DisplayBadge';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -154,17 +155,25 @@ export function ErrorBanner({ error, onRetry }) {
 
 export function SeverityTag({ severity, size = 'small' }) {
     const key = String(severity || '').toLowerCase();
+    const known = SEVERITY_ORDER.includes(key);
     return (
-        <Tag size={size} color={severityColor(key)} shape="circle" className="cs-severity-tag"
-            data-severity={SEVERITY_ORDER.includes(key) ? key : undefined}>
+        <DisplayBadge size={size} tone={severityColor(key)} className="cs-severity-tag"
+            data-severity={known ? key : undefined}
+            style={{
+                borderRadius: '999px',
+                ...(known && {
+                    color: 'var(--cs-severity-tag-text, var(--cs-severity-accent))',
+                    backgroundColor: 'var(--cs-severity-fill)'
+                })
+            }}>
             {SEVERITY_LABEL[key] || severity || '—'}
-        </Tag>
+        </DisplayBadge>
     );
 }
 
 export function StatusTag({ status, label, size = 'small' }) {
     const key = String(status || '').toLowerCase();
-    return <Tag size={size} color={statusColor(key)} shape="square">{label || status || '—'}</Tag>;
+    return <DisplayBadge size={size} tone={statusColor(key)}>{label || status || '—'}</DisplayBadge>;
 }
 
 export function CopyButton({ text, label, size = 'default', theme = 'borderless' }) {
