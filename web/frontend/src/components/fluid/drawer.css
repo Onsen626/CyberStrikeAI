@@ -48,3 +48,20 @@
     padding: 16px 24px;
     border-block-start: 1px solid var(--border);
 }
+
+/* Read-only record detail layout shared by monitor and audit logs. */
+body:has(.cs-fluid-drawer-record[data-state="open"]) { overflow: hidden; }
+.cs-fluid-drawer.cs-fluid-drawer-record {
+    color: var(--semi-color-text-0);
+    background-color: var(--semi-color-bg-2);
+    font: 14px/20px "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.cs-fluid-drawer-record .cs-fluid-drawer-header {
+    align-items: flex-start;
+    padding: 24px 24px 20px;
+    border-block-end: 0;
+}
+.cs-fluid-drawer-record .cs-fluid-drawer-title { font-size: 18px; line-height: 24px; }
+.cs-fluid-drawer-record .cs-fluid-drawer-header button { width: 24px; height: 24px; }
+.cs-fluid-drawer-record .cs-fluid-drawer-body { padding: 0 24px; }
+.cs-fluid-drawer-record .cs-fluid-drawer-footer { justify-content: flex-start; padding: 24px; border-block-start: 0; }

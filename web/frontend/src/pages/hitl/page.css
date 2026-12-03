@@ -241,20 +241,3 @@ span.hitl-log-decision-badge {
 }
 
 .hitl-field-wide { grid-column: 1 / -1; }
-
-/* Existing mobile drawer pattern: preserve page tab order and lock the body while open. */
-body:has(.hitl-log-drawer[data-state="open"]) { overflow: hidden; }
-.cs-fluid-drawer.hitl-log-drawer {
-    color: var(--semi-color-text-0);
-    background-color: var(--semi-color-bg-2);
-    font: 14px/20px "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
-}
-.hitl-log-drawer .cs-fluid-drawer-header {
-    align-items: flex-start;
-    padding: 24px 24px 20px;
-    border-block-end: 0;
-}
-.hitl-log-drawer .cs-fluid-drawer-title { font-size: 18px; line-height: 24px; }
-.hitl-log-drawer .cs-fluid-drawer-header button { width: 24px; height: 24px; }
-.hitl-log-drawer .cs-fluid-drawer-body { padding: 0 24px; }
-.hitl-log-drawer .cs-fluid-drawer-footer { justify-content: flex-start; padding: 24px; border-block-start: 0; }

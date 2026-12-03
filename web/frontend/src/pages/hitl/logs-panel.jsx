@@ -35,7 +35,7 @@ function LogDetail({ logId, onClose }) {
 
     return (
         <FluidDrawer
-            className="hitl-log-drawer"
+            className="cs-fluid-drawer-record"
             preservePageFocus
             animate
             closeOnEsc={false}

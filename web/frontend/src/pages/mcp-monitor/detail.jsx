@@ -1,5 +1,6 @@
 /** 执行详情侧滑面板：入参 / 出参 / 耗时 / 错误 / 关联会话。 */
-import { Banner, Button, SideSheet, Space, Spin, Typography } from '@douyinfe/semi-ui';
+import { Banner, Button, Space, Spin, Typography } from '@douyinfe/semi-ui';
+import { FluidDrawer } from '../../components/fluid/Drawer';
 import { useResource } from '../../components/hooks';
 import { CopyButton, ErrorBanner, JsonViewer, KeyValueList } from '../../components/ui';
 import { api } from '../../lib/http';
@@ -21,7 +22,11 @@ export default function ExecutionDetail({ executionId, onClose, canWrite, onCanc
     const running = exec ? isRunning(exec.status) : false;
 
     return (
-        <SideSheet
+        <FluidDrawer
+            className="cs-fluid-drawer-record"
+            preservePageFocus
+            animate
+            closeOnEsc={false}
             visible={Boolean(executionId)}
             onCancel={onClose}
             title={t('mcpMonitor.viewDetail', null, '执行详情')}
@@ -123,6 +128,6 @@ export default function ExecutionDetail({ executionId, onClose, canWrite, onCanc
                     </div>
                 </div>
             )}
-        </SideSheet>
+        </FluidDrawer>
     );
 }
