@@ -80,6 +80,17 @@
 | 账户密码表单 | 桌面密码字段采用 Fluid Input | 保留必填与长度校验、两次密码一致性、提交期间禁用、失败后的草稿与重试。手机保留原有输入组件。 |
 | 各页面直接调用的复选框、表单类控件及其他控件 | 待核对共享能力与页面调用 | 31 页首次访问与交互测试分别记录；需要逐项区分已迁移、待验证和有实际缺口。 |
 
+### 普通记录仍使用的旧公共组件
+
+以下记录来自对导入来源和实际调用的静态核查。使用 `useFluidConfirmation` 的页面已经排除。此清单用于安排交互测试，源码核对不代表人工验收。
+
+| 组件 | 仍使用的位置（相对于 `web/frontend/src/pages`） | 需要保留的行为 |
+| --- | --- | --- |
+| 表格 | `roles-management/index.jsx` | 角色列表的分页和行内操作；与角色运行有关的操作保留原状。 |
+| 编辑抽屉 | `roles-management/role-editor-drawer.jsx`、`platform-rbac/index.jsx`（角色和用户两个入口）、`platform-rbac/ResourceGrant.jsx` | 表单草稿、菜单和关闭后的焦点；权限判断保持原样。 |
+| 确认弹窗：资料 | `asset-library/components/AssetTable.jsx`、`asset-library/index.jsx`、`vulnerabilities/index.jsx`、`projects/conversations-panel.jsx`、`projects/fact-graph.jsx`、`chat/useConversationActions.js` | 身份与权限、取消、批量选择范围、删除或解绑失败后的反馈；保留与执行操作耦合的旧入口。 |
+| 确认弹窗：管理 | `roles-management/index.jsx`、`skills-management/index.jsx`、`platform-rbac/index.jsx` | 按调用位置核对，保留权限及原有提交条件。 |
+
 ## 本地验证口径
 
 - 公共文档和顶栏账户：开发环境 12/12 项、生产包 12/12 项定向检查通过。两次生产构建的文件内容一致。
@@ -110,7 +121,7 @@
 
 公共卡片说明采用 Fluid CardDescription，指标标签使用本地 Inter Variable。浅深主题均保留 12 像素字号、20 像素行高和原有颜色。卡片文字与项目设置补充用例在开发环境合计通过 11 项；另有 17 项生产包定向检查通过。
 
-审计日志的开始和结束时间保留现有控件。当前官方 Fluid DatePicker 的时间解析函数接受分钟，输入含秒的 `23:59:59` 时返回 `null`。现有控件按秒生成查询边界，3 项 Chrome 用例各运行两次，6 次通过。此结论仅覆盖官方控件的直接替换；其他组件组合尚未验证。详见[审计时间筛选验证记录](../../web/frontend/tests/audit-dates/README.md)。
+审计日志的开始和结束时间保留现有控件。当前官方 Fluid DatePicker 的时间解析函数接受分钟，输入含秒的 `23:59:59` 时返回 `null`。现有控件按秒生成查询边界，3 项 Chrome 用例各运行两次，6 次通过。另在中文、英文、俄文及阿拉伯语界面比较了 Fluid Input 与官方 Calendar 的组合：该组合可以保留秒数，但缺少供鼠标分别选择小时、分钟和秒的三列选项。因此保留现有时间选择器。验证使用桌面 Chrome，手机系统键盘未测试。详见[审计时间筛选验证记录](../../web/frontend/tests/audit-dates/README.md)。
 
 ## 页面清单
 
