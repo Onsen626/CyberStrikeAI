@@ -5,7 +5,7 @@ const passwordDialog = page => page.getByRole('dialog', { name: label('auth.chan
 
 async function openPassword(page) {
     await userMenu(page).click();
-    await page.getByRole('menu').getByText(label('auth.changePassword', '修改密码'), { exact: true }).click();
+    await page.getByRole('menu').getByRole('menuitem', { name: label('auth.changePassword', '修改密码'), exact: true }).click();
     const dialog = passwordDialog(page);
     await expect(dialog).toBeVisible();
     return dialog;

@@ -1,0 +1,13 @@
+{
+  "starter": "https://www.fluidfunctionalism.com/r/starter/sharp-dark.json",
+  "flavor": "Base UI",
+  "date": "2026-12-03",
+  "license": "MIT (see ../LICENSE)",
+  "adaptations": "Relative imports use existing shared Fluid modules; the menu portal opts into local Fluid utility classes.",
+  "originalSha256": {
+    "dropdown.tsx": "97248bae49d67c52fb73c0b5db65911bd67e951ed3829afdcb5244e74236137a",
+    "menu-item.tsx": "0ead1ef7f333739fcf10590552a46e4472f2a3563ecd2ff1eeb15f24e7a30b16",
+    "dropdown-search.tsx": "d064c125cfb3b997d208aebe459cd29c06dc53e613c7c450153b081e6fd50fc7",
+    "dropdown-sub.tsx": "372ea0fa9c967d3e7e6a076e80f28d1dbb7a81b4b6a2952891dde849299a1b08"
+  }
+}

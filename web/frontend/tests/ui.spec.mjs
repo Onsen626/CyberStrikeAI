@@ -465,7 +465,7 @@ test('theme: menu switches dark/light, actual primary colors, reload preserves p
         ['light', label('theme.light', '浅色'), '#385fc6', 'rgb(56, 95, 198)']
     ]) {
         await button(page.locator('.cs-header'), current).click();
-        await page.getByRole('menuitem', { name, exact: true }).click();
+        await page.getByRole('menuitemradio', { name, exact: true }).click();
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
         await expect(page.locator('body')).toHaveAttribute('theme-mode', theme);
         await expect.poll(() => page.evaluate(() => localStorage.getItem('cyberstrike-theme'))).toBe(theme);
@@ -1213,7 +1213,7 @@ test('deep assessment: graph label color follows the theme with the graph open',
     const reads = mockApi.calls('GET', `${path}/graph`).length;
 
     await button(page.locator('.cs-header'), label('theme.system', '跟随系统')).click();
-    await page.getByRole('menuitem', { name: label('theme.dark', '暗色'), exact: true }).click();
+    await page.getByRole('menuitemradio', { name: label('theme.dark', '暗色'), exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect(nodeLabel).toHaveCSS('color', 'rgb(232, 237, 246)');
     expect(mockApi.calls('GET', `${path}/graph`)).toHaveLength(reads);

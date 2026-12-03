@@ -1,11 +1,16 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-    Avatar, Badge, Breadcrumb, Button, Dropdown, Form, Nav, Popover, SideSheet, Space, Typography
+    Avatar, Badge, Breadcrumb, Button, Form, Nav, Popover, SideSheet, Space, Typography
 } from '@douyinfe/semi-ui';
 import {
-    IconBell, IconChevronLeft, IconChevronRight, IconExit, IconKey, IconLanguage, IconMenu, IconMoon, IconSun
+    IconBell, IconChevronLeft, IconChevronRight, IconMenu
 } from '@douyinfe/semi-icons';
+import { KeyRound, Languages, LogOut, Moon, RefreshCw, Sun } from 'lucide-react';
+import { Button as FluidButton } from '../components/fluid/Button';
+import { DropdownContent, DropdownLabel, DropdownMenu, DropdownSeparator, DropdownTrigger } from '../components/fluid/vendor/base/dropdown';
+import { MenuItem } from '../components/fluid/vendor/base/menu-item';
+import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { useAuth } from '../lib/auth';
 import { useI18n, LANGUAGES, useT } from '../lib/i18n';
 import { useTheme } from '../lib/theme';
@@ -61,40 +66,42 @@ function ThemeMenu() {
         { key: 'light', label: t('theme.light', null, '浅色') },
         { key: 'dark', label: t('theme.dark', null, '暗色') }
     ];
-    const current = options.find(option => option.key === preference) || options[0];
+    const current = Math.max(0, options.findIndex(option => option.key === preference));
     return (
-        <Dropdown
-            trigger="click"
-            contentClassName="cs-shell-popover"
-            position="bottomRight"
-            menu={options.map(option => ({
-                node: 'item',
-                name: option.label,
-                active: option.key === preference,
-                onClick: () => setPreference(option.key)
-            }))}
-        >
-            <Button theme="borderless" type="tertiary" icon={preference === 'dark' ? <IconMoon /> : <IconSun />} aria-label={current.label} />
-        </Dropdown>
+        <DropdownMenu size="compact">
+            <DropdownTrigger render={<FluidButton variant="ghost" size="icon-compact"
+                leadingIcon={preference === 'dark' ? Moon : Sun} aria-label={options[current].label} />} />
+            <DropdownContent align="end" checkedIndex={current} className="cs-shell-popover">
+                {options.map((option, index) => (
+                    <MenuItem key={option.key} index={index} label={option.label}
+                        checked={index === current} onSelect={() => setPreference(option.key)} />
+                ))}
+            </DropdownContent>
+        </DropdownMenu>
     );
 }
 
 function LanguageMenu() {
-    const { lang, setLanguage } = useI18n();
+    const triggerRef = useRef(null);
+    const { lang, ready, setLanguage, takeLanguageMenuFocus } = useI18n();
+    useEffect(() => {
+        if (ready && takeLanguageMenuFocus()) triggerRef.current?.focus({ preventScroll: true });
+    }, [lang, ready, takeLanguageMenuFocus]);
+    const current = Math.max(0, LANGUAGES.findIndex(item => item.id === lang));
     return (
-        <Dropdown
-            trigger="click"
-            contentClassName="cs-shell-popover"
-            position="bottomRight"
-            menu={LANGUAGES.map(item => ({
-                node: 'item',
-                name: item.label,
-                active: item.id === lang,
-                onClick: () => setLanguage(item.id)
-            }))}
-        >
-            <Button theme="borderless" type="tertiary" icon={<IconLanguage />} aria-label={lang} />
-        </Dropdown>
+        <DirectionProvider direction={lang === 'ar-SA' ? 'rtl' : 'ltr'}>
+            <DropdownMenu size="compact">
+                <DropdownTrigger ref={triggerRef} render={<FluidButton variant="ghost" size="icon-compact"
+                    leadingIcon={Languages} aria-label={lang} />} />
+                <DropdownContent align="end" checkedIndex={current} className="cs-shell-popover">
+                    {LANGUAGES.map((item, index) => (
+                        <MenuItem key={item.id} index={index} label={item.label}
+                            checked={index === current}
+                            onSelect={() => setLanguage(item.id, { returnToLanguageMenu: true })} />
+                    ))}
+                </DropdownContent>
+            </DropdownMenu>
+        </DirectionProvider>
     );
 }
 
@@ -201,37 +208,26 @@ function UserMenu({ navigate, mobile }) {
 
     return (
         <>
-            <Dropdown
-                trigger="click"
-                contentClassName="cs-shell-popover"
-                position="bottomRight"
-                menu={[
-                        { node: 'title', name: user?.display_name || user?.username || 'admin' },
-                        {
-                            node: 'item',
-                            name: t('auth.changePassword', null, '修改密码'),
-                            icon: <IconKey />,
-                            onClick: () => setPasswordOpen(true)
-                        },
-                        {
-                            node: 'item',
-                            name: t('auth.refreshSession', null, '刷新会话权限'),
-                            onClick: () => refresh().then(() => toastSuccess(t('auth.sessionRefreshed', null, '会话已刷新'))).catch(error => toastError(error))
-                        },
-                        { node: 'divider' },
-                        {
-                            node: 'item',
-                            name: t('auth.logout', null, '退出登录'),
-                            icon: <IconExit />,
-                            onClick: async () => { await logout(); navigate('/dashboard'); }
-                        }
-                ]}
-            >
-                <Button theme="borderless" type="tertiary" className="cs-user-trigger" id={userMenuId} aria-label={t('auth.userMenu', null, '用户菜单')}>
-                    <Avatar size="extra-small" color="blue">{(user?.display_name || user?.username || 'A').slice(0, 1).toUpperCase()}</Avatar>
-                    <span className="cs-user-name">{user?.display_name || user?.username || 'admin'}</span>
-                </Button>
-            </Dropdown>
+            <DropdownMenu size="compact">
+                <DropdownTrigger
+                    id={userMenuId}
+                    render={<FluidButton variant="ghost" size="compact" className="cs-user-trigger"
+                        aria-label={t('auth.userMenu', null, '用户菜单')}>
+                        <Avatar size="extra-small" color="blue">{(user?.display_name || user?.username || 'A').slice(0, 1).toUpperCase()}</Avatar>
+                        <span className="cs-user-name">{user?.display_name || user?.username || 'admin'}</span>
+                    </FluidButton>}
+                />
+                <DropdownContent align="end" className="cs-shell-popover">
+                    <DropdownLabel>{user?.display_name || user?.username || 'admin'}</DropdownLabel>
+                    <MenuItem index={0} label={t('auth.changePassword', null, '修改密码')} icon={KeyRound}
+                        onSelect={() => setPasswordOpen(true)} />
+                    <MenuItem index={1} label={t('auth.refreshSession', null, '刷新会话权限')} icon={RefreshCw}
+                        onSelect={() => refresh().then(() => toastSuccess(t('auth.sessionRefreshed', null, '会话已刷新'))).catch(error => toastError(error))} />
+                    <DropdownSeparator />
+                    <MenuItem index={2} label={t('auth.logout', null, '退出登录')} icon={LogOut}
+                        onSelect={async () => { await logout(); navigate('/dashboard'); }} />
+                </DropdownContent>
+            </DropdownMenu>
             <PasswordDrawer
                 {...(!mobile && { returnFocusId: userMenuId })}
                 title={t('auth.changePassword', null, '修改密码')}

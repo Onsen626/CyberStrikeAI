@@ -12,15 +12,15 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
             [label('theme.light', '浅色'), 'light', 'rgb(255, 255, 255)', 'rgb(255, 255, 255)', 'rgb(250, 250, 250)'],
         ]) {
             await header.getByRole('button', { name: current, exact: true }).click();
-            await page.getByRole('menuitem', { name, exact: true }).click();
+            await page.getByRole('menuitemradio', { name, exact: true }).click();
             await expect(page.locator('body')).toHaveAttribute('theme-mode', theme);
             await expect(header).toHaveCSS('background-color', surface);
             await expect(page.locator('.cs-shell')).toHaveCSS('background-color', background);
             await expect(page).toHaveURL(/#\/settings\?section=models$/);
             await header.getByRole('button', { name: name, exact: true }).click();
-            const menu = page.getByRole('menu').filter({ has: page.getByRole('menuitem', { name, exact: true }) });
-            await expect(page.locator('.cs-shell-popover').filter({ has: menu })).toHaveCSS('background-color', elevation);
-            await menu.getByRole('menuitem', { name: name, exact: true }).click();
+            const menu = page.getByRole('menu').filter({ has: page.getByRole('menuitemradio', { name, exact: true }) });
+            await expect(menu).toHaveCSS('background-color', elevation);
+            await menu.getByRole('menuitemradio', { name: name, exact: true }).click();
             if (viewport.width < 900) {
                 await header.getByRole('button', { name: label('common.expandPanel', '展开面板'), exact: true }).click();
                 const dialog = page.getByRole('dialog', { name: label('nav.navigation', '导航') });
@@ -33,7 +33,7 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
             } else {
                 await expect(page.getByRole('complementary')).toHaveCSS('background-color', surface);
                 await header.getByRole('button', { name: label('auth.userMenu', '用户菜单'), exact: true }).click();
-                await page.getByRole('menu').getByText(label('auth.changePassword', '修改密码'), { exact: true }).click();
+                await page.getByRole('menu').getByRole('menuitem', { name: label('auth.changePassword', '修改密码'), exact: true }).click();
                 const password = page.getByRole('dialog', { name: label('auth.changePassword', '修改密码') });
                 await expect(password).toHaveCSS('background-color', surface);
                 await page.keyboard.press('Escape');
