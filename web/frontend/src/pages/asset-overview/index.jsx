@@ -2,10 +2,12 @@ import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { ProgressTrack } from '../../components/fluid/ProgressTrack';
 import { ArrowRight, RefreshCw } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
+import { Banner, BannerTitle } from '../../components/fluid/vendor/banner';
+import { typeClass } from '../../components/fluid/vendor/type-scale';
 /** 资产概览：统计卡、协议分布、扫描覆盖、最近资产。 */
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Banner, Button, Empty, RadioGroup, Space, Typography } from '@douyinfe/semi-ui';
+import { Button, RadioGroup, Space, Typography } from '@douyinfe/semi-ui';
 import { IconSearch } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
@@ -189,12 +191,14 @@ export default function AssetOverviewPage() {
                 )}
             />
             {!canRead && (
-                <Banner
-                    type="warning"
-                    bordered
-                    closeIcon={null}
-                    description={t('assets.readDenied', null, '当前账号没有 asset:read 权限，无法读取资产统计；请联系管理员授权。')}
-                />
+                <div className="cs-fluid-scope">
+                    <Banner status="warning" contrast="high" size="compact" className="asset-overview-warning"
+                        style={{ backgroundImage: 'none', backgroundColor: 'var(--semi-color-warning-light-default)' }}>
+                        <BannerTitle style={{ fontVariationSettings: 'normal' }}>
+                            {t('assets.readDenied', null, '当前账号没有 asset:read 权限，无法读取资产统计；请联系管理员授权。')}
+                        </BannerTitle>
+                    </Banner>
+                </div>
             )}
             {canRead && <ErrorBanner error={statsRes.error} onRetry={() => statsRes.reload()} />}
             {canRead && <StatGrid metrics={metrics} columns={6} />}
@@ -207,7 +211,11 @@ export default function AssetOverviewPage() {
                     extra={<Text type="tertiary" size="small">{t('assets.protocolKinds', { count: protocols.length }, `${protocols.length} 种协议`)}</Text>}
                 >
                     {protocols.length === 0 ? (
-                        <Empty title={t('common.noData', null, '暂无数据')} description={null} style={{ padding: 24 }} />
+                        <div className="cs-fluid-scope">
+                            <div className="asset-overview-empty" role="status">
+                                <h6 className={typeClass('title')}>{t('common.noData', null, '暂无数据')}</h6>
+                            </div>
+                        </div>
                     ) : (
                         <div className="asset-overview-bars">
                             {protocols.map(item => {
