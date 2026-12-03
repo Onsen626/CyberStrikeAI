@@ -85,6 +85,9 @@
     word-break: break-all;
 }
 
+.chat-files-preview-meta, .chat-files-preview-hint { color: var(--semi-color-text-2); }
+
+.chat-files-preview-loading .cs-page-loading { height: 20px; }
 .chat-files-preview-loading {
     display: flex;
     justify-content: center;
