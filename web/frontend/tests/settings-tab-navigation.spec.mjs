@@ -90,11 +90,11 @@ test('narrow settings expose overflow choices without opening neighboring sectio
     const main = await visit(page, 'settings?section=token-usage');
     const list = main.getByRole('tablist');
     const tab = key => list.getByRole('tab', { name: names[key], exact: true });
-    const end = list.locator('.semi-tabs-bar-arrow-end').getByRole('button');
+    const end = list.getByRole('button').and(list.locator('[data-overflow-edge="end"]'));
     await expect(tab('token-usage')).toHaveAttribute('aria-selected', 'true');
     await expect(end).toBeEnabled();
     await end.hover();
-    await expect(page.locator('.semi-tabs-bar-dropdown')).toBeVisible();
+    await expect(page.getByRole('menu')).toBeVisible();
     const item = page.getByRole('menuitem').filter({ hasText: names.audit });
     await expect(item).toBeVisible();
     await item.click();
