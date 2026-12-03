@@ -41,8 +41,8 @@ for (const [lang, theme] of [['zh-CN', 'light'], ['ar-SA', 'dark']]) {
         const header = drawer.locator('.semi-sidesheet-header, .cs-fluid-drawer-header');
         const close = drawer.locator('.semi-sidesheet-close, .cs-fluid-drawer-header button');
         const brand = drawer.getByRole('button', { name: 'CyberStrikeAI', exact: true });
-        const group = drawer.getByRole('menuitem', { name: messages.nav.knowledge, exact: true });
-        const item = key => drawer.getByRole('menuitem', { name: messages.nav[key], exact: true });
+        const group = drawer.getByRole('button', { name: messages.nav.knowledge, exact: true });
+        const item = key => drawer.getByRole('button', { name: messages.nav[key], exact: true });
         const rtl = lang === 'ar-SA';
         const left = rtl ? 126 : 0;
         const activeTag = () => page.evaluate(() => document.activeElement.tagName);
@@ -59,8 +59,8 @@ for (const [lang, theme] of [['zh-CN', 'light'], ['ar-SA', 'dark']]) {
         expect(await close.evaluate(layout)).toEqual([left + (rtl ? 24 : 216), 24, 24, 24]);
         expect(await brand.evaluate(layout)).toEqual([left, 68, 264, 76]);
         await expect(group).toHaveAttribute('aria-expanded', 'true');
-        await expect(item('knowledgeManagement')).toHaveClass(/semi-navigation-item-selected/);
-        await expect(drawer.getByRole('menuitem', { name: messages.nav.assets, exact: true })).toHaveCount(0);
+        await expect(item('knowledgeManagement')).toHaveAttribute('aria-current', 'page');
+        await expect(drawer.getByRole('button', { name: messages.nav.assets, exact: true })).toHaveCount(0);
         await close.press('Shift+Tab');
         await expect.poll(() => drawer.evaluate(el => el.contains(document.activeElement))).toBe(false);
         await expect(drawer).toBeVisible();
@@ -90,7 +90,7 @@ for (const [lang, theme] of [['zh-CN', 'light'], ['ar-SA', 'dark']]) {
         await expect.poll(activeTag).toBe('BODY');
         await open('Enter');
         await expect(group).toHaveAttribute('aria-expanded', 'true');
-        await expect(item('knowledgeRetrievalLogs')).toHaveClass(/semi-navigation-item-selected/);
+        await expect(item('knowledgeRetrievalLogs')).toHaveAttribute('aria-current', 'page');
         await close.press('Enter');
         await expect(drawer).toBeHidden();
         expect(mockApi.writes()).toEqual([]);

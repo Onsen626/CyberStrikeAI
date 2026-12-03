@@ -2049,8 +2049,10 @@ test('shared JsonViewer: real settings response expands and collapses', async ({
 test.describe('mobile @mobile', () => {
     test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
-    test('navigation opens, closes and selects a nested page without horizontal overflow', async ({ page }) => {
-        await visit(page, 'dashboard');
+    test('navigation opens, closes and selects a nested page without horizontal overflow', async ({ page, mockApi }) => {
+        mockApi.respond('GET', '/api/knowledge/items', { json: { items: [{ id: 'book', title: '馆藏书目' }], total: 1 } });
+        mockApi.respond('GET', '/api/knowledge/retrieval-logs', { json: { logs: [{ id: 'reading', query: '图书馆记录' }] } });
+        await visit(page, 'knowledge-management');
         await expect(page.locator('.cs-sider')).toHaveCount(0);
         const open = button(page.locator('.cs-header'), label('common.expandPanel', '展开面板'));
         await open.click();
@@ -2058,20 +2060,28 @@ test.describe('mobile @mobile', () => {
         await expect(nav).toBeVisible();
         await expect(nav.getByText(APP_VERSION, { exact: true })).toBeVisible();
         await assertDrawerFits(page, nav);
-        // Semi v2's built-in close icon has no accessible name; scope it to this dialog.
-        await nav.locator('button.semi-sidesheet-close').click();
+        await button(nav, label('common.close', '关闭')).click();
         await expect(nav).toHaveCount(0);
         await open.click();
-        await nav.getByRole('menuitem', { name: label('nav.assets', '资产管理'), exact: true }).click();
-        await nav.getByRole('menuitem', { name: label('nav.assetLibrary', '资产库'), exact: true }).click();
-        await expect(page).toHaveURL(/#\/asset-library$/);
+        const group = nav.getByRole('button', { name: label('nav.knowledge', '知识'), exact: true });
+        await expect(group).toHaveAttribute('aria-expanded', 'true');
+        await group.click();
+        await expect(group).toHaveAttribute('aria-expanded', 'false');
+        await group.click();
+        await nav.getByRole('button', { name: label('nav.knowledgeRetrievalLogs', '检索历史'), exact: true }).click();
+        await expect(page).toHaveURL(/#\/knowledge-retrieval-logs$/);
         await expect(nav).toHaveCount(0);
         const main = await ready(page);
-        await expect(main.getByRole('combobox', { name: label('assets.scopeLabel') })).toHaveValue(label('assets.scopeAll'));
+        await expect(main.getByText('图书馆记录', { exact: true })).toBeVisible();
         await assertNoOverflow(page);
         await open.click();
-        await expect(nav.getByRole('menuitem', { name: label('nav.assetLibrary', '资产库'), exact: true })).toHaveClass(/semi-navigation-item-selected/);
-        await nav.locator('button.semi-sidesheet-close').click();
+        await expect(nav.getByRole('button', { name: label('nav.knowledgeRetrievalLogs', '检索历史'), exact: true })).toHaveAttribute('aria-current', 'page');
+        await button(nav, label('common.close', '关闭')).click();
+        expect(mockApi.requests.every(r => r.method === 'GET' && [
+            '/api/auth/validate', '/api/notifications/summary',
+            '/api/knowledge/items', '/api/knowledge/stats', '/api/knowledge/categories',
+            '/api/knowledge/index-status', '/api/knowledge/retrieval-logs'
+        ].includes(r.path))).toBe(true);
     });
 
     for (const id of ['dashboard', 'deep-assessments', 'projects', 'vulnerabilities']) {

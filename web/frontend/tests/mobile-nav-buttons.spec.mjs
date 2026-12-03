@@ -46,10 +46,10 @@ for (const [lang, theme] of [['zh-CN', 'light'], ['zh-CN', 'dark'], ['ar-SA', 'l
         await expect(brand).toHaveClass(/cs-fluid-control/);
         await expect(trigger).toHaveClass(/cs-fluid-control/);
         await expect(brand).toHaveAccessibleDescription('v9.8.7-fixture');
-        const catalog = drawer.getByRole('menuitem', { name: lang === 'ar-SA' ? 'إدارة المعرفة' : label('nav.knowledgeManagement'), exact: true });
-        await expect(catalog).toHaveClass(/semi-navigation-item-selected/);
+        const catalog = drawer.getByRole('button', { name: lang === 'ar-SA' ? 'إدارة المعرفة' : label('nav.knowledgeManagement'), exact: true });
+        await expect(catalog).toHaveAttribute('aria-current', 'page');
         await expect(drawer.getByRole('region', { name: '能力中心', exact: true })).toContainText(lang === 'ar-SA' ? 'إدارة المعرفة' : label('nav.knowledgeManagement'));
-        await expect(drawer.getByRole('menuitem', { name: lang === 'ar-SA' ? 'إدارة الأصول' : label('nav.assets'), exact: true })).toHaveCount(0);
+        await expect(drawer.getByRole('button', { name: lang === 'ar-SA' ? 'إدارة الأصول' : label('nav.assets'), exact: true })).toHaveCount(0);
         const geometry = {};
         for (const [key, locator] of [['trigger', trigger], ['brand', brand], ['logo', brand.locator('img')],
             ['copy', brand.locator('.cs-brand-copy')], ['triggerIcon', trigger.locator('svg')], ['sheet', drawer]]) {
@@ -85,7 +85,7 @@ for (const [lang, theme] of [['zh-CN', 'light'], ['zh-CN', 'dark'], ['ar-SA', 'l
         await expect(drawer).toBeHidden();
         await trigger.click();
         await expect(drawer).toBeVisible();
-        await expect(catalog).toHaveClass(/semi-navigation-item-selected/);
+        await expect(catalog).toHaveAttribute('aria-current', 'page');
         expect(blocked).toEqual([]);
         expect(mockApi.requests.every(r => r.method === 'GET' && allowed.has(r.path))).toBe(true);
         expect(mockApi.writes()).toEqual([]);

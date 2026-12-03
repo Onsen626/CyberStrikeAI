@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-    Form, Nav, withField
+    Form, withField
 } from '@douyinfe/semi-ui';
 import { IconMenu } from '@douyinfe/semi-icons';
 import { ChevronLeft, ChevronRight, KeyRound, Languages, LogOut, Moon, RefreshCw, Sun } from 'lucide-react';
@@ -13,7 +13,7 @@ import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { useAuth } from '../lib/auth';
 import { useI18n, LANGUAGES, useT } from '../lib/i18n';
 import { useTheme } from '../lib/theme';
-import { NAV_SECTIONS, NAV_TREE, findPage } from '../lib/nav';
+import { NAV_TREE, findPage } from '../lib/nav';
 import { api } from '../lib/http';
 import { toastError, toastSuccess } from '../components/ui';
 import { FormFields, FormInput, Input as FluidInput } from '../components/fluid/forms/TextFields';
@@ -204,7 +204,6 @@ export default function AppLayout() {
     const segments = location.pathname.replace(/^\//, '').split('/');
     const pageId = segments[0] || 'dashboard';
     const page = findPage(pageId);
-    const selectedKeys = useMemo(() => [pageId], [pageId]);
     const navItems = useMemo(() => buildNavItems(NAV_TREE, t, hasPermission, hasAnyPermission), [t, hasPermission, hasAnyPermission]);
 
     useEffect(() => {
@@ -251,27 +250,8 @@ export default function AppLayout() {
                 aria-label="CyberStrikeAI" aria-describedby={version ? versionId : undefined}>
                 {mobile ? <span className="cs-mobile-brand-content">{brandContent}</span> : brandContent}
             </FluidButton>
-            {mobile ? <div className="cs-nav-scroll">
-                {NAV_SECTIONS.map(section => {
-                    const items = navItems.filter(item => section.pages.includes(item.itemKey));
-                    if (!items.length) return null;
-                    return (
-                        <section className="cs-nav-section" key={section.id} aria-label={t(section.i18n, null, section.fallback)}>
-                            <div className="cs-nav-section-label">{t(section.i18n, null, section.fallback)}</div>
-                            <Nav
-                                className="cs-nav"
-                                style={{ width: '100%' }}
-                                items={items}
-                                selectedKeys={selectedKeys}
-                                onSelect={onSelect}
-                                openKeys={openKeys}
-                                onOpenChange={({ openKeys: keys }) => setOpenKeys(keys)}
-                            />
-                        </section>
-                    );
-                })}
-            </div> : <DesktopNavigation id={desktopNavId}
-                {...{ navItems, compact, pageId, openKeys, setOpenKeys, onSelect, t }} />}
+            <DesktopNavigation id={mobile ? undefined : desktopNavId}
+                {...{ navItems, compact, mobile, pageId, openKeys, setOpenKeys, onSelect, t }} />
             {!mobile && (
                 <div className="cs-nav-footer">
                     <FluidButton variant="ghost" size="compact" className="cs-nav-collapse"

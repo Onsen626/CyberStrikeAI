@@ -123,13 +123,6 @@ body[theme-mode="dark"] .semi-button-primary.semi-button-solid:not(.semi-button-
 .cs-nav-scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--semi-color-border) transparent; padding-bottom: 16px; }
 .cs-nav-section + .cs-nav-section { margin-top: 20px; }
 .cs-nav-section-label { padding: 0 24px 10px; font-size: 11px; font-weight: 500; color: var(--semi-color-text-2); letter-spacing: .8px; }
-.cs-nav.semi-navigation { border: 0; padding-inline: 12px; background: transparent; }
-.cs-nav .semi-navigation-item, .cs-nav .semi-navigation-sub-title { font-size: 13px; border-radius: 7px; margin-bottom: 3px; font-weight: 450; }
-.cs-nav .semi-navigation-list > .semi-navigation-item-normal { height: 36px; }
-.cs-nav .semi-navigation-list > .semi-navigation-item, .cs-nav .semi-navigation-list > .semi-navigation-item > .semi-navigation-sub-title { font-weight: 450; }
-.cs-nav .semi-navigation-item-selected { color: var(--semi-color-primary); font-weight: 600 !important; }
-.cs-nav .semi-navigation-item-icon-info { min-width: 18px; margin-inline-end: 10px; }
-.cs-nav .semi-navigation-item-sub { padding: 0; }
 .is-compact .cs-nav-section + .cs-nav-section { padding-top: 12px; border-top: 1px solid var(--semi-color-border); margin-top: 12px; }
 .cs-nav-footer { padding: 10px 12px; border-top: 1px solid var(--semi-color-border); }
 .cs-nav-footer .cs-nav-collapse { width: 100%; min-height: 32px; justify-content: flex-start; font-size: 12px; }
