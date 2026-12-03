@@ -1,13 +1,13 @@
 import { Input, Textarea } from '../../components/fluid/forms/TextFields';
 import { FluidDrawer } from '../../components/fluid/Drawer';
+import { typeClass } from '../../components/fluid/vendor/type-scale';
 import { useEffect, useId, useState } from 'react';
-import { Form, Typography, withField } from '@douyinfe/semi-ui';
+import { Form, withField } from '@douyinfe/semi-ui';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { ErrorBanner, toastSuccess } from '../../components/ui';
 import './project-form.css';
 
-const { Text } = Typography;
 const MAX_NAME = 120;
 const MAX_DESCRIPTION = 4000;
 
@@ -15,10 +15,12 @@ const MAX_DESCRIPTION = 4000;
 const ProjectText = withField(function ProjectText({ value = '', onChange, validateStatus, maxCount, ...props }) {
     const change = event => onChange(event.currentTarget.value, event);
     if (!maxCount) return <Input {...props} value={value} onChange={change} />;
+    const counterId = `${props.id}-count`;
+    const describedBy = [props['aria-describedby'], counterId].filter(Boolean).join(' ');
     return (
         <>
-            <Textarea {...props} className="project-form-description" value={value} onChange={change} />
-            <label htmlFor={props.id} className="project-form-counter" data-exceeded={value.length > maxCount}>
+            <Textarea {...props} className="project-form-description" value={value} onChange={change} aria-describedby={describedBy} />
+            <label id={counterId} htmlFor={props.id} className="project-form-counter" data-exceeded={value.length > maxCount}>
                 {value.length}/{maxCount}
             </label>
         </>
@@ -65,11 +67,11 @@ export default function ProjectFormModal({ visible, project, onCancel, onSaved }
             okText={editing ? t('projects.saveChanges', null, '保存修改') : t('projects.createProject', null, '创建项目')}
             confirmLoading={saving}
         >
-            <Text type="tertiary" size="small">
+            <span className={`project-form-subtitle ${typeClass('caption')}`}>
                 {editing
                     ? t('projects.modalEditSubtitle', null, '修改项目名称与描述')
                     : t('projects.modalNewSubtitle', null, '创建后可绑定对话，跨会话共享事实黑板')}
-            </Text>
+            </span>
             <Form id={formId} key={`${visible}-${project?.id || 'new'}`} onSubmit={submit}
                 initValues={{ name: project?.name || '', description: project?.description || '' }}>
                 <ProjectText id={`${formId}-name`} field="name" maxLength={MAX_NAME}

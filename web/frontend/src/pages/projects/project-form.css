@@ -1,3 +1,9 @@
+.project-form-subtitle {
+    color: var(--semi-color-text-2);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 400;
+}
+
 /* The project's four-row editor keeps its height as its draft grows. */
 textarea.project-form-description {
     box-sizing: border-box;
