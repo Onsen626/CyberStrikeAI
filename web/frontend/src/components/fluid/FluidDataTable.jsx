@@ -24,8 +24,13 @@ export function FluidDataTable({
     const [localPage, setLocalPage] = useState(1);
     const [localPageSize, setLocalPageSize] = useState(() => pagination?.pageSize ?? 10);
     const client = pagination !== false && pagination.client === true;
-    const page = client ? (localPage <= Math.ceil(dataSource.length / localPageSize) ? localPage : 1) : pagination?.currentPage;
-    // Match the legacy pager when a refreshed list no longer includes this page.
+    const sourceKey = client && pagination.resetOnDataChange ? dataSource : null;
+    const [lastSourceKey, setLastSourceKey] = useState(sourceKey);
+    const sourceChanged = sourceKey !== lastSourceKey;
+    if (sourceChanged) setLastSourceKey(sourceKey);
+    const pageInRange = localPage <= Math.ceil(dataSource.length / localPageSize);
+    const page = client ? (!sourceChanged && pageInRange ? localPage : 1) : pagination?.currentPage;
+    // Some legacy catalogs return to the first page on a successful list refresh.
     if (client && page !== localPage) setLocalPage(page);
     const rows = client ? dataSource.slice((page - 1) * localPageSize, page * localPageSize) : dataSource;
     const total = client ? dataSource.length : pagination?.total;

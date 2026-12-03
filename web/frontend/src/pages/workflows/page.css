@@ -11,6 +11,28 @@
 
 .workflow-tabs { margin-bottom: 12px; }
 
+.workflow-runs-table :is(th, td) {
+    box-sizing: border-box;
+    padding-inline: 16px;
+    overflow-wrap: break-word;
+    vertical-align: middle;
+    border-bottom-color: var(--semi-color-border);
+}
+.workflow-runs-table thead th {
+    background-color: var(--semi-color-fill-0);
+    color: var(--semi-color-text-2);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 20px;
+    border-bottom-width: 2px;
+}
+.workflow-runs-table tbody tr:not([data-slot="table-empty"]) > td {
+    padding-block: 16px;
+    color: var(--semi-color-text-0);
+    font-size: 13px;
+    line-height: 21px;
+}
+
 .workflow-name-button {
     display: flex;
     flex-direction: column;
