@@ -91,19 +91,3 @@
     text-align: center;
 }
 .asset-overview-empty > h6 { margin: 0; font-weight: 400; color: var(--semi-color-text-0); }
-
-.asset-overview-warning[data-slot="banner"] {
-    --warning: var(--semi-color-warning);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border-radius: 0;
-    padding: 12px;
-}
-.asset-overview-warning > [aria-hidden="true"] { flex: none; margin-inline: 0 12px; }
-.asset-overview-warning [data-slot="banner-title"] {
-    margin: 0;
-    font-size: 14px;
-    line-height: 20px;
-    color: var(--semi-color-text-0);
-}

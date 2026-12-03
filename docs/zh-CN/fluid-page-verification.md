@@ -33,5 +33,5 @@
 | `agents-management` | 仅核对公共外壳 | 继承主题、公共卡片与文档展示 | 本页面专用管理表格与编辑器尚未取得等效替换证据。 |
 | `roles-management` | 仅核对公共外壳 | 继承主题、公共卡片和反馈 | 角色筛选、表单及分页仍待逐控件核对。 |
 | `platform-rbac` | 部分已验证 | [列表页签](../../web/frontend/tests/rbac-list-tabs.spec.mjs)、[抽屉](../../web/frontend/tests/rbac-drawer-display/README.md)、[账户资料](../../web/frontend/tests/rbac-user-text.spec.mjs) | 只覆盖列表、普通字段和取消等路径；角色分配、密码和授权表单中仍有旧控件。 |
-| `settings` | 部分已验证 | [页签](../../web/frontend/tests/settings-tab-navigation.spec.mjs)、[外观](../../web/frontend/tests/fluid-appearance.spec.mjs)、[安装状态](../../web/frontend/tests/update-status-badges.spec.mjs) | 审计日期保留原组件；设置中的操作和专用表单仍需逐项核对，人工验收待填写。 |
+| `settings` | 部分已验证 | [页签](../../web/frontend/tests/settings-tab-navigation.spec.mjs)、[外观](../../web/frontend/tests/fluid-appearance.spec.mjs)、[审计提示](../../web/frontend/tests/audit-disabled-notice.spec.mjs)、[安装状态](../../web/frontend/tests/update-status-badges.spec.mjs) | 审计日期保留原组件；设置中的操作和专用表单仍需逐项核对，人工验收待填写。 |
 | `api-docs` | 部分已验证 | [只读目录](../../web/frontend/tests/api-docs-catalog.spec.mjs)、[只读详情标签页](../../web/frontend/tests/api-readonly-tabs.spec.mjs) | 在线调试区域及请求执行保持原样。 |

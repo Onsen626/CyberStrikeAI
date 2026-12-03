@@ -1,3 +1,4 @@
+import { ReadOnlyWarning } from '../../../components/fluid/ReadOnlyWarning';
 import { Tooltip } from '../../../components/fluid/vendor/base/tooltip';
 import { DisplayBadge } from '../../../components/fluid/DisplayBadge';
 import { FluidDataTable } from '../../../components/fluid/FluidDataTable';
@@ -8,7 +9,7 @@ import { FluidDrawer } from '../../../components/fluid/Drawer';
  */
 import { cloneElement, useCallback, useEffect, useId, useMemo, useState } from 'react';
 import {
-    Banner, Button, DatePicker, Space
+    Button, DatePicker, Space
 } from '@douyinfe/semi-ui';
 import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { Search, X } from 'lucide-react';
@@ -265,13 +266,9 @@ export default function AuditSection() {
         <>
             <ErrorBanner error={meta.error} onRetry={meta.reload} />
             {meta.data?.enabled === false && (
-                <Banner
-                    type="warning"
-                    bordered
-                    closeIcon={null}
-                    className="settings-audit-banner"
-                    description={t('settingsAudit.disabledHint', null, '审计功能已关闭，新操作不会写入审计表。')}
-                />
+                <ReadOnlyWarning className="settings-audit-banner">
+                    {t('settingsAudit.disabledHint', null, '审计功能已关闭，新操作不会写入审计表。')}
+                </ReadOnlyWarning>
             )}
             <StatGrid
                 columns={4}

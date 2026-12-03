@@ -2,7 +2,7 @@ import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { ProgressTrack } from '../../components/fluid/ProgressTrack';
 import { ArrowRight, RefreshCw } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
-import { Banner, BannerTitle } from '../../components/fluid/vendor/banner';
+import { ReadOnlyWarning } from '../../components/fluid/ReadOnlyWarning';
 import { typeClass } from '../../components/fluid/vendor/type-scale';
 /** 资产概览：统计卡、协议分布、扫描覆盖、最近资产。 */
 import { useMemo, useState } from 'react';
@@ -216,14 +216,9 @@ export default function AssetOverviewPage() {
                 )}
             />
             {!canRead && (
-                <div className="cs-fluid-scope">
-                    <Banner status="warning" contrast="high" size="compact" className="asset-overview-warning"
-                        style={{ backgroundImage: 'none', backgroundColor: 'var(--semi-color-warning-light-default)' }}>
-                        <BannerTitle style={{ fontVariationSettings: 'normal' }}>
-                            {t('assets.readDenied', null, '当前账号没有 asset:read 权限，无法读取资产统计；请联系管理员授权。')}
-                        </BannerTitle>
-                    </Banner>
-                </div>
+                <ReadOnlyWarning className="asset-overview-warning">
+                    {t('assets.readDenied', null, '当前账号没有 asset:read 权限，无法读取资产统计；请联系管理员授权。')}
+                </ReadOnlyWarning>
             )}
             {canRead && <ErrorBanner error={statsRes.error} onRetry={() => statsRes.reload()} />}
             {canRead && <StatGrid metrics={metrics} columns={6} />}
