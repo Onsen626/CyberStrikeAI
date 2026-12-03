@@ -1,0 +1,11 @@
+{
+  "starter": "https://www.fluidfunctionalism.com/r/starter/sharp-dark.json",
+  "flavor": "Base UI Tooltip",
+  "date": "2026-12-03",
+  "license": "MIT (see ../LICENSE)",
+  "adaptations": "Relative imports use existing Fluid modules; Tooltip portals receive the local utility scope.",
+  "originalSha256": {
+    "breadcrumb.tsx": "786ad0e07a91dbad5ec7e63d1f59edb9093f321676891ce5597a28e49e22ac6c",
+    "tooltip.tsx": "0da12a41fb72be3588824fb3e525e666cabe786006f9a9c1afeb6e118b428fcd"
+  }
+}

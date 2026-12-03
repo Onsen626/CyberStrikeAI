@@ -32,3 +32,18 @@ test('desktop theme menu can change preferences by keyboard and returns focus on
     await expect(page.locator('html')).toHaveAttribute('data-theme-preference', 'dark');
     expect(mockApi.writes()).toEqual([]);
 });
+
+test('theme and language controls keep visible icons on desktop and mobile', async ({ page }) => {
+    await visit(page, 'dashboard');
+    const banner = page.getByRole('banner');
+    for (const width of [1440, 390]) {
+        await page.setViewportSize({ width, height: 844 });
+        for (const name of [label('theme.system'), 'zh-CN']) {
+            const icon = banner.getByRole('button', { name, exact: true }).locator('svg');
+            await expect(icon).toBeVisible();
+            const box = await icon.boundingBox();
+            expect(box.width).toBeGreaterThanOrEqual(12);
+            expect(box.height).toBeGreaterThanOrEqual(12);
+        }
+    }
+});

@@ -1,6 +1,6 @@
 import { Suspense, useMemo } from 'react';
 import { Navigate, Route, Routes, useParams } from 'react-router-dom';
-import { Spin, Typography } from '@douyinfe/semi-ui';
+import { Loading, StatusPage } from './components/fluid/PageFeedback';
 import AppLayout from './layout/AppLayout';
 import LoginPage from './layout/LoginPage';
 import { useAuth } from './lib/auth';
@@ -8,26 +8,6 @@ import { useT } from './lib/i18n';
 import { findPage } from './lib/nav';
 import { FluidConfirmationProvider } from './components/fluid/Confirmation';
 import { PAGES } from './pages/registry';
-
-const { Title, Text } = Typography;
-
-function Loading() {
-    return (
-        <div className="cs-page-loading">
-            <Spin size="large" />
-        </div>
-    );
-}
-
-function StatusPage({ code, title, description }) {
-    return (
-        <div className="cs-page-loading" style={{ flexDirection: 'column', gap: 8 }}>
-            <Title heading={2} style={{ margin: 0 }}>{code}</Title>
-            <Text strong>{title}</Text>
-            {description && <Text type="tertiary">{description}</Text>}
-        </div>
-    );
-}
 
 function PageHost() {
     const { pageId } = useParams();

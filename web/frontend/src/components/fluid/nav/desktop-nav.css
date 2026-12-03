@@ -1,0 +1,14 @@
+.cs-desktop-nav { position: relative; isolation: isolate; }
+.cs-desktop-nav-fill {
+    position: absolute;
+    inset: 0 auto auto 0;
+    border-radius: 7px;
+    background: var(--semi-color-fill-0);
+    pointer-events: none;
+    z-index: 1;
+}
+@media (hover: hover) {
+    .cs-desktop-nav [role="menuitem"]:hover:not(.semi-navigation-item-selected):not(:active) {
+        background-color: transparent;
+    }
+}

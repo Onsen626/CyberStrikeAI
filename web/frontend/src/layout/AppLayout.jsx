@@ -1,14 +1,15 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-    Avatar, Badge, Breadcrumb, Button, Form, Nav, Popover, SideSheet, Space, Typography
+    Avatar, Button, Form, Nav, SideSheet, Space
 } from '@douyinfe/semi-ui';
 import {
-    IconBell, IconChevronLeft, IconChevronRight, IconMenu
+    IconChevronLeft, IconChevronRight, IconMenu
 } from '@douyinfe/semi-icons';
 import { KeyRound, Languages, LogOut, Moon, RefreshCw, Sun } from 'lucide-react';
 import { Button as FluidButton } from '../components/fluid/Button';
 import { DropdownContent, DropdownLabel, DropdownMenu, DropdownSeparator, DropdownTrigger } from '../components/fluid/vendor/base/dropdown';
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage } from '../components/fluid/vendor/base/breadcrumb';
 import { MenuItem } from '../components/fluid/vendor/base/menu-item';
 import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { useAuth } from '../lib/auth';
@@ -18,10 +19,10 @@ import { NAV_SECTIONS, NAV_TREE, findPage } from '../lib/nav';
 import { api } from '../lib/http';
 import { Drawer, toastError, toastSuccess } from '../components/ui';
 import { FluidDrawer } from '../components/fluid/Drawer';
-import { formatDateTime } from '../lib/format';
-import { useInterval } from '../components/hooks';
+import { NotificationsBell } from './NotificationsBell';
+import { DesktopNavScroll } from '../components/fluid/nav/DesktopNavScroll';
 
-const { Text } = Typography;
+
 const sidebarSubmenuProps = {
     position: 'right',
     contentClassName: 'cs-nav-flyout cs-shell-popover'
@@ -69,8 +70,9 @@ function ThemeMenu() {
     const current = Math.max(0, options.findIndex(option => option.key === preference));
     return (
         <DropdownMenu size="compact">
-            <DropdownTrigger render={<FluidButton variant="ghost" size="icon-compact"
-                leadingIcon={preference === 'dark' ? Moon : Sun} aria-label={options[current].label} />} />
+            <DropdownTrigger render={<FluidButton variant="ghost" size="icon-compact" aria-label={options[current].label}>
+                {preference === 'dark' ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
+            </FluidButton>} />
             <DropdownContent align="end" checkedIndex={current} className="cs-shell-popover">
                 {options.map((option, index) => (
                     <MenuItem key={option.key} index={index} label={option.label}
@@ -91,8 +93,9 @@ function LanguageMenu() {
     return (
         <DirectionProvider direction={lang === 'ar-SA' ? 'rtl' : 'ltr'}>
             <DropdownMenu size="compact">
-                <DropdownTrigger ref={triggerRef} render={<FluidButton variant="ghost" size="icon-compact"
-                    leadingIcon={Languages} aria-label={lang} />} />
+                <DropdownTrigger ref={triggerRef} render={<FluidButton variant="ghost" size="icon-compact" aria-label={lang}>
+                    <Languages aria-hidden="true" />
+                </FluidButton>} />
                 <DropdownContent align="end" checkedIndex={current} className="cs-shell-popover">
                     {LANGUAGES.map((item, index) => (
                         <MenuItem key={item.id} index={index} label={item.label}
@@ -102,83 +105,6 @@ function LanguageMenu() {
                 </DropdownContent>
             </DropdownMenu>
         </DirectionProvider>
-    );
-}
-
-function NotificationsBell({ navigate }) {
-    const t = useT();
-    const [items, setItems] = useState([]);
-    const [pending, setPending] = useState(0);
-    const [visible, setVisible] = useState(false);
-    const [marking, setMarking] = useState(false);
-
-    const load = async () => {
-        try {
-            const summary = await api.get('/notifications/summary', { limit: 80, lang: document.documentElement.lang || 'zh-CN' });
-            const list = Array.isArray(summary?.items) ? summary.items : [];
-            setItems(list);
-            setPending(summary?.unreadCount ?? list.filter(item => !item.read).length);
-        } catch (error) {
-            /* 通知属于辅助信息，失败不打扰 */
-        }
-    };
-
-    useEffect(() => { load(); }, []);
-    useInterval(load, 60000);
-
-    const markSeen = async () => {
-        const ids = items.filter(item => !item.read).map(item => item.id).filter(Boolean);
-        if (!ids.length || marking) return;
-        setMarking(true);
-        try {
-            await api.post('/notifications/read', { eventIds: ids });
-            await load();
-        } catch (error) {
-            toastError(error);
-        } finally {
-            setMarking(false);
-        }
-    };
-
-    const openItem = item => {
-        setVisible(false);
-        if (item.type === 'vulnerability_created' && item.vulnerabilityId) navigate(`/vulnerabilities?id=${encodeURIComponent(item.vulnerabilityId)}`);
-        else if ((item.type === 'task_completed' || item.type === 'long_running_tasks') && item.conversationId) navigate(`/chat?conversation=${encodeURIComponent(item.conversationId)}`);
-        else if (item.type === 'task_failed') navigate('/mcp-monitor');
-        else if (item.type === 'hitl_pending') navigate('/hitl');
-        else if (item.type === 'c2_session_online') navigate('/c2-sessions');
-    };
-
-    const content = (
-        <div className="cs-notification-panel">
-            <div className="cs-notification-head">
-                <Text strong>{t('notifications.title', null, '通知')}</Text>
-                <Button size="small" theme="borderless" onClick={markSeen} loading={marking}>{t('notifications.markAllRead', null, '全部标记已读')}</Button>
-            </div>
-            <div className="cs-notification-list">
-                {items.length === 0 && <Text type="tertiary">{t('notifications.empty', null, '暂无新通知')}</Text>}
-                {items.map(item => (
-                    <button type="button" key={item.id || `${item.type}-${item.ts}`} className="cs-notification-item" onClick={() => openItem(item)}>
-                        <span className={`cs-notification-dot level-${item.level || 'p2'}`} />
-                        <span className="cs-notification-body">
-                            <span className="cs-notification-title">{item.title || item.message || item.type}</span>
-                            <span className="cs-notification-meta">
-                                {item.ts ? formatDateTime(item.ts) : ''}
-                                {item.count > 1 ? ` · ×${item.count}` : ''}
-                            </span>
-                        </span>
-                    </button>
-                ))}
-            </div>
-        </div>
-    );
-
-    return (
-        <Popover content={content} contentClassName="cs-shell-popover" trigger="click" position="bottomRight" visible={visible} onVisibleChange={setVisible}>
-            <Badge count={pending || null} overflowCount={99} type="danger">
-                <Button theme="borderless" type="tertiary" icon={<IconBell />} aria-label={t('notifications.title', null, '通知')} />
-            </Badge>
-        </Popover>
     );
 }
 
@@ -293,6 +219,7 @@ export default function AppLayout() {
 
     const compact = collapsed && !mobile;
     const version = !compact && session?.appVersion;
+    const NavScroll = mobile ? 'div' : DesktopNavScroll;
     const navNode = (
         <div className={`cs-sidebar-inner ${compact ? 'is-compact' : ''}`}>
             <Button className="cs-brand" theme="borderless" type="tertiary" onClick={() => navigate('/dashboard')}
@@ -306,7 +233,7 @@ export default function AppLayout() {
                     </span>
                 )}
             </Button>
-            <div className="cs-nav-scroll">
+            <NavScroll className="cs-nav-scroll">
                 {NAV_SECTIONS.map(section => {
                     const items = navItems.filter(item => section.pages.includes(item.itemKey));
                     if (!items.length) return null;
@@ -327,7 +254,7 @@ export default function AppLayout() {
                         </section>
                     );
                 })}
-            </div>
+            </NavScroll>
             {!mobile && (
                 <div className="cs-nav-footer">
                     <Button theme="borderless" type="tertiary" block icon={compact ? <IconChevronRight /> : <IconChevronLeft />}
@@ -367,11 +294,21 @@ export default function AppLayout() {
                         {mobile && (
                             <Button theme="borderless" icon={<IconMenu />} onClick={() => setDrawerOpen(true)} aria-label={t('common.expandPanel', null, '展开面板')} />
                         )}
-                        <Breadcrumb className="cs-header-crumb" compact={false}>
-                            <Breadcrumb.Item onClick={() => navigate('/dashboard')}>{t('nav.groupWorkspace', null, '工作台')}</Breadcrumb.Item>
-                            {parentTitle && <Breadcrumb.Item>{parentTitle}</Breadcrumb.Item>}
-                            <Breadcrumb.Item>{title}</Breadcrumb.Item>
-                        </Breadcrumb>
+                        <div className="cs-fluid-scope">
+                            <Breadcrumb className="cs-header-crumb" size="compact">
+                                <BreadcrumbList>
+                                    <BreadcrumbItem>
+                                        <BreadcrumbLink href="#/dashboard">{t('nav.groupWorkspace', null, '工作台')}</BreadcrumbLink>
+                                    </BreadcrumbItem>
+                                    {parentTitle && <BreadcrumbItem>
+                                        <BreadcrumbPage role={undefined} aria-disabled={undefined} aria-current={undefined}>
+                                            {parentTitle}
+                                        </BreadcrumbPage>
+                                    </BreadcrumbItem>}
+                                    <BreadcrumbItem><BreadcrumbPage>{title}</BreadcrumbPage></BreadcrumbItem>
+                                </BreadcrumbList>
+                            </Breadcrumb>
+                        </div>
                     </div>
                     <Space className="cs-header-actions" spacing={4}>
                         <NotificationsBell navigate={navigate} />
