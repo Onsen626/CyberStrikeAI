@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
-    Button, Empty, Modal, SideSheet, Table, Typography
+    Button, Empty, Modal, SideSheet, Table
 } from '@douyinfe/semi-ui';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
@@ -22,8 +22,6 @@ import { toastError, toastSuccess, toastWarning } from './fluid/FluidToast';
 
 import { fontWeights } from './fluid/vendor/font-weight';
 import './page-header.css';
-
-const { Text } = Typography;
 
 export { toastError, toastSuccess, toastWarning };
 
@@ -225,7 +223,9 @@ export function JsonViewer({ value, collapsed = false, title }) {
     return (
         <div className="cs-json-viewer">
             <div className="cs-json-viewer-head">
-                <Text strong>{title || 'JSON'}</Text>
+                <strong className="cs-json-viewer-title" style={{ fontVariationSettings: fontWeights.semibold }}>
+                    {title || 'JSON'}
+                </strong>
                 <span className="cs-json-viewer-actions">
                     <CopyButton text={text} />
                     <FluidButton variant="ghost" size="icon-compact" leadingIcon={open ? ChevronUp : ChevronDown}
