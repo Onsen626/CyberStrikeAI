@@ -4,7 +4,8 @@
 import { useEffect, useState } from 'react';
 import { Banner, Button, Input, Space, Timeline, Typography } from '@douyinfe/semi-ui';
 import { DisplayBadge } from '../../../components/fluid/DisplayBadge';
-import { IconDownload, IconRefresh } from '@douyinfe/semi-icons';
+import { RefreshButton } from '../../../components/fluid/RefreshButton';
+import { IconDownload } from '@douyinfe/semi-icons';
 import { api, errorMessage } from '../../../lib/http';
 import { useAuth } from '../../../lib/auth';
 import { useT } from '../../../lib/i18n';
@@ -242,9 +243,9 @@ export default function UpdateSection() {
                 description={t('updateUi.pageHint')}
                 extra={(
                     <Space>
-                        <Button icon={<IconRefresh />} onClick={() => reloadStatus()} loading={consoleRes.loading} disabled={savingSource || busy}>
+                        <RefreshButton className="settings-update-refresh" onClick={() => reloadStatus()} busy={consoleRes.loading} disabled={savingSource || busy}>
                             {t('common.refresh', null, '刷新')}
-                        </Button>
+                        </RefreshButton>
                         <Button
                             theme="solid"
                             type="primary"
