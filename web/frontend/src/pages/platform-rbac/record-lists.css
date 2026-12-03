@@ -1,0 +1,24 @@
+.rbac-action-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    vertical-align: middle;
+}
+button.rbac-record-create, button.rbac-record-edit {
+    box-sizing: border-box;
+    height: 32px;
+    padding-inline: 12px;
+    font-size: 14px;
+    line-height: 20px;
+}
+button.rbac-record-edit { height: 24px; color: var(--semi-color-primary); }
+button.rbac-record-delete { width: 24px; height: 24px; color: var(--semi-color-danger); }
+button.rbac-record-delete svg { width: 16px; height: 16px; }
+.rbac-record-name, .rbac-record-description {
+    font-family: var(--cs-font-sans);
+    font-size: 14px;
+    line-height: 20px;
+}
+.rbac-record-name { font-weight: 600; }
+.rbac-record-description { color: var(--semi-color-text-2); }
+span.rbac-record-badge { font-size: 12px; line-height: 16px; }
