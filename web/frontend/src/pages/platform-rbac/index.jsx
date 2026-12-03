@@ -102,7 +102,14 @@ export default function PlatformRbacPage() {
     const userNames = new Map(userRows.map(user => [user.id, user.display_name || user.username]));
 
     const saveRole = async () => {
-        const values = await roleEditor.form.validate();
+        let values;
+        try {
+            values = await roleEditor.form.validate();
+        } catch (error) {
+            // Semi displays the field errors before rejecting validation.
+            if (error instanceof Error) toastError(error, '保存角色失败');
+            return;
+        }
         setSaving(true);
         try {
             const payload = {

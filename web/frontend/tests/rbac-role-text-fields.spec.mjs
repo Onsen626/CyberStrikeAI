@@ -9,19 +9,6 @@ test.use({ appPermissions: ['auth:self', 'rbac:read', 'rbac:write'] });
 for (const width of [1440, 390]) {
     test('role text fields retain IDs, keyboard, local validation and draft cancellation at ' + width, async ({ page, mockApi }) => {
         await page.setViewportSize({ width, height: 850 });
-        await page.addInitScript(() => {
-            window.roleNameValidationRejections = [];
-            window.addEventListener('unhandledrejection', event => {
-                // The existing save callback rejects outside its try block when Semi finds an empty name.
-                // The exact validation object is expected here; other browser errors still fail the test.
-                const reason = event.reason;
-                if (reason && Object.keys(reason).length === 1 &&
-                    JSON.stringify(reason.name)?.includes('请输入角色名称')) {
-                    window.roleNameValidationRejections.push(reason);
-                    event.preventDefault();
-                }
-            });
-        });
         await page.route('**/*', route => {
             const request = route.request();
             if (request.method() === 'GET') return route.fallback();
@@ -78,7 +65,7 @@ for (const width of [1440, 390]) {
         }
         await expect(row.getByText(role.description, { exact: true })).toBeVisible();
         expect(mockApi.requests.every(r => r.method === 'GET' && reads.includes(r.path))).toBe(true);
-        expect(await page.evaluate(() => window.roleNameValidationRejections)).toHaveLength(2);
+        expect(mockApi.pageErrors).toEqual([]);
         expect(controls).toEqual(['input', 'input', 'input', 'input']);
     });
 }
