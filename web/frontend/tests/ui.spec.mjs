@@ -457,8 +457,8 @@ test('theme: menu switches dark/light, actual primary colors, reload preserves p
     await visit(page, 'dashboard');
     let current = label('theme.system', '跟随系统');
     for (const [theme, name, hex, rgb] of [
-        ['dark', label('theme.dark', '暗色'), '#81a7ff', 'rgb(129, 167, 255)'],
-        ['light', label('theme.light', '浅色'), '#3266e3', 'rgb(50, 102, 227)']
+        ['dark', label('theme.dark', '暗色'), '#9bb8ff', 'rgb(155, 184, 255)'],
+        ['light', label('theme.light', '浅色'), '#385fc6', 'rgb(56, 95, 198)']
     ]) {
         await button(page.locator('.cs-header'), current).click();
         await page.getByRole('menuitem', { name, exact: true }).click();
@@ -1454,7 +1454,7 @@ test('deep assessment: focused text fields use a complete border without a secon
     const name = drawer.getByRole('textbox', { name: label('deepAssessments.name', '测评名称'), exact: true });
     const objective = drawer.getByRole('textbox', { name: /目标/ });
     const concurrency = drawer.getByRole('spinbutton', { name: label('deepAssessments.concurrency', '并行步骤') });
-    const focusBorder = 'rgb(50, 102, 227)';
+    const focusBorder = 'rgb(56, 95, 198)';
 
     await name.click();
     await expect(name).toBeFocused();

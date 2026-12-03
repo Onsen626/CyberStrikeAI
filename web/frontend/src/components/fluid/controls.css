@@ -1,0 +1,44 @@
+/* Fluid utility styles apply to opted-in controls only. No Tailwind preflight. */
+@import "tailwindcss/theme.css" layer(theme);
+@source "./vendor";
+@theme inline {
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-hover: var(--hover);
+    --color-active: var(--active);
+}
+
+.cs-fluid-scope { display: contents; }
+@scope (.cs-fluid-scope) {
+    @tailwind utilities source(none);
+}
+
+/* Establish the native-button baseline locally, leaving other controls untouched. */
+:where(.cs-fluid-control) {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+}
+
+@keyframes spinner-turn {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes spinner-breathe {
+    0%, 100% { stroke-dasharray: 0.01 49.99; stroke-dashoffset: -25; }
+    50% { stroke-dasharray: 26 24; stroke-dashoffset: -12; }
+}
+
+.cs-fluid-control:focus-visible {
+    outline: 2px solid var(--semi-color-focus-border);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .cs-fluid-control, .cs-fluid-control * {
+        transition: none !important;
+        animation: none !important;
+    }
+}

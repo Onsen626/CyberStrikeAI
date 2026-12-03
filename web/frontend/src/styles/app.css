@@ -1,3 +1,16 @@
+/* Fluid controls and legacy overlays share the resolved scheme set by ThemeProvider. */
+:root {
+    --fluid-accent: #6b97ff;
+    --focus-ring: var(--fluid-accent);
+    --background: light-dark(#fafafa, #171717);
+    --foreground: light-dark(#171717, #f5f5f5);
+    --muted-foreground: light-dark(#737373, #a3a3a3);
+    --border: color-mix(in oklab, var(--foreground) 12%, transparent);
+    --tint: light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 25%));
+    --tint-hover: light-dark(rgb(0 0 0 / 6.5%), rgb(255 255 255 / 20%));
+    --hover: light-dark(rgb(0 0 0 / 4%), rgb(255 255 255 / 6%));
+    --active: light-dark(rgb(0 0 0 / 7%), rgb(255 255 255 / 10%));
+}
 :root, body[theme-mode] {
     --cs-header-height: 60px;
     --cs-sider-width: 224px;
@@ -5,14 +18,14 @@
     --cs-radius: 12px;
     --cs-gap: 20px;
     --cs-accent: var(--semi-color-primary);
-    --semi-color-primary: #3266e3;
-    --semi-color-primary-hover: #2758cc;
-    --semi-color-primary-active: #2049ae;
+    --semi-color-primary: #385fc6;
+    --semi-color-primary-hover: #284eaf;
+    --semi-color-primary-active: #203f90;
     --semi-color-primary-disabled: #b6c8f3;
     --semi-color-primary-light-default: #edf2ff;
     --semi-color-primary-light-hover: #e3ebff;
     --semi-color-primary-light-active: #d6e2ff;
-    --semi-color-focus-border: #3266e3;
+    --semi-color-focus-border: #385fc6;
     --semi-color-bg-0: #f5f7fb;
     --semi-color-bg-1: #fff;
     --semi-color-bg-2: #f9fafe;
@@ -30,14 +43,14 @@
 }
 
 html[data-theme="dark"], body[theme-mode="dark"] {
-    --semi-color-primary: #81a7ff;
-    --semi-color-primary-hover: #a0bdff;
-    --semi-color-primary-active: #b9ceff;
+    --semi-color-primary: #9bb8ff;
+    --semi-color-primary-hover: #aec5ff;
+    --semi-color-primary-active: #c5d5ff;
     --semi-color-primary-disabled: #34486e;
     --semi-color-primary-light-default: #202d48;
     --semi-color-primary-light-hover: #293954;
     --semi-color-primary-light-active: #32486d;
-    --semi-color-focus-border: #81a7ff;
+    --semi-color-focus-border: #9bb8ff;
     --semi-color-bg-0: #111620;
     --semi-color-bg-1: #1a212e;
     --semi-color-bg-2: #202837;

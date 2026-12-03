@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { RefreshCw } from 'lucide-react';
+import { Button as FluidButton } from '../../components/fluid/Button';
 import { Button, Form, Input, List, Space, Tag, TextArea, Typography } from '@douyinfe/semi-ui';
-import { IconDelete, IconPlus, IconRefresh, IconSearch } from '@douyinfe/semi-icons';
+import { IconDelete, IconPlus, IconSearch } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
@@ -89,7 +91,7 @@ export default function SkillsManagementPage() {
                 description="技能以目录形式存放在技能根目录，SKILL.md 描述触发条件与用法。"
                 extra={(
                     <Space>
-                        <Button icon={<IconRefresh />} onClick={() => skills.reload()} loading={skills.loading}>刷新</Button>
+                        <FluidButton variant="secondary" leadingIcon={RefreshCw} onClick={() => skills.reload()} loading={skills.loading}>刷新</FluidButton>
                         {canWrite && <Button theme="solid" type="primary" icon={<IconPlus />} onClick={() => setEditor({ form: {} })}>新建技能</Button>}
                     </Space>
                 )}
