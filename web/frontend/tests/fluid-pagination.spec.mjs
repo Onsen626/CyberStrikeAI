@@ -61,17 +61,71 @@ test('hover menu scrolls to a distant page; blur clamps jump and shrinking the s
     await expect(scope.getByRole('button', { name: 'Previous' })).toBeDisabled();
 });
 
-test('controlled knowledge page resets to the first record and hides the optional jump input', async ({ page }) => {
-    await directory(page);
-    const scope = page.getByRole('region', { name: '知识分页测试' });
-    await expect(scope.getByText('知识条目 31')).toBeVisible();
-    await expect(scope.getByText('总页数：10')).toBeVisible();
-    await expect(scope.getByRole('spinbutton')).toHaveCount(0);
-    const select = scope.getByRole('combobox');
-    await expect(select).toContainText('每页条数：10');
-    await select.click();
-    await page.getByRole('option', { name: '每页条数：20', exact: true }).click();
-    await expect(scope.getByText('知识条目 1', { exact: true })).toBeVisible();
-    await expect(scope.getByText('总页数：5')).toBeVisible();
-    await expect(scope.getByRole('button', { name: 'More' })).toHaveCount(0);
+test.describe('controlled knowledge page', () => {
+    test.use({ appPermissions: ['knowledge:read'] });
+
+    test('reads a distant catalog page and resets to the first record on resize', async ({ page, mockApi }, testInfo) => {
+        const endpoint = '/api/knowledge/items';
+        const total = 200000;
+        const fixtureModules = [];
+        page.on('request', request => {
+            if (new URL(request.url()).pathname.startsWith('/static/app/tests/')) fixtureModules.push(request.url());
+        });
+        mockApi.respond('GET', endpoint, (_, url) => {
+            const offset = Number(url.searchParams.get('offset'));
+            const limit = Number(url.searchParams.get('limit'));
+            const items = Array.from({ length: Math.min(limit, total - offset) }, (_, i) => ({
+                id: 'book-' + (offset + i + 1), title: '馆藏书目 ' + (offset + i + 1), category: '书籍'
+            }));
+            return { json: { items, total } };
+        });
+
+        const main = await visit(page, 'knowledge-management');
+        const table = main.getByRole('table', { name: '知识条目', exact: true });
+        const book = n => table.getByRole('cell', { name: '馆藏书目 ' + n, exact: true });
+        const pager = main.locator('.cs-fluid-table-pagination');
+        await expect(book(1)).toBeVisible();
+        await expect(pager.getByText('总知识项：200,000', { exact: true })).toBeVisible();
+        await expect(pager.getByText('总页数：10000', { exact: true })).toBeVisible();
+        await expect(pager.getByRole('spinbutton')).toHaveCount(0);
+
+        const more = pager.getByRole('button', { name: 'More' });
+        const list = page.getByRole('listbox', { name: 'More' });
+        const reads = () => mockApi.calls('GET', endpoint).map(r => Object.fromEntries(new URLSearchParams(r.query)));
+        const initial = reads();
+        expect(initial.length).toBeGreaterThan(0);
+        expect(initial.every(q => q.offset === '0' && q.limit === '20')).toBe(true);
+        await more.press('Enter');
+        await expect(list).toBeFocused();
+        await list.press('Escape');
+        await expect(list).toBeHidden();
+        await expect(more).toBeFocused();
+        await more.press('Enter');
+        await list.press('End');
+        const distant = list.getByRole('option', { name: '9998', exact: true });
+        await expect(distant).toBeVisible();
+        await expect(distant).toHaveAttribute('aria-selected', 'true');
+        expect(await list.getByRole('option').count()).toBeLessThan(20);
+        expect(reads()).toEqual(initial);
+        await list.press('Enter');
+        await expect(book(199941)).toBeVisible();
+        await expect(book(199960)).toBeVisible();
+        const current = pager.getByRole('button', { name: 'Page 9998', exact: true });
+        await expect(current).toHaveAttribute('aria-current', 'page');
+        await expect(current).toBeFocused();
+
+        const size = pager.getByRole('combobox', { name: 'Page size selector' });
+        await size.press('Enter');
+        await page.getByRole('option', { name: '每页条数：50', exact: true }).click();
+        await expect(pager.getByRole('button', { name: 'Page 1', exact: true })).toHaveAttribute('aria-current', 'page');
+        await expect(book(1)).toBeVisible();
+        await expect(book(50)).toBeVisible();
+        await expect(pager.getByText('总知识项：200,000', { exact: true })).toBeVisible();
+        await expect(pager.getByText('总页数：4000', { exact: true })).toBeVisible();
+        await expect(pager.getByRole('spinbutton')).toHaveCount(0);
+        expect(reads().slice(initial.length)).toEqual([{ limit: '20', offset: '199940' }, { limit: '50', offset: '0' }]);
+        expect(fixtureModules).toEqual([]);
+        expect(mockApi.writes()).toEqual([]);
+        await testInfo.attach('catalog-pagination-reads', { body: JSON.stringify(reads()), contentType: 'application/json' });
+    });
 });
