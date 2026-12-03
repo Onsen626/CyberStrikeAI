@@ -22,6 +22,17 @@ for (const width of [1440, 390]) {
             const toggle = dialog.getByRole('switch');
             const cancel = dialog.getByRole('button', { name: label('common.cancel'), exact: true });
             await expect(dialog).toBeFocused();
+            const toggleLabel = dialog.getByText('解除项目绑定', { exact: true });
+            await toggleLabel.click();
+            await expect(toggle).toHaveAttribute('aria-checked', 'false');
+            const track = await toggleLabel.locator('..').evaluate(el => {
+                const r = el.firstElementChild.getBoundingClientRect();
+                return [r.width, r.height];
+            });
+            expect(track).toEqual([26, 16]);
+            await toggle.press('Enter');
+            await expect(toggle).toHaveAttribute('aria-checked', 'false');
+            await expect(toggle).toHaveAccessibleName('解除项目绑定', { timeout: 1500 });
             const count = dialog.getByText('将更新 1 个资产', { exact: true });
             await expect(count).toBeVisible();
             await expect(count).toHaveCSS('font-size', '14px');

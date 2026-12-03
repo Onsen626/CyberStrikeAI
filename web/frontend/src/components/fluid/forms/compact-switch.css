@@ -1,0 +1,33 @@
+.cs-record-switch {
+    box-sizing: border-box;
+    position: relative;
+    flex: none;
+    width: 26px;
+    height: 16px;
+    border: 0;
+    border-radius: 8px;
+    padding: 0;
+    cursor: pointer;
+    background: var(--semi-color-fill-0);
+}
+.cs-record-switch:hover { background: var(--semi-color-fill-1); }
+.cs-record-switch[aria-checked="true"] { background: var(--semi-color-success); }
+.cs-record-switch[aria-checked="true"]:hover { background: var(--semi-color-success-hover); }
+.cs-record-switch:focus-visible { outline: 2px solid var(--semi-color-primary-light-active); }
+.cs-record-switch-thumb {
+    position: absolute;
+    inset-block-start: 2px;
+    inset-inline-start: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 100%;
+    background: rgb(var(--semi-white));
+    box-shadow: 0 4px 6px rgb(0 0 0 / 10%), 0 0 1px rgb(0 0 0 / 30%);
+    transition: inset-inline-start 160ms ease, width 160ms ease;
+}
+.cs-record-switch[aria-checked="true"] .cs-record-switch-thumb { inset-inline-start: 12px; }
+.cs-record-switch:active .cs-record-switch-thumb { width: 14px; }
+.cs-record-switch[aria-checked="true"]:active .cs-record-switch-thumb { inset-inline-start: 10px; }
+@media (prefers-reduced-motion: reduce) {
+    .cs-record-switch-thumb { transition: none; }
+}

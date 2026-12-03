@@ -1,6 +1,7 @@
 /** 批量绑定项目：PUT /assets/project-binding，支持解绑（project_id 置空）。 */
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Select, Switch } from '@douyinfe/semi-ui';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { CompactSwitch } from '../../../components/fluid/forms/CompactSwitch';
+import { Select } from '@douyinfe/semi-ui';
 import { Banner, BannerTitle } from '../../../components/fluid/vendor/banner';
 import { typeClass } from '../../../components/fluid/vendor/type-scale';
 import { api, errorMessage } from '../../../lib/http';
@@ -17,6 +18,7 @@ export default function AssetProjectModal({ visible, projects, assetIds, onClose
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
     const projectField = useRef(null);
+    const toggleLabelId = useId();
     const getPopupContainer = () => projectField.current?.closest('.cs-fluid-drawer') || document.body;
 
     const ids = useMemo(() => (Array.isArray(assetIds) ? assetIds : []), [assetIds]);
@@ -85,8 +87,8 @@ export default function AssetProjectModal({ visible, projects, assetIds, onClose
                     />
                 </div>
                 <div className="asset-library-project-toggle">
-                    <Switch checked={unbind} onChange={setUnbind} size="small" />
-                    <span className={caption}>{t('assets.unbindProject', null, '解除项目绑定')}</span>
+                    <CompactSwitch checked={unbind} onCheckedChange={setUnbind} labelledBy={toggleLabelId} />
+                    <span id={toggleLabelId} className={caption}>{t('assets.unbindProject', null, '解除项目绑定')}</span>
                 </div>
                 <span className={`${caption} asset-library-project-muted`}>{t('assets.bindProjectHint', null, '所选资产将统一更新为该项目归属。')}</span>
             </div>
