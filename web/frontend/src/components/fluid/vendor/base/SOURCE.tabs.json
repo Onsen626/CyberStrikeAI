@@ -1,4 +1,9 @@
 {
+  "registry": "https://www.fluidfunctionalism.com/r/base/tabs.json",
+  "registryCheckedOn": "2026-12-04",
+  "registrySha256": "6442bd572bddb79dba0e1aab67d4e979cef8108cb4dc8b802ec5e121346d7e54",
+  "registryFile": "registry/base/tabs.tsx",
+  "registryFileSha256": "1ac7557dc5e5b228c2e42e8dfe4a9c5a6a5968a6965217cc9f1fa1e770bfbfa0",
   "referenceProject": "cyberstrikeai-fluid/components/ui/tabs.tsx",
   "referenceCommit": "73ee7fb5610ff67ce542ec3211b1a29f7526ac23",
   "referenceFileSha256": "1ac7557dc5e5b228c2e42e8dfe4a9c5a6a5968a6965217cc9f1fa1e770bfbfa0",
