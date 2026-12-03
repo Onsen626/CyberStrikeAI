@@ -145,6 +145,18 @@
 .asset-library-detail-target { display: flex; flex-direction: column; gap: 4px; }
 .asset-library-detail-target-main { display: flex; align-items: center; gap: 6px; }
 .asset-library-detail-badges { margin-top: 4px; }
+.asset-library-detail-text {
+    color: var(--semi-color-text-0);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.asset-library-detail-muted { color: var(--semi-color-text-2); }
+.asset-library-detail-emphasis { font-weight: 600; }
+.asset-library-detail-query {
+    border: 1px solid var(--semi-color-border);
+    border-radius: 2px;
+    background-color: var(--semi-color-fill-1);
+    padding: 2px 4px;
+}
 
 @media (max-width: 900px) {
     .asset-library-filter-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
