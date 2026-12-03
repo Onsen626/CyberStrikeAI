@@ -91,7 +91,7 @@
 | 表格 | `roles-management/index.jsx` | 角色列表的分页和行内操作；与角色运行有关的操作保留原状。 |
 | 编辑抽屉 | `roles-management/role-editor-drawer.jsx` | 表单草稿、菜单和关闭后的焦点；权限判断保持原样。 |
 | 确认弹窗：资料 | `vulnerabilities/index.jsx`、`projects/fact-graph.jsx`、`chat/useConversationActions.js` | 身份与权限、取消、批量选择范围、删除或解绑失败后的反馈；保留与执行操作耦合的旧入口。 |
-| 确认弹窗：管理 | `roles-management/index.jsx`、`skills-management/index.jsx`、`platform-rbac/index.jsx` | 按调用位置核对，保留权限及原有提交条件。 |
+| 确认弹窗：管理 | `roles-management/index.jsx`、`skills-management/index.jsx` | 按调用位置核对，保留权限及原有提交条件。 |
 
 项目对话解除绑定采用共享 Fluid 确认弹窗；同一页面的其他操作保留原实现。取消后焦点返回原按钮；模拟解绑失败时保留讨论记录，成功时刷新列表。
 
@@ -119,6 +119,10 @@ Base UI 运行依赖的许可文本随生产包发布，路径为 `/static/app/l
 
 项目新建与编辑表单的名称与说明采用 Fluid Input 和 Textarea。保留字段 ID、名称 120 字限制、四行说明、字符计数与超限草稿。列表打开编辑抽屉后取消会返回原按钮，重新打开显示保存的记录。
 
+附件列表的三个文本筛选和两个菜单采用 Fluid 控件，保留即时筛选、文件名 300 毫秒延迟、清空、分页重置与文件夹模式。使用模拟书籍附件元数据验证，未打开真实文件。
+
+平台角色、用户及资源授权记录的确认弹窗采用共享 Fluid Dialog。完整页面使用模拟数据验证权限差异、标题、取消和返回焦点，未确认任何管理操作。
+
 ## 本地验证口径
 
 - 知识列表的编辑与删除图标：读屏名称随中文、英文、俄语和阿拉伯语切换。原有删除名称正确，本次补充编辑名称。名称和公共反馈的定向用例在开发环境与生产包各通过 5 项。
@@ -128,6 +132,14 @@ Base UI 运行依赖的许可文本随生产包发布，路径为 `/static/app/l
 生产包由本地静态文件服务提供，浏览器中的业务请求全部由测试夹具模拟。
 
 在提交 `937b911b` 的生产包中，公共卡片、字段说明、文档文字、登录页文字、设置外观和错误反馈合计 28 项回归通过。此次检查覆盖模拟页面的指定交互，四个重点页面的人工验收另行记录。
+
+| 发布包中实际检查的位置 | 可复现的界面用例 |
+| --- | --- |
+| 登录页、设置外观 | [登录标题与文字](../../web/frontend/tests/fluid-login-typography.spec.mjs)、[主题与语言](../../web/frontend/tests/fluid-appearance.spec.mjs) |
+| 仪表盘、资产概览、检索历史的卡片 | [卡片表面与不分页列表](../../web/frontend/tests/fluid-section-card.spec.mjs)、[卡片文字和占位](../../web/frontend/tests/fluid-card-typography.spec.mjs) |
+| 检索记录的字段与知识文档 | [字段与值](../../web/frontend/tests/fluid-key-value.spec.mjs)、[JSON 与 Markdown](../../web/frontend/tests/fluid-document-text.spec.mjs) |
+| 检索历史和知识目录的错误与确认 | [列表读取重试、复制、确认和取消](../../web/frontend/tests/fluid-shared-feedback.spec.mjs) |
+
 
 - 资产批量导入与合并：替换前 3 项基线检查通过。替换后生产包 80/80 项、开发服务器 9 项定向检查通过，覆盖无有效行时禁用确认、项目范围限制、保存期间防止重复提交、主记录选择、失败重试、窄屏预览和取消后返回焦点。
 - 资产新增、项目归属与批量编辑：替换前 4/4 项基线检查通过。替换后开发服务器 11/11 项定向检查、生产包 84/84 项回归通过，包含 31 页首次访问和静态资源加载。Node 4/4、Go 页面入口检查通过，两次构建输出逐一比对一致。
@@ -181,7 +193,7 @@ Base UI 运行依赖的许可文本随生产包发布，路径为 `/static/app/l
 | `c2-payloads` | `Button`、`Input`、`Select`、`Space`、`Tag`、`Typography.Text`、`Typography.Title` | `CopyButton`、`DataTable`、`ErrorBanner`、`PageHeader`、`SectionCard` | — | — | — | `toastError`、`toastSuccess`、`toastWarning` |
 | `c2-events` | `Button`、`Input`、`Select`、`SideSheet`、`Space`、`Tag`、`Typography.Text` | `DataTable`、`ErrorBanner`、`JsonViewer`、`PageHeader`、`SectionCard`、`StatGrid` | — | `button` | `TimePresetBar`、`TimeText` | `confirmAction`、`toastError`、`toastSuccess` |
 | `c2-profiles` | `Button`、`Form`、`Form.Input`、`Form.TextArea`、`Space`、`Tag`、`Typography.Text` | `DataTable`、`Drawer`、`ErrorBanner`、`JsonViewer`、`PageHeader`、`SectionCard`、`StatGrid` | — | `button` | `ProfileForm` | `confirmAction`、`toastError`、`toastSuccess`、`toastWarning` |
-| `chat-files` | `Button`、`Input`、`Select`、`Space`、`Spin`、`Tag`、`Typography.Text` | `CopyButton`、`ErrorBanner`、`PageHeader`、`SectionCard` | `FluidDataTable`、`FluidDrawer` | `button`、`input` | `PreviewDrawer` | `toastError`、`toastSuccess`、`toastWarning`、`useFluidConfirmation` |
+| `chat-files` | `Button`、`Input`、`Space`、`Spin`、`Tag`、`Typography.Text` | `CopyButton`、`ErrorBanner`、`PageHeader`、`SectionCard` | `FluidDataTable`、`FluidDrawer`、`Input`、`Select`、`SelectContent`、`SelectItem`、`SelectTrigger` | `button`、`input` | `FilterMenu`、`PreviewDrawer` | `toastError`、`toastSuccess`、`toastWarning`、`useFluidConfirmation` |
 | `mcp-monitor` | `Banner`、`Button`、`Input`、`Modal`、`Select`、`SideSheet`、`Space`、`Spin`、`Tag`、`TextArea`、`Typography.Text` | `CopyButton`、`DataTable`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard`、`StatCard`、`StatGrid` | `FluidDataTable` | `button` | `CallsTimeline`、`ExecutionDetail`、`ExecutionStatusTag`、`ExecutionTable`、`MonitorStats`、`ToolRankCard` | `confirmAction`、`toastError`、`toastSuccess`、`toastWarning` |
 | `mcp-management` | `Banner`、`Button`、`Checkbox`、`Input`、`Select`、`Space`、`Switch`、`Tag`、`TextArea`、`Typography.Text` | `CopyButton`、`DataTable`、`Drawer`、`ErrorBanner`、`PageHeader`、`SectionCard`、`StatGrid` | — | — | `ExternalMcpPanel`、`ToolsPanel` | `confirmAction`、`toastError`、`toastSuccess` |
 | `knowledge-retrieval-logs` | — | `ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard` | `Button`、`DisplayBadge`、`FluidDataTable`、`FluidDrawer`、`Input`、`Tooltip` | — | `ConversationId` | `toastError`、`toastSuccess`、`useFluidConfirmation` |
@@ -190,6 +202,6 @@ Base UI 运行依赖的许可文本随生产包发布，路径为 `/static/app/l
 | `skills-management` | `Button`、`Form`、`Input`、`List`、`List.Item`、`Space`、`Typography.Text` | `ErrorBanner`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard` | `Button`、`FluidDataTable`、`FluidDrawer`、`FormFields`、`FormInput`、`FormTextarea`、`Textarea` | — | `SkillDetail` | `confirmAction`、`toastError`、`toastSuccess` |
 | `agents-management` | `Button`、`Form`、`Form.Input`、`Form.Select`、`Form.TextArea`、`Input`、`Space`、`Tag`、`Typography.Text` | `DataTable`、`Drawer`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard` | — | — | — | `confirmAction`、`toastError`、`toastSuccess` |
 | `roles-management` | `Banner`、`Button`、`Checkbox`、`Empty`、`Input`、`Pagination`、`Radio`、`RadioGroup`、`Select`、`Space`、`Spin`、`Switch`、`Tag`、`TextArea`、`Typography.Text` | `DataTable`、`Drawer`、`ErrorBanner`、`PageHeader`、`SectionCard` | — | — | `RoleEditorDrawer` | `confirmAction`、`toastError`、`toastSuccess` |
-| `platform-rbac` | `Button`、`Checkbox`、`Form`、`Form.Input`、`Form.Select`、`Form.Slot`、`Form.Switch`、`Form.TextArea`、`Input`、`Select`、`Space`、`Tabs`、`Tabs.TabPane`、`Tag`、`Typography.Text` | `ErrorBanner`、`PageHeader`、`SectionCard` | `FluidDataTable`、`FluidDrawer` | — | `PermissionPicker`、`ResourceGrant` | `confirmAction`、`toastError`、`toastSuccess` |
+| `platform-rbac` | `Button`、`Checkbox`、`Form`、`Form.Input`、`Form.Select`、`Form.Slot`、`Form.Switch`、`Form.TextArea`、`Input`、`Select`、`Space`、`Tabs`、`Tabs.TabPane`、`Tag`、`Typography.Text` | `ErrorBanner`、`PageHeader`、`SectionCard` | `FluidDataTable`、`FluidDrawer` | — | `PermissionPicker`、`ResourceGrant` | `toastError`、`toastSuccess`、`useFluidConfirmation` |
 | `settings` | `Banner`、`Button`、`Collapse`、`Collapse.Panel`、`DatePicker`、`Input`、`Progress`、`Select`、`SideSheet`、`Space`、`Switch`、`Tabs`、`Tabs.TabPane`、`Tag`、`TextArea`、`Timeline`、`Timeline.Item`、`Tooltip`、`Typography.Paragraph`、`Typography.Text` | `CopyButton`、`DataTable`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard`、`StatGrid` | `Banner`、`BannerTitle`、`DisplayBadge`、`FluidDataTable`、`FluidDrawer`、`FluidHoverHighlight`、`Select`、`SelectContent`、`SelectItem`、`SelectTrigger`、`SizeProvider`、`Skeleton` | `form` | `AppearanceChoice`、`AppearanceSection`、`AuditDetail`、`AuditSection`、`BasicSection`、`HTMLAttributes`、`HTMLDivElement`、`Hint`、`LoadingBlock`、`ModelsSection`、`Mono`、`PermissionBanner`、`ProbeOutput`、`ProbePanel`、`RadioGroup`、`RadioGroupContext.Provider`、`RadioGroupContextValue`、`RadioItem`、`ResultTag`、`SchemaBody`、`StorageSection`、`TokenUsageSection`、`ToolsPanel`、`UpdateSection` | `confirmAction`、`toastError`、`toastSuccess`、`toastWarning` |
 | `api-docs` | `Button`、`Divider`、`Input`、`Select`、`Space`、`Tabs`、`Tabs.TabPane`、`Tag`、`TextArea`、`Typography.Paragraph`、`Typography.Text` | `JsonViewer`、`PageHeader`、`SectionCard` | `Button` | `button` | `TryPanel` | `toastError` |
