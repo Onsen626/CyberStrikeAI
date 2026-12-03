@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import {
-    Checkbox, Form, Input, Tabs, Typography
+    Checkbox, Form, Input, Typography
 } from '@douyinfe/semi-ui';
 import { IconDelete, IconEdit, IconPlus, IconRefresh } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
@@ -15,6 +15,7 @@ import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import './record-lists.css';
+import { Tabs, TabsItem, TabsPanel } from '../../components/fluid/vendor/base/tabs';
 import { FluidDrawer } from '../../components/fluid/Drawer';
 import { useDrawerForm } from './useDrawerForm';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
@@ -65,7 +66,8 @@ export default function PlatformRbacPage() {
     const t = useT();
     const { hasPermission } = useAuth();
     const canWrite = hasPermission('rbac:write');
-    const [tab, setTab] = useState('roles');
+    const [tab, setTab] = useState(0);
+    const tabsId = useId();
     const [roleEditor, setRoleEditor] = useState(null);
     const [userEditor, setUserEditor] = useState(null);
     const [grantOpen, setGrantOpen] = useState(false);
@@ -170,8 +172,15 @@ export default function PlatformRbacPage() {
                 description="平台账号、角色与资源授权；角色决定接口权限键，资源授权决定可见数据范围。"
                 extra={<FluidButton variant="secondary" className="rbac-page-refresh" onClick={() => { roles.reload(); users.reload(); assignments.reload(); metadata.reload(); }}><span className="rbac-action-label"><IconRefresh />刷新</span></FluidButton>}
             />
-            <Tabs type="line" activeKey={tab} onChange={setTab}>
-                <Tabs.TabPane itemKey="roles" tab={`角色权限（${roleRows.length}）`}>
+            <div className="cs-fluid-scope">
+                <Tabs className="rbac-list-tabs" selectedIndex={tab} onSelect={setTab} idPrefix={tabsId}>
+                    <TabsItem index={0} label={`角色权限（${roleRows.length}）`} />
+                    <TabsItem index={1} label={`平台用户（${userRows.length}）`} />
+                    <TabsItem index={2} label={`资源授权（${assignmentRows.length}）`} />
+                </Tabs>
+            </div>
+            <div className="rbac-list-panels">
+                <TabsPanel keepMounted index={0} selectedIndex={tab} idPrefix={tabsId} tabIndex={0}>
                     <SectionCard
                         extra={canWrite && <FluidButton className="rbac-record-create" onClick={() => setRoleEditor({ role: null, permissions: [], form: {} })}><span className="rbac-action-label"><IconPlus />新建角色</span></FluidButton>}
                     >
@@ -198,8 +207,8 @@ export default function PlatformRbacPage() {
                             pagination={{ client: true, pageSize: 20 }}
                         />
                     </SectionCard>
-                </Tabs.TabPane>
-                <Tabs.TabPane itemKey="users" tab={`平台用户（${userRows.length}）`}>
+                </TabsPanel>
+                <TabsPanel keepMounted index={1} selectedIndex={tab} idPrefix={tabsId} tabIndex={0}>
                     <SectionCard extra={canWrite && <FluidButton className="rbac-record-create" onClick={() => setUserEditor({ user: null, form: {} })}><span className="rbac-action-label"><IconPlus />新建用户</span></FluidButton>}>
                         <ErrorBanner error={users.error} onRetry={() => users.reload()} />
                         <FluidDataTable
@@ -223,8 +232,8 @@ export default function PlatformRbacPage() {
                             pagination={{ client: true, pageSize: 20 }}
                         />
                     </SectionCard>
-                </Tabs.TabPane>
-                <Tabs.TabPane itemKey="assignments" tab={`资源授权（${assignmentRows.length}）`}>
+                </TabsPanel>
+                <TabsPanel keepMounted index={2} selectedIndex={tab} idPrefix={tabsId} tabIndex={0}>
                     <SectionCard extra={canWrite && <FluidButton className="rbac-record-create" onClick={() => setGrantOpen(true)}><span className="rbac-action-label"><IconPlus />新增资源授权</span></FluidButton>}>
                         <ErrorBanner error={assignments.error} onRetry={() => assignments.reload()} />
                         <FluidDataTable
@@ -246,8 +255,8 @@ export default function PlatformRbacPage() {
                             pagination={{ client: true, pageSize: 20 }}
                         />
                     </SectionCard>
-                </Tabs.TabPane>
-            </Tabs>
+                </TabsPanel>
+            </div>
 
             {canWrite && grantOpen && (
                 <ResourceGrant users={userRows} onCancel={() => setGrantOpen(false)} onSaved={() => {

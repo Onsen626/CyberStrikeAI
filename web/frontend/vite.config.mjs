@@ -30,7 +30,7 @@ export default defineConfig({
     optimizeDeps: { include: [
         '@base-ui/react/accordion', '@base-ui/react/combobox', '@base-ui/react/direction-provider',
         '@base-ui/react/menu', '@base-ui/react/popover', '@base-ui/react/scroll-area', '@base-ui/react/select',
-        '@base-ui/react/tooltip', '@base-ui/react/checkbox'
+        '@base-ui/react/tabs', '@base-ui/react/tooltip', '@base-ui/react/checkbox'
     ] },
     build: {
         outDir: '../static/app',

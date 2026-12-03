@@ -28,3 +28,17 @@ button.rbac-page-refresh { box-sizing: border-box; width: 76px; height: 32px; }
 .rbac-record-caption { flex-direction: column; align-items: flex-start; }
 .rbac-record-actions { align-items: center; gap: 8px; }
 .rbac-record-groups { align-items: center; flex-wrap: wrap; gap: 4px; }
+
+/* Keep the three labels on their original rows when the viewport narrows. */
+div.rbac-list-tabs {
+    flex-wrap: wrap;
+    overflow: visible;
+    border-bottom: 1px solid var(--semi-color-border);
+    column-gap: 24px;
+    row-gap: 0;
+    margin: 0;
+    padding: 0;
+    max-width: 100%;
+}
+.rbac-list-tabs [role="tab"] { min-width: 106px; height: 52px; justify-content: center; }
+.rbac-list-panels { padding-block: 5px; }
