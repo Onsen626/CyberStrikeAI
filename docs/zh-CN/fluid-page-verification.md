@@ -10,7 +10,7 @@
 | `hitl` | 仅核对公共外壳 | 继承主题、页面标题及公共提示 | 审批筛选、抽屉、分页与处理流程保持原状。 |
 | `tool-guard` | 仅核对公共外壳 | 继承主题、公共卡片及错误提示 | 规则编辑与测试界面保持原状。 |
 | `projects` | 部分已验证 | [普通目录筛选](../../web/frontend/tests/project-list-library.spec.mjs)、[资料表单](../../web/frontend/tests/project-list-form-a11y.spec.mjs) | 项目详情仍有旧控件；保留工作流程及对话相关操作。 |
-| `asset-overview` | 部分已验证 | [统计周期](../../web/frontend/tests/asset-overview-period.spec.mjs)、[进度条](../../web/frontend/tests/asset-overview-progress.spec.mjs)、[提示及空数据](../../web/frontend/tests/asset-overview-feedback.spec.mjs) | 信息收集入口保持原状；普通展示中仍有原文字及布局组件。 |
+| `asset-overview` | 部分已验证 | [统计周期](../../web/frontend/tests/asset-overview-period.spec.mjs)、[进度条](../../web/frontend/tests/asset-overview-progress.spec.mjs)、[提示及空数据](../../web/frontend/tests/asset-overview-feedback.spec.mjs)、[只读文字](../../web/frontend/tests/asset-overview-text.spec.mjs) | 信息收集入口和页面原有工具栏排列保持原状。 |
 | `asset-library` | 部分已验证 | [筛选](../../web/frontend/tests/fluid-asset-filters.spec.mjs)、[分类](../../web/frontend/tests/asset-editor-classification.spec.mjs)、[详情](../../web/frontend/tests/asset-detail-readonly.spec.mjs) | 运行环境及标签保留有已记录差异的旧控件；其他表单、文件选择和操作继续分别核对。 |
 | `info-collect` | 仅核对公共外壳 | 继承主题、页面标题及公共提示 | 搜索、查询、结果操作保持原样。 |
 | `vulnerabilities` | 部分已验证 | [表格与权限](../../web/frontend/tests/fluid-record-tables.spec.mjs)、[状态文字](../../web/frontend/tests/shared-status.spec.mjs) | 操作权限下的嵌套抽屉及操作控件保持原状；只读覆盖范围见源码清单。 |
