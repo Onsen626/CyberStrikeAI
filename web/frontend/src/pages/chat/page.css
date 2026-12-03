@@ -42,7 +42,17 @@
 .chat-sidebar-title { font-size: 15px; }
 .chat-new-chat { padding-inline: 8px; }
 .chat-sidebar-filters { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 12px; }
-.chat-sidebar-project { width: 100%; min-width: 0; }
+.chat-sidebar-filters .chat-sidebar-project {
+    width: 100%;
+    min-width: 0;
+    height: 32px;
+}
+.chat-sidebar-project-menu {
+    background-color: var(--semi-color-bg-2);
+    box-shadow: var(--semi-shadow-elevated);
+}
+/* The project menu is also used from the mobile history drawer. */
+.asset-filter-portal:has(.chat-sidebar-project-menu) { --z-popover: 1030; }
 .chat-sidebar-tools { padding: 0 12px 8px; }
 .chat-sidebar-tools-actions { display: flex; align-items: center; gap: 4px; }
 .chat-sidebar-empty { padding: 32px 12px; }

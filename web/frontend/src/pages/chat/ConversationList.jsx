@@ -1,20 +1,24 @@
 /** 左侧会话列表：搜索、项目过滤、分页、新建/重命名/置顶/删除/批量删除。 */
 import { useEffect, useId, useMemo, useState } from 'react';
 import {
-    Button, Empty, Input, Select, Tooltip, Typography
+    Button, Empty, Input, Tooltip, Typography
 } from '@douyinfe/semi-ui';
-import { IconChevronDown, IconEdit, IconFolder, IconPlus, IconRefresh, IconSearch, IconStar } from '@douyinfe/semi-icons';
+import { IconChevronDown, IconEdit, IconFolder, IconPlus, IconRefresh, IconStar } from '@douyinfe/semi-icons';
 import { Trash2 } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { CompactPagination } from '../../components/fluid/CompactPagination';
 import { ConfirmationPopover } from '../../components/fluid/ConfirmationPopover';
 import { SkeletonParagraph } from '../../components/fluid/SkeletonParagraph';
+import { SearchField } from '../../components/fluid/forms/SearchField';
 import { Checkbox } from '../../components/fluid/vendor/base/checkbox';
+import { Select, SelectContent, SelectItem, SelectTrigger } from '../../components/fluid/vendor/base/select';
 import { ErrorBanner } from '../../components/ui';
 import { useT } from '../../lib/i18n';
 import { formatDateTime } from '../../lib/format';
 
 const { Text } = Typography;
+const allProjectsValue = 'all';
+const filterValue = id => id ? `project:${id}` : allProjectsValue;
 
 function ConversationRow({
     item, active, editing, editingTitle, onStartEdit, onEditingTitle, onCommitEdit, onCancelEdit,
@@ -123,9 +127,10 @@ export default function ConversationList({
     }, [page, projectId, search, expandedGroup]);
 
     const projectOptions = useMemo(() => ([
-        { value: '', label: t('chat.filterAllProjects', null, '全部项目') },
+        { value: allProjectsValue, id: '', label: t('chat.filterAllProjects', null, '全部项目') },
         ...(Array.isArray(projects) ? projects : []).map(project => ({
-            value: project.id,
+            value: filterValue(project.id),
+            id: project.id,
             label: project.name || project.id
         }))
     ]), [projects, t]);
@@ -197,22 +202,28 @@ export default function ConversationList({
                 </Button>
             </div>
             <div className="chat-sidebar-filters">
-                <Input
-                    prefix={<IconSearch />}
+                <SearchField
+                    width="100%"
                     aria-label={t('chat.searchHistory', null, '搜索历史对话')}
                     placeholder={t('chat.searchHistory', null, '搜索历史对话')}
                     value={search}
-                    onChange={onSearch}
-                    showClear
+                    onChange={event => onSearch(event.currentTarget.value)}
+                    onClear={() => onSearch('')}
+                    clearLabel={t('common.clearSearch', null, '清除搜索')}
                 />
-                <Select
-                    value={projectId}
-                    optionList={projectOptions}
-                    onChange={onProjectChange}
-                    className="chat-sidebar-project"
-                    aria-label={t('chat.filterByProject', null, '按项目过滤')}
-                    placeholder={t('chat.filterByProject', null, '按项目过滤')}
-                />
+                <span className="cs-fluid-scope">
+                    <Select value={filterValue(projectId)} onValueChange={value => {
+                        const option = projectOptions.find(item => item.value === value);
+                        if (option) onProjectChange(option.id);
+                    }}>
+                        <SelectTrigger className="chat-sidebar-project" aria-label={t('chat.filterByProject', null, '按项目过滤')} />
+                        <SelectContent className="chat-sidebar-project-menu">
+                            {projectOptions.map((option, index) => (
+                                <SelectItem key={option.value} value={option.value} index={index}>{option.label}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </span>
             </div>
             <div className="chat-sidebar-tools">
                 <Text type="tertiary" size="small">{t('chat.recentConversations', null, '最近对话')} · {groups.reduce((total, group) => total + group.total, 0)}</Text>
