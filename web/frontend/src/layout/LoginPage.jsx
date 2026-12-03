@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Form, Typography, withField } from '@douyinfe/semi-ui';
+import { Form, withField } from '@douyinfe/semi-ui';
 import { IconArticle, IconBranch, IconBriefcase, IconLock, IconShield, IconUser } from '@douyinfe/semi-icons';
 import { useAuth } from '../lib/auth';
 import { useT } from '../lib/i18n';
@@ -9,6 +9,7 @@ import { Button } from '../components/fluid/Button';
 import { Input } from '../components/fluid/forms/TextFields';
 import { Banner, BannerTitle } from '../components/fluid/vendor/banner';
 import { Card } from '../components/fluid/vendor/card';
+import { fontWeights } from '../components/fluid/vendor/font-weight';
 import './login-page.css';
 
 // Keep the icon inside the focus outline and let the existing Form manage validation.
@@ -20,8 +21,6 @@ const LoginInput = withField(function LoginInput({ prefix, value, onChange, vali
         </span>
     );
 });
-
-const { Title, Text, Paragraph } = Typography;
 
 export default function LoginPage() {
     const { login } = useAuth();
@@ -50,21 +49,21 @@ export default function LoginPage() {
                 </div>
                 <div className="cs-login-intro">
                     <span className="cs-login-emblem" aria-hidden="true"><IconShield size="extra-large" /></span>
-                    <Title heading={1} className="cs-login-headline">{t('login.headline', null, '让每一次探索，都有据可循。')}</Title>
-                    <Paragraph type="tertiary">{t('login.intro', null, '从目标梳理到证据归档，在一个工作台中完成你的安全研究。')}</Paragraph>
+                    <h1 style={{ fontVariationSettings: fontWeights.bold }} className="cs-login-headline">{t('login.headline', null, '让每一次探索，都有据可循。')}</h1>
+                    <p className="cs-login-support">{t('login.intro', null, '从目标梳理到证据归档，在一个工作台中完成你的安全研究。')}</p>
                     <div className="cs-login-features">
                         <div className="cs-login-feature"><IconBriefcase size="large" /><div><strong>{t('login.projectTitle', null, '围绕项目协作')}</strong>{t('login.projectHint', null, '跨会话共享目标、上下文与研究进展')}</div></div>
                         <div className="cs-login-feature"><IconBranch size="large" /><div><strong>{t('login.assessmentTitle', null, '让探索持续推进')}</strong>{t('login.assessmentHint', null, '规划、执行与人工复核，始终保持可控')}</div></div>
                         <div className="cs-login-feature"><IconArticle size="large" /><div><strong>{t('login.evidenceTitle', null, '以证据支撑结论')}</strong>{t('login.evidenceHint', null, '保留发现、来源与验收记录')}</div></div>
                     </div>
                 </div>
-                <Text type="tertiary" size="small">{t('login.platformTagline', null, 'AI 驱动的安全研究工作台')}</Text>
+                <span className="cs-login-support cs-login-tagline">{t('login.platformTagline', null, 'AI 驱动的安全研究工作台')}</span>
             </section>
             <section className="cs-login-form-panel">
                 <div className="cs-fluid-scope">
                     <Card className="cs-login-card">
-                        <Title heading={2} className="cs-login-form-heading">{t('login.welcome', null, '欢迎回来')}</Title>
-                        <Text type="tertiary">{t('login.welcomeHint', null, '登录你的安全工作台，继续探索。')}</Text>
+                        <h2 style={{ fontVariationSettings: fontWeights.semibold }} className="cs-login-form-heading">{t('login.welcome', null, '欢迎回来')}</h2>
+                        <span className="cs-login-support">{t('login.welcomeHint', null, '登录你的安全工作台，继续探索。')}</span>
                         <Form onSubmit={submit} className="cs-login-form">
                             {error && <Banner status="error" contrast="high" className="cs-error-banner"><BannerTitle>{error}</BannerTitle></Banner>}
                             <LoginInput
@@ -88,7 +87,7 @@ export default function LoginPage() {
                                 {t('login.submit', null, '登录')}
                             </Button>
                         </Form>
-                        <Text type="tertiary" className="cs-login-note">{t('login.authorizedOnly', null, '仅在明确授权的范围内开展安全测试')}</Text>
+                        <span className="cs-login-support cs-login-note">{t('login.authorizedOnly', null, '仅在明确授权的范围内开展安全测试')}</span>
                     </Card>
                 </div>
             </section>
