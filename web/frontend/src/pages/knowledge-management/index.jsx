@@ -7,6 +7,7 @@ import { Button, Form, Space, Typography } from '@douyinfe/semi-ui';
 import { FormFields, FormInput, Input } from '../../components/fluid/forms/TextFields';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '../../components/fluid/vendor/base/select';
 import './catalog-filters.css';
+import { KnowledgeBodyField } from './KnowledgeBodyField';
 import { IconSearch } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
@@ -212,7 +213,7 @@ export default function KnowledgeManagementPage() {
                         <FormInput required field="category" label="分类" rules={[{ required: true, message: '请输入分类' }]} placeholder="例如 sql_injection" />
                         <FormInput required field="title" label="标题" rules={[{ required: true, message: '请输入标题' }]} />
                     </FormFields>
-                    <Form.TextArea field="content" label="内容（Markdown）" rules={[{ required: true, message: '请输入内容' }]} autosize={{ minRows: 10, maxRows: 24 }} />
+                    <KnowledgeBodyField field="content" label="内容（Markdown）" rules={[{ required: true, message: '请输入内容' }]} />
                 </Form>
             </FluidDrawer>
 
