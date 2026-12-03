@@ -345,6 +345,31 @@ export default function DashboardPage() {
     );
 }
 
+function DashboardSummaryFeed({ items, loading, unavailable, emptyTitle, emptyDescription, listClassName = '', renderItem }) {
+    return (
+        <div className="cs-fluid-scope dashboard-summary-feed">
+            <Spin spinning={loading} size="large">
+                {items.length > 0 ? (
+                    <ul role="list" className={`dashboard-summary-list ${listClassName}`}>
+                        {items.map(renderItem)}
+                    </ul>
+                ) : (
+                    <div className="dashboard-summary-empty">
+                        <div>
+                            <h6 className={typeClass('subtitle')}>
+                                {loading ? '正在加载数据' : unavailable ? '数据暂不可用' : emptyTitle}
+                            </h6>
+                            <p className={typeClass('caption')}>
+                                {loading ? '正在读取最新记录，请稍候。' : unavailable ? '未能取得数据，请稍后刷新重试。' : emptyDescription}
+                            </p>
+                        </div>
+                    </div>
+                )}
+            </Spin>
+        </div>
+    );
+}
+
 function TopTools({ data, loading }) {
     const tools = getList(data, 'topTools');
     const items = tools?.slice(0, 8).map(tool => ({
@@ -353,24 +378,25 @@ function TopTools({ data, loading }) {
     })) || [];
     const max = Math.max(...items.map(tool => tool.count ?? 0), 1);
     return (
-        <List
-            className="dashboard-list"
+        <DashboardSummaryFeed
+            items={items}
             loading={loading}
-            dataSource={items}
-            emptyContent={<DashboardEmpty loading={loading} unavailable={tools === null} title="暂无工具调用" description="执行任务后，可在这里查看使用最多的工具。" />}
+            unavailable={tools === null}
+            emptyTitle="暂无工具调用"
+            emptyDescription="执行任务后，可在这里查看使用最多的工具。"
             renderItem={(tool, index) => (
-                <List.Item key={`${tool.name}-${index}`} className="dashboard-tool-row">
-                    <Text type="tertiary" size="small" className="dashboard-tool-rank">{index + 1}</Text>
+                <li key={`${tool.name}-${index}`} className="dashboard-tool-row">
+                    <span className={`dashboard-tool-rank ${typeClass('caption')}`}>{index + 1}</span>
                     <div className="dashboard-record">
                         <div className="dashboard-tool-heading">
-                            <Text className="dashboard-tool-name" title={tool.name}>{tool.name}</Text>
-                            <Text type="secondary" size="small" className="dashboard-count">{displayCount(tool.count)} 次</Text>
+                            <span className={`dashboard-tool-name ${typeClass('subtitle')}`} title={tool.name}>{tool.name}</span>
+                            <span className={`dashboard-count ${typeClass('caption')}`}>{displayCount(tool.count)} 次</span>
                         </div>
                         {tool.count !== null && (
                             <Progress percent={Math.round((tool.count / max) * 100)} showInfo={false} size="small" stroke="var(--semi-color-primary)" aria-label={`${tool.name}调用次数`} aria-valuetext={`${displayCount(tool.count)} 次`} />
                         )}
                     </div>
-                </List.Item>
+                </li>
             )}
         />
     );
@@ -379,10 +405,6 @@ function TopTools({ data, loading }) {
 function ProjectSummary({ summary, loading, onOpen }) {
     const projects = getList(summary, 'projects');
     const recent = projects?.slice(0, 6) || [];
-    const [emptyTitle, emptyNote] = loading ? ['正在加载数据', '正在读取最新记录，请稍候。']
-        : !summary ? ['数据暂不可用', '未能取得数据，请稍后刷新重试。']
-            : projects === null ? ['在项目中继续工作', '当前摘要提供项目与事实统计，完整列表请查看全部项目。']
-                : ['暂无项目', '创建项目后，在这里跟进项目进展。'];
     const facts = getList(summary, 'recent_facts', 'facts');
     const totalsSource = summary?.totals || summary;
     const totals = [
@@ -400,31 +422,24 @@ function ProjectSummary({ summary, loading, onOpen }) {
                     </div>
                 ))}
             </dl>
-            <div className="cs-fluid-scope dashboard-recent-project-feed">
-                <Spin spinning={loading} size="large">
-                    {recent.length > 0 ? (
-                        <ul role="list" className="dashboard-recent-projects">
-                            {recent.map(project => (
-                                <li key={project.id} className="dashboard-record">
-                                    <FluidButton variant="ghost" className="dashboard-record-link" onClick={() => onOpen(project.id)}>
-                                        {project.name || '未命名项目'}
-                                    </FluidButton>
-                                    <span className={`dashboard-meta ${typeClass('caption')}`}>
-                                        {project.status || '—'} · {formatDateTime(project.updated_at)}
-                                    </span>
-                                </li>
-                            ))}
-                        </ul>
-                    ) : (
-                        <div className="dashboard-recent-project-empty">
-                            <div>
-                                <h6 className={typeClass('subtitle')}>{emptyTitle}</h6>
-                                <p className={typeClass('caption')}>{emptyNote}</p>
-                            </div>
-                        </div>
-                    )}
-                </Spin>
-            </div>
+            <DashboardSummaryFeed
+                items={recent}
+                loading={loading}
+                unavailable={!summary}
+                emptyTitle={projects === null ? '在项目中继续工作' : '暂无项目'}
+                emptyDescription={projects === null ? '当前摘要提供项目与事实统计，完整列表请查看全部项目。' : '创建项目后，在这里跟进项目进展。'}
+                listClassName="dashboard-recent-projects"
+                renderItem={project => (
+                    <li key={project.id} className="dashboard-record">
+                        <FluidButton variant="ghost" className="dashboard-record-link" onClick={() => onOpen(project.id)}>
+                            {project.name || '未命名项目'}
+                        </FluidButton>
+                        <span className={`dashboard-meta ${typeClass('caption')}`}>
+                            {project.status || '—'} · {formatDateTime(project.updated_at)}
+                        </span>
+                    </li>
+                )}
+            />
         </div>
     );
 }

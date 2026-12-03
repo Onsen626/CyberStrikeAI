@@ -55,8 +55,9 @@
     .dashboard-facts .semi-list-items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-.dashboard-list .dashboard-tool-row { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; }
-.dashboard-tool-rank { align-self: start; line-height: 24px; font-variant-numeric: tabular-nums; }
+.dashboard-summary-list .dashboard-tool-row { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: center; gap: 12px; }
+.dashboard-summary-list .dashboard-tool-rank { align-self: start; line-height: 24px; color: var(--semi-color-text-2); font-variant-numeric: tabular-nums; }
+.dashboard-summary-list .dashboard-count { color: var(--semi-color-text-1); }
 .dashboard-tool-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; }
 .dashboard-tool-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -355,13 +356,13 @@
     .dashboard-ring-link { transition: none; }
 }
 
-.dashboard-recent-project-feed {
-    --dashboard-project-font: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font: 400 14px/20px var(--dashboard-project-font);
+.dashboard-summary-feed {
+    --dashboard-summary-font: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font: 400 14px/20px var(--dashboard-summary-font);
 }
-.dashboard-recent-projects { margin: 0; padding: 0; list-style: none; }
-.dashboard-recent-projects > li { padding: 12px 0; }
-.dashboard-recent-projects > li:not(:last-child) { border-bottom: 1px solid var(--semi-color-border); }
+.dashboard-summary-list { margin: 0; padding: 0; list-style: none; }
+.dashboard-summary-list > li { padding: 12px 0; }
+.dashboard-summary-list > li:not(:last-child) { border-bottom: 1px solid var(--semi-color-border); }
 .dashboard-recent-projects .dashboard-record-link.cs-fluid-control {
     --hover: var(--semi-color-fill-0);
     --active: var(--semi-color-fill-1);
@@ -372,7 +373,7 @@
     padding: 0;
     border-radius: var(--semi-border-radius-small);
     color: var(--semi-color-primary);
-    font: 600 14px/20px var(--dashboard-project-font);
+    font: 600 14px/20px var(--dashboard-summary-font);
     text-align: left;
     white-space: normal;
 }
@@ -391,7 +392,7 @@
 @media (max-width: 640px) {
     .dashboard-recent-projects .dashboard-record-link.cs-fluid-control { min-height: 44px; }
 }
-.dashboard-recent-project-empty {
+.dashboard-summary-empty {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -399,14 +400,14 @@
     color: var(--semi-color-text-2);
     text-align: center;
 }
-.dashboard-recent-project-empty > div { margin-top: 24px; max-width: 100%; }
-.dashboard-recent-project-empty h6 {
+.dashboard-summary-empty > div { margin-top: 24px; max-width: 100%; }
+.dashboard-summary-empty h6 {
     margin: 0;
     color: var(--semi-color-text-0);
     font-weight: 400;
     line-height: 22px;
 }
-.dashboard-recent-project-empty p {
+.dashboard-summary-empty p {
     max-width: 30em;
     margin: 16px 0 0;
     color: var(--semi-color-text-1);

@@ -164,7 +164,7 @@ for (const [width, theme, fixture, title, description] of [
         await expect(heading).toBeVisible();
         await expect(note).toBeVisible();
         await expect(card.getByRole('list')).toHaveCount(0);
-        const empty = card.locator('.dashboard-empty, .dashboard-recent-project-empty');
+        const empty = card.locator('.dashboard-summary-empty');
         const metrics = await Promise.all([empty, heading, note].map(el => el.evaluate(measure)));
         console.log('project empty metrics', width, title, JSON.stringify(metrics));
         expect(metrics[0].box).toEqual([width === 1440 ? 351.09 : 324, 130.39]);
