@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button, Form, Select, Space, Switch, Tag, Typography } from '@douyinfe/semi-ui';
 import { IconDelete, IconEdit, IconPlus, IconRefresh } from '@douyinfe/semi-icons';
+import { FluidDrawer } from '../../components/fluid/Drawer';
 import { SearchField } from '../../components/fluid/forms/SearchField';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
@@ -148,7 +149,7 @@ export default function AgentsManagementPage() {
                 </Form>
             </Drawer>
 
-            <Drawer title={detail?.name || '智能体详情'} visible={Boolean(detail)} onCancel={() => setDetail(null)} width={720}>
+            <FluidDrawer title={detail?.name || '智能体详情'} visible={Boolean(detail)} onCancel={() => setDetail(null)} width={720} footer={null}>
                 {detail && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                         <KeyValueList items={[
@@ -163,7 +164,7 @@ export default function AgentsManagementPage() {
                         <JsonViewer value={detail.raw || detail} title="原始 Markdown" collapsed />
                     </div>
                 )}
-            </Drawer>
+            </FluidDrawer>
         </div>
     );
 }
