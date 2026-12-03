@@ -7,6 +7,8 @@
     --color-muted-foreground: var(--muted-foreground);
     --color-hover: var(--hover);
     --color-active: var(--active);
+    --color-border: var(--border);
+    --color-destructive: var(--semi-color-danger);
 }
 
 .cs-fluid-scope { display: contents; }

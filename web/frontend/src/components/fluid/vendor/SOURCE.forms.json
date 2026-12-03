@@ -1,0 +1,18 @@
+{
+  "origin": "https://github.com/mickadesign/fluid-functionalism",
+  "commit": "6c7bfa596c272fdbacf49bb9bda64d6c5b22ad2f",
+  "retrieved": "2026-12-03",
+  "license": "MIT (see LICENSE in this directory)",
+  "registrySha256": {
+    "https://www.fluidfunctionalism.com/r/input.json": "3e4b86526773cad96b972ebc2bae142a49d92fca09e395033b69a4c9d8559238",
+    "https://www.fluidfunctionalism.com/r/textarea.json": "d0dc387aa93b35a5b7bb8a0010c38a41f277e2ff26e8cc02d4c26a5c9e40be14",
+    "https://www.fluidfunctionalism.com/r/field.json": "31009a60f1de0a7713346397867d1f3fea90b69397169353f383595b2597437e"
+  },
+  "localChanges": "Only the upstream @/lib/ import paths are made relative for local bundling.",
+  "originalFiles": {
+    "registry/default/input.tsx": "ca76eadeba9408c0c539c8d24966f1247701f923330171ef2f81fb61ce94f7e7",
+    "registry/default/textarea.tsx": "36b58ce7c0626ffffd218a35235c25d330d468e93b85da4ccc78b068dd1a4785",
+    "registry/default/lib/font-weight.ts": "1b290a5eeb29cad9d9c835a26d66e77af8da5e1d412b68da31bd473460631d04",
+    "registry/default/field.tsx": "cf1526709e7166fcb8c7db122633a4aed1ef963befbc144d0502eac75d067b16"
+  }
+}

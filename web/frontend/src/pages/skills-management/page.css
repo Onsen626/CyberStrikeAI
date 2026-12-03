@@ -1,0 +1,14 @@
+.cs-skill-file-button {
+    width: 100%;
+    justify-content: flex-start;
+}
+.cs-skill-file-button > span,
+.cs-skill-file-button > span > span {
+    min-width: 0;
+}
+.cs-skill-file-label {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

@@ -1,14 +1,17 @@
-import { useEffect, useState } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { useEffect, useId, useState } from 'react';
+import { Plus, RefreshCw } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
-import { Button, Form, Input, List, Space, Tag, TextArea, Typography } from '@douyinfe/semi-ui';
-import { IconDelete, IconPlus, IconSearch } from '@douyinfe/semi-icons';
+import { FormFields, FormInput, FormTextarea, Textarea } from '../../components/fluid/forms/TextFields';
+import { Button, Form, Input, List, Space, Typography } from '@douyinfe/semi-ui';
+import { IconDelete, IconSearch } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useDebounced, useResource } from '../../components/hooks';
 import { DataTable, ErrorBanner, KeyValueList, MarkdownView, PageHeader, SectionCard, confirmAction, toastError, toastSuccess, Drawer } from '../../components/ui';
 import { formatBytes, formatDateTime } from '../../lib/format';
+
+import './page.css';
 
 const { Text } = Typography;
 
@@ -22,7 +25,8 @@ export default function SkillsManagementPage() {
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(20);
     const [detail, setDetail] = useState(null);
-    const [editor, setEditor] = useState(null);
+    const [editorOpen, setEditorOpen] = useState(false);
+    const editorFormId = useId();
     const [saving, setSaving] = useState(false);
 
     const skills = useResource(
@@ -32,8 +36,8 @@ export default function SkillsManagementPage() {
     const rows = Array.isArray(skills.data?.skills) ? skills.data.skills : [];
     const total = Number(skills.data?.total || 0);
 
-    const save = async () => {
-        const values = await editor.form.validate();
+    const save = async values => {
+        if (saving) return;
         setSaving(true);
         try {
             await api.post('/skills', {
@@ -42,7 +46,7 @@ export default function SkillsManagementPage() {
                 content: values.content
             });
             toastSuccess('技能已创建');
-            setEditor(null);
+            setEditorOpen(false);
             skills.reload();
         } catch (error) {
             toastError(error, '创建技能失败');
@@ -92,7 +96,7 @@ export default function SkillsManagementPage() {
                 extra={(
                     <Space>
                         <FluidButton variant="secondary" leadingIcon={RefreshCw} onClick={() => skills.reload()} loading={skills.loading}>刷新</FluidButton>
-                        {canWrite && <Button theme="solid" type="primary" icon={<IconPlus />} onClick={() => setEditor({ form: {} })}>新建技能</Button>}
+                        {canWrite && <FluidButton leadingIcon={Plus} onClick={() => setEditorOpen(true)}>新建技能</FluidButton>}
                     </Space>
                 )}
             />
@@ -114,12 +118,16 @@ export default function SkillsManagementPage() {
                 />
             </SectionCard>
 
-            <Drawer title="新建技能" visible={Boolean(editor)} key="new-skill" onCancel={() => setEditor(null)} onOk={save} confirmLoading={saving} width={720}>
-                <Form getFormApi={form => setEditor(current => (current ? { ...current, form } : current))}>
-                    <Form.Input field="name" label="目录名" placeholder="小写字母、数字、连字符" rules={[{ required: true, message: '请输入目录名' }, { pattern: /^[a-z0-9-]+$/, message: '只允许小写字母、数字与连字符' }]} />
-                    <Form.Input field="description" label="描述" rules={[{ required: true, message: '请输入描述' }]} />
-                    <Form.TextArea field="content" label="SKILL.md 正文" rules={[{ required: true, message: '请输入正文' }]} autosize={{ minRows: 10, maxRows: 24 }} />
-                </Form>
+            <Drawer title="新建技能" visible={editorOpen} onCancel={() => setEditorOpen(false)} formId={editorFormId} confirmLoading={saving} width={720}>
+                {editorOpen && (
+                    <Form id={editorFormId} onSubmit={save}>
+                        <FormFields>
+                            <FormInput field="name" required label="目录名" placeholder="小写字母、数字、连字符" rules={[{ required: true, message: '请输入目录名' }, { pattern: /^[a-z0-9-]+$/, message: '只允许小写字母、数字与连字符' }]} />
+                            <FormInput field="description" required label="描述" rules={[{ required: true, message: '请输入描述' }]} />
+                            <FormTextarea field="content" required label="SKILL.md 正文" rules={[{ required: true, message: '请输入正文' }]} minRows={10} maxRows={24} />
+                        </FormFields>
+                    </Form>
+                )}
             </Drawer>
 
             <SkillDetail skill={detail} onClose={() => setDetail(null)} canWrite={canWrite} />
@@ -190,9 +198,19 @@ function SkillDetail({ skill, onClose, canWrite }) {
                                 dataSource={fileList}
                                 renderItem={item => (
                                     <List.Item
-                                        main={<Text size="small" ellipsis={{ showTooltip: true }}>{item}</Text>}
-                                        onClick={() => openFile(item)}
-                                        style={{ cursor: 'pointer', background: item === activeFile ? 'var(--semi-color-primary-light-default)' : undefined }}
+                                        main={(
+                                            <FluidButton
+                                                size="compact"
+                                                variant="ghost"
+                                                aria-pressed={item === activeFile}
+                                                onClick={() => openFile(item)}
+                                                className="cs-skill-file-button"
+                                                title={item}
+                                                active={item === activeFile}
+                                            >
+                                                <span className="cs-skill-file-label">{item}</span>
+                                            </FluidButton>
+                                        )}
                                     />
                                 )}
                                 emptyContent="暂无文件"
@@ -201,10 +219,10 @@ function SkillDetail({ skill, onClose, canWrite }) {
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                             <Space>
                                 <Text strong>{activeFile || '选择左侧文件查看内容'}</Text>
-                                {canWrite && activeFile && <Button size="small" loading={saving} onClick={saveFile}>保存</Button>}
+                                {canWrite && activeFile && <FluidButton size="compact" loading={saving} onClick={saveFile}>保存</FluidButton>}
                             </Space>
                             {activeFile
-                                ? <TextArea value={content} onChange={setContent} autosize={{ minRows: 20, maxRows: 30 }} disabled={!canWrite} />
+                                ? <Textarea aria-label={activeFile} value={content} onChange={event => setContent(event.currentTarget.value)} minRows={20} maxRows={30} disabled={!canWrite} />
                                 : <MarkdownView content={skill.description || '—'} />}
                             {loading && <Text type="tertiary">读取中…</Text>}
                         </div>
