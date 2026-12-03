@@ -17,13 +17,13 @@ import { Button as FluidButton } from './fluid/Button';
 import { Banner as FluidBanner, BannerAction, BannerActions, BannerTitle } from './fluid/vendor/banner';
 import { Skeleton as FluidSkeleton } from './fluid/vendor/skeleton';
 import { DisplayBadge } from './fluid/DisplayBadge';
-import { Card as FluidCard, CardContent, CardHeader } from './fluid/vendor/card';
+import { Card as FluidCard, CardContent, CardDescription, CardHeader } from './fluid/vendor/card';
 import { toastError, toastSuccess, toastWarning } from './fluid/FluidToast';
 
 import { fontWeights } from './fluid/vendor/font-weight';
 import './page-header.css';
 
-const { Text, Paragraph } = Typography;
+const { Text } = Typography;
 
 export { toastError, toastSuccess, toastWarning };
 
@@ -52,7 +52,7 @@ export function SectionCard({ title, description, extra, children, className = '
                 </CardHeader>
             )}
             <CardContent className="cs-card-content">
-                {description && <Paragraph type="tertiary" className="cs-section-desc">{description}</Paragraph>}
+                {description && <CardDescription className="cs-section-desc" style={{ fontVariationSettings: fontWeights.normal }}>{description}</CardDescription>}
                 <div className={bodyClassName}>{children}</div>
             </CardContent>
         </FluidCard>
@@ -73,7 +73,7 @@ export function StatCard({ label, value, valueTitle, detail, tone, severity, ico
     const content = (
         <>
             <span className="cs-stat-head">
-                <Text type="tertiary" className="cs-stat-label">{label}</Text>
+                <span className="cs-stat-label" style={{ fontVariationSettings: fontWeights.normal }}>{label}</span>
                 {icon && <span className={`cs-stat-icon ${tone ? `tone-${tone}` : ''}`} aria-hidden="true">{icon}</span>}
             </span>
             {loading ? <div className="cs-fluid-scope">
