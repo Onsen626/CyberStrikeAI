@@ -1,8 +1,8 @@
 /** 任务管理：批量任务队列列表、统计、创建与队列详情抽屉，深链接 ?id=。 */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-    Button, Input, Progress, Select, Space, Tabs, Tag, Typography
+    Button, Input, Progress, Select, Space, Tag, Typography
 } from '@douyinfe/semi-ui';
 import { IconPlus, IconRefresh, IconSearch } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
@@ -10,6 +10,7 @@ import { useT } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth';
 import { useDebounced, useInterval, useResource } from '../../components/hooks';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
+import { TabsPanel, UnderlinedTabs } from '../../components/fluid/UnderlinedTabs';
 import {
     ErrorBanner, PageHeader, SectionCard, StatGrid, confirmAction, toastError, toastSuccess
 } from '../../components/ui';
@@ -23,6 +24,7 @@ import {
 import './page.css';
 
 const { Text } = Typography;
+const tabKeys = ['queues', 'live'];
 
 export default function TasksPage() {
     const t = useT();
@@ -33,6 +35,9 @@ export default function TasksPage() {
     const [params, setParams] = useSearchParams();
     const selectedId = params.get('id') || '';
     const tab = params.get('tab') || 'queues';
+    const tabIndex = tabKeys.indexOf(tab);
+    const panelIndex = tab === 'live' ? 1 : 0;
+    const tabsId = useId();
 
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
@@ -286,20 +291,17 @@ export default function TasksPage() {
             <ErrorBanner error={errorProp(overview.error || list.error)} onRetry={refresh} />
             <StatGrid metrics={metrics} columns={4} />
 
-            <Tabs
-                type="line"
-                activeKey={tab}
-                onChange={key => navigate(undefined, key)}
-                tabList={[
-                    { itemKey: 'queues', tab: t('tasks.batchQueueTitle', null, '批量任务队列') },
-                    { itemKey: 'live', tab: `${t('tasks.runningLabel', null, '执行中')}任务` }
+            <UnderlinedTabs
+                labels={[
+                    t('tasks.batchQueueTitle', null, '批量任务队列'),
+                    `${t('tasks.runningLabel', null, '执行中')}任务`
                 ]}
-                className="task-tabs"
+                selectedIndex={tabIndex}
+                idPrefix={tabsId}
+                onSelect={index => navigate(undefined, tabKeys[index])}
             />
 
-            {tab === 'live' ? (
-                <LiveTasks />
-            ) : (
+            <TabsPanel index={0} selectedIndex={panelIndex} idPrefix={tabsId}>
                 <SectionCard
                     title={t('tasks.batchQueueTitle', null, '批量任务队列')}
                     description={t('tasks.finishedProgressHint', null, '进度表示已结束的任务比例，包含失败和取消，不表示成功率。')}
@@ -343,7 +345,10 @@ export default function TasksPage() {
                         }}
                     />
                 </SectionCard>
-            )}
+            </TabsPanel>
+            <TabsPanel index={1} selectedIndex={panelIndex} idPrefix={tabsId}>
+                <LiveTasks />
+            </TabsPanel>
 
             <QueueFormModal
                 visible={createVisible}

@@ -8,8 +8,6 @@
     margin-bottom: 10px;
 }
 
-.task-tabs { margin-bottom: 12px; }
-
 .task-queue-table {
     --task-queue-status-width: 170px;
     --task-queue-progress-width: 190px;

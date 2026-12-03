@@ -8,7 +8,7 @@ import { useT } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth';
 import { useDebounced, useResource } from '../../components/hooks';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
-import { Tabs, TabsItem, TabsPanel } from '../../components/fluid/vendor/base/tabs';
+import { TabsPanel, UnderlinedTabs } from '../../components/fluid/UnderlinedTabs';
 import {
     ErrorBanner, PageHeader, SectionCard, StatGrid, confirmAction, toastError, toastSuccess
 } from '../../components/ui';
@@ -224,15 +224,15 @@ export default function WorkflowsPage() {
             <ErrorBanner error={errorProp(overview.error)} onRetry={refresh} />
             <StatGrid metrics={metrics} columns={4} />
 
-            <div className="cs-fluid-scope">
-                <Tabs className="workflow-tabs" selectedIndex={tabIndex} idPrefix={tabsId}
-                    onSelect={index => navigate(undefined, tabKeys[index])}>
-                    <TabsItem index={0} tabIndex={tabIndex === 0 ? 0 : -1}
-                        label={t('workflows.processLibrary', null, '工作流列表')} />
-                    <TabsItem index={1} tabIndex={tabIndex === 1 ? 0 : -1}
-                        label={t('workflows.runsPending', null, '运行历史')} />
-                </Tabs>
-            </div>
+            <UnderlinedTabs
+                labels={[
+                    t('workflows.processLibrary', null, '工作流列表'),
+                    t('workflows.runsPending', null, '运行历史')
+                ]}
+                selectedIndex={tabIndex}
+                idPrefix={tabsId}
+                onSelect={index => navigate(undefined, tabKeys[index])}
+            />
 
             <TabsPanel index={0} selectedIndex={panelIndex} idPrefix={tabsId}>
                 <SectionCard
