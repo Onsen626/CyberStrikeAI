@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-    Button, Input, Progress, Select, Space, Tag, Typography
+    Button, Input, Select, Space, Tag, Typography
 } from '@douyinfe/semi-ui';
 import { IconPlus, IconRefresh, IconSearch } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
@@ -10,6 +10,7 @@ import { useT } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth';
 import { useDebounced, useInterval, useResource } from '../../components/hooks';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
+import { ProgressTrack } from '../../components/fluid/ProgressTrack';
 import { TabsPanel, UnderlinedTabs } from '../../components/fluid/UnderlinedTabs';
 import {
     ErrorBanner, PageHeader, SectionCard, StatGrid, confirmAction, toastError, toastSuccess
@@ -205,10 +206,13 @@ export default function TasksPage() {
             width: 'var(--task-queue-progress-width)',
             render: (value, record) => {
                 const stats = queueStats(record);
+                const count = `${stats.percent}%（${stats.done}/${stats.total}）`;
+                const name = record.title || t('tasks.batchQueueUntitled', null, '未命名队列');
                 return (
                     <div className="task-queue-progress">
-                        <Progress percent={stats.percent} showInfo={false} size="small" />
-                        <Text type="tertiary" size="small">{stats.percent}%（{stats.done}/{stats.total}）</Text>
+                        <ProgressTrack value={stats.percent} valueText={count}
+                            label={`${t('tasks.batchQueueTitle', null, '批量任务队列')} · ${name}`} />
+                        <Text type="tertiary" size="small">{count}</Text>
                     </div>
                 );
             }
