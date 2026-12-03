@@ -1,4 +1,5 @@
 import { RefreshCw } from 'lucide-react';
+import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -12,11 +13,30 @@ import { useT } from '../../lib/i18n';
 import { PageHeader, SectionCard, JsonViewer, toastError } from '../../components/ui';
 import './page.css';
 
-const { Text, Paragraph } = Typography;
+const { Text } = Typography;
 
 const METHOD_COLOR = {
     get: 'blue', post: 'green', put: 'orange', delete: 'red', patch: 'violet', head: 'grey', options: 'grey'
 };
+
+const catalogFont = '"Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif';
+const catalogText = { fontFamily: catalogFont, fontSize: 14, lineHeight: '20px', color: 'var(--semi-color-text-0)' };
+const catalogMuted = { ...catalogText, color: 'var(--semi-color-text-2)' };
+
+function MethodBadge({ method }) {
+    const tone = METHOD_COLOR[method.toLowerCase()] || 'grey';
+    return <DisplayBadge tone={tone} style={{
+        color: `rgb(var(--semi-${tone}-8))`,
+        backgroundColor: `rgba(var(--semi-${tone}-5), 0.15)`,
+        borderRadius: 'var(--semi-border-radius-small)',
+        boxSizing: 'border-box',
+        fontFamily: catalogFont,
+        fontSize: 12,
+        lineHeight: '16px',
+        height: 20,
+        padding: '2px 8px'
+    }}>{method}</DisplayBadge>;
+}
 
 function buildOperations(spec) {
     const paths = spec?.paths || {};
@@ -221,7 +241,7 @@ export default function ApiDocsPage() {
                     <div className="api-docs-list">
                         {grouped.map(([tag, items]) => (
                             <div className="api-docs-group" key={tag}>
-                                <Text type="tertiary" className="api-docs-group-title">{tag}</Text>
+                                <span className="api-docs-group-title" style={{ ...catalogMuted, fontSize: 11 }}>{tag}</span>
                                 {items.map(op => (
                                     <button
                                         type="button"
@@ -229,13 +249,13 @@ export default function ApiDocsPage() {
                                         className={`api-docs-item ${selected?.id === op.id ? 'is-active' : ''}`}
                                         onClick={() => setSelectedId(op.id)}
                                     >
-                                        <Tag size="small" color={METHOD_COLOR[op.method.toLowerCase()]}>{op.method}</Tag>
+                                        <MethodBadge method={op.method} />
                                         <span className="api-docs-item-path">{op.path}</span>
                                     </button>
                                 ))}
                             </div>
                         ))}
-                        {!loading && grouped.length === 0 && <Text type="tertiary">没有匹配的接口</Text>}
+                        {!loading && grouped.length === 0 && <span style={catalogMuted}>没有匹配的接口</span>}
                     </div>
                 </SectionCard>
                 <div className="api-docs-detail">
@@ -243,10 +263,10 @@ export default function ApiDocsPage() {
                     {selected ? (
                         <SectionCard>
                             <div className="api-docs-detail-head">
-                                <Tag color={METHOD_COLOR[selected.method.toLowerCase()]}>{selected.method}</Tag>
+                                <MethodBadge method={selected.method} />
                                 <code className="api-docs-detail-path">{selected.path}</code>
                             </div>
-                            <Paragraph>{selected.summary || '无说明'}</Paragraph>
+                            <p style={{ ...catalogText, margin: 0 }}>{selected.summary || '无说明'}</p>
                             <Tabs type="line">
                                 <Tabs.TabPane itemKey="params" tab="参数">
                                     <JsonViewer value={selected.operation.parameters || []} title="Request Parameters" collapsed />
@@ -261,7 +281,7 @@ export default function ApiDocsPage() {
                             <TryPanel operation={selected} spec={spec} />
                         </SectionCard>
                     ) : (
-                        <SectionCard><Text type="tertiary">{loading ? '加载中…' : '选择左侧接口查看详情'}</Text></SectionCard>
+                        <SectionCard><span style={catalogMuted}>{loading ? '加载中…' : '选择左侧接口查看详情'}</span></SectionCard>
                     )}
                 </div>
             </div>
