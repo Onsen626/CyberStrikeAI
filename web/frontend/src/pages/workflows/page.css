@@ -144,7 +144,7 @@
 .workflow-link-list code { font-size: 11px; }
 .workflow-edge-label { margin-left: 8px; color: var(--semi-color-text-2); font-size: 11px; }
 
-.workflow-timeline { margin-top: 8px; max-height: 420px; overflow: auto; padding-right: 6px; }
+.cs-record-timeline.workflow-timeline { margin-top: 8px; max-height: 420px; overflow: auto; padding-right: 6px; }
 .workflow-timeline-item { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .workflow-timeline-item code { font-size: 11px; }
 

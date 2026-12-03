@@ -1,6 +1,8 @@
 /** 运行详情：run + nodeRuns、replay 轨迹与审批通过/拒绝。 */
-import { useEffect, useState } from 'react';
-import { Button, SideSheet, Space, Tag, TextArea, Timeline, Typography } from '@douyinfe/semi-ui';
+import { useEffect, useId, useState } from 'react';
+import { Button, Space, Tag, TextArea, Typography } from '@douyinfe/semi-ui';
+import { FluidDrawer } from '../../components/fluid/Drawer';
+import { RecordTimeline } from '../../components/fluid/RecordTimeline';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
@@ -15,8 +17,12 @@ function statusTag(status) {
     return <Tag size="small" color={meta.color}>{meta.label}</Tag>;
 }
 
+const timelineTone = status => status === 'failed' ? 'error' : status === 'completed' ? 'success' : 'ongoing';
+
 export default function RunDetailDrawer({ runId, visible, canExecute, onClose, onChanged }) {
     const t = useT();
+    const nodesId = useId();
+    const replayId = useId();
     const [comment, setComment] = useState('');
     const [busy, setBusy] = useState(false);
 
@@ -66,7 +72,11 @@ export default function RunDetailDrawer({ runId, visible, canExecute, onClose, o
     });
 
     return (
-        <SideSheet
+        <FluidDrawer
+            className="cs-fluid-drawer-record"
+            preservePageFocus
+            animate
+            closeOnEsc={false}
             visible={visible}
             width={820}
             title={t('workflows.dryRunTrace', null, '运行轨迹')}
@@ -117,14 +127,16 @@ export default function RunDetailDrawer({ runId, visible, canExecute, onClose, o
                     />
 
                     <div>
-                        <Text strong>节点执行记录（{nodeRuns.length}）</Text>
-                        <Timeline className="workflow-timeline">
-                            {nodeRuns.length ? nodeRuns.map(node => (
-                                <Timeline.Item
-                                    key={node.id}
-                                    time={formatDateTime(node.started_at)}
-                                    type={node.status === 'failed' ? 'error' : node.status === 'completed' ? 'success' : 'ongoing'}
-                                >
+                        <Text strong id={nodesId}>节点执行记录（{nodeRuns.length}）</Text>
+                        <RecordTimeline
+                            className="workflow-timeline"
+                            labelledBy={nodesId}
+                            empty={<Text type="tertiary" size="small">暂无节点执行记录</Text>}
+                            items={nodeRuns.map(node => ({
+                                id: node.id,
+                                time: formatDateTime(node.started_at),
+                                tone: timelineTone(node.status),
+                                content: (
                                     <div className="workflow-timeline-item">
                                         <div>
                                             <code>{node.node_id}</code> {statusTag(node.status)}
@@ -134,20 +146,22 @@ export default function RunDetailDrawer({ runId, visible, canExecute, onClose, o
                                             ? <JsonViewer value={safeParse(node.output_json)} title="output" collapsed />
                                             : null}
                                     </div>
-                                </Timeline.Item>
-                            )) : <Text type="tertiary" size="small">暂无节点执行记录</Text>}
-                        </Timeline>
+                                )
+                            }))}
+                        />
                     </div>
 
                     <div>
-                        <Text strong>{t('workflows.dryRunTrace', null, '回放轨迹')}（{steps.length} 步）</Text>
-                        <Timeline className="workflow-timeline">
-                            {steps.length ? steps.map(step => (
-                                <Timeline.Item
-                                    key={step.nodeRunId || `${step.step}-${step.nodeId}`}
-                                    time={formatDateTime(step.startedAt)}
-                                    type={step.status === 'failed' ? 'error' : step.status === 'completed' ? 'success' : 'ongoing'}
-                                >
+                        <Text strong id={replayId}>{t('workflows.dryRunTrace', null, '回放轨迹')}（{steps.length} 步）</Text>
+                        <RecordTimeline
+                            className="workflow-timeline"
+                            labelledBy={replayId}
+                            empty={<Text type="tertiary" size="small">{t('workflows.dryRunNoTrace', null, '暂无轨迹')}</Text>}
+                            items={steps.map(step => ({
+                                id: step.nodeRunId || `${step.step}-${step.nodeId}`,
+                                time: formatDateTime(step.startedAt),
+                                tone: timelineTone(step.status),
+                                content: (
                                     <div className="workflow-timeline-item">
                                         <div>
                                             <Text strong size="small">#{step.step}</Text> <code>{step.nodeId}</code> {statusTag(step.status)}
@@ -155,15 +169,15 @@ export default function RunDetailDrawer({ runId, visible, canExecute, onClose, o
                                         {step.error ? <Text type="danger" size="small">{step.error}</Text> : null}
                                         <JsonViewer value={{ input: step.input, output: step.output }} title="step" collapsed />
                                     </div>
-                                </Timeline.Item>
-                            )) : <Text type="tertiary" size="small">{t('workflows.dryRunNoTrace', null, '暂无轨迹')}</Text>}
-                        </Timeline>
+                                )
+                            }))}
+                        />
                     </div>
 
                     <JsonViewer value={run} title="run" collapsed />
                 </div>
             ) : null}
-        </SideSheet>
+        </FluidDrawer>
     );
 }
 

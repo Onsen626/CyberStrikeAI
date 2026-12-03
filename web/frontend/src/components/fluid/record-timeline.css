@@ -1,0 +1,51 @@
+.cs-record-timeline {
+    box-sizing: border-box;
+    inline-size: 100%;
+    margin: 0;
+    padding: 8px;
+    list-style: none;
+    color: var(--semi-color-text-0);
+    font-size: var(--fs-subtitle, 14px);
+    line-height: var(--lh-subtitle, 20px);
+}
+
+.cs-record-timeline > li {
+    position: relative;
+    margin: 0;
+    padding: 0 0 24px;
+}
+
+.cs-record-timeline > li::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 5px;
+    inset-inline-start: 0;
+    inline-size: 9px;
+    block-size: 9px;
+    border-radius: var(--semi-border-radius-circle);
+    background-color: var(--semi-color-primary);
+}
+
+.cs-record-timeline > li[data-tone="success"]::before { background-color: var(--semi-color-success); }
+.cs-record-timeline > li[data-tone="error"]::before { background-color: var(--semi-color-danger); }
+
+.cs-record-timeline > li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset-block: 20px 0;
+    inset-inline-start: 4px;
+    border-inline-start: 1px solid var(--semi-color-text-3);
+}
+
+.cs-record-timeline-content {
+    position: relative;
+    margin-inline-start: 25px;
+    word-break: break-word;
+}
+
+.cs-record-timeline-time {
+    margin-block-start: 4px;
+    color: var(--semi-color-text-2);
+    font-size: var(--fs-caption, 12px);
+    line-height: var(--lh-caption, 16px);
+}

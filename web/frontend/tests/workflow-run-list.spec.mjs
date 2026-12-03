@@ -14,7 +14,8 @@ const records = Array.from({ length: 13 }, (_, i) => ({
 const detail = '/api/workflows/runs/catalog-12';
 const permitted = new Set(['/api/auth/validate', '/api/notifications/summary', '/api/workflows', list, detail, detail + '/replay']);
 
-test.use({ appPermissions: ['auth:self', 'workflow:read'] });
+// These cases control the polling clock. Drawer animation has separate real-clock coverage.
+test.use({ appPermissions: ['auth:self', 'workflow:read'], reducedMotion: 'reduce' });
 
 async function open(page, mockApi, entries) {
     await page.route('**/api/**', route => {
@@ -80,12 +81,12 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         await expect(actions).toHaveCount(3);
         await view.press('Enter');
         await expect(page).toHaveURL(/tab=runs&run=catalog-12$/);
-        const dialog = page.getByRole('dialog').filter({ hasText: label('workflows.dryRunTrace', '试运行轨迹') });
+        const dialog = page.getByRole('dialog', { name: label('workflows.dryRunTrace', '试运行轨迹'), exact: true });
         await expect(dialog.getByText('暂无节点执行记录', { exact: true })).toBeVisible();
         await expect(dialog.getByRole('button', { name: /^(通过|拒绝)$/ })).toHaveCount(0);
-        await dialog.getByRole('button', { name: '关闭', exact: true }).click();
-        await expect(dialog).toBeHidden();
+        await dialog.getByRole('button', { name: '关闭', exact: true }).filter({ hasText: '关闭' }).click();
         await expect(page).toHaveURL(/#\/workflows\?tab=runs$/);
+        await expect(dialog).toBeHidden();
         await expect(actions).toHaveCount(3);
         expect(mockApi.writes()).toEqual([]);
     });
