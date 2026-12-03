@@ -6,19 +6,21 @@ import { typeClass } from '../../components/fluid/vendor/type-scale';
 import { useEffect, useId, useState } from 'react';
 import { Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
+import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { FormFields, FormInput, FormTextarea, Textarea } from '../../components/fluid/forms/TextFields';
 import { Form } from '@douyinfe/semi-ui';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useDebounced, useResource } from '../../components/hooks';
-import { ErrorBanner, KeyValueList, MarkdownView, PageHeader, SectionCard, confirmAction, toastError, toastSuccess } from '../../components/ui';
+import { ErrorBanner, KeyValueList, MarkdownView, PageHeader, SectionCard, toastError, toastSuccess } from '../../components/ui';
 import { formatBytes, formatDateTime } from '../../lib/format';
 
 import './page.css';
 
 export default function SkillsManagementPage() {
     const t = useT();
+    const confirmAction = useFluidConfirmation();
     const { hasPermission } = useAuth();
     const canWrite = hasPermission('skills:write');
     const canDelete = hasPermission('skills:delete');
@@ -57,8 +59,10 @@ export default function SkillsManagementPage() {
         }
     };
 
-    // Keep the existing confirmation: Cancel remains available while the request is pending.
     const remove = row => confirmAction({
+        mode: 'document-catalog',
+        okText: '确定',
+        cancelText: '取消',
         title: `删除技能「${row.name}」？`,
         content: '该技能目录及其全部文件会被移除。',
         onOk: async () => {

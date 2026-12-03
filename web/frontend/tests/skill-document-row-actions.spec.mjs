@@ -125,6 +125,69 @@ test.describe('library account with delete permission', () => {
         expect(mockApi.calls('DELETE', record)).toHaveLength(1);
     });
 
+    test('late success from a cancelled dialog leaves the reopened request pending', async ({ page, mockApi }) => {
+        const main = await open(page, mockApi);
+        const trigger = deleteButton(main);
+        let releaseFirst, releaseSecond;
+        const first = new Promise(resolve => { releaseFirst = resolve; });
+        const second = new Promise(resolve => { releaseSecond = resolve; });
+        mockApi.respond('DELETE', record, async () => {
+            await first;
+            return { json: {} };
+        });
+        const dialog = page.getByRole('dialog').filter({ hasText: heading });
+        const confirm = dialog.getByRole('button', { name: '确定', exact: true });
+        const cancel = dialog.getByRole('button', { name: '取消', exact: true });
+        const calls = () => mockApi.calls('DELETE', record);
+        try {
+            await trigger.press('Enter');
+            await confirm.click();
+            await expect.poll(() => calls().length).toBe(1);
+            await cancel.press('Enter');
+            await expect(dialog).toBeHidden();
+            await expect(trigger).toBeFocused();
+            await trigger.press('Enter');
+            await expect(confirm).toBeEnabled();
+            await expect(confirm).not.toHaveCSS('pointer-events', 'none');
+            await expect(dialog.getByRole('alert')).toHaveCount(0);
+            mockApi.respond('DELETE', record, async () => {
+                await second;
+                return { status: 503, json: { error: '第二次读书笔记回调失败' } };
+            });
+            await confirm.click();
+            await expect.poll(() => calls().length).toBe(2);
+            releaseFirst();
+            await expect(page.getByText('已删除', { exact: true })).toBeVisible();
+            await expect(dialog).toBeVisible();
+            await expect(confirm).toHaveCSS('pointer-events', 'none');
+            await expect(cancel).toBeEnabled();
+        } finally {
+            releaseFirst();
+            releaseSecond();
+        }
+        await expect.poll(() => calls().map(r => r.status)).toEqual([200, 503]);
+        await expect(confirm).not.toHaveCSS('pointer-events', 'none');
+        await expect(dialog.getByRole('alert')).toHaveCount(0);
+        await cancel.press('Enter');
+        await expect(trigger).toBeFocused();
+    });
+
+    test('catalog dialog can close by Escape or its close button', async ({ page, mockApi }) => {
+        const main = await open(page, mockApi);
+        const trigger = deleteButton(main);
+        const dialog = page.getByRole('dialog').filter({ hasText: heading });
+        await trigger.press('Enter');
+        await expect(dialog).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(dialog).toBeHidden();
+        await expect(trigger).toBeFocused();
+        await trigger.press('Enter');
+        await dialog.getByRole('button', { name: /^(关闭|Close)$/i }).click();
+        await expect(dialog).toBeHidden();
+        await expect(trigger).toBeFocused();
+        expect(mockApi.writes()).toEqual([]);
+    });
+
     test('failed mock DELETE retains the original dialog and retry reloads the list', async ({ page, mockApi }) => {
         const main = await open(page, mockApi);
         const before = mockApi.calls('GET', collection).length;
