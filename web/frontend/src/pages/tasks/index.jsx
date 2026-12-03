@@ -9,8 +9,9 @@ import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth';
 import { useDebounced, useInterval, useResource } from '../../components/hooks';
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import {
-    DataTable, ErrorBanner, PageHeader, SectionCard, StatGrid, confirmAction, toastError, toastSuccess
+    ErrorBanner, PageHeader, SectionCard, StatGrid, confirmAction, toastError, toastSuccess
 } from '../../components/ui';
 import { formatDateTime } from '../../lib/format';
 import QueueFormModal from './queue-form';
@@ -187,7 +188,7 @@ export default function TasksPage() {
         {
             title: t('projects.status', null, '状态'),
             dataIndex: 'status',
-            width: 170,
+            width: 'var(--task-queue-status-width)',
             render: (value, record) => {
                 const view = queueStatusView(record);
                 return <Tag size="small" color={view.color}>{view.label}</Tag>;
@@ -196,7 +197,7 @@ export default function TasksPage() {
         {
             title: '进度',
             dataIndex: 'progress',
-            width: 190,
+            width: 'var(--task-queue-progress-width)',
             render: (value, record) => {
                 const stats = queueStats(record);
                 return (
@@ -210,13 +211,13 @@ export default function TasksPage() {
         {
             title: t('batchImportModal.agentMode', null, '代理模式'),
             dataIndex: 'agentMode',
-            width: 150,
+            width: 'var(--task-queue-agent-width)',
             render: value => <Text size="small">{agentModeLabel(value)}</Text>
         },
         {
             title: t('batchImportModal.scheduleMode', null, '调度方式'),
             dataIndex: 'scheduleMode',
-            width: 128,
+            width: 'var(--task-queue-schedule-width)',
             render: (value, record) => (
                 <Text size="small">
                     {value === 'cron'
@@ -228,13 +229,13 @@ export default function TasksPage() {
         {
             title: t('tasks.createdTimeLabel', null, '创建时间'),
             dataIndex: 'createdAt',
-            width: 160,
+            width: 'var(--task-queue-date-width)',
             render: value => <Text type="tertiary" size="small">{formatDateTime(value)}</Text>
         },
         {
             title: t('common.actions', null, '操作'),
             dataIndex: 'id',
-            width: 250,
+            width: 'var(--task-queue-actions-width)',
             render: (value, record) => (
                 <Space spacing={2} wrap>
                     <Button size="small" theme="borderless" onClick={() => navigate(record.id, 'queues')}>
@@ -320,7 +321,9 @@ export default function TasksPage() {
                             optionList={QUEUE_STATUS_FILTERS}
                         />
                     </div>
-                    <DataTable
+                    <FluidDataTable
+                        role="grid"
+                        className="task-queue-table"
                         columns={columns}
                         dataSource={queues}
                         rowKey="id"
@@ -332,6 +335,9 @@ export default function TasksPage() {
                             currentPage: page,
                             pageSize,
                             total,
+                            showRange: true,
+                            hideOnEmpty: true,
+                            preserveFirstRecord: true,
                             onPageChange: nextPage => setPage(nextPage),
                             onPageSizeChange: nextSize => { setPageSize(nextSize); setPage(1); }
                         }}

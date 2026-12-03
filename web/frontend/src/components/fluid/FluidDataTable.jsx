@@ -14,6 +14,8 @@ const noRows = [];
 /**
  * Fluid renders the rows in caller-provided order. Server pagination stays controlled;
  * a caller can opt into slicing an already loaded list with pagination.client.
+ * Controlled callers may set pagination.preserveFirstRecord to retain the
+ * previous first record's page when the page size changes.
  */
 export function FluidDataTable({
     columns, dataSource = noRows, rowKey = 'id', loading = false, pagination = false,
@@ -164,7 +166,7 @@ export function FluidDataTable({
                         total={total}
                         onPageChange={client ? setLocalPage : pagination.onPageChange}
                         onPageSizeChange={client ? setLocalPageSize : pagination.onPageSizeChange}
-                        preserveFirstRecord={client}
+                        preserveFirstRecord={pagination.preserveFirstRecord ?? client}
                         pageSizeOpts={pagination.pageSizeOpts || pageSizes}
                         showQuickJumper={pagination.showQuickJumper}
                         showSizeChanger={pagination.showSizeChanger ?? true}
