@@ -26,7 +26,7 @@ for (const width of [1440, 390]) {
             await expect(input).toHaveAttribute('type', 'password');
             await expect(input).toHaveAttribute('autocomplete', hint);
         }
-        await expect(panel.locator('.cs-fluid-text-field')).toHaveCount(width === 390 ? 0 : 3);
+        await expect(panel.locator('.cs-fluid-text-field')).toHaveCount(3);
     });
 }
 

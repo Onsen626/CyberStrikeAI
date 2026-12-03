@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-    Avatar, Button, Form, Nav, SideSheet
+    Button, Form, Nav, SideSheet, withField
 } from '@douyinfe/semi-ui';
 import { IconMenu } from '@douyinfe/semi-icons';
 import { ChevronLeft, ChevronRight, KeyRound, Languages, LogOut, Moon, RefreshCw, Sun } from 'lucide-react';
@@ -16,7 +16,7 @@ import { useTheme } from '../lib/theme';
 import { NAV_SECTIONS, NAV_TREE, findPage } from '../lib/nav';
 import { api } from '../lib/http';
 import { Drawer, toastError, toastSuccess } from '../components/ui';
-import { FormFields, FormInput } from '../components/fluid/forms/TextFields';
+import { FormFields, FormInput, Input as FluidInput } from '../components/fluid/forms/TextFields';
 import { FluidDrawer } from '../components/fluid/Drawer';
 import { NotificationsBell } from './NotificationsBell';
 import { DesktopNavigation } from '../components/fluid/nav/DesktopNavigation';
@@ -101,6 +101,20 @@ function LanguageMenu() {
     );
 }
 
+// Keep the mobile drawer's Semi label, validation and single-line field geometry.
+const MobilePasswordInput = withField(function MobilePasswordControl({ value, onChange, validateStatus, ...props }) {
+    return (
+        <div style={{ padding: 1 }}>
+            <FluidInput
+                {...props}
+                value={value ?? ''}
+                onChange={event => onChange(event.currentTarget.value, event)}
+                style={{ display: 'block', width: '100%', height: 30, boxSizing: 'border-box', fontSize: 14 }}
+            />
+        </div>
+    );
+}, { maintainCursor: true });
+
 function UserMenu({ navigate, mobile }) {
     const { user, logout, refresh } = useAuth();
     const t = useT();
@@ -110,7 +124,7 @@ function UserMenu({ navigate, mobile }) {
     const initial = (user?.display_name || user?.username || 'A').slice(0, 1).toUpperCase();
     const PasswordDrawer = mobile ? Drawer : FluidDrawer;
     const PasswordFields = mobile ? Fragment : FormFields;
-    const PasswordInput = mobile ? Form.Input : FormInput;
+    const PasswordInput = mobile ? MobilePasswordInput : FormInput;
     const [formApi, setFormApi] = useState(null);
     const [saving, setSaving] = useState(false);
 
@@ -135,9 +149,7 @@ function UserMenu({ navigate, mobile }) {
                     id={userMenuId}
                     render={<FluidButton variant="ghost" size="compact" className="cs-user-trigger"
                         aria-label={t('auth.userMenu', null, '用户菜单')}>
-                        {mobile
-                            ? <Avatar size="extra-small" color="blue">{initial}</Avatar>
-                            : <span className="cs-user-avatar" role="img" aria-label={initial}>{initial}</span>}
+                        <span className="cs-user-avatar" role="img" aria-label={initial}>{initial}</span>
                         <span className="cs-user-name">{user?.display_name || user?.username || 'admin'}</span>
                     </FluidButton>}
                 />

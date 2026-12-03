@@ -67,11 +67,7 @@ for (const [theme, user, initial, name, mobile] of [
         await page.keyboard.press('Escape');
         await expect(trigger).toBeFocused();
         expect([...new Set(requests)].sort()).toEqual(['GET /api/auth/validate', 'GET /api/notifications/summary?limit=80&lang=zh-CN']);
-        if (!mobile) {
-            await expect(actions).not.toHaveClass(/semi-space/, { timeout: 500 });
-            await expect(avatar).toHaveClass(/cs-user-avatar/);
-        } else {
-            await expect(avatar).toHaveClass(/semi-avatar/);
-        }
+        if (!mobile) await expect(actions).not.toHaveClass(/semi-space/, { timeout: 500 });
+        await expect(avatar).toHaveClass(/cs-user-avatar/);
     });
 }
