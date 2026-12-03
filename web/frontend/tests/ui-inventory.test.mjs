@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -93,4 +93,20 @@ test('direct Base UI and Radix controls retain their separate entries in the pag
     assert.match(route('settings'), /Base UI：.*`Tabs\.Tab`/);
     assert.match(source('settings/SettingsTabs.jsx'), /Base UI：.*`Tabs\.Root`/);
     assert.match(source('components/fluid/Drawer.jsx'), /Radix UI：.*`DialogPrimitive\.Content`/);
+});
+
+test('each inventory route has a verification disposition and auditable evidence or an open gap', () => {
+    const routes = run(script).split('\n').filter(line => line.startsWith('| `'))
+        .map(line => line.match(/^\| `([^\x60]+)`/)[1]);
+    const docPath = new URL('../../../docs/zh-CN/fluid-page-verification.md', import.meta.url);
+    assert.ok(existsSync(docPath), 'the page-level verification ledger is missing');
+    const ledger = readFileSync(docPath, 'utf8');
+    const rows = [...ledger.matchAll(/^\| `([^\x60]+)` \| (部分已验证|仅核对公共外壳|已验证普通控件) \| ([^|]+) \| ([^|]+) \|$/gm)];
+    assert.deepEqual(rows.map(([, page]) => page), routes);
+    for (const [, page, status, evidence, gap] of rows) {
+        assert.ok(gap.trim(), page);
+        const links = [...evidence.matchAll(/\]\(([^)]+)\)/g)];
+        if (status !== '仅核对公共外壳') assert.ok(links.length, page);
+        for (const [, link] of links) assert.ok(existsSync(new URL(link, docPath)), page + ': ' + link);
+    }
 });

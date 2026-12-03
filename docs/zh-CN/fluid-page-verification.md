@@ -1,0 +1,37 @@
+# #10｜31 页验证记录与保留项
+
+[控件源码清单](fluid-controls-inventory.md#页面清单)按页面列出控件和文件。下表记录已有的浏览器证据，以及需要继续处理或单独核对的控件。所有本地浏览器证据均来自模拟数据。只打开页面的用例不计入交互验收；四页的人工验收和统一远端 CI 另见[环 2 核查记录](fluid-status-text-review.md)。
+
+| 页面 | 进度 | 证据 | 保留项或待核对范围 |
+| --- | --- | --- | --- |
+| `dashboard` | 部分已验证 | [指标卡及键盘跳转](../../web/frontend/tests/fluid-overview-records.spec.mjs)、[共用状态](../../web/frontend/tests/shared-status.spec.mjs) | 页面专用筛选、图表和通知列表仍逐项核对。 |
+| `chat` | 部分已验证 | [空白提交提示和草稿换行](../../web/frontend/tests/ui.spec.mjs)；共用页面外壳 | 保留输入编辑、阅读位置、规划与审批操作；人工验收待填写。 |
+| `deep-assessments` | 仅核对公共外壳 | 继承主题、页面标题及公共卡片 | 测评表单、图表和任务操作未取得等效替换证据。 |
+| `hitl` | 仅核对公共外壳 | 继承主题、页面标题及公共提示 | 审批筛选、抽屉、分页与处理流程保持原状。 |
+| `tool-guard` | 仅核对公共外壳 | 继承主题、公共卡片及错误提示 | 规则编辑与测试界面保持原状。 |
+| `projects` | 部分已验证 | [普通目录筛选](../../web/frontend/tests/project-list-library.spec.mjs)、[资料表单](../../web/frontend/tests/project-list-form-a11y.spec.mjs) | 项目详情仍有旧控件；保留工作流程及对话相关操作。 |
+| `asset-overview` | 部分已验证 | [统计周期](../../web/frontend/tests/asset-overview-period.spec.mjs)、[进度条](../../web/frontend/tests/asset-overview-progress.spec.mjs)、[提示及空数据](../../web/frontend/tests/asset-overview-feedback.spec.mjs) | 信息收集入口保持原状；普通展示中仍有原文字及布局组件。 |
+| `asset-library` | 部分已验证 | [筛选](../../web/frontend/tests/fluid-asset-filters.spec.mjs)、[分类](../../web/frontend/tests/asset-editor-classification.spec.mjs)、[详情](../../web/frontend/tests/asset-detail-readonly.spec.mjs) | 运行环境及标签保留有已记录差异的旧控件；其他表单、文件选择和操作继续分别核对。 |
+| `info-collect` | 仅核对公共外壳 | 继承主题、页面标题及公共提示 | 搜索、查询、结果操作保持原样。 |
+| `vulnerabilities` | 部分已验证 | [表格与权限](../../web/frontend/tests/fluid-record-tables.spec.mjs)、[状态文字](../../web/frontend/tests/shared-status.spec.mjs) | 操作权限下的嵌套抽屉及操作控件保持原状；只读覆盖范围见源码清单。 |
+| `tasks` | 仅核对公共外壳 | 继承主题、公共卡片、键值和反馈 | 队列、批量录入及运行控制未取得组件迁移证据。 |
+| `workflows` | 仅核对公共外壳 | 继承主题、公共卡片及提示 | 保留结构、运行列表与四个独立入口；整页等效替换尚待核对。 |
+| `webshell` | 仅核对公共外壳 | 继承主题、页面标题及只读 JSON 展示 | 连接、文件、终端和执行控件保持原状。 |
+| `c2-listeners` | 仅核对公共外壳 | 继承主题、公共卡片和提示 | 监听配置、切换状态与执行入口保持原状。 |
+| `c2-sessions` | 仅核对公共外壳 | 继承主题、公共卡片及只读键值 | 会话命令、文件、任务页签及操作控件保持原状。 |
+| `c2-tasks` | 仅核对公共外壳 | 继承主题、公共卡片和反馈 | 任务筛选、参数和操作控件保持原状。 |
+| `c2-payloads` | 仅核对公共外壳 | 继承主题、页面标题和反馈 | 载荷参数、模板和生成入口保持原状。 |
+| `c2-events` | 仅核对公共外壳 | 继承主题、公共卡片和只读键值 | 事件页专用筛选和抽屉未取得等效验证证据。 |
+| `c2-profiles` | 仅核对公共外壳 | 继承主题、公共卡片和反馈 | 配置表单与操作控件保持原状。 |
+| `chat-files` | 已验证普通控件 | [筛选](../../web/frontend/tests/chat-files-filters.spec.mjs)、[文件名及预览](../../web/frontend/tests/chat-files-preview-name.spec.mjs)、[页头按钮](../../web/frontend/tests/chat-files-header-buttons.spec.mjs) | 文件输入保留原生；上传等待仅核对源码，未执行真实上传或下载。 |
+| `mcp-monitor` | 仅核对公共外壳 | 继承主题、公共卡片及文档展示 | 执行详情、筛选及管理操作保持原状。 |
+| `mcp-management` | 仅核对公共外壳 | 继承主题、公共卡片和反馈 | 接入启停、工具表格及权限操作保持原状。 |
+| `knowledge-retrieval-logs` | 已验证普通控件 | [筛选与行操作](../../web/frontend/tests/retrieval-history-controls.spec.mjs)、[详情、截断提示及焦点](../../web/frontend/tests/retrieval-history-display.spec.mjs) | 当前普通控件有定向检查；两种主题的人工验收待填写。 |
+| `knowledge-management` | 部分已验证 | [目录筛选](../../web/frontend/tests/knowledge-catalog-filters.spec.mjs)、[正文及自适应高度](../../web/frontend/tests/knowledge-entry-body.spec.mjs) | 检索测试和索引操作保持原状。 |
+| `skills-monitor` | 部分已验证 | [统计表排序、分页](../../web/frontend/tests/fluid-remaining-tables.spec.mjs) | 统计页仍有旧操作和文字控件。 |
+| `skills-management` | 部分已验证 | [资料表单](../../web/frontend/tests/fluid-skills.spec.mjs)、[只读目录与删除确认](../../web/frontend/tests/skill-document-row-actions.spec.mjs) | 保留原字段校验绑定；两种主题的人工验收待填写。 |
+| `agents-management` | 仅核对公共外壳 | 继承主题、公共卡片与文档展示 | 本页面专用管理表格与编辑器尚未取得等效替换证据。 |
+| `roles-management` | 仅核对公共外壳 | 继承主题、公共卡片和反馈 | 角色筛选、表单及分页仍待逐控件核对。 |
+| `platform-rbac` | 部分已验证 | [列表页签](../../web/frontend/tests/rbac-list-tabs.spec.mjs)、[抽屉](../../web/frontend/tests/rbac-drawer-display/README.md)、[账户资料](../../web/frontend/tests/rbac-user-text.spec.mjs) | 只覆盖列表、普通字段和取消等路径；角色分配、密码和授权表单中仍有旧控件。 |
+| `settings` | 部分已验证 | [页签](../../web/frontend/tests/settings-tab-navigation.spec.mjs)、[外观](../../web/frontend/tests/fluid-appearance.spec.mjs)、[安装状态](../../web/frontend/tests/update-status-badges.spec.mjs) | 审计日期保留原组件；设置中的操作和专用表单仍需逐项核对，人工验收待填写。 |
+| `api-docs` | 部分已验证 | [只读目录](../../web/frontend/tests/api-docs-catalog.spec.mjs)、[只读详情标签页](../../web/frontend/tests/api-readonly-tabs.spec.mjs) | 在线调试区域及请求执行保持原样。 |
