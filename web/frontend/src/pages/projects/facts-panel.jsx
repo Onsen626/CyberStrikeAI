@@ -3,12 +3,14 @@ import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-    Button, Checkbox, Input, Popconfirm, Select, Space, Tag, Typography
+    Button, Checkbox, Input, Select, Space, Tag, Typography
 } from '@douyinfe/semi-ui';
 import { IconPlus, IconRefresh, IconSearch } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useDebounced, useResource } from '../../components/hooks';
+import { Button as FluidButton } from '../../components/fluid/Button';
+import { ConfirmationPopover } from '../../components/fluid/ConfirmationPopover';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import {
     ErrorBanner, SectionCard, toastError, toastSuccess
@@ -183,20 +185,21 @@ export default function FactsPanel({
                                 {t('projects.restore', null, '恢复')}
                             </Button>
                         ) : (
-                            <Popconfirm
+                            <ConfirmationPopover
                                 title={t('projects.confirmDeprecateFact', { factKey: record.fact_key }, `将事实 ${record.fact_key} 标记为已废弃？`)}
                                 onConfirm={() => deprecate(record)}
-                                disabled={!canWrite}
-                            >
-                                <Button
-                                    size="small"
-                                    theme="borderless"
-                                    disabled={!canWrite}
-                                    title={t('projects.deprecateTitle', null, '标记为已废弃')}
-                                >
-                                    {t('projects.deprecate', null, '废弃')}
-                                </Button>
-                            </Popconfirm>
+                                trigger={(
+                                    <FluidButton
+                                        className="project-fact-deprecate"
+                                        size="compact"
+                                        variant="ghost"
+                                        disabled={!canWrite}
+                                        title={t('projects.deprecateTitle', null, '标记为已废弃')}
+                                    >
+                                        {t('projects.deprecate', null, '废弃')}
+                                    </FluidButton>
+                                )}
+                            />
                         )}
                         <Button size="small" theme="borderless" type="danger" disabled={!canWrite} onClick={() => remove(record)}>
                             {t('common.delete', null, '删除')}

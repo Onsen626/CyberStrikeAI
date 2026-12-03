@@ -44,6 +44,20 @@
     margin-bottom: 10px;
 }
 
+.project-fact-deprecate.cs-fluid-control {
+    --hover: var(--semi-color-primary-light-default);
+    --active: var(--semi-color-primary-light-active);
+    block-size: 24px;
+    padding-inline: 12px;
+    border-radius: var(--semi-border-radius-small);
+    color: var(--semi-color-primary);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+}
+
+.project-fact-deprecate.cs-fluid-control:disabled { color: var(--semi-color-disabled-text); }
+
 .project-toolbar--stack { align-items: stretch; flex-direction: column; }
 .project-list-search { position: relative; width: 100%; }
 .project-list-search input, .project-list-status {
