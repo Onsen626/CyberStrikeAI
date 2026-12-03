@@ -12,7 +12,8 @@
 .api-docs-item.is-active { background: var(--semi-color-primary-light-default); }
 .api-docs-item-path { font-size: 12px; font-family: "SFMono-Regular", Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .api-docs-detail { display: flex; flex-direction: column; gap: 12px; }
-.api-docs-detail > .semi-card { border-radius: 12px; border: 1px solid var(--semi-color-border); }
+.api-docs-layout > .cs-section-card, .api-docs-detail > .cs-section-card { margin-bottom: 0; }
+.api-docs-detail > .cs-section-card { border-radius: 12px; }
 .api-docs-detail-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
 .api-docs-detail-path { font-size: 13px; background: var(--semi-color-fill-0); padding: 3px 8px; border-radius: 6px; }
 .api-docs-try { display: flex; flex-direction: column; gap: 10px; }

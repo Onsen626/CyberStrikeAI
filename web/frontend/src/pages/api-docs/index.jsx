@@ -2,7 +2,7 @@ import { RefreshCw } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { useEffect, useMemo, useState } from 'react';
 import {
-    Button, Card, Divider, Input, Select, Space, Tabs, Tag, TextArea, Typography
+    Button, Divider, Input, Select, Space, Tabs, Tag, TextArea, Typography
 } from '@douyinfe/semi-ui';
 import { IconSearch, IconSend } from '@douyinfe/semi-icons';
 import { api, errorMessage, request } from '../../lib/http';
@@ -200,7 +200,7 @@ export default function ApiDocsPage() {
                 extra={<FluidButton variant="secondary" leadingIcon={RefreshCw} onClick={load} loading={loading}>重新加载</FluidButton>}
             />
             <div className="api-docs-layout">
-                <Card className="api-docs-sidebar" bordered={false}>
+                <SectionCard className="api-docs-sidebar">
                     <Space vertical style={{ width: '100%' }} spacing={8}>
                         <Input prefix={<IconSearch />} value={keyword} onChange={setKeyword} placeholder="搜索路径或说明" />
                         <Select
@@ -232,11 +232,11 @@ export default function ApiDocsPage() {
                         ))}
                         {!loading && grouped.length === 0 && <Text type="tertiary">没有匹配的接口</Text>}
                     </div>
-                </Card>
+                </SectionCard>
                 <div className="api-docs-detail">
-                    {error && <Card bordered={false}><Text type="danger">{errorMessage(error)}</Text></Card>}
+                    {error && <SectionCard><Text type="danger">{errorMessage(error)}</Text></SectionCard>}
                     {selected ? (
-                        <Card bordered={false}>
+                        <SectionCard>
                             <div className="api-docs-detail-head">
                                 <Tag color={METHOD_COLOR[selected.method.toLowerCase()]}>{selected.method}</Tag>
                                 <code className="api-docs-detail-path">{selected.path}</code>
@@ -254,9 +254,9 @@ export default function ApiDocsPage() {
                                 </Tabs.TabPane>
                             </Tabs>
                             <TryPanel operation={selected} spec={spec} />
-                        </Card>
+                        </SectionCard>
                     ) : (
-                        <Card bordered={false}><Text type="tertiary">{loading ? '加载中…' : '选择左侧接口查看详情'}</Text></Card>
+                        <SectionCard><Text type="tertiary">{loading ? '加载中…' : '选择左侧接口查看详情'}</Text></SectionCard>
                     )}
                 </div>
             </div>

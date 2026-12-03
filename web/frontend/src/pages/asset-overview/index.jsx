@@ -1,11 +1,11 @@
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
-import { RefreshCw } from 'lucide-react';
+import { ArrowRight, RefreshCw } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
 /** 资产概览：统计卡、协议分布、扫描覆盖、最近资产。 */
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Banner, Button, Empty, Progress, RadioGroup, Space, Typography } from '@douyinfe/semi-ui';
-import { IconArrowRight, IconSearch } from '@douyinfe/semi-icons';
+import { IconSearch } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { formatNumber, relativeTime } from '../../lib/format';
@@ -146,9 +146,9 @@ export default function AssetOverviewPage() {
             dataIndex: 'id',
             width: 100,
             render: (_, record) => (
-                <Button theme="borderless" size="small" onClick={() => goLibrary(record)}>
+                <FluidButton variant="ghost" size="compact" onClick={() => goLibrary(record)}>
                     {t('common.view', null, '查看')}
-                </Button>
+                </FluidButton>
             )
         }
     ];
@@ -176,9 +176,9 @@ export default function AssetOverviewPage() {
                         <FluidButton variant="secondary" leadingIcon={RefreshCw} onClick={() => { statsRes.reload(); recentRes.reload(); }}>
                             {t('common.refresh', null, '刷新')}
                         </FluidButton>
-                        <Button icon={<IconArrowRight />} onClick={() => navigate('/asset-library')}>
+                        <FluidButton variant="secondary" leadingIcon={ArrowRight} onClick={() => navigate('/asset-library')}>
                             {t('assets.viewLibrary', null, '查看资产库')}
-                        </Button>
+                        </FluidButton>
                         {canCollect && (
                             <Button theme="solid" type="primary" icon={<IconSearch />} onClick={() => navigate('/info-collect')}>
                                 {t('nav.infoCollect', null, '信息收集')}
@@ -272,9 +272,9 @@ export default function AssetOverviewPage() {
                 title={t('assets.recentAssets', null, '最近资产')}
                 description="按最近发现时间排列的前 10 条资产。"
                 extra={(
-                    <Button theme="borderless" onClick={() => navigate('/asset-library')}>
+                    <FluidButton variant="ghost" onClick={() => navigate('/asset-library')}>
                         {t('assets.viewLibrary', null, '查看资产库')}
-                    </Button>
+                    </FluidButton>
                 )}
             >
                 <ErrorBanner error={recentRes.error} onRetry={() => recentRes.reload()} />

@@ -1,10 +1,12 @@
 import { useMemo } from 'react';
+import { RefreshCw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Banner, Button, Empty, List, Progress, Space, Tag, Typography } from '@douyinfe/semi-ui';
 import {
     IconArrowRight, IconBolt, IconCheckCircleStroked, IconCheckList,
-    IconComment, IconRefresh, IconShield, IconTerminal
+    IconComment, IconShield, IconTerminal
 } from '@douyinfe/semi-icons';
+import { Button as FluidButton } from '../../components/fluid/Button';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useInterval, useResource } from '../../components/hooks';
@@ -247,7 +249,7 @@ export default function DashboardPage() {
                 title={t('dashboard.title', null, '仪表盘')}
                 description={`最近刷新 ${lastUpdated} · 每 60 秒自动刷新`}
                 extra={<>
-                    <Button icon={<IconRefresh />} onClick={() => reload()} loading={loading}>{t('common.refresh', null, '刷新')}</Button>
+                    <FluidButton variant="secondary" leadingIcon={RefreshCw} onClick={() => reload()} loading={loading}>{t('common.refresh', null, '刷新')}</FluidButton>
                     <Button theme="solid" icon={<IconComment />} onClick={() => navigate('/chat')}>进入对话</Button>
                 </>}
             />

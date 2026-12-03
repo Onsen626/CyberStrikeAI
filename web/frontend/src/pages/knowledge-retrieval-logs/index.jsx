@@ -57,7 +57,7 @@ export default function KnowledgeRetrievalLogsPage() {
         {
             title: '操作', width: 110, render: (_, record) => (
                 <Space>
-                    <Button size="small" theme="borderless" onClick={() => setDetail(record)}>详情</Button>
+                    <FluidButton variant="ghost" size="compact" onClick={() => setDetail(record)}>详情</FluidButton>
                     {canDelete && <Button size="small" theme="borderless" type="danger" icon={<IconDelete />} onClick={() => remove(record)} />}
                 </Space>
             )
