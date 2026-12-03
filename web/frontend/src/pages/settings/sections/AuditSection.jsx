@@ -1,3 +1,4 @@
+import { DisplayBadge } from '../../../components/fluid/DisplayBadge';
 import { FluidDataTable } from '../../../components/fluid/FluidDataTable';
 import { FluidDrawer } from '../../../components/fluid/Drawer';
 /**
@@ -6,7 +7,7 @@ import { FluidDrawer } from '../../../components/fluid/Drawer';
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-    Banner, Button, DatePicker, Input, Select, Space, Tag, Tooltip, Typography
+    Banner, Button, DatePicker, Input, Select, Space, Tooltip
 } from '@douyinfe/semi-ui';
 import { IconRefresh, IconSearch } from '@douyinfe/semi-icons';
 import { api, downloadFile } from '../../../lib/http';
@@ -19,7 +20,7 @@ import {
 import { formatDateTime, formatNumber, truncate } from '../../../lib/format';
 import { LoadingBlock, Mono, PermissionBanner } from './common';
 
-const { Text } = Typography;
+import './audit-text.css';
 
 /** 与 web/static/js/audit.js 及后端 category/action 取值一致。 */
 const ACTIONS_BY_CATEGORY = {
@@ -61,7 +62,7 @@ function buildQuery(filters) {
 function ResultTag({ result, label }) {
     const key = String(result || '').toLowerCase();
     const color = key === 'failure' || key === 'failed' || key === 'error' ? 'red' : key === 'success' ? 'green' : 'grey';
-    return <Tag size="small" color={color}>{label || result || '—'}</Tag>;
+    return <DisplayBadge tone={color}>{label || result || '—'}</DisplayBadge>;
 }
 
 export default function AuditSection() {
@@ -170,9 +171,9 @@ export default function AuditSection() {
                 <Tooltip content={value || '—'} position="topLeft">
                     <Space spacing={6}>
                         {row.level && row.level !== 'info' && (
-                            <Tag size="small" color={row.level === 'error' ? 'red' : 'amber'}>{row.level}</Tag>
+                            <DisplayBadge tone={row.level === 'error' ? 'red' : 'amber'}>{row.level}</DisplayBadge>
                         )}
-                        <Text>{truncate(value || '—', 68)}</Text>
+                        <span className="settings-audit-text">{truncate(value || '—', 68)}</span>
                     </Space>
                 </Tooltip>
             )
@@ -181,13 +182,13 @@ export default function AuditSection() {
             title: t('settingsAudit.colCategory', null, '类别'),
             dataIndex: 'category',
             width: 120,
-            render: value => <Tag size="small" color="blue">{categoryLabel(value)}</Tag>
+            render: value => <DisplayBadge tone="blue">{categoryLabel(value)}</DisplayBadge>
         },
         {
             title: t('settingsAudit.colAction', null, '操作'),
             dataIndex: 'action',
             width: 170,
-            render: value => <Text type="tertiary">{actionLabel(value)}</Text>
+            render: value => <span className="settings-audit-text muted">{actionLabel(value)}</span>
         },
         {
             title: t('settingsAudit.colResult', null, '结果'),
@@ -207,7 +208,7 @@ export default function AuditSection() {
             width: 200,
             render: (value, row) => (
                 <Tooltip content={[row.resourceType, value].filter(Boolean).join(' · ') || '—'} position="topLeft">
-                    <Text type="tertiary">{truncate(value || '—', 22)}</Text>
+                    <span className="settings-audit-text muted">{truncate(value || '—', 22)}</span>
                 </Tooltip>
             )
         }
@@ -241,9 +242,9 @@ export default function AuditSection() {
                 description={t('settingsAudit.description', null, '记录平台管理类操作（登录、配置、删除等），不记录对话正文与每次工具调用。')}
                 extra={(
                     <Space>
-                        <Tag size="small" color="grey">
+                        <DisplayBadge tone="grey">
                             {t('settingsAudit.retentionHint', { days: meta.data?.retention_days ?? 0 }, `审计记录保留 ${meta.data?.retention_days ?? 0} 天`)}
-                        </Tag>
+                        </DisplayBadge>
                         <Button loading={exporting === 'json'} onClick={() => exportLogs('json')}>
                             {t('settingsAudit.exportJson', null, '导出 JSON')}
                         </Button>
@@ -363,7 +364,7 @@ function AuditDetail({ id, categoryLabel, actionLabel, resultLabel }) {
     if (state.loading) return <LoadingBlock rows={6} />;
     if (state.error) return <ErrorBanner error={state.error} />;
     const log = state.log;
-    if (!log) return <Text type="tertiary">{t('settingsAudit.empty', null, '暂无审计记录')}</Text>;
+    if (!log) return <span className="settings-audit-text muted">{t('settingsAudit.empty', null, '暂无审计记录')}</span>;
 
     return (
         <div className="settings-audit-detail">
@@ -388,8 +389,8 @@ function AuditDetail({ id, categoryLabel, actionLabel, resultLabel }) {
                 ]}
             />
             <div className="settings-audit-message-block">
-                <Text type="tertiary" size="small">{t('settingsAudit.detailMessage', null, '说明')}</Text>
-                <Text>{log.message || '—'}</Text>
+                <span className="settings-audit-text muted small">{t('settingsAudit.detailMessage', null, '说明')}</span>
+                <span className="settings-audit-text">{log.message || '—'}</span>
             </div>
             {log.detail && <JsonViewer value={log.detail} collapsed title={t('settingsDisplay.details', null, '详情')} />}
         </div>
