@@ -109,6 +109,55 @@
     font-size: 12px;
     color: var(--semi-color-text-2);
 }
+.hitl-log-search {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: 220px;
+    height: 32px;
+    border: 1px solid transparent;
+    border-radius: var(--semi-border-radius-small);
+    background: var(--semi-color-fill-0);
+    color: var(--semi-color-text-0);
+    font: 14px/30px "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    cursor: text;
+}
+.hitl-log-search:hover { background: var(--semi-color-fill-1); }
+.hitl-log-search:focus-within {
+    background: var(--semi-color-fill-0);
+    border-color: var(--semi-color-focus-border);
+}
+.hitl-log-search:focus-within:active { background: var(--semi-color-fill-2); }
+.hitl-log-search .cs-record-search { flex: 1; min-width: 0; }
+.hitl-log-search .cs-record-search > svg { display: none; }
+.hitl-log-search .cs-record-search input {
+    height: 30px;
+    padding-inline: 12px;
+    border: 0;
+    border-radius: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+.hitl-log-search input:placeholder-shown { text-overflow: ellipsis; }
+.hitl-log-search input::placeholder { color: var(--semi-color-text-2); }
+.hitl-log-search-clear {
+    display: none;
+    flex: 0 0 32px;
+    align-items: center;
+    justify-content: center;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--semi-color-primary-hover);
+    font: inherit;
+    cursor: pointer;
+}
+.hitl-log-search-clear .semi-icon { color: var(--semi-color-text-2); }
+.hitl-log-search-clear:hover .semi-icon { color: inherit; }
+.hitl-log-search:is(:hover, :focus-within) .hitl-log-search-clear { display: flex; }
 .hitl-log-detail { display: flex; flex-direction: column; gap: 14px; }
 span.hitl-log-decision-badge {
     max-width: none;

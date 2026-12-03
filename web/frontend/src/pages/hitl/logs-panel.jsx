@@ -1,10 +1,11 @@
 /** 审批日志：GET /hitl/logs、GET /hitl/logs/:id、DELETE /hitl/logs（批量/清空）。 */
 import { useCallback, useMemo, useState } from 'react';
 import {
-    Button, Input, Select, SideSheet, Space, Spin, Tag, Typography
+    Button, Select, SideSheet, Space, Spin, Tag, Typography
 } from '@douyinfe/semi-ui';
-import { IconRefresh } from '@douyinfe/semi-icons';
+import { IconClear, IconRefresh } from '@douyinfe/semi-icons';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
+import { SearchField } from '../../components/fluid/forms/SearchField';
 import { typeClass } from '../../components/fluid/vendor/type-scale';
 import {
     CopyButton, DataTable, ErrorBanner, JsonViewer, KeyValueList, confirmAction, toastError, toastSuccess
@@ -88,6 +89,7 @@ export default function LogsPanel({ canWrite, detailId, onOpenDetail, onCloseDet
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(20);
     const [searchInput, setSearchInput] = useState('');
+    const changeSearch = value => { setSearchInput(value); setPage(1); };
     const q = useDebounced(searchInput, 350);
     const [decision, setDecision] = useState('all');
     const [decidedBy, setDecidedBy] = useState('all');
@@ -252,13 +254,29 @@ export default function LogsPanel({ canWrite, detailId, onOpenDetail, onCloseDet
                 }}
                 toolbar={(
                     <Space spacing={8} wrap>
-                        <Input
-                            showClear
-                            style={{ width: 220 }}
-                            value={searchInput}
-                            placeholder={t('hitl.searchPlaceholder', null, '搜索工具、会话或载荷…')}
-                            onChange={value => { setSearchInput(value); setPage(1); }}
-                        />
+                        <div className="hitl-log-search">
+                            <SearchField
+                                value={searchInput}
+                                placeholder={t('hitl.searchPlaceholder', null, '搜索工具、会话或载荷…')}
+                                onChange={event => changeSearch(event.currentTarget.value)}
+                            />
+                            {searchInput && (
+                                <button
+                                    type="button"
+                                    tabIndex={-1}
+                                    className="hitl-log-search-clear"
+                                    aria-label={t('common.clearSearch', null, '清除搜索')}
+                                    onMouseDown={event => {
+                                        // Match the original clear control's timing and release input focus.
+                                        event.stopPropagation();
+                                        changeSearch('');
+                                    }}
+                                    onClick={() => changeSearch('')}
+                                >
+                                    <IconClear aria-hidden="true" />
+                                </button>
+                            )}
+                        </div>
                         <Select
                             value={decision}
                             style={{ width: 120 }}
