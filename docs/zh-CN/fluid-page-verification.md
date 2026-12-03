@@ -4,7 +4,7 @@
 
 | 页面 | 进度 | 证据 | 保留项或待核对范围 |
 | --- | --- | --- | --- |
-| `dashboard` | 部分已验证 | [指标卡及键盘跳转](../../web/frontend/tests/fluid-overview-records.spec.mjs)、[最近项目列表](../../web/frontend/tests/dashboard-recent-projects.md)、[调用排行显示](../../web/frontend/tests/dashboard-top-tools.md)、[共用状态](../../web/frontend/tests/shared-status.spec.mjs) | 页面专用筛选、图表和其他记录列表仍逐项核对。 |
+| `dashboard` | 部分已验证 | [指标卡及键盘跳转](../../web/frontend/tests/fluid-overview-records.spec.mjs)、[最近项目列表](../../web/frontend/tests/dashboard-recent-projects.md)、[调用排行显示](../../web/frontend/tests/dashboard-top-tools.md)、[近期记录](../../web/frontend/tests/dashboard-recent-records.md)、[共用状态](../../web/frontend/tests/shared-status.spec.mjs) | 页面专用筛选、图表和能力列表仍逐项核对。 |
 | `chat` | 部分已验证 | [空白提交提示和草稿换行](../../web/frontend/tests/ui.spec.mjs)；共用页面外壳 | 保留输入编辑、阅读位置、规划与审批操作；人工验收待填写。 |
 | `deep-assessments` | 仅核对公共外壳 | 继承主题、页面标题及公共卡片 | 测评表单、图表和任务操作未取得等效替换证据。 |
 | `hitl` | 仅核对公共外壳 | 继承主题、页面标题及公共提示 | 审批筛选、抽屉、分页与处理流程保持原状。 |
@@ -31,7 +31,7 @@
 | `skills-monitor` | 部分已验证 | [统计表排序、分页](../../web/frontend/tests/fluid-remaining-tables.spec.mjs)、[名称、计数及空值](../../web/frontend/tests/skill-stats-text.spec.mjs)、[页头刷新](../../web/frontend/tests/skill-stats-refresh.md) | 清空统计的操作和原有工具栏排列保持原状。 |
 | `skills-management` | 部分已验证 | [资料表单](../../web/frontend/tests/fluid-skills.spec.mjs)、[只读目录与删除确认](../../web/frontend/tests/skill-document-row-actions.spec.mjs) | 保留原字段校验绑定；两种主题的人工验收待填写。 |
 | `agents-management` | 部分已验证 | [目录搜索](../../web/frontend/tests/agent-catalog-search.spec.mjs)、[只读详情抽屉](../../web/frontend/tests/agent-catalog-detail.spec.mjs)、[目录表格及分页](../../web/frontend/tests/agent-catalog-table.spec.mjs) | Fluid 表格保留记录区间、空结果不显示分页、窄屏横向滚动及键盘顺序。编辑器仍待核对。 |
-| `roles-management` | 部分已验证 | [角色搜索、标签、说明与表格对照](../../web/frontend/tests/roles-catalog-display.md)、[共享截断提示](../../web/frontend/tests/overflow-text-tooltip.spec.mjs) | 长说明复用 Fluid 提示，保留 tooltip 语义、截断和焦点顺序。角色表格与表单继续核对。 |
+| `roles-management` | 部分已验证 | [角色搜索、标签、说明与表格对照](../../web/frontend/tests/roles-catalog-display.md)、[共享截断提示](../../web/frontend/tests/overflow-text-tooltip.spec.mjs) | Fluid 表格保留每页 20 条、记录区间、空结果、窄屏滚动和长说明提示。页头刷新和表单仍待核对。 |
 | `platform-rbac` | 部分已验证 | [列表页签](../../web/frontend/tests/rbac-list-tabs.spec.mjs)、[抽屉](../../web/frontend/tests/rbac-drawer-display/README.md)、[账户资料](../../web/frontend/tests/rbac-user-text.spec.mjs) | 只覆盖列表、普通字段和取消等路径；角色分配、密码和授权表单中仍有旧控件。 |
 | `settings` | 部分已验证 | [页签](../../web/frontend/tests/settings-tab-navigation.spec.mjs)、[外观](../../web/frontend/tests/fluid-appearance.spec.mjs)、[审计提示](../../web/frontend/tests/audit-disabled-notice.spec.mjs)、[安装状态](../../web/frontend/tests/update-status-badges.spec.mjs) | 审计日期保留原组件；设置中的操作和专用表单仍需逐项核对，人工验收待填写。 |
 | `api-docs` | 部分已验证 | [只读目录](../../web/frontend/tests/api-docs-catalog.spec.mjs)、[只读详情标签页](../../web/frontend/tests/api-readonly-tabs.spec.mjs) | 在线调试区域及请求执行保持原样。 |
