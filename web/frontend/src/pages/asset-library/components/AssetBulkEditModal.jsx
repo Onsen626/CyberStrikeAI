@@ -1,21 +1,27 @@
 /** 批量编辑：PUT /assets/bulk，仅提交填写的字段，空白保持原值。 */
 import { useEffect, useMemo, useState } from 'react';
-import { Banner, Input, Typography } from '@douyinfe/semi-ui';
 import { api, errorMessage } from '../../../lib/http';
 import { useT } from '../../../lib/i18n';
 import { FluidDrawer } from '../../../components/fluid/Drawer';
+import { Input } from '../../../components/fluid/forms/TextFields';
+import { Banner, BannerTitle } from '../../../components/fluid/vendor/banner';
+import { typeClass } from '../../../components/fluid/vendor/type-scale';
 import { toastSuccess } from '../../../components/ui';
 import { CRITICALITY_OPTIONS, ENVIRONMENT_OPTIONS, STATUS_OPTIONS } from './assetConstants';
 import { AssetChoice } from './AssetChoice';
 import { splitTags } from './assetTarget';
-
-const { Text } = Typography;
+import './asset-bulk-edit.css';
 
 const EMPTY = {
     status: '', environment: '', criticality: '',
     responsible_person: '', department: '', business_system: '',
     add_tags: '', remove_tags: ''
 };
+
+function BulkTextInput({ label, value, onChange }) {
+    return <Input className="asset-bulk-text-input" placeholder={label} aria-label={label}
+        value={value} onChange={event => onChange(event.currentTarget.value)} />;
+}
 
 export default function AssetBulkEditModal({ visible, assetIds, onClose, onDone }) {
     const t = useT();
@@ -74,7 +80,7 @@ export default function AssetBulkEditModal({ visible, assetIds, onClose, onDone 
             onOk={submit}
             confirmLoading={busy}
         >
-            <Text type="tertiary">将修改 {ids.length} 个资产；空白字段保持原值。</Text>
+            <span className={`asset-bulk-count ${typeClass('subtitle')}`}>将修改 {ids.length} 个资产；空白字段保持原值。</span>
             <div className="asset-library-form-grid asset-library-form-grid--bulk">
                 <AssetChoice inForm clearable
                     value={values.status}
@@ -94,33 +100,35 @@ export default function AssetBulkEditModal({ visible, assetIds, onClose, onDone 
                     options={CRITICALITY_OPTIONS}
                     onChange={value => patch({ criticality: value || '' })}
                 />
-                <Input
+                <BulkTextInput
                     value={values.responsible_person}
-                    placeholder={t('assets.responsiblePerson', null, '负责人')}
+                    label={t('assets.responsiblePerson', null, '负责人')}
                     onChange={value => patch({ responsible_person: value })}
                 />
-                <Input
+                <BulkTextInput
                     value={values.department}
-                    placeholder={t('assets.department', null, '部门')}
+                    label={t('assets.department', null, '部门')}
                     onChange={value => patch({ department: value })}
                 />
-                <Input
+                <BulkTextInput
                     value={values.business_system}
-                    placeholder={t('assets.businessSystem', null, '业务系统')}
+                    label={t('assets.businessSystem', null, '业务系统')}
                     onChange={value => patch({ business_system: value })}
                 />
-                <Input
+                <BulkTextInput
                     value={values.add_tags}
-                    placeholder="追加标签（逗号分隔）"
+                    label="追加标签（逗号分隔）"
                     onChange={value => patch({ add_tags: value })}
                 />
-                <Input
+                <BulkTextInput
                     value={values.remove_tags}
-                    placeholder="移除标签（逗号分隔）"
+                    label="移除标签（逗号分隔）"
                     onChange={value => patch({ remove_tags: value })}
                 />
             </div>
-            {error && <Banner type="danger" bordered closeIcon={null} description={error} className="asset-library-form-error" />}
+            {error && <Banner status="error" contrast="high" size="compact" className="asset-library-form-error asset-bulk-error">
+                <BannerTitle className={typeClass('subtitle')}>{error}</BannerTitle>
+            </Banner>}
         </FluidDrawer>
     );
 }
