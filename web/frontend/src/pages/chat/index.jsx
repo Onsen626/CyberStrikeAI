@@ -1,7 +1,7 @@
 /** 对话工作台：会话列表、消息区、流式发送、审批和执行计划。 */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Button, Collapse, SideSheet, Typography } from '@douyinfe/semi-ui';
+import { Button, Collapse, Typography } from '@douyinfe/semi-ui';
 
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
@@ -10,6 +10,7 @@ import { consumeRetestAutosend, peekRetestAutosend } from '../../lib/retest';
 import { useDebounced, useInterval, useLocalStorage, useResource } from '../../components/hooks';
 import { toastError, toastSuccess, toastWarning } from '../../components/ui';
 import { ProgressTrack } from '../../components/fluid/ProgressTrack';
+import { FluidDrawer } from '../../components/fluid/Drawer';
 import ProjectFormModal from '../projects/project-form';
 import ChatHeader from './ChatHeader';
 import ChatSettings from './ChatSettings';
@@ -752,16 +753,19 @@ export default function Page() {
                     onDraftHitlChange={setDraftHitl}
                 />
             )}
-            <SideSheet
+            <FluidDrawer
                 visible={narrow && sidebarOpen}
-                placement="left"
+                placement="start"
                 width={300}
+                preservePageFocus
+                animate
+                closeOnEsc={false}
                 onCancel={() => setSidebarOpen(false)}
                 title={t('chat.conversations', null, '会话列表')}
-                bodyStyle={{ padding: 0 }}
+                className="cs-chat-history-drawer"
             >
                 {sidebar}
-            </SideSheet>
+            </FluidDrawer>
             <PlanTasksSheet
                 visible={planOpen}
                 onClose={() => setPlanOpen(false)}

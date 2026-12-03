@@ -29,6 +29,26 @@
     min-height: 0;
 }
 
+body:has(.cs-chat-history-drawer) { overflow: hidden; }
+.cs-fluid-drawer.cs-chat-history-drawer {
+    background-color: var(--semi-color-bg-2);
+    color: var(--semi-color-text-0);
+}
+.cs-chat-history-drawer .cs-fluid-drawer-header {
+    align-items: flex-start;
+    padding: 24px 24px 20px;
+    border-block-end: 0;
+}
+.cs-chat-history-drawer .cs-fluid-drawer-title { font-size: 18px; line-height: 24px; }
+.cs-chat-history-drawer .cs-fluid-drawer-header button {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    color: var(--semi-color-text-1);
+}
+.cs-chat-history-drawer .cs-fluid-drawer-header button svg { width: 16px; height: 16px; display: block; }
+.cs-chat-history-drawer .cs-fluid-drawer-body { overflow: hidden; padding: 0; }
+
 .chat-sidebar-head,
 .chat-sidebar-tools,
 .chat-batch-bar {

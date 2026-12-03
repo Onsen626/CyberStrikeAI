@@ -17,6 +17,11 @@
     box-shadow: var(--semi-shadow-elevated);
 }
 .cs-fluid-drawer:focus { outline: none; }
+.cs-fluid-drawer.cs-fluid-drawer-start {
+    left: auto;
+    right: auto;
+    inset-inline-start: 0;
+}
 .cs-fluid-drawer .cs-fluid-drawer-header {
     display: flex;
     flex-direction: row;

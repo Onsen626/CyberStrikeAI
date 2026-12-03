@@ -113,6 +113,8 @@
 
 侧栏标题、最近对话计数、选择计数和空提示使用共享 Fluid 字号。标题可以通过浏览器的标题语义定位。读取成功且为空时，提示集中在一个状态区域；读取失败时只显示错误和重试入口。默认分组保留「暂无历史对话」及「暂无数据」，项目筛选没有可显示的分组时只显示前一条。详见[会话列表与空状态](../../web/frontend/tests/chat-history-list.spec.mjs)。
 
+手机会话列表复用 FluidDrawer，保留 300 像素宽度和 68 像素标题栏，按语言方向从对应一侧打开。打开时焦点保留在原按钮，Escape 保持原行为，点击遮罩或关闭按钮退出。选中会话继续打开原来对应的历史记录。抽屉和关闭按钮均有可访问名称。详见[手机会话抽屉对照](../../web/frontend/tests/chat-history-drawer.spec.mjs)。
+
 会话列表复用 Fluid Checkbox 和 `CompactPagination`。全选仅作用于当前页，部分选中报告半选；换页继续使用原 20 条读取和选择重置规则。长列表也为底部分页保留 32 像素操作高度。见[会话选择与紧凑分页对照](../../web/frontend/tests/chat-sidebar-selection-pager.md)。
 
 项目事实列表的「废弃」复用 `ConfirmationPopover`。保留 52 × 24 像素按钮、只读禁用、失败提示、列表刷新以及隐藏已废弃记录的规则。两处行内确认均保留浮动位置，页面源码中已无直接引用 Semi `Popconfirm` 的位置。见[项目事实行内确认对照](../../web/frontend/tests/project-fact-confirmation.md)。
@@ -435,7 +437,7 @@ API 参考目录的两个筛选框使用共享 SearchField 和 Fluid Select。�
 - [`chat/MessageList.jsx`](../../web/frontend/src/pages/chat/MessageList.jsx) — Semi：`Avatar`、`Button`、`Empty`、`Tag`、`Tooltip`、`Typography.Paragraph`、`Typography.Text`；共享：`CopyButton`、`ErrorBanner`；Fluid：`InlineLoading`
 - [`chat/PlanTasksSheet.jsx`](../../web/frontend/src/pages/chat/PlanTasksSheet.jsx) — Semi：`Button`、`Empty`、`SideSheet`、`Tag`、`Typography.Text`；Fluid：`ProgressTrack`
 - [`chat/TurnBody.jsx`](../../web/frontend/src/pages/chat/TurnBody.jsx) — Semi：`Collapse`、`Collapse.Panel`、`Tag`、`Typography.Text`；共享：`JsonViewer`、`MarkdownView`；原生：`button`、`details`、`summary`
-- [`chat/index.jsx`](../../web/frontend/src/pages/chat/index.jsx) — Semi：`Button`、`Collapse`、`Collapse.Panel`、`SideSheet`、`Typography.Text`；Fluid：`ProgressTrack`；提示与确认函数：`toastError`、`toastSuccess`、`toastWarning`
+- [`chat/index.jsx`](../../web/frontend/src/pages/chat/index.jsx) — Semi：`Button`、`Collapse`、`Collapse.Panel`、`Typography.Text`；Fluid：`FluidDrawer`、`ProgressTrack`；提示与确认函数：`toastError`、`toastSuccess`、`toastWarning`
 - [`chat/useAgentRun.js`](../../web/frontend/src/pages/chat/useAgentRun.js) — 提示与确认函数：`toastSuccess`、`toastWarning`
 - [`chat/useConversationActions.js`](../../web/frontend/src/pages/chat/useConversationActions.js) — 提示与确认函数：`toastError`、`toastSuccess`、`toastWarning`、`useFluidConfirmation`
 - [`dashboard/index.jsx`](../../web/frontend/src/pages/dashboard/index.jsx) — Semi：`Banner`、`Button`、`Space`、`Tag`、`Typography.Text`；共享：`ErrorBanner`、`PageHeader`、`SectionCard`、`SeverityTag`、`StatGrid`；Fluid：`Button`、`LoadingOverlay`、`LoadingStatus`、`ProgressTrack`

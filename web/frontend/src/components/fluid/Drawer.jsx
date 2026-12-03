@@ -14,10 +14,11 @@ const tabbableSelector = 'a[href], button, input, select, textarea, iframe, [tab
 
 // This mode retains document tab order, including the tab stop after the
 // panel. A plain portal avoids the focus guards added by modal primitives.
-function PageFocusDrawer({ id, className, width, children, mask, onMaskClick, onEscape, animate }) {
+function PageFocusDrawer({ id, className, width, children, mask, onMaskClick, onEscape, animate, placement }) {
     const present = useIsPresent();
     const reducedMotion = useReducedMotion();
     const animated = animate && !reducedMotion;
+    const hiddenOffset = placement === 'start' && document.documentElement.dir !== 'rtl' ? '-100%' : '100%';
     useEffect(() => {
         if (!present || !onEscape) return;
         const close = event => {
@@ -43,10 +44,10 @@ function PageFocusDrawer({ id, className, width, children, mask, onMaskClick, on
             <motion.div className={className} style={{ inlineSize: width }}
                 data-state={present ? 'open' : 'closed'} inert={!present}
                 role="dialog" aria-labelledby={id} tabIndex={-1}
-                initial={animated ? { x: '100%' } : false}
+                initial={animated ? { x: hiddenOffset } : false}
                 animate={{ x: 0 }}
                 transition={spring.moderate}
-                exit={animated ? { x: '100%', transition: spring.moderate.exit } : undefined}>
+                exit={animated ? { x: hiddenOffset, transition: spring.moderate.exit } : undefined}>
                 {children}
             </motion.div>
         </>
@@ -58,7 +59,7 @@ export function FluidDrawer({
     title, visible, onCancel, width = 560, footer, children, className = '',
     closeOnEsc = true, mask = true, maskClosable = true, onOk, formId,
     okText, cancelText, confirmLoading, returnFocusId, closable = true, cancelButtonProps, okDisabled = false,
-    preservePageFocus = false, animate = false
+    preservePageFocus = false, animate = false, placement = 'right'
 }) {
     const t = useT();
     const contentRef = useRef(null);
@@ -99,15 +100,17 @@ export function FluidDrawer({
 
     const Title = preservePageFocus ? 'h2' : DialogPrimitive.Title;
     const titleProps = preservePageFocus ? { id: titleId } : {};
-    const drawerClass = `cs-fluid-drawer ${className}`;
+    const drawerClass = `cs-fluid-drawer ${placement === 'start' ? 'cs-fluid-drawer-start' : ''} ${className}`;
     const body = (
         <div className="cs-fluid-scope" ref={setTooltipHost}>
             <TooltipPortalContainer value={tooltipHost}>
                 <DialogHeader className="cs-fluid-drawer-header">
                     <Title {...titleProps} className="cs-fluid-drawer-title">{title}</Title>
                     {onCancel && closable && (
-                        <Button variant="ghost" size="icon-compact" leadingIcon={X} onClick={cancel}
-                            aria-label={t('common.close', null, '关闭')} />
+                        <Button variant="ghost" size="icon-compact" onClick={cancel}
+                            aria-label={t('common.close', null, '关闭')}>
+                            <X aria-hidden="true" />
+                        </Button>
                     )}
                 </DialogHeader>
                 <div className="cs-fluid-drawer-body">{children}</div>
@@ -120,7 +123,7 @@ export function FluidDrawer({
         return createPortal(
             <AnimatePresence>
                 {visible && (
-                    <PageFocusDrawer key="drawer" id={titleId} className={drawerClass} width={width}
+                    <PageFocusDrawer key="drawer" id={titleId} className={drawerClass} width={width} placement={placement}
                         mask={mask} onMaskClick={maskClosable && !loading && onCancel ? cancel : undefined}
                         onEscape={closeOnEsc && onCancel ? cancel : undefined} animate={animate}>
                         {body}
