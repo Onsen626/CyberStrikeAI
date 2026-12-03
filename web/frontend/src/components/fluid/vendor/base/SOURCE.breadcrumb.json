@@ -3,9 +3,12 @@
   "flavor": "Base UI Tooltip",
   "date": "2026-12-03",
   "license": "MIT (see ../LICENSE)",
-  "adaptations": "Relative imports use existing Fluid modules; Tooltip portals receive the local utility scope.",
+  "adaptations": "Relative imports use existing Fluid modules. The tooltip portal uses scoped styles and the shared drawer host. The optional align and arrow properties preserve the placement of audit record hints.",
   "originalSha256": {
     "breadcrumb.tsx": "786ad0e07a91dbad5ec7e63d1f59edb9093f321676891ce5597a28e49e22ac6c",
     "tooltip.tsx": "0da12a41fb72be3588824fb3e525e666cabe786006f9a9c1afeb6e118b428fcd"
+  },
+  "localSha256": {
+    "tooltip.tsx": "2da11cc8bfee97443ae48d706f96fc944e528706b20dea4e1aaf3b492c386e50"
   }
 }

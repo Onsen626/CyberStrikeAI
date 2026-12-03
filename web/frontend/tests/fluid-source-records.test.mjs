@@ -18,3 +18,11 @@ test('locally adapted toggles and tabs match their recorded SHA-256 values', () 
         assert.match(record.registrySha256, /^[a-f0-9]{64}$/);
     }
 });
+
+test('drawer popup adapters match the local source files recorded for review', () => {
+    const folder = 'components/fluid/vendor/base/';
+    for (const [file, source] of [['tooltip.tsx', 'SOURCE.breadcrumb.json'], ['combobox.tsx', 'SOURCE.json']]) {
+        const actual = createHash('sha256').update(readFileSync(new URL(folder + file, root))).digest('hex');
+        assert.equal(manifest(folder + source).localSha256?.[file], actual, file);
+    }
+});

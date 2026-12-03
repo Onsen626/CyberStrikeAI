@@ -14,5 +14,8 @@
     "hooks/use-touch-primary": "7f8faf99f09138e096119da2b2792fb542f4560cd02a4a5974ce9dc549b6ac62",
     "components/ui/accordion": "e499ad7f6bb3c9e2259a0c4bf51d09d84aa3d88cacd9de5723f5048fbcf420b9",
     "components/ui/combobox": "96de454724f5b238f4e0220758525b7ed0b6f29fd098d9c85e01e0b966dd91b1"
+  },
+  "localSha256": {
+    "combobox.tsx": "96269adadcbac87f888c69767d786354d74c89ac36dbf964f4a34acc9e1d69c0"
   }
 }
