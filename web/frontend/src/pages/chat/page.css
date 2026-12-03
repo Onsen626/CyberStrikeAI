@@ -184,7 +184,21 @@
     border-radius: var(--semi-border-radius-small);
 }
 .chat-conv-edit { display: flex; flex-direction: column; gap: 8px; padding: 10px 6px; width: 100%; min-width: 0; }
+.chat-conv-edit .cs-fluid-text-field {
+    box-sizing: border-box;
+    height: 24px;
+    padding-inline: 12px;
+    font-size: 14px;
+}
 .chat-conv-edit-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.chat-conv-edit-actions .cs-fluid-control {
+    box-sizing: border-box;
+    height: 24px;
+    padding-inline: 12px;
+    border-radius: var(--semi-border-radius-small);
+    font-size: 14px;
+    font-weight: 600;
+}
 
 /* ---------- 标题与主区域 ---------- */
 

@@ -1,8 +1,6 @@
 /** 左侧会话列表：搜索、项目过滤、分页、新建/重命名/置顶/删除/批量删除。 */
 import { useEffect, useId, useMemo, useState } from 'react';
-import {
-    Button, Empty, Input, Tooltip, Typography
-} from '@douyinfe/semi-ui';
+import { Button, Empty, Tooltip, Typography } from '@douyinfe/semi-ui';
 import { IconChevronDown, IconEdit, IconFolder, IconPlus, IconStar } from '@douyinfe/semi-icons';
 import { Trash2 } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
@@ -11,6 +9,7 @@ import { ConfirmationPopover } from '../../components/fluid/ConfirmationPopover'
 import { RefreshButton } from '../../components/fluid/RefreshButton';
 import { SkeletonParagraph } from '../../components/fluid/SkeletonParagraph';
 import { SearchField } from '../../components/fluid/forms/SearchField';
+import { Input } from '../../components/fluid/forms/TextFields';
 import { Checkbox } from '../../components/fluid/vendor/base/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '../../components/fluid/vendor/base/select';
 import { ErrorBanner } from '../../components/ui';
@@ -27,6 +26,7 @@ function ConversationRow({
 }) {
     const t = useT();
     const checkboxId = useId();
+    const renameLabel = t('chat.renameConversationTitle', null, '重命名');
     const title = String(item.title || t('chat.untitled', null, '未命名对话'));
     return (
         <li className={`chat-conv-item ${active ? 'is-active' : ''}`}>
@@ -39,23 +39,25 @@ function ConversationRow({
                 </label>
             )}
             {editing ? (
-                <div className="chat-conv-edit">
+                <form className="chat-conv-edit" aria-label={renameLabel} onSubmit={event => {
+                    event.preventDefault();
+                    onCommitEdit();
+                }}>
                     <Input
-                        size="small"
-                        aria-label={t('chat.renameConversationTitle', null, '重命名')}
+                        size="compact"
+                        aria-label={renameLabel}
                         value={editingTitle}
                         autoFocus
-                        onChange={onEditingTitle}
-                        onEnterPress={onCommitEdit}
+                        onChange={event => onEditingTitle(event.currentTarget.value)}
                         onKeyDown={event => {
                             if (event.key === 'Escape') onCancelEdit();
                         }}
                     />
                     <div className="chat-conv-edit-actions">
-                        <Button size="small" theme="solid" onClick={onCommitEdit}>{t('common.save', null, '保存')}</Button>
-                        <Button size="small" theme="borderless" onClick={onCancelEdit}>{t('common.cancel', null, '取消')}</Button>
+                        <FluidButton type="submit" size="compact">{t('common.save', null, '保存')}</FluidButton>
+                        <FluidButton size="compact" variant="ghost" onClick={onCancelEdit}>{t('common.cancel', null, '取消')}</FluidButton>
                     </div>
-                </div>
+                </form>
             ) : (
                 <>
                     <button type="button" className="chat-conv-main" aria-current={active ? 'true' : undefined} title={title} onClick={() => onSelect(item.id)}>
@@ -70,8 +72,8 @@ function ConversationRow({
                     {!batchMode && (
                         <div className="chat-conv-actions">
                             {canWrite && (
-                                <Tooltip content={t('chat.renameConversationTitle', null, '重命名')}>
-                                    <Button size="small" theme="borderless" aria-label={t('chat.renameConversationTitle', null, '重命名')} icon={<IconEdit />} onClick={() => onStartEdit(item)} />
+                                <Tooltip content={renameLabel}>
+                                    <Button size="small" theme="borderless" aria-label={renameLabel} icon={<IconEdit />} onClick={() => onStartEdit(item)} />
                                 </Tooltip>
                             )}
                             {canWrite && (
