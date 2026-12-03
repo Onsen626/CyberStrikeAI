@@ -1,0 +1,36 @@
+.settings-storage-actions {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.settings-storage-action.cs-fluid-control {
+    height: 32px;
+    padding-inline: 12px;
+    font-size: 14px;
+    font-weight: 600;
+}
+.settings-storage-report-warning {
+    --warning: var(--semi-color-warning);
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    border-radius: 0;
+}
+.settings-storage-report-warning > [aria-hidden="true"] {
+    display: flex;
+    align-items: center;
+    flex: none;
+    height: 20px;
+    margin-inline: 0 12px;
+}
+.settings-storage-report-warning [data-slot="banner-title"] {
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 400;
+    color: var(--semi-color-text-0);
+    overflow-wrap: anywhere;
+}

@@ -6,7 +6,8 @@ import { FluidDataTable } from '../../../components/fluid/FluidDataTable';
  * PUT /config（storage 段）保存保留策略。
  */
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
-import { Banner, Button, Space } from '@douyinfe/semi-ui';
+import { Button } from '../../../components/fluid/Button';
+import { Banner, BannerTitle } from '../../../components/fluid/vendor/banner';
 import { Input } from '../../../components/fluid/forms/TextFields';
 import { RecordSwitch } from '../../../components/fluid/forms/CompactSwitch';
 import { RefreshButton } from '../../../components/fluid/RefreshButton';
@@ -22,6 +23,7 @@ import { LoadingBlock, PermissionBanner } from './common';
 
 import './storage-disk.css';
 import './storage-policy.css';
+import './storage-actions.css';
 
 function CategoryLines({ title, detail, align = 'flex-start', ...props }) {
     return (
@@ -317,11 +319,13 @@ export default function StorageSection() {
                 title={t('settingsStorage.title', null, '存储清理')}
                 description={t('settingsStorage.subtitle', null, '统计并清理运行期间产生的磁盘垃圾。删除不可逆，建议先预览再执行。')}
                 extra={(
-                    <Space>
+                    <div className="settings-storage-actions">
                         <RefreshButton className="settings-storage-refresh" busy={busy === 'status'} onClick={refreshStatus}>
                             {t('settingsStorage.refresh', null, '重新扫描')}
                         </RefreshButton>
                         <Button
+                            variant="secondary"
+                            className="settings-storage-action"
                             loading={busy === 'preview'}
                             disabled={!canClean}
                             onClick={() => runCleanup(true)}
@@ -329,8 +333,8 @@ export default function StorageSection() {
                             {t('settingsStorage.preview', null, '预览可清理项')}
                         </Button>
                         <Button
-                            type="danger"
-                            theme="light"
+                            variant="destructive"
+                            className="settings-storage-action"
                             loading={busy === 'clean'}
                             disabled={!canClean}
                             onClick={() => confirmAction({
@@ -346,7 +350,7 @@ export default function StorageSection() {
                         >
                             {t('settingsStorage.cleanNow', null, '立即清理')}
                         </Button>
-                    </Space>
+                    </div>
                 )}
             >
                 {filesystem.available && <DiskUsage filesystem={filesystem} scannedAt={status.data?.scanned_at} />}
@@ -357,8 +361,8 @@ export default function StorageSection() {
                 title={t('settingsStorage.policyTitle', null, '自动清理策略')}
                 extra={(
                     <Button
-                        theme="solid"
-                        type="primary"
+                        variant="primary"
+                        className="settings-storage-action"
                         loading={busy === 'policy'}
                         disabled={!canSavePolicy || !policy}
                         onClick={savePolicy}
@@ -419,36 +423,40 @@ export default function StorageSection() {
                 />
             </SectionCard>
 
-            {report && (
-                <SectionCard
-                    title={report.dry_run
-                        ? t('settingsStorage.previewTitle', null, '预览结果（未删除任何文件）')
-                        : t('settingsStorage.cleanDone', null, '清理完成')}
-                >
-                    <KeyValueList
-                        columns={3}
-                        items={[
-                            { label: t('settingsStorage.colUnits', null, '项目数'), value: formatNumber(report.dry_run ? report.totals?.reclaimable_units : report.totals?.removed_units) },
-                            { label: report.dry_run ? t('settingsStorage.reclaimable', null, '可回收') : t('settingsDisplay.freed', null, '已释放空间'), value: formatBytes(report.dry_run ? report.totals?.reclaimable_bytes : report.totals?.freed_bytes) },
-                            { label: t('settingsDisplay.errors', null, '错误数'), value: formatNumber(report.totals?.errors) },
-                            { label: t('settingsStorage.skippedActive', null, '跳过活跃'), value: formatNumber(report.totals?.skipped_active) },
-                            { label: t('settingsDisplay.cleanupDuration', null, '清理耗时'),
-                                value: t('settingsProbe.milliseconds', { value: formatNumber(report.duration_ms ?? 0) }, `${formatNumber(report.duration_ms ?? 0)} 毫秒`) }
-                        ]}
-                    />
-                    {(report.categories || []).filter(item => item.errors?.length).length > 0 && (
-                        <Banner
-                            type="warning"
-                            bordered
-                            closeIcon={null}
-                            description={(report.categories || [])
-                                .filter(item => item.errors?.length)
-                                .map(item => `${categoryLabel(t, item)}：${item.errors.slice(0, 3).join('；')}`)
-                                .join(' / ')}
-                        />
-                    )}
-                </SectionCard>
-            )}
+            {report && <StorageArchiveReport report={report} />}
         </>
+    );
+}
+
+export function StorageArchiveReport({ report }) {
+    const t = useT();
+    const warning = (report.categories || [])
+        .filter(item => item.errors?.length)
+        .map(item => `${categoryLabel(t, item)}：${item.errors.slice(0, 3).join('；')}`)
+        .join(' / ');
+    return (
+        <SectionCard
+            title={report.dry_run
+                ? t('settingsStorage.previewTitle', null, '预览结果（未删除任何文件）')
+                : t('settingsStorage.cleanDone', null, '清理完成')}
+        >
+            <KeyValueList
+                columns={3}
+                items={[
+                    { label: t('settingsStorage.colUnits', null, '项目数'), value: formatNumber(report.dry_run ? report.totals?.reclaimable_units : report.totals?.removed_units) },
+                    { label: report.dry_run ? t('settingsStorage.reclaimable', null, '可回收') : t('settingsDisplay.freed', null, '已释放空间'), value: formatBytes(report.dry_run ? report.totals?.reclaimable_bytes : report.totals?.freed_bytes) },
+                    { label: t('settingsDisplay.errors', null, '错误数'), value: formatNumber(report.totals?.errors) },
+                    { label: t('settingsStorage.skippedActive', null, '跳过活跃'), value: formatNumber(report.totals?.skipped_active) },
+                    { label: t('settingsDisplay.cleanupDuration', null, '清理耗时'),
+                        value: t('settingsProbe.milliseconds', { value: formatNumber(report.duration_ms ?? 0) }, `${formatNumber(report.duration_ms ?? 0)} 毫秒`) }
+                ]}
+            />
+            {warning && (
+                <Banner status="warning" size="compact" className="settings-storage-report-warning"
+                    style={{ backgroundColor: 'var(--semi-color-warning-light-default)', backgroundImage: 'none' }}>
+                    <BannerTitle style={{ fontVariationSettings: 'normal' }}>{warning}</BannerTitle>
+                </Banner>
+            )}
+        </SectionCard>
     );
 }
