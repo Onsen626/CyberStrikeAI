@@ -89,11 +89,13 @@
 | 组件 | 仍使用的位置（相对于 `web/frontend/src/pages`） | 需要保留的行为 |
 | --- | --- | --- |
 | 表格 | `roles-management/index.jsx` | 角色列表的分页和行内操作；与角色运行有关的操作保留原状。 |
-| 编辑抽屉 | `roles-management/role-editor-drawer.jsx`、`platform-rbac/index.jsx`（角色和用户两个入口）、`platform-rbac/ResourceGrant.jsx` | 表单草稿、菜单和关闭后的焦点；权限判断保持原样。 |
+| 编辑抽屉 | `roles-management/role-editor-drawer.jsx` | 表单草稿、菜单和关闭后的焦点；权限判断保持原样。 |
 | 确认弹窗：资料 | `vulnerabilities/index.jsx`、`projects/fact-graph.jsx`、`chat/useConversationActions.js` | 身份与权限、取消、批量选择范围、删除或解绑失败后的反馈；保留与执行操作耦合的旧入口。 |
 | 确认弹窗：管理 | `roles-management/index.jsx`、`skills-management/index.jsx`、`platform-rbac/index.jsx` | 按调用位置核对，保留权限及原有提交条件。 |
 
 项目对话解除绑定采用共享 Fluid 确认弹窗；同一页面的其他操作保留原实现。取消后焦点返回原按钮；模拟解绑失败时保留讨论记录，成功时刷新列表。
+
+平台角色、用户及资源授权表单采用 Fluid Drawer，表单菜单在所属抽屉内显示。三个宽度的隔离对照覆盖菜单点击、草稿、键盘、取消与焦点；详见[抽屉验证范围](../../web/frontend/tests/rbac-drawer-display/README.md)。
 
 ## 本地验证口径
 
@@ -164,6 +166,6 @@
 | `skills-management` | `Button`、`Form`、`Input`、`List`、`List.Item`、`Space`、`Typography.Text` | `ErrorBanner`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard` | `Button`、`FluidDataTable`、`FluidDrawer`、`FormFields`、`FormInput`、`FormTextarea`、`Textarea` | — | `SkillDetail` | `confirmAction`、`toastError`、`toastSuccess` |
 | `agents-management` | `Button`、`Form`、`Form.Input`、`Form.Select`、`Form.TextArea`、`Input`、`Space`、`Tag`、`Typography.Text` | `DataTable`、`Drawer`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard` | — | — | — | `confirmAction`、`toastError`、`toastSuccess` |
 | `roles-management` | `Banner`、`Button`、`Checkbox`、`Empty`、`Input`、`Pagination`、`Radio`、`RadioGroup`、`Select`、`Space`、`Spin`、`Switch`、`Tag`、`TextArea`、`Typography.Text` | `DataTable`、`Drawer`、`ErrorBanner`、`PageHeader`、`SectionCard` | — | — | — | `confirmAction`、`toastError`、`toastSuccess` |
-| `platform-rbac` | `Button`、`Checkbox`、`Form`、`Form.Input`、`Form.Select`、`Form.Slot`、`Form.Switch`、`Form.TextArea`、`Input`、`Select`、`Space`、`Tabs`、`Tabs.TabPane`、`Tag`、`Typography.Text` | `Drawer`、`ErrorBanner`、`PageHeader`、`SectionCard` | `FluidDataTable` | — | `PermissionPicker` | `confirmAction`、`toastError`、`toastSuccess` |
+| `platform-rbac` | `Button`、`Checkbox`、`Form`、`Form.Input`、`Form.Select`、`Form.Slot`、`Form.Switch`、`Form.TextArea`、`Input`、`Select`、`Space`、`Tabs`、`Tabs.TabPane`、`Tag`、`Typography.Text` | `ErrorBanner`、`PageHeader`、`SectionCard` | `FluidDataTable`、`FluidDrawer` | — | `PermissionPicker` | `confirmAction`、`toastError`、`toastSuccess` |
 | `settings` | `Banner`、`Button`、`Collapse`、`Collapse.Panel`、`DatePicker`、`Input`、`Progress`、`Radio`、`RadioGroup`、`Select`、`SideSheet`、`Skeleton`、`Skeleton.Paragraph`、`Space`、`Switch`、`Tabs`、`Tabs.TabPane`、`Tag`、`TextArea`、`Timeline`、`Timeline.Item`、`Tooltip`、`Typography.Paragraph`、`Typography.Text` | `CopyButton`、`DataTable`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard`、`StatGrid` | `FluidDataTable`、`FluidDrawer` | `form` | `AuditDetail`、`ProbeOutput`、`ResultTag`、`SchemaBody` | `confirmAction`、`toastError`、`toastSuccess`、`toastWarning` |
 | `api-docs` | `Button`、`Divider`、`Input`、`Select`、`Space`、`Tabs`、`Tabs.TabPane`、`Tag`、`TextArea`、`Typography.Paragraph`、`Typography.Text` | `JsonViewer`、`PageHeader`、`SectionCard` | `Button` | `button` | `TryPanel` | `toastError` |

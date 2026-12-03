@@ -24,6 +24,7 @@ for (const panel of ['legacy', 'fluid']) {
             await title.fill('未提交的草稿');
             const menu = dialog.getByRole('combobox').first();
             await menu.click();
+            await expect(page.getByRole('listbox')).toBeVisible();
             await page.keyboard.press('ArrowDown');
             await page.keyboard.press('Escape');
             await expect(page.getByRole('listbox')).toBeHidden();
