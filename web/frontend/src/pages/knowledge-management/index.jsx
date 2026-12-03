@@ -4,7 +4,7 @@ import { Pencil, RefreshCw, Trash2, X } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Form, Space, Typography } from '@douyinfe/semi-ui';
-import { Input } from '../../components/fluid/forms/TextFields';
+import { FormFields, FormInput, Input } from '../../components/fluid/forms/TextFields';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '../../components/fluid/vendor/base/select';
 import './catalog-filters.css';
 import { IconPlus, IconSearch } from '@douyinfe/semi-icons';
@@ -205,8 +205,10 @@ export default function KnowledgeManagementPage() {
                     getFormApi={form => setEditor(current => (current ? { ...current, form } : current))}
                     initValues={editor?.item ? { category: editor.item.category, title: editor.item.title, content: editor.item.content } : {}}
                 >
-                    <Form.Input field="category" label="分类" rules={[{ required: true, message: '请输入分类' }]} placeholder="例如 sql_injection" />
-                    <Form.Input field="title" label="标题" rules={[{ required: true, message: '请输入标题' }]} />
+                    <FormFields>
+                        <FormInput required field="category" label="分类" rules={[{ required: true, message: '请输入分类' }]} placeholder="例如 sql_injection" />
+                        <FormInput required field="title" label="标题" rules={[{ required: true, message: '请输入标题' }]} />
+                    </FormFields>
                     <Form.TextArea field="content" label="内容（Markdown）" rules={[{ required: true, message: '请输入内容' }]} autosize={{ minRows: 10, maxRows: 24 }} />
                 </Form>
             </FluidDrawer>
