@@ -3,8 +3,9 @@ import { SearchField } from '../../components/fluid/forms/SearchField';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { FluidDrawer } from '../../components/fluid/Drawer';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
-import { RefreshCw, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
+import { RefreshButton } from '../../components/fluid/RefreshButton';
 import { useState } from 'react';
 import { OverflowText } from '../../components/fluid/OverflowText';
 import { Input } from '../../components/fluid/forms/TextFields';
@@ -75,7 +76,7 @@ export default function KnowledgeRetrievalLogsPage() {
             <PageHeader
                 title={t('knowledge.retrievalLogsTitle', null, '检索历史')}
                 description="记录智能体每次知识库检索的语句、命中项与会话，用于回溯回答依据。"
-                extra={<FluidButton variant="secondary" leadingIcon={RefreshCw} onClick={() => logs.reload()} loading={logs.loading}>刷新</FluidButton>}
+                extra={<RefreshButton onClick={() => logs.reload()} busy={logs.loading}>刷新</RefreshButton>}
             />
             <SectionCard title={`检索记录（${rows.length}）`}>
                 <ErrorBanner error={logs.error} onRetry={() => logs.reload()} />

@@ -73,3 +73,39 @@ test('the tooltip reveals only a clipped conversation identifier', async ({ page
     await expect(tooltip).toBeHidden();
     expect(mockApi.writes()).toEqual([]);
 });
+
+test('refresh stays focused and keyboard-operable while a read is pending', async ({ page, mockApi }) => {
+    const { main } = await open(page, mockApi);
+    const row = main.getByRole('row').filter({ hasText: query });
+    await expect(row).toBeVisible();
+    const path = '/api/knowledge/retrieval-logs';
+    const refresh = main.getByRole('button', { name: '刷新', exact: true });
+    const reads = () => mockApi.calls('GET', path);
+    const initialCount = reads().length;
+    let release;
+    const pending = new Promise(resolve => { release = resolve; });
+    mockApi.respond('GET', path, async () => {
+        await pending;
+        return { json: { logs: books } };
+    });
+
+    try {
+        await refresh.click();
+        await expect.poll(() => reads().length).toBe(initialCount + 1);
+        await expect(refresh).toBeEnabled({ timeout: 1000 });
+        await expect(refresh).toBeFocused();
+        for (const [index, key] of ['Enter', 'Space'].entries()) {
+            await page.keyboard.press(key);
+            await expect.poll(() => reads().length).toBe(initialCount + index + 2);
+        }
+        const box = await refresh.boundingBox();
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        expect(reads()).toHaveLength(initialCount + 3);
+    } finally {
+        release();
+    }
+
+    await expect(row).toBeVisible();
+    expect(reads().slice(initialCount).map(request => request.query)).toEqual(Array(3).fill('?limit=50'));
+    expect(mockApi.writes()).toEqual([]);
+});
