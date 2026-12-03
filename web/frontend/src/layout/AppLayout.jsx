@@ -1,12 +1,10 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
     Avatar, Button, Form, Nav, SideSheet, Space
 } from '@douyinfe/semi-ui';
-import {
-    IconChevronLeft, IconChevronRight, IconMenu
-} from '@douyinfe/semi-icons';
-import { KeyRound, Languages, LogOut, Moon, RefreshCw, Sun } from 'lucide-react';
+import { IconMenu } from '@douyinfe/semi-icons';
+import { ChevronLeft, ChevronRight, KeyRound, Languages, LogOut, Moon, RefreshCw, Sun } from 'lucide-react';
 import { Button as FluidButton } from '../components/fluid/Button';
 import { DropdownContent, DropdownLabel, DropdownMenu, DropdownSeparator, DropdownTrigger } from '../components/fluid/vendor/base/dropdown';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage } from '../components/fluid/vendor/base/breadcrumb';
@@ -18,6 +16,7 @@ import { useTheme } from '../lib/theme';
 import { NAV_SECTIONS, NAV_TREE, findPage } from '../lib/nav';
 import { api } from '../lib/http';
 import { Drawer, toastError, toastSuccess } from '../components/ui';
+import { FormFields, FormInput } from '../components/fluid/forms/TextFields';
 import { FluidDrawer } from '../components/fluid/Drawer';
 import { NotificationsBell } from './NotificationsBell';
 import { DesktopNavScroll } from '../components/fluid/nav/DesktopNavScroll';
@@ -115,6 +114,8 @@ function UserMenu({ navigate, mobile }) {
     const passwordFormId = useId();
     const userMenuId = useId();
     const PasswordDrawer = mobile ? Drawer : FluidDrawer;
+    const PasswordFields = mobile ? Fragment : FormFields;
+    const PasswordInput = mobile ? Form.Input : FormInput;
     const [formApi, setFormApi] = useState(null);
     const [saving, setSaving] = useState(false);
 
@@ -166,12 +167,14 @@ function UserMenu({ navigate, mobile }) {
                 width={420}
             >
                 <Form id={passwordFormId} onSubmit={submitPassword} getFormApi={setFormApi}>
-                    <Form.Input field="oldPassword" label={t('auth.currentPassword', null, '当前密码')} type="password" rules={[{ required: true, message: t('auth.required', null, '必填') }]} />
-                    <Form.Input field="newPassword" label={t('auth.newPassword', null, '新密码')} type="password" rules={[{ required: true, min: 8, message: t('auth.passwordMin', null, '至少 8 位') }]} />
-                    <Form.Input field="confirmPassword" label={t('auth.confirmPassword', null, '确认新密码')} type="password" rules={[
-                        { required: true, message: t('auth.required', null, '必填') },
-                        { validator: (rule, value) => value === formApi?.getValue('newPassword'), message: t('auth.passwordMismatch', null, '两次输入不一致') }
-                    ]} />
+                    <PasswordFields>
+                        <PasswordInput field="oldPassword" autoComplete="current-password" label={t('auth.currentPassword', null, '当前密码')} type="password" rules={[{ required: true, message: t('auth.required', null, '必填') }]} />
+                        <PasswordInput field="newPassword" autoComplete="new-password" label={t('auth.newPassword', null, '新密码')} type="password" rules={[{ required: true, min: 8, message: t('auth.passwordMin', null, '至少 8 位') }]} />
+                        <PasswordInput field="confirmPassword" autoComplete="new-password" label={t('auth.confirmPassword', null, '确认新密码')} type="password" rules={[
+                            { required: true, message: t('auth.required', null, '必填') },
+                            { validator: (rule, value) => value === formApi?.getValue('newPassword'), message: t('auth.passwordMismatch', null, '两次输入不一致') }
+                        ]} />
+                    </PasswordFields>
                 </Form>
             </PasswordDrawer>
         </>
@@ -181,6 +184,7 @@ function UserMenu({ navigate, mobile }) {
 export default function AppLayout() {
     const { session, hasPermission, hasAnyPermission } = useAuth();
     const versionId = useId();
+    const desktopNavId = useId();
     const t = useT();
     const location = useLocation();
     const navigate = useNavigate();
@@ -220,9 +224,12 @@ export default function AppLayout() {
     const compact = collapsed && !mobile;
     const version = !compact && session?.appVersion;
     const NavScroll = mobile ? 'div' : DesktopNavScroll;
+    const BrandButton = mobile ? Button : FluidButton;
+    const CollapseIcon = compact ? ChevronRight : ChevronLeft;
     const navNode = (
         <div className={`cs-sidebar-inner ${compact ? 'is-compact' : ''}`}>
-            <Button className="cs-brand" theme="borderless" type="tertiary" onClick={() => navigate('/dashboard')}
+            <BrandButton className="cs-brand" {...(mobile ? { theme: 'borderless', type: 'tertiary' } : { variant: 'ghost' })}
+                onClick={() => navigate('/dashboard')}
                 aria-label="CyberStrikeAI" aria-describedby={version ? versionId : undefined}>
                 <img src="/static/logo.png" alt="" className="cs-brand-logo" />
                 {!compact && (
@@ -232,8 +239,8 @@ export default function AppLayout() {
                             title={`${t('header.version', null, '当前版本')} ${version}`}>{version}</span>}
                     </span>
                 )}
-            </Button>
-            <NavScroll className="cs-nav-scroll">
+            </BrandButton>
+            <NavScroll className="cs-nav-scroll" id={mobile ? undefined : desktopNavId}>
                 {NAV_SECTIONS.map(section => {
                     const items = navItems.filter(item => section.pages.includes(item.itemKey));
                     if (!items.length) return null;
@@ -257,11 +264,12 @@ export default function AppLayout() {
             </NavScroll>
             {!mobile && (
                 <div className="cs-nav-footer">
-                    <Button theme="borderless" type="tertiary" block icon={compact ? <IconChevronRight /> : <IconChevronLeft />}
+                    <FluidButton variant="ghost" size="compact" className="cs-nav-collapse"
                         aria-label={t(compact ? 'nav.expand' : 'nav.collapse', null, compact ? '展开菜单' : '收起菜单')}
-                        onClick={toggleCollapsed}>
+                        aria-expanded={!compact} aria-controls={desktopNavId} onClick={toggleCollapsed}>
+                        <CollapseIcon aria-hidden="true" size={16} />
                         {!compact && t('nav.collapse', null, '收起菜单')}
-                    </Button>
+                    </FluidButton>
                 </div>
             )}
         </div>

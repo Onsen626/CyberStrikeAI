@@ -48,7 +48,7 @@ test('directory pager jumps across 25 local pages and keeps the same record on p
     const table = scope.getByRole('table');
     await expect(scope.getByRole('button', { name: 'Page 25', exact: true })).toBeVisible();
     await expect(scope.getByRole('button', { name: 'Page 19', exact: true })).toHaveCount(0);
-    const jump = scope.locator('.semi-page-quickjump input');
+    const jump = scope.getByRole('spinbutton', { name: /跳至/ });
     await jump.fill('19');
     await jump.press('Enter');
     await expect(table.getByText('目录条目 181', { exact: true })).toBeVisible();

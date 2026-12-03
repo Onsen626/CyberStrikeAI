@@ -46,35 +46,35 @@
 | 复制与 JSON 详情 | Fluid Button | 复制的内容、成功与失败提示不变。JSON 可折叠、可展开、不可编辑。 |
 | 普通记录确认 | Fluid Dialog 外壳和 Button | 知识条目、检索日志、对话文件和项目记录可用。取消返回焦点；保存请求未完成时禁用确认；失败后保留弹窗和重试入口。 |
 | 只读工具统计表 | Fluid Table | 保留显示顺序和点击工具名筛选现有记录，只读取模拟数据验证。 |
-| 表格分页 | 保留 Semi Pagination | 现有 Fluid Table 没有等效的独立分页组件，保留大量页码的折叠菜单、切换每页条数时保留原记录的位置、按需跳页和每页条数切换。 |
-| 全局短消息 | 保留 Semi Toast，核对等效组合 | 保留原提示时长、悬浮暂停、关闭和多条消息的行为。 |
+| 表格分页 | Fluid Button、Select 与 Base UI Popover | 接入 `FluidDataTable`。保留省略页码菜单、按需跳页和每页条数切换。浏览器内分页保留原记录的位置；知识库等服务端分页由页面继续管理。旧 `DataTable` 和页面直接引用的分页器尚未替换。 |
+| 全局短消息 | Fluid Banner | 三个共享提示函数保留原接口和 2、3、4 秒提示时长；多条消息依次排列，悬浮暂停，离开后重新计时。键盘关闭后返回原按钮，关闭详情抽屉后仍保持提示原有显示时间。 |
 | 字段说明 | Fluid 文字样式和原生定义列表 | 标签与值具备各自的语义；桌面保留原列数，手机单列，空值及长文本保持可读。 |
 | 其余旧表格、抽屉与操作确认 | 保留旧适配层 | 带特殊选择、嵌套弹窗或操作控制的调用继续沿用现有组件；逐页核对时可单独记录显示层的迁移范围。 |
 
 ## 未纳入已完成迁移
 
-- 其他使用旧表格的页面还需分别核对，见下方清单。Fluid 表格的分页沿用 Semi 组件；表头和行复选框已采用官方 Fluid Base UI Checkbox。
-- 移动导航、带操作权限的漏洞详情和其他未列出的抽屉仍保留旧组件。扫描、复测、工具执行与代理编排的操作入口保持原状；本批次没有替换表单字段。
+- 其他使用旧表格的页面还需分别核对，见下方清单。Fluid 表格已采用新的分页器；表头和行复选框采用官方 Fluid Base UI Checkbox。
+- 移动导航、带操作权限的漏洞详情和其他未列出的抽屉仍保留旧组件。扫描、复测、工具执行与代理编排的操作入口保持原状。
 - 聊天内的人机审批卡片保留原实现，既有审批行为未修改。
 - 既有状态标签有部分由页面直接渲染，可能包含关闭按钮或业务条件。工作流操作、权限、聊天输入及阅读位置未修改。
 - 其余直接使用的 Semi 和自建控件列在下表。尚未逐项证明功能等效的部分保留，且不计入迁移完成。首次访问测试只验证使用模拟数据时能加载页面，不等同于全面交互验收。
 
-## 公共组件逐项核对（#4、#6、#10）
+## 公共组件逐项核对（#4、#6、#9、#10）
 
-以 [父规格 #4](https://github.com/Onsen626/CyberStrikeAI/issues/4)、[主题与外壳 #6](https://github.com/Onsen626/CyberStrikeAI/issues/6)、[组件迁移 #10](https://github.com/Onsen626/CyberStrikeAI/issues/10) 现行条目为准。浏览器测试使用本机静态资源与模拟接口。手机导航的原分区和入口保持现状，不启动 #16 的布局设计。
+以 [父规格 #4](https://github.com/Onsen626/CyberStrikeAI/issues/4)、[主题与外壳 #6](https://github.com/Onsen626/CyberStrikeAI/issues/6)、[抽屉迁移 #9](https://github.com/Onsen626/CyberStrikeAI/issues/9)、[组件迁移 #10](https://github.com/Onsen626/CyberStrikeAI/issues/10) 现行条目为准。浏览器测试使用本机静态资源与模拟接口。手机导航的原分区和入口保持现状，不启动 #16 的布局设计。
 
 | 范围 | 当前状态 | 需要验证或保留的理由 |
 | --- | --- | --- |
 | 顶栏主题、语言、账户菜单 | 已采用 Fluid Dropdown、MenuItem、Button | 键盘可打开及选择，返回触发按钮；阿拉伯语切换使 Semi 重新挂载外壳，语言提供器保留返回焦点的请求。保留深链接、主题偏好、账户菜单原动作及密码抽屉。 |
 | 顶栏通知 | Fluid Button、Badge 与 Base UI Popover | 面板有自己的标题，键盘可打开并返回焦点。保留未读数、原标记请求与通知跳转；正式操作未运行。 |
-| 桌面导航 | 已采用 Fluid Hover；保留现有菜单适配 | 官方 Sidebar 的折叠选项只有 `offcanvas` / `none`；现有 64 像素图标栏仍保留悬浮弹出子菜单。已验证桌面导航外观和读操作，继续核对菜单组合是否等效；手机导航按原约定不改。 |
+| 桌面导航 | 已采用 Fluid Hover；品牌与收起按钮采用 Fluid Button | 折叠按钮向屏幕阅读器报告展开状态，键盘切换后保持焦点。官方 Sidebar 的折叠选项只有 `offcanvas` / `none`；现有 64 像素图标栏仍保留悬浮弹出子菜单，继续核对菜单组合是否等效。手机导航保留现状。 |
 | 全屏加载与路由状态 | 已采用 Fluid Skeleton 与文字样式 | 保留位置、403/404 文案和权限判断；系统要求减少动画时占位保持静止。 |
 | 面包屑 | 已采用 Fluid Breadcrumb 和 Tooltip | 桌面工作台入口是真实链接；面包屑标注当前页面，手机仍只显示当前页面名称。 |
 | 登录页 | Fluid Card、Input、Button、Banner | 保留 Semi 表单校验、浏览器自动填充和认证调用；请求未结束时禁用提交，手机布局保持原有分区。 |
 | 公共标题区 | Fluid 标题与正文样式 | 保留操作排列、显示文字和测试入口；标题为一级标题，长文字能换行并留在标题区域内。 |
 | 共享表格复选框 | Fluid Base UI Checkbox | 保留局部选中、仅选当前页、隐藏或禁用规则及选择与打开详情互不干扰。 |
-| 公共表格与抽屉 | Fluid 适配已用于部分页面，旧适配仍存在 | 每个使用点核对现有行点击、排序、选择、分页、嵌套弹窗、外部表单、遮罩和焦点；需要操作控制的页面保留既有操作路径。 |
-| 分页与通知短消息 | 保留既有实现，正在核对等效组合 | 验收需覆盖跳页、每页条数、通知提示时限、暂停和关闭。 |
+| 公共表格与抽屉 | Fluid 适配已用于部分页面，旧适配仍存在 | 平台权限页的角色、用户和资源授权表格已采用 `FluidDataTable`，每页仍默认显示 20 条。其他使用点继续核对行点击、排序、选择、分页、嵌套弹窗、外部表单、遮罩和焦点；需要操作控制的页面保留既有操作路径。 |
+| 账户密码表单 | 桌面密码字段采用 Fluid Input | 保留必填与长度校验、两次密码一致性、提交期间禁用、失败后的草稿与重试。手机保留原有输入组件。 |
 | 各页面直接调用的复选框、表单类控件及其他控件 | 待核对共享能力与页面调用 | 31 页首次访问与交互测试分别记录；需要逐项区分已迁移、待验证和有实际缺口。 |
 
 ## 本地验证口径
@@ -94,6 +94,8 @@
 - 公共外壳补充：旧界面的通知键盘焦点、加载状态、导航悬停和可访问工作台链接均有失败用例。合并后开发服务器 13/13 项，另有 1/1 项图标回归通过；生产包 50/50 项通过，包含 31 页首次访问。覆盖通知弹层、状态提示、面包屑、两种窗口尺寸的图标、桌面图标栏以及受限账号的页面显示。Node 和 Go 页面入口通过，两次构建文件一致。
 
 - 登录、公共标题、字段说明及表格选择：本地开发服务器 19 项通过，生产包 58/58 项通过（含 31 页首次访问）。覆盖模拟登录的校验与单次提交、桌面和手机标题及字段说明换行、表格半选和禁用、每页条数及权限。Node 和 Go 页面入口通过，两次构建文件一致。
+
+- 公共分页、短消息、账户字段、桌面侧栏按钮和平台权限表格：本地开发服务器 25/25 项、生产包 65/65 项通过（含 31 页首次访问）。覆盖省略页码与跳页、服务端分页切换条数后回首页、知识详情复制提示的时长和焦点、模拟密码提交、侧栏折叠和三个平台只读表格。Node 4/4 项与 Go 页面入口通过，两次构建文件一致。
 
 #10 尚未达到全部适用控件已替换的条件；远端 CI 和人工验收待执行。
 
@@ -130,6 +132,6 @@
 | `skills-management` | `Button`、`Form`、`Input`、`List`、`List.Item`、`Space`、`Typography.Text` | `ErrorBanner`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard` | `Button`、`FluidDataTable`、`FluidDrawer`、`FormFields`、`FormInput`、`FormTextarea`、`Textarea` | — | `SkillDetail` |
 | `agents-management` | `Button`、`Form`、`Form.Input`、`Form.Select`、`Form.TextArea`、`Input`、`Space`、`Tag`、`Typography.Text` | `DataTable`、`Drawer`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard` | — | — | — |
 | `roles-management` | `Banner`、`Button`、`Checkbox`、`Empty`、`Input`、`Pagination`、`Radio`、`RadioGroup`、`Select`、`Space`、`Spin`、`Switch`、`Tag`、`TextArea`、`Typography.Text` | `DataTable`、`Drawer`、`ErrorBanner`、`PageHeader`、`SectionCard` | — | — | — |
-| `platform-rbac` | `Button`、`Checkbox`、`Form`、`Form.Input`、`Form.Select`、`Form.Slot`、`Form.Switch`、`Form.TextArea`、`Input`、`Select`、`Space`、`Tabs`、`Tabs.TabPane`、`Tag`、`Typography.Text` | `DataTable`、`Drawer`、`ErrorBanner`、`PageHeader`、`SectionCard` | — | — | `PermissionPicker` |
+| `platform-rbac` | `Button`、`Checkbox`、`Form`、`Form.Input`、`Form.Select`、`Form.Slot`、`Form.Switch`、`Form.TextArea`、`Input`、`Select`、`Space`、`Tabs`、`Tabs.TabPane`、`Tag`、`Typography.Text` | `Drawer`、`ErrorBanner`、`PageHeader`、`SectionCard` | `FluidDataTable` | — | `PermissionPicker` |
 | `settings` | `Banner`、`Button`、`Collapse`、`Collapse.Panel`、`DatePicker`、`Input`、`Progress`、`Radio`、`RadioGroup`、`Select`、`SideSheet`、`Skeleton`、`Skeleton.Paragraph`、`Space`、`Switch`、`Tabs`、`Tabs.TabPane`、`Tag`、`TextArea`、`Timeline`、`Timeline.Item`、`Tooltip`、`Typography.Paragraph`、`Typography.Text` | `CopyButton`、`DataTable`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard`、`StatGrid` | `FluidDataTable`、`FluidDrawer` | `form` | `AuditDetail`、`ProbeOutput`、`ResultTag`、`SchemaBody` |
 | `api-docs` | `Button`、`Divider`、`Input`、`Select`、`Space`、`Tabs`、`Tabs.TabPane`、`Tag`、`TextArea`、`Typography.Paragraph`、`Typography.Text` | `JsonViewer`、`PageHeader`、`SectionCard` | `Button` | `button` | `TryPanel` |

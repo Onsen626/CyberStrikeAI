@@ -1,0 +1,9 @@
+.cs-pager, .cs-pager-jump { display: flex; align-items: center; gap: 4px; color: var(--foreground); }
+.cs-pager { flex-wrap: wrap; }
+.cs-pager .cs-pager-jump input { width: 4em; font: inherit; color: inherit; background: var(--background); border: 1px solid var(--border); border-radius: 4px; padding: 3px; }
+.cs-pager-position { z-index: 1000; }
+.cs-pager-list { width: 6em; max-height: 160px; overflow-y: auto; overscroll-behavior: contain; border-radius: 6px; color: var(--foreground); background: var(--background); border: 1px solid var(--border); }
+.cs-pager-list [role="option"] { position: absolute; inset-inline: 0; display: grid; place-items: center; cursor: pointer; }
+.cs-pager-list [aria-selected="true"] { background: var(--hover); }
+.cs-pager-jump input[type="number"] { appearance: textfield; }
+.cs-pager-jump input::-webkit-inner-spin-button { appearance: none; }

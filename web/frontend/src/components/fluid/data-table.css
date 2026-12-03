@@ -41,9 +41,6 @@ html[data-theme="dark"] .cs-fluid-data-table {
     gap: 8px 16px;
     padding-block-start: 12px;
 }
-.cs-fluid-table-pagination ul {
-    flex-wrap: wrap;
-}
 
 .cs-fluid-table-frame {
     position: relative;

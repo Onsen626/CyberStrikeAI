@@ -8,9 +8,10 @@ import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
 import {
-    Drawer, DataTable, ErrorBanner, PageHeader, SectionCard, confirmAction, toastError, toastSuccess
+    Drawer, ErrorBanner, PageHeader, SectionCard, confirmAction, toastError, toastSuccess
 } from '../../components/ui';
 
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import ResourceGrant from './ResourceGrant';
 import { formatDateTime } from '../../lib/format';
 
@@ -166,7 +167,8 @@ export default function PlatformRbacPage() {
                         extra={canWrite && <Button theme="solid" type="primary" icon={<IconPlus />} onClick={() => setRoleEditor({ role: null, permissions: [], form: {} })}>新建角色</Button>}
                     >
                         <ErrorBanner error={roles.error} onRetry={() => roles.reload()} />
-                        <DataTable
+                        <FluidDataTable
+                            label="角色权限"
                             columns={[
                                 { title: '角色', dataIndex: 'name', render: (value, record) => <Space vertical spacing={0} align="start"><Text strong>{value}</Text><Text type="tertiary">{record.description || '—'}</Text></Space> },
                                 { title: '数据范围', dataIndex: 'scope', width: 130, render: value => (value ? <Tag size="small">{value}</Tag> : '—') },
@@ -184,14 +186,15 @@ export default function PlatformRbacPage() {
                             dataSource={roleRows}
                             rowKey="id"
                             loading={roles.loading}
-                            pagination={{ pageSize: 20 }}
+                            pagination={{ client: true, pageSize: 20 }}
                         />
                     </SectionCard>
                 </Tabs.TabPane>
                 <Tabs.TabPane itemKey="users" tab={`平台用户（${userRows.length}）`}>
                     <SectionCard extra={canWrite && <Button theme="solid" type="primary" icon={<IconPlus />} onClick={() => setUserEditor({ user: null, form: {} })}>新建用户</Button>}>
                         <ErrorBanner error={users.error} onRetry={() => users.reload()} />
-                        <DataTable
+                        <FluidDataTable
+                            label="平台用户"
                             columns={[
                                 { title: '用户名', dataIndex: 'username', render: (value, record) => <Space vertical spacing={0} align="start"><Text strong>{value}</Text><Text type="tertiary">{record.display_name || '—'}</Text></Space> },
                                 { title: '角色', dataIndex: 'roles', width: 260, render: value => (Array.isArray(value) && value.length ? <Space wrap spacing={4}>{value.map(role => <Tag size="small" key={role}>{roleNames.get(role) || role}</Tag>)}</Space> : '—') },
@@ -208,14 +211,15 @@ export default function PlatformRbacPage() {
                             dataSource={userRows}
                             rowKey="id"
                             loading={users.loading}
-                            pagination={{ pageSize: 20 }}
+                            pagination={{ client: true, pageSize: 20 }}
                         />
                     </SectionCard>
                 </Tabs.TabPane>
                 <Tabs.TabPane itemKey="assignments" tab={`资源授权（${assignmentRows.length}）`}>
                     <SectionCard extra={canWrite && <Button theme="solid" icon={<IconPlus />} onClick={() => setGrantOpen(true)}>新增资源授权</Button>}>
                         <ErrorBanner error={assignments.error} onRetry={() => assignments.reload()} />
-                        <DataTable
+                        <FluidDataTable
+                            label="资源授权"
                             columns={[
                                 { title: '资源类型', dataIndex: 'resourceType', width: 140, render: value => value || '—' },
                                 { title: '资源', dataIndex: 'resourceId', render: (value, record) => record.resourceLabel || value || '—' },
@@ -230,7 +234,7 @@ export default function PlatformRbacPage() {
                             dataSource={assignmentRows}
                             rowKey="id"
                             loading={assignments.loading}
-                            pagination={{ pageSize: 20 }}
+                            pagination={{ client: true, pageSize: 20 }}
                         />
                     </SectionCard>
                 </Tabs.TabPane>

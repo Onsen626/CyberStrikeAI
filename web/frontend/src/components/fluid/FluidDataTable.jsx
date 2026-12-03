@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Pagination } from '@douyinfe/semi-ui';
 import { RefreshCw } from 'lucide-react';
 import { useT } from '../../lib/i18n';
 import { Button } from './Button';
+import { FluidPagination } from './FluidPagination';
 import { Table, TableHeader, TableBody, TableRow, TableCell, TableHead, TableEmpty } from './vendor/table/table';
 import { Checkbox } from './vendor/base/checkbox';
 import { Skeleton } from './vendor/skeleton';
@@ -153,12 +153,13 @@ export function FluidDataTable({
             {pagination !== false && (
                 <div className="cs-fluid-table-pagination">
                     {pagination.summary && <span aria-live="polite">{pagination.summary(total)}</span>}
-                    <Pagination
+                    <FluidPagination
                         currentPage={page}
                         pageSize={client ? localPageSize : pagination.pageSize}
                         total={total}
                         onPageChange={client ? setLocalPage : pagination.onPageChange}
                         onPageSizeChange={client ? setLocalPageSize : pagination.onPageSizeChange}
+                        preserveFirstRecord={client}
                         pageSizeOpts={pagination.pageSizeOpts || pageSizes}
                         showQuickJumper={pagination.showQuickJumper}
                         showSizeChanger={pagination.showSizeChanger ?? true}

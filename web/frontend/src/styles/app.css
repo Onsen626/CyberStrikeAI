@@ -90,8 +90,9 @@ body[theme-mode="dark"] .semi-button-primary.semi-button-solid:not(.semi-button-
 .cs-sider { flex: 0 0 var(--cs-sider-width); width: var(--cs-sider-width); height: 100%; border-inline-end: 1px solid var(--semi-color-border); background: var(--cs-shell-surface); transition: width .18s ease, flex-basis .18s ease; overflow: hidden; }
 .cs-shell.is-collapsed .cs-sider { flex-basis: var(--cs-sider-collapsed); width: var(--cs-sider-collapsed); }
 .cs-sidebar-inner { height: 100%; display: flex; flex-direction: column; background: var(--cs-shell-surface); }
-.cs-brand.semi-button { flex: 0 0 76px; height: 76px; padding: 0 20px; justify-content: flex-start; border-radius: 0; }
+.cs-brand.semi-button, .cs-brand.cs-fluid-control { flex: 0 0 76px; height: 76px; padding: 0 20px; justify-content: flex-start; border-radius: 0; }
 .cs-brand.semi-button:hover { background: transparent; }
+.cs-brand.cs-fluid-control { gap: 10px; }
 .cs-brand .semi-button-content { min-width: 0; gap: 10px; }
 .cs-brand .cs-brand-logo { flex-shrink: 0; }
 .cs-brand-copy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; gap: 3px; }
@@ -128,9 +129,9 @@ body[theme-mode="dark"] .semi-button-primary.semi-button-solid:not(.semi-button-
 .cs-nav-flyout .semi-navigation-item-text { white-space: normal; overflow-wrap: anywhere; }
 .is-compact .cs-nav-section + .cs-nav-section { padding-top: 12px; border-top: 1px solid var(--semi-color-border); margin-top: 12px; }
 .cs-nav-footer { padding: 10px 12px; border-top: 1px solid var(--semi-color-border); }
-.cs-nav-footer .semi-button { justify-content: flex-start; font-size: 12px; }
+.cs-nav-footer .cs-nav-collapse { width: 100%; min-height: 32px; justify-content: flex-start; font-size: 12px; }
 .is-compact .cs-nav-footer { padding-inline: 8px; }
-.is-compact .cs-nav-footer .semi-button { justify-content: center; }
+.is-compact .cs-nav-footer .cs-nav-collapse { justify-content: center; padding-inline: 0; }
 .cs-mobile-nav .semi-sidesheet-body { overflow: hidden; }
 .cs-shell-popover { background-color: var(--cs-shell-elevated); border-radius: var(--semi-border-radius-medium); }
 .cs-shell-drawer .semi-sidesheet-inner,

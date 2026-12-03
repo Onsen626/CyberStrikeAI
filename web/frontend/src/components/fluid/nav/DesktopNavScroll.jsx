@@ -4,7 +4,7 @@ import './desktop-nav.css';
 
 // Semi owns menu selection, keyboard input, and portaled submenus.
 // The scroll surface only paints the visible row beneath the mouse.
-export function DesktopNavScroll({ children, className }) {
+export function DesktopNavScroll({ children, className, id }) {
     const [rect, setRect] = useState(null);
     const [session, setSession] = useState(0);
     function track(event) {
@@ -22,7 +22,7 @@ export function DesktopNavScroll({ children, className }) {
     }
     const clear = () => setRect(null);
     return (
-        <div className={className + ' cs-desktop-nav'} onPointerMove={track}
+        <div id={id} className={className + ' cs-desktop-nav'} onPointerMove={track}
             onPointerEnter={() => setSession(value => value + 1)} onPointerLeave={clear}
             onScroll={clear} onClickCapture={clear} onKeyDownCapture={clear}>
             <FluidHoverHighlight rect={rect} session={session} className="cs-desktop-nav-fill" />

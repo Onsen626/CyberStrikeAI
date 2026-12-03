@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
-    Button, Empty, Modal, SideSheet, Table, Toast, Typography
+    Button, Empty, Modal, SideSheet, Table, Typography
 } from '@douyinfe/semi-ui';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
@@ -18,23 +18,14 @@ import { Banner as FluidBanner, BannerAction, BannerActions, BannerTitle } from 
 import { Skeleton as FluidSkeleton } from './fluid/vendor/skeleton';
 import { DisplayBadge } from './fluid/DisplayBadge';
 import { Card as FluidCard, CardContent, CardHeader } from './fluid/vendor/card';
+import { toastError, toastSuccess, toastWarning } from './fluid/FluidToast';
 
 import { fontWeights } from './fluid/vendor/font-weight';
 import './page-header.css';
 
 const { Text, Paragraph } = Typography;
 
-export function toastSuccess(content) {
-    Toast.success({ content, duration: 2 });
-}
-
-export function toastWarning(content) {
-    Toast.warning({ content, duration: 3 });
-}
-
-export function toastError(error, fallback = '操作失败') {
-    Toast.error({ content: errorMessage(error, fallback), duration: 4 });
-}
+export { toastError, toastSuccess, toastWarning };
 
 export function PageHeader({ title, description, extra, children }) {
     return (
