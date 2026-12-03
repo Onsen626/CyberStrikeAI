@@ -3,8 +3,8 @@ import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 /** 项目管理：项目列表（含仪表盘统计）、项目详情、深链接 ?id=。 */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Button, Empty, Pagination, Space, Tag, Typography } from '@douyinfe/semi-ui';
-import { X } from 'lucide-react';
+import { Button, Empty, Space, Tag, Typography } from '@douyinfe/semi-ui';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { Input } from '../../components/fluid/forms/TextFields';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '../../components/fluid/vendor/base/select';
@@ -78,7 +78,8 @@ export default function ProjectsPage() {
             return [item.name, item.description, item.id].join(' ').toLowerCase().includes(keyword);
         });
     }, [projects, debounced, statusFilter]);
-    const currentPage = Math.min(listPage, Math.max(1, Math.ceil(filtered.length / PROJECT_PAGE_SIZE)));
+    const pageCount = Math.max(1, Math.ceil(filtered.length / PROJECT_PAGE_SIZE));
+    const currentPage = Math.min(listPage, pageCount);
     const pageProjects = filtered.slice((currentPage - 1) * PROJECT_PAGE_SIZE, currentPage * PROJECT_PAGE_SIZE);
 
     // 首次进入且没有指定项目时，默认选中第一个可见项目，避免右侧面板空白。
@@ -274,13 +275,17 @@ export default function ProjectsPage() {
                     />
                     {filtered.length > 0 && (
                         <div className="project-list-pagination">
-                            <Pagination
-                                size="small"
-                                currentPage={currentPage}
-                                pageSize={PROJECT_PAGE_SIZE}
-                                total={filtered.length}
-                                onPageChange={setListPage}
-                            />
+                            <div className="project-list-pager">
+                                <FluidButton variant="ghost" size="icon-compact" aria-label="Previous"
+                                    disabled={currentPage <= 1} onClick={() => setListPage(currentPage - 1)}>
+                                    <ChevronLeft aria-hidden="true" />
+                                </FluidButton>
+                                <span className="project-list-page-count">{currentPage}/{pageCount}</span>
+                                <FluidButton variant="ghost" size="icon-compact" aria-label="Next"
+                                    disabled={currentPage >= pageCount} onClick={() => setListPage(currentPage + 1)}>
+                                    <ChevronRight aria-hidden="true" />
+                                </FluidButton>
+                            </div>
                         </div>
                     )}
                 </SectionCard>

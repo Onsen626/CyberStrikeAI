@@ -15,7 +15,26 @@
 .project-list-card > .cs-card-content { display: flex; flex: 1; padding-top: 8px; }
 .project-list-body { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .project-list-pagination { display: flex; justify-content: center; margin-top: auto; padding-top: 16px; }
-.project-list-pagination .semi-page { white-space: nowrap; }
+.project-list-pager {
+    display: inline-flex;
+    align-items: center;
+    padding-inline: 4px;
+    gap: 4px;
+    white-space: nowrap;
+    font-size: 14px;
+}
+.project-list-page-count {
+    min-width: 44px;
+    line-height: 32px;
+    text-align: center;
+    border-radius: var(--semi-border-radius-small);
+    user-select: none;
+}
+.project-list-page-count:hover { background: var(--semi-color-fill-0); }
+.project-list-page-count:active { background: var(--semi-color-fill-1); }
+.project-list-pager button { width: 32px; height: 32px; }
+.project-list-pager button svg { width: 24px; height: 24px; stroke-width: 2.5; }
+[dir="rtl"] .project-list-pager svg { transform: scaleX(-1); }
 
 .project-toolbar {
     display: flex;

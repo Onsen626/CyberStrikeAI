@@ -105,3 +105,66 @@ test('narrow project filters support the keyboard and restore focus after cleari
     await page.keyboard.press('Enter');
     await expect(select).toContainText('进行中');
 });
+
+test('compact pager has two keyboard stops, a read-only count and a bounded mobile footprint', async ({ page, mockApi }, testInfo) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const { pager, select, table } = await open(page, mockApi);
+    const previous = pager.getByRole('button', { name: 'Previous', exact: true });
+    const next = pager.getByRole('button', { name: 'Next', exact: true });
+    const count = pager.getByText('1/3', { exact: true });
+    await expect(pager.getByRole('button')).toHaveCount(2);
+    const getSize = () => pager.evaluate(el => {
+        const b = el.firstElementChild.getBoundingClientRect();
+        return { width: b.width, height: b.height, x: b.x, right: b.right };
+    });
+    const size = await getSize();
+    await testInfo.attach('mobile-pager-size', { body: JSON.stringify(size), contentType: 'application/json' });
+    expect(size.width).toBe(124);
+    expect(size.height).toBe(32);
+    expect(size.x).toBeGreaterThanOrEqual(0);
+    expect(size.right).toBeLessThanOrEqual(390);
+
+    // The count itself doesn't accept input, toggle a menu, or change the page.
+    await page.clock.install();
+    await count.hover();
+    await page.clock.runFor(750);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await count.click();
+    await page.keyboard.type('3');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+    await expect(pager.locator('input, select, [contenteditable="true"]')).toHaveCount(0);
+    await expect(count).toBeVisible();
+    await testInfo.attach('mobile-pager', { body: await pager.screenshot({ animations: 'disabled' }), contentType: 'image/png' });
+    await expect(previous).toBeDisabled();
+    await next.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(count).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(pager).toContainText('2/3');
+    await expect(next).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(previous).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(count).toBeVisible();
+    await next.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Space');
+    await expect(pager).toContainText('3/3');
+    await expect(next).toBeDisabled();
+    await previous.click();
+    await expect(pager).toContainText('2/3');
+
+    await select.click();
+    await page.getByRole('option').filter({ hasText: '已归档' }).click();
+    await expect(pager).toContainText('1/1');
+    await expect(previous).toBeDisabled();
+    await expect(next).toBeDisabled();
+    await expect(table.getByRole('row')).toHaveCount(3);
+    await expect(pager.getByRole('button')).toHaveCount(2);
+});
+
+test('project-local compact pager uses two Fluid buttons', async ({ page, mockApi }) => {
+    const { pager } = await open(page, mockApi);
+    await expect(pager.locator('button.cs-fluid-control')).toHaveCount(2);
+});
