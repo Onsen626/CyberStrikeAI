@@ -15,7 +15,7 @@
 | `info-collect` | 仅核对公共外壳 | 继承主题、页面标题及公共提示 | 搜索、查询、结果操作保持原样。 |
 | `vulnerabilities` | 部分已验证 | [表格与权限](../../web/frontend/tests/fluid-record-tables.spec.mjs)、[状态文字](../../web/frontend/tests/shared-status.spec.mjs) | 操作权限下的嵌套抽屉及操作控件保持原状；只读覆盖范围见源码清单。 |
 | `tasks` | 部分已验证 | [只读队列表格、分页与筛选](../../web/frontend/tests/task-queue-table.spec.mjs) | Fluid 表格保留服务端总数、记录区间、窄屏滚动、筛选请求和只读权限。批量录入及运行控制保持原样。 |
-| `workflows` | 部分已验证 | [待审批运行列表](../../web/frontend/tests/workflow-run-list.spec.mjs) | 列表保留记录区间、空结果、横向滚动、自动读取后返回第一页和详情入口；工作流结构、四个独立入口及审批操作保持原样。 |
+| `workflows` | 部分已验证 | [普通目录表格](../../web/frontend/tests/workflow-catalog-table.md)、[待审批运行列表](../../web/frontend/tests/workflow-run-list.spec.mjs) | 两个表格保留记录区间、空结果和横向滚动；普通目录保留筛选与刷新后的分页规则。页签继续核对，工作流结构、四个独立入口及审批操作保持原样。 |
 | `webshell` | 仅核对公共外壳 | 继承主题、页面标题及只读 JSON 展示 | 连接、文件、终端和执行控件保持原状。 |
 | `c2-listeners` | 仅核对公共外壳 | 继承主题、公共卡片和提示 | 监听配置、切换状态与执行入口保持原状。 |
 | `c2-sessions` | 仅核对公共外壳 | 继承主题、公共卡片及只读键值 | 会话命令、文件、任务页签及操作控件保持原状。 |
