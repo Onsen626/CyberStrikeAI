@@ -1950,7 +1950,9 @@ test('project: dashboard jump, fact detail opens/closes and create validates the
     await button(projectRow, label('projects.archiveProject', '归档')).click();
     const confirmation = page.getByRole('dialog');
     await expect(confirmation).toContainText(label('projects.confirmArchiveProject'));
-    await page.locator('.semi-modal-wrap').click(outside);
+    const dialogBox = await confirmation.boundingBox();
+    expect(dialogBox.x).toBeGreaterThan(outside.position.x);
+    await page.mouse.click(outside.position.x, outside.position.y);
     await expect(confirmation).toHaveCount(0);
     expect(mockApi.writes()).toEqual([]);
 
