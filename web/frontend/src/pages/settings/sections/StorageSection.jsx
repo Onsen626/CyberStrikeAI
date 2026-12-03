@@ -6,10 +6,9 @@ import { FluidDataTable } from '../../../components/fluid/FluidDataTable';
  * PUT /config（storage 段）保存保留策略。
  */
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
-import {
-    Banner, Button, Space, Switch, Typography
-} from '@douyinfe/semi-ui';
+import { Banner, Button, Space } from '@douyinfe/semi-ui';
 import { Input } from '../../../components/fluid/forms/TextFields';
+import { RecordSwitch } from '../../../components/fluid/forms/CompactSwitch';
 import { RefreshButton } from '../../../components/fluid/RefreshButton';
 import { api } from '../../../lib/http';
 import { useAuth } from '../../../lib/auth';
@@ -23,8 +22,6 @@ import { LoadingBlock, PermissionBanner } from './common';
 
 import './storage-disk.css';
 import './storage-policy.css';
-
-const { Text } = Typography;
 
 function CategoryLines({ title, detail, align = 'flex-start', ...props }) {
     return (
@@ -74,6 +71,16 @@ function PolicyNumberInput({ onChange, ...props }) {
         onChange={event => onChange(event.currentTarget.value)} />;
 }
 
+function CategorySwitch({ label, ...props }) {
+    const labelId = useId();
+    return (
+        <span className="settings-storage-category-switch">
+            <span id={labelId} hidden>{label}</span>
+            <RecordSwitch {...props} labelledBy={labelId} />
+        </span>
+    );
+}
+
 function categoryLabel(t, item) {
     return t(`settingsStorage.cat.${item.key}`, null, item.label || item.key);
 }
@@ -85,6 +92,7 @@ function categoryHint(t, item) {
 export default function StorageSection() {
     const t = useT();
     const policyHintId = useId();
+    const autoCleanLabelId = useId();
     const { hasPermission } = useAuth();
     const canRead = hasPermission('storage:read');
     const canClean = hasPermission('storage:write');
@@ -283,18 +291,17 @@ export default function StorageSection() {
             title: t('settingsStorage.colEnabled', null, '启用'),
             width: 90,
             render: (_, row) => (
-                <Switch
-                    size="small"
+                <CategorySwitch
+                    label={`${t('settingsStorage.colEnabled', null, '启用')} · ${categoryLabel(t, row)}`}
                     checked={Boolean(policy?.categories?.[row.key]?.enabled)}
                     disabled={!canSavePolicy || busy === 'policy'}
-                    onChange={next => setPolicy(current => current && ({
+                    onCheckedChange={next => setPolicy(current => current && ({
                         ...current,
                         categories: {
                             ...current.categories,
                             [row.key]: { ...(current.categories[row.key] || {}), enabled: next }
                         }
                     }))}
-                    aria-label={t('settingsStorage.colEnabled', null, '启用')}
                 />
             )
         }
@@ -362,11 +369,13 @@ export default function StorageSection() {
             >
                 <div className="settings-policy-grid">
                     <label className="settings-field">
-                        <Text type="tertiary" size="small">{t('settingsStorage.autoClean', null, '开启后台定时清理')}</Text>
-                        <Switch
+                        <span id={autoCleanLabelId} className="settings-storage-policy-label settings-storage-auto-caption">{t('settingsStorage.autoClean', null, '开启后台定时清理')}</span>
+                        <RecordSwitch
+                            size="default"
+                            labelledBy={autoCleanLabelId}
                             checked={Boolean(policy?.auto_clean)}
                             disabled={!canSavePolicy}
-                            onChange={next => setPolicy(current => current && ({ ...current, auto_clean: next }))}
+                            onCheckedChange={next => setPolicy(current => current && ({ ...current, auto_clean: next }))}
                         />
                     </label>
                     <label className="settings-field">
