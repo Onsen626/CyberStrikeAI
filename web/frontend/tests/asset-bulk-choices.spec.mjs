@@ -32,7 +32,12 @@ for (const width of [1440, 390]) test('book metadata choices preserve menu place
             })).toBe(true);
             await last.click();
             await expect(field).toContainText(names.at(-1));
-            await dialog.getByRole('button', { name: '清除选择：' + label, exact: true }).click();
+            const clear = dialog.getByRole('button', { name: '清除选择：' + label, exact: true });
+            await dialog.getByRole('heading').hover();
+            await expect(clear).toBeHidden({ timeout: 1200 });
+            await field.hover();
+            await expect(clear).toBeVisible();
+            await clear.click();
             await expect(field).toContainText(label);
             await expect(field).toBeFocused();
             await field.press('Enter');
