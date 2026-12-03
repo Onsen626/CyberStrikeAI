@@ -4,3 +4,16 @@
 }
 strong.skill-stat-text { font-weight: 600; }
 .skill-stat-failed { color: var(--semi-color-danger); }
+
+/* Keep the original read-only action dimensions and colors. */
+.skill-stats-refresh.cs-fluid-control {
+    --tint: var(--semi-color-fill-0);
+    --tint-hover: var(--semi-color-fill-1);
+    height: 32px;
+    padding-inline: 12px;
+    gap: 8px;
+    border-radius: var(--semi-border-radius-small);
+    color: var(--semi-color-primary);
+    font: 600 14px/20px "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.skill-stats-refresh.cs-fluid-control:active:not([aria-busy="true"]) { --tint: var(--semi-color-fill-2); }
