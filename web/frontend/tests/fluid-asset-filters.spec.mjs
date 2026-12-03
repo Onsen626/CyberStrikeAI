@@ -40,7 +40,9 @@ test('asset filters: custom protocol, individual clears, advanced choices and ke
     const query = () => new URLSearchParams(mockApi.calls('GET', '/api/assets').at(-1)?.query);
     const protocol = bar.getByRole('combobox', { name: '类型 / 协议' });
     await protocol.fill('example-protocol');
-    await page.getByRole('option', { name: 'example-protocol' }).click();
+    const custom = page.getByRole('option', { name: 'example-protocol' });
+    expect(await custom.evaluate(el => el.closest('.asset-filter-portal')?.parentElement === document.body)).toBe(true);
+    await custom.click();
     await expect.poll(() => query().get('protocol')).toBe('example-protocol');
     await expect(protocol).toHaveValue('example-protocol');
     await protocol.locator('..').getByRole('button', { name: label('assets.clearSelection') + '：类型 / 协议' }).click();

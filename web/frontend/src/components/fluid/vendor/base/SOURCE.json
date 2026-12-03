@@ -2,7 +2,7 @@
   "starter": "https://www.fluidfunctionalism.com/r/starter/sharp-dark.json",
   "flavor": "Base UI",
   "license": "See ../LICENSE",
-  "adaptations": "Relative imports reuse shared Fluid modules. Select and Combobox portals opt into the existing scoped styles. Combobox allows callers to localize its clear and open buttons.",
+  "adaptations": "Relative imports reuse shared Fluid modules. Select and Combobox portals opt into the existing scoped styles. Combobox allows callers to localize its clear and open buttons. In combobox.tsx (ComboboxContent), Base UI Portal receives the existing drawer node via popup-portal-context.ts. tooltip.tsx reuses the context without changing TooltipPortalContainer or tooltip behavior. With no drawer host the Combobox Portal uses the upstream body default.",
   "originalSha256": {
     "components/ui/select": "882e135779374a547dccc6cb544885cab7cabc9507f0c96d142534bddc66e558",
     "lib/elevated": "1af5d74cdafa5259379abeb07d19949dfa9628ce20c14f10b664c66ee0985793",

@@ -103,16 +103,16 @@ test('asset project binding validates selection and preserves the unbind switch'
     const unbind = drawer.getByRole('switch');
     await unbind.press('Space');
     await expect(unbind).toHaveAttribute('aria-checked', 'true');
-    await expect(project).toHaveAttribute('aria-disabled', 'true');
+    await expect(project).toBeDisabled();
     await unbind.press('Space');
     await expect(unbind).toHaveAttribute('aria-checked', 'false');
-    await expect(project).toContainText(PROJECT.name);
+    await expect(project).toHaveValue(PROJECT.name);
 
     const path = '/api/assets/project-binding';
     mockApi.fail('PUT', path, '模拟归属保存失败');
     await confirm.click();
     await expect(drawer.getByText('模拟归属保存失败', { exact: true })).toBeVisible();
-    await expect(project).toContainText(PROJECT.name);
+    await expect(project).toHaveValue(PROJECT.name);
     mockApi.respond('PUT', path, { json: { updated: 1 } });
     await confirm.click();
     await expect(drawer).toBeHidden();

@@ -19,6 +19,7 @@ import {
   useReducedMotion,
   type MotionValue,
 } from "motion/react";
+import { PopupPortalContainerContext } from "../../popup-portal-context";
 import { cn } from "../utils";
 import { KeyCaps } from "../key-cap";
 import { spring, exitFallbackMs } from "../table/springs";
@@ -30,21 +31,7 @@ import { useShape } from "../shape-context";
 // Portal container context
 // ---------------------------------------------------------------------------
 
-const TooltipPortalContainerContext = createContext<HTMLElement | null>(null);
-
-function TooltipPortalContainer({
-  value,
-  children,
-}: {
-  value: HTMLElement | null;
-  children: ReactNode;
-}) {
-  return (
-    <TooltipPortalContainerContext.Provider value={value}>
-      {children}
-    </TooltipPortalContainerContext.Provider>
-  );
-}
+const TooltipPortalContainer = PopupPortalContainerContext.Provider;
 
 // ---------------------------------------------------------------------------
 // Provider
@@ -616,7 +603,7 @@ function Tooltip({
     return () => clearTimeout(id);
   }, [open, actionsRef, exitMs]);
   const shape = useShape();
-  const portalContainer = useContext(TooltipPortalContainerContext);
+  const portalContainer = useContext(PopupPortalContainerContext);
   const hasAmbientProvider = useContext(TooltipGroupContext);
 
   const slideOffset = getSlideOffset(side);

@@ -18,6 +18,7 @@ import {
 import { motion, AnimatePresence, animate, useMotionValue } from "motion/react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
+import { PopupPortalContainerContext } from "../../popup-portal-context";
 import { useIcons, type IconComponent } from "../icon-context";
 import { cn } from "../utils";
 import { spring, exitFallbackMs } from "../table/springs";
@@ -820,6 +821,7 @@ interface ComboboxContentProps {
 const ComboboxContent = forwardRef<HTMLDivElement, ComboboxContentProps>(
   ({ className, children, side = "bottom", align = "start", sideOffset = 6, collisionBoundary, collisionPadding }, ref) => {
     const { open, actionsRef, anchorRef } = useComboboxContext();
+    const portalContainer = useContext(PopupPortalContainerContext);
     const shape = usePopupShape();
 
     // Release Base UI's deferred unmount once the exit tween has played.
@@ -837,7 +839,7 @@ const ComboboxContent = forwardRef<HTMLDivElement, ComboboxContentProps>(
     }, [open, actionsRef]);
 
     return (
-      <ComboboxPrimitive.Portal className="cs-fluid-scope asset-filter-portal">
+      <ComboboxPrimitive.Portal className="cs-fluid-scope asset-filter-portal" container={portalContainer ?? undefined}>
         <ComboboxPrimitive.Positioner
           // The whole field (input group or chips container) is the anchor,
           // so the list spans it edge to edge.

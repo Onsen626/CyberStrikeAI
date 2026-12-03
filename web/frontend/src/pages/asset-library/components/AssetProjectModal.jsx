@@ -1,7 +1,9 @@
 /** 批量绑定项目：PUT /assets/project-binding，支持解绑（project_id 置空）。 */
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { CompactSwitch } from '../../../components/fluid/forms/CompactSwitch';
-import { Select } from '@douyinfe/semi-ui';
+import {
+    Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList
+} from '../../../components/fluid/vendor/base/combobox';
 import { Banner, BannerTitle } from '../../../components/fluid/vendor/banner';
 import { typeClass } from '../../../components/fluid/vendor/type-scale';
 import { api, errorMessage } from '../../../lib/http';
@@ -17,9 +19,8 @@ export default function AssetProjectModal({ visible, projects, assetIds, onClose
     const [unbind, setUnbind] = useState(false);
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
-    const projectField = useRef(null);
     const toggleLabelId = useId();
-    const getPopupContainer = () => projectField.current?.closest('.cs-fluid-drawer') || document.body;
+    const chooser = t('assets.chooseProject', null, '请选择项目');
 
     const ids = useMemo(() => (Array.isArray(assetIds) ? assetIds : []), [assetIds]);
     const projectOptions = useMemo(
@@ -73,18 +74,15 @@ export default function AssetProjectModal({ visible, projects, assetIds, onClose
                 <span className={`${typeClass('subtitle')} asset-library-project-muted`}>
                     {t('assets.bindProjectCount', { count: ids.length }, `将更新 ${ids.length} 个资产`)}
                 </span>
-                <div ref={projectField} style={{ width: '100%' }}>
-                    <Select
-                        value={projectId || undefined}
-                        optionList={projectOptions}
-                        getPopupContainer={getPopupContainer}
-                        filter
-                        showClear
-                        disabled={unbind}
-                        placeholder={t('assets.chooseProject', null, '请选择项目')}
-                        onChange={value => setProjectId(value || '')}
-                        style={{ width: '100%' }}
-                    />
+                <div style={{ width: '100%' }}>
+                    <Combobox items={projectOptions} value={projectId} disabled={unbind} onValueChange={value => setProjectId(value || '')}>
+                        <ComboboxInput className="w-full min-w-0" placeholder={chooser} aria-label={chooser} clearable
+                            clearLabel={t('assets.clearSelection', null, '清除选择')} openLabel={t('common.expandPanel')} />
+                        <ComboboxContent className="asset-filter-menu">
+                            <ComboboxEmpty>{t('common.noData', null, '暂无数据')}</ComboboxEmpty>
+                            <ComboboxList>{item => <ComboboxItem key={item.value} value={item.value}>{item.label}</ComboboxItem>}</ComboboxList>
+                        </ComboboxContent>
+                    </Combobox>
                 </div>
                 <div className="asset-library-project-toggle">
                     <CompactSwitch checked={unbind} onCheckedChange={setUnbind} labelledBy={toggleLabelId} />
