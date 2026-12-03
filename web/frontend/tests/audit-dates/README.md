@@ -45,3 +45,30 @@ npx playwright test -c tests/audit-dates/playwright.config.mjs --repeat-each=2
 [官方 Calendar 文档](https://www.fluidfunctionalism.com/docs/calendar) · [官方 Base UI Calendar 文件](https://www.fluidfunctionalism.com/r/base/calendar.json)
 
 实际执行结果：原有三个用例、现有控件的四种语言用例、候选组合的四种语言用例，各运行两次，合计 `22 passed (29.8s)`。另将候选组合的时间列表数量按等效要求设为 3，中文用例在该项报告 `Expected: 3 / Received: 0`，退出码为 1。
+
+## 日期与三列时间组合检查（集成基线 `11c2af27`）
+
+保留开始时间和结束时间的 Semi 控件。两个组合均可从时、分、秒各选择一个值；本次发现的差异涉及日期导航、无效日期解析及项目依赖。
+
+| 实测操作 | 原页面与组合的结果 |
+| --- | --- |
+| 手动填写时间，再修改日期和三列时间 | 两个组合均能保留手动输入的秒数，选择次日和 `03:12:34` 后显示 `2024-06-16 03:12:34`。上海时区下，点击筛选才发送模拟 GET，参数为 `2024-06-15T19:12:34.000Z`。清空文字并提交后查询省略日期参数。 |
+| 切换时间面板 | 原面板和 ScrollArea 组合同时显示三列，可逐列点击。三个 Select 在未展开时显示三个触发器和零个列表，需要逐个展开；选项支持键盘确认。 |
+| 从 2024 年 6 月选择上一年的同一天 | 原面板点击“Previous year”一次，再选 15 日，保留原时间 `03:12:34`。两个组合的日历均有上个月按钮，均无上一年按钮；直接替换会失去一次跨年的入口。 |
+| 空字段填写 `2023-02-29 23:59:59`，按 Enter、Tab 后提交 | 固定时钟下，原页面的两个字段分别提交时钟时间 `2024-06-07T08:09:10.123Z`。采用浏览器 Date 解析的组合则提交 `2023-03-01T15:59:59.000Z`。此差异来自示例的解析方式；Fluid Input 本身没有日期提交规则。 |
+
+**依赖范围。** 用项目自身的模块解析器检查，`@base-ui/react/select` 和 `@base-ui/react/scroll-area` 均可解析，`@daypicker/react` 返回 `MODULE_NOT_FOUND`。官方 Calendar 依赖 `@daypicker/react@~10.0.2`，仅在独立参考工作区安装。测试在内存中连接经摘要核对的参考 Calendar 与本项目的 Input、Select、ScrollArea；没有将参考工作区路径写入业务代码。要发布该组合还需要引入日历依赖，并实现年份导航、日期提交规则，再验证两端的弹层与清除按钮。本次未改动依赖、业务代码或读取接口。
+
+**复现。** 在 `web/frontend` 中运行下面的命令。需要前文注明的本地参考工作区及 Calendar 注册文件。命令排除此前的 Input + 单独 Calendar 实验。
+
+```sh
+FLUID_REFERENCE=/Users/jennifer/orca/workspaces/cyberstrikeai-fluid \
+FLUID_CALENDAR_JSON=/tmp/calendar-5211.json \
+npx playwright test -c tests/audit-dates/playwright.config.mjs --grep-invert 'official Input \+ Calendar'
+```
+
+组合示例只挂载一个边界字段，验证四种语言、日历文字、页面方向、手动填写、时间列、清空和模拟查询；没有将它作为双字段生产页面验收。原页面两端独立清除、360 像素宽度、纽约夏令时、重置及其余参数仍由原页面用例验证。全程未操作导出。
+
+另有一个原页面的小屏限制：360 像素宽度下，填写两个边界并按 Escape 后，日历仍可能遮住“筛选”。使用图书馆记录的首轮实测中，“下个月”按钮拦截了鼠标点击。纽约夏令时用例使用键盘激活“筛选”继续验证 UTC 值；本次未更改此行为。
+
+实测结果：原页面 9 项、两个组合共 8 项，合计 17 项通过（Chrome，36.7 秒）。组合用例明确断言了已观察到的差异；通过表示复现了该差异。
