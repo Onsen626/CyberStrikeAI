@@ -157,6 +157,20 @@
     background-color: var(--semi-color-fill-1);
     padding: 2px 4px;
 }
+.cs-fluid-drawer-footer .asset-library-detail-close {
+    height: 32px;
+    padding-inline: 12px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    color: var(--semi-color-primary);
+    border-radius: var(--semi-border-radius-small);
+}
+.asset-library-detail-divider {
+    margin: 12px 0;
+    border: 0;
+    border-bottom: 1px solid var(--semi-color-border);
+}
 
 @media (max-width: 900px) {
     .asset-library-filter-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }

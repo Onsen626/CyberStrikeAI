@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Divider, Space, Typography } from '@douyinfe/semi-ui';
+import { Button as FluidButton } from '../../../components/fluid/Button';
 import { FluidDrawer } from '../../../components/fluid/Drawer';
 import { typeClass } from '../../../components/fluid/vendor/type-scale';
 import { api } from '../../../lib/http';
@@ -100,7 +101,9 @@ export default function AssetDetailDrawer({ asset, visible, onClose, onEdit, onD
                             {t('common.delete', null, '删除')}
                         </Button>
                     )}
-                    <Button theme="borderless" onClick={onClose}>{t('common.close', null, '关闭')}</Button>
+                    <FluidButton variant="ghost" className="asset-library-detail-close" onClick={onClose}>
+                        {t('common.close', null, '关闭')}
+                    </FluidButton>
                 </Space>
             )}
         >
@@ -122,9 +125,9 @@ export default function AssetDetailDrawer({ asset, visible, onClose, onEdit, onD
                     </span>
                 </Space>
             </div>
-            <Divider margin="12px" />
+            <hr className="asset-library-detail-divider" aria-hidden="true" />
             <KeyValueList items={items} columns={2} />
-            <Divider margin="12px" />
+            <hr className="asset-library-detail-divider" aria-hidden="true" />
             <strong className={`${detailText} ${emphasis}`}>项目事实</strong>
             {facts.length === 0 ? (
                 <span className={`${detailCaption} ${muted}`}>还没有关联到这条资产的项目事实。</span>
