@@ -27,3 +27,6 @@
     .api-docs-sidebar { position: static; }
     .api-docs-list { max-height: 320px; }
 }
+
+.api-docs-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.api-docs-filters [role="combobox"] { width: 100%; height: 32px; }

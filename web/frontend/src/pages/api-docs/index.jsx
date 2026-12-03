@@ -2,9 +2,11 @@ import { RefreshCw } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { useEffect, useMemo, useState } from 'react';
 import {
-    Button, Divider, Input, Select, Space, Tabs, Tag, TextArea, Typography
+    Button, Divider, Input, Space, Tabs, Tag, TextArea, Typography
 } from '@douyinfe/semi-ui';
-import { IconSearch, IconSend } from '@douyinfe/semi-icons';
+import { SearchField } from '../../components/fluid/forms/SearchField';
+import { Select, SelectContent, SelectItem, SelectTrigger } from '../../components/fluid/vendor/base/select';
+import { IconSend } from '@douyinfe/semi-icons';
 import { api, errorMessage, request } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { PageHeader, SectionCard, JsonViewer, toastError } from '../../components/ui';
@@ -201,18 +203,21 @@ export default function ApiDocsPage() {
             />
             <div className="api-docs-layout">
                 <SectionCard className="api-docs-sidebar">
-                    <Space vertical style={{ width: '100%' }} spacing={8}>
-                        <Input prefix={<IconSearch />} value={keyword} onChange={setKeyword} placeholder="搜索路径或说明" />
-                        <Select
-                            value={method}
-                            onChange={setMethod}
-                            style={{ width: '100%' }}
-                            optionList={[
-                                { value: 'all', label: '全部方法' },
-                                ...['GET', 'POST', 'PUT', 'DELETE', 'PATCH'].map(item => ({ value: item, label: item }))
-                            ]}
-                        />
-                    </Space>
+                    <div className="api-docs-filters">
+                        <SearchField width="100%" value={keyword} onChange={event => setKeyword(event.currentTarget.value)}
+                            placeholder="搜索路径或说明" aria-label="搜索路径或说明" />
+                        <div className="cs-fluid-scope">
+                            <Select value={method} onValueChange={setMethod}>
+                                <SelectTrigger aria-label="请求方法" />
+                                <SelectContent>
+                                    <SelectItem index={0} value="all">全部方法</SelectItem>
+                                    {['GET', 'POST', 'PUT', 'DELETE', 'PATCH'].map((name, index) => (
+                                        <SelectItem key={name} index={index + 1} value={name}>{name}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    </div>
                     <div className="api-docs-list">
                         {grouped.map(([tag, items]) => (
                             <div className="api-docs-group" key={tag}>
