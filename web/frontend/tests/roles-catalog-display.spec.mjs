@@ -17,8 +17,9 @@ const catalogRoles = [
 const allowedReads = ['/api/auth/validate', '/api/notifications/summary', '/api/roles'];
 test.use({ appPermissions: ['auth:self', 'roles:read'] });
 
-async function open(page, mockApi, width) {
+async function open(page, mockApi, width, { colorScheme = 'light', roles = catalogRoles } = {}) {
     await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ colorScheme });
     await page.route('**/api/**', route => {
         const request = route.request();
         const path = new URL(request.url()).pathname;
@@ -26,7 +27,7 @@ async function open(page, mockApi, width) {
         mockApi.unexpected.push(request.method() + ' ' + path);
         return route.abort('blockedbyclient');
     });
-    mockApi.respond('GET', '/api/roles', { json: { roles: catalogRoles } });
+    mockApi.respond('GET', '/api/roles', { json: { roles } });
     const main = await visit(page, 'roles-management');
     const table = main.locator('.cs-table-scroll table');
     const rows = table.locator('tbody tr');
@@ -41,6 +42,92 @@ async function open(page, mockApi, width) {
     const initialReads = rolesReads();
     expect(initialReads).toBeGreaterThan(0);
     return { main, rows, search, toolbar, rolesReads, initialReads };
+}
+
+const longDescription = '仅供馆员查看地方志与古籍的馆藏目录，纸本资料在阅览室登记后查阅。'.repeat(5);
+const displayRoles = catalogRoles.map(role => ({
+    ...role,
+    ...(role.name === roleName(2) && { description: '' }),
+    ...(role.name === roleName(3) && { description: longDescription }),
+    ...(role.name === roleName(8) && { workflow_policy: 'off' }),
+    ...(role.name === roleName(9) && { workflow_id: '阅览', workflow_policy: 'off' })
+}));
+const badgeColors = {
+    light: {
+        blue: { color: 'rgb(0, 61, 143)', fill: 'rgba(0, 100, 250, 0.15)' },
+        gray: { color: 'rgb(46, 50, 56)', fill: 'rgba(107, 112, 117, 0.15)' }
+    },
+    dark: {
+        blue: { color: 'rgb(212, 236, 255)', fill: 'rgba(84, 169, 255, 0.15)' },
+        gray: { color: 'rgb(230, 232, 234)', fill: 'rgba(136, 141, 146, 0.15)' }
+    }
+};
+
+async function typeMetrics(node) {
+    return node.evaluate(el => {
+        const style = getComputedStyle(el), box = el.getBoundingClientRect();
+        return {
+            width: Math.round(box.width), height: Math.round(box.height), font: style.fontSize, line: style.lineHeight,
+            color: style.color, fill: style.backgroundColor, radius: style.borderRadius,
+            max: style.maxWidth, clipped: el.scrollWidth > el.clientWidth
+        };
+    });
+}
+
+for (const [width, colorScheme] of [[1440, 'light'], [390, 'dark']]) {
+    test(width + ': role badges and read-only descriptions preserve appearance', async ({ page, mockApi }) => {
+        const { main, rows, rolesReads, initialReads } = await open(page, mockApi, width, { colorScheme, roles: displayRoles });
+        await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
+        const row = number => rows.filter({ has: page.getByText(roleName(number), { exact: true }) });
+        const badge = (scope, name) => scope.locator('.semi-tag, .roles-catalog-badge').filter({ hasText: new RegExp('^' + name + '$') });
+        for (const [item, name, preceding, size, tone, gap] of [
+            [rows.first(), '默认', '默认', 40, 'blue', 6],
+            [row(2), '已停用', roleName(2), 52, 'gray', 6],
+            [row(8), '关闭自动', 'CATALOG-INDEX', 64, 'gray', null],
+            [row(9), '关闭自动', '阅览', 64, 'gray', 4]
+        ]) {
+            const tag = badge(item, name);
+            await expect(tag).toBeVisible();
+            const metrics = await typeMetrics(tag);
+            console.log('Role badge', colorScheme, name, JSON.stringify(metrics));
+            expect(metrics).toMatchObject({
+                width: size, height: 20, font: '12px', line: '16px', radius: '6px', ...badgeColors[colorScheme][tone]
+            });
+            const anchor = item.getByText(preceding, { exact: true }).first();
+            const boxes = await Promise.all([tag.boundingBox(), anchor.boundingBox()]);
+            const [tagBox, anchorBox] = boxes;
+            if (gap == null) {
+                expect(tagBox.x).toBe(anchorBox.x);
+                expect(Math.round(tagBox.y - anchorBox.y - anchorBox.height)).toBe(4);
+            } else {
+                expect(Math.round(tagBox.x - anchorBox.x - anchorBox.width)).toBe(gap);
+                expect(Math.abs((tagBox.y + tagBox.height / 2) - (anchorBox.y + anchorBox.height / 2))).toBeLessThanOrEqual(1);
+            }
+        }
+        await expect(row(7).getByText('关闭自动', { exact: true })).toHaveCount(0);
+        const summary = (item, text) => item.locator('.cs-role-name-cell').locator('.semi-typography, .roles-catalog-description')
+            .filter({ hasText: new RegExp('^' + text + '$') });
+        const short = summary(rows.first(), '馆藏目录默认读者');
+        const empty = summary(row(2), '—');
+        const long = summary(row(3), longDescription);
+        for (const [text, clipped] of [[short, false], [empty, false], [long, true]]) {
+            const metrics = await typeMetrics(text);
+            console.log('Role description', colorScheme, JSON.stringify(metrics));
+            expect(metrics).toMatchObject({
+                height: 20, font: '14px', line: '20px', clipped,
+                color: colorScheme === 'light' ? 'rgb(115, 127, 147)' : 'rgb(146, 159, 181)'
+            });
+        }
+        await expect(long).toHaveCSS('max-width', '460px');
+        await expect(long).toHaveCSS('text-overflow', 'ellipsis');
+        await long.hover({ position: { x: 10, y: 10 } });
+        const tooltip = page.getByRole('tooltip').filter({ hasText: longDescription });
+        await expect(tooltip).toBeVisible();
+        await expect(tooltip).toHaveText(longDescription);
+        await main.getByRole('heading', { name: label('roles.title', '角色管理') }).hover();
+        await expect(tooltip).toBeHidden();
+        expect(rolesReads()).toBe(initialReads);
+    });
 }
 
 test.afterEach(async ({ page, mockApi }) => {

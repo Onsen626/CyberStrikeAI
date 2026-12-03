@@ -30,6 +30,12 @@
     gap: 10px;
 }
 
+span.roles-catalog-badge {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    border-radius: var(--semi-border-radius-small);
+    user-select: none;
+}
+
 .cs-role-icon-badge {
     width: 28px;
     height: 28px;

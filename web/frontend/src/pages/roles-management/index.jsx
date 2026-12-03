@@ -7,7 +7,9 @@ import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
 import { Button as FluidButton } from '../../components/fluid/Button';
+import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { SearchField } from '../../components/fluid/forms/SearchField';
+import { typeClass } from '../../components/fluid/vendor/type-scale';
 import {
     DataTable, ErrorBanner, PageHeader, SectionCard, confirmAction, toastError, toastSuccess
 } from '../../components/ui';
@@ -15,6 +17,16 @@ import RoleEditorDrawer, { DEFAULT_ROLE_NAME, formatRoleIcon } from './role-edit
 import './page.css';
 
 const { Text } = Typography;
+
+function RoleCatalogBadge({ tone = 'gray', children }) {
+    const palette = tone === 'blue' ? 'blue' : 'grey';
+    return (
+        <DisplayBadge tone={tone} className={`roles-catalog-badge ${typeClass('caption')}`}
+            style={{ color: `rgb(var(--semi-${palette}-8))`, backgroundColor: `rgba(var(--semi-${palette}-5), 0.15)` }}>
+            {children}
+        </DisplayBadge>
+    );
+}
 
 function sortRoles(list) {
     return [...list].sort((a, b) => {
@@ -68,12 +80,15 @@ export default function RolesManagementPage() {
                         <Space vertical spacing={0} align="start">
                             <Space spacing={6}>
                                 <Text strong>{value}</Text>
-                                {isDefault && <Tag size="small" color="blue">默认</Tag>}
-                                {record.enabled === false && <Tag size="small" color="grey">已停用</Tag>}
+                                {isDefault && <RoleCatalogBadge tone="blue">默认</RoleCatalogBadge>}
+                                {record.enabled === false && <RoleCatalogBadge>已停用</RoleCatalogBadge>}
                             </Space>
-                            <Text type="tertiary" ellipsis={{ showTooltip: true }} style={{ maxWidth: 460 }}>
-                                {record.description || '—'}
-                            </Text>
+                            <span className="cs-fluid-scope">
+                                <Text className={typeClass('subtitle')} type="tertiary"
+                                    ellipsis={{ showTooltip: true }} style={{ maxWidth: 460 }}>
+                                    {record.description || '—'}
+                                </Text>
+                            </span>
                         </Space>
                     </div>
                 );
@@ -100,7 +115,7 @@ export default function RolesManagementPage() {
             render: (value, record) => (value ? (
                 <Space spacing={4} wrap>
                     <Text>{value}</Text>
-                    {record.workflow_policy === 'off' && <Tag size="small" color="grey">关闭自动</Tag>}
+                    {record.workflow_policy === 'off' && <RoleCatalogBadge>关闭自动</RoleCatalogBadge>}
                 </Space>
             ) : '—')
         }
