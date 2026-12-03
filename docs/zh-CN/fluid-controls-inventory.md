@@ -241,6 +241,8 @@ API 只读详情的参数、请求体和响应使用 Fluid Tabs；切换后保�
 
 资产概览的协议分布、扫描覆盖和观察覆盖进度条使用 ProgressTrack。保留原来的颜色、4 像素高度及数据比例，并为读屏补充名称。测试仅使用模拟统计，未触发扫描或工具。见[进度条测试](../../web/frontend/tests/asset-overview-progress.spec.mjs)。
 
+更新分区的失败记录使用 Fluid Banner；保留正文及备用原因，最多显示六条明细。无记录和未检查提示使用 Fluid 字号。见[只读反馈对照](../../web/frontend/tests/update-readonly-feedback.md)。
+
 更新分区的任务步骤使用语义列表及 Fluid 字号。保留顺序、时间、原有显示上限和窄屏键盘滚动。见[只读任务历史测试](../../web/frontend/tests/update-history.spec.mjs)。
 
 更新分区的安装信息刷新使用 RefreshButton；等待时保持原鼠标与键盘行为，屏幕阅读器只读操作名称。见[读取刷新测试](../../web/frontend/tests/update-status-refresh.spec.mjs)。
@@ -411,7 +413,7 @@ API 参考目录的两个筛选框使用共享 SearchField 和 Fluid Select。�
 - [`settings/sections/StorageSection.jsx`](../../web/frontend/src/pages/settings/sections/StorageSection.jsx) — 共享：`ErrorBanner`、`KeyValueList`、`SectionCard`；Fluid：`Banner`、`BannerTitle`、`FluidDataTable`、`Input`、`RecordSwitch`、`RefreshButton`、`Tooltip`；提示与确认函数：`confirmAction`、`toastError`、`toastSuccess`
 - [`settings/sections/TokenUsageSection.jsx`](../../web/frontend/src/pages/settings/sections/TokenUsageSection.jsx) — Semi：`Space`；共享：`ErrorBanner`、`SectionCard`、`StatGrid`；Fluid：`Button`、`DisplayBadge`、`FluidDataTable`、`Input`、`Select`、`SelectContent`、`SelectItem`、`SelectTrigger`；Base UI：`Combobox.Clear`、`Combobox.Empty`、`Combobox.Input`、`Combobox.InputGroup`、`Combobox.Item`、`Combobox.ItemIndicator`、`Combobox.List`、`Combobox.Popup`、`Combobox.Portal`、`Combobox.Positioner`、`Combobox.Root`、`Combobox.Trigger`
 - [`settings/sections/ToolsPanel.jsx`](../../web/frontend/src/pages/settings/sections/ToolsPanel.jsx) — Semi：`Button`、`Input`、`Select`、`SideSheet`、`Space`、`Switch`、`Tag`、`Tooltip`、`Typography.Text`；共享：`DataTable`、`ErrorBanner`、`JsonViewer`、`SectionCard`；提示与确认函数：`toastError`、`toastSuccess`
-- [`settings/sections/UpdateSection.jsx`](../../web/frontend/src/pages/settings/sections/UpdateSection.jsx) — Semi：`Banner`、`Button`、`Input`、`Space`、`Typography.Text`；共享：`ErrorBanner`、`KeyValueList`、`SectionCard`；Fluid：`DisplayBadge`、`RefreshButton`；原生：`form`；提示与确认函数：`toastSuccess`、`toastWarning`
+- [`settings/sections/UpdateSection.jsx`](../../web/frontend/src/pages/settings/sections/UpdateSection.jsx) — Semi：`Banner`、`Button`、`Input`、`Space`、`Typography.Text`；共享：`ErrorBanner`、`KeyValueList`、`SectionCard`；Fluid：`Banner`、`DisplayBadge`、`RefreshButton`；原生：`form`；提示与确认函数：`toastSuccess`、`toastWarning`
 - [`settings/sections/appearance/radio-group.tsx`](../../web/frontend/src/pages/settings/sections/appearance/radio-group.tsx) — Fluid：`FluidHoverHighlight`、`SizeProvider`；Base UI：`Radio.Root`、`RadioGroup`
 - [`settings/sections/common.jsx`](../../web/frontend/src/pages/settings/sections/common.jsx) — Fluid：`Banner`、`BannerTitle`、`Skeleton`
 - [`skills-management/index.jsx`](../../web/frontend/src/pages/skills-management/index.jsx) — Semi：`Form`；共享：`ErrorBanner`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard`；Fluid：`Button`、`FluidDataTable`、`FluidDrawer`、`FormFields`、`FormInput`、`FormTextarea`、`OverflowText`、`SearchField`、`Textarea`；提示与确认函数：`toastError`、`toastSuccess`、`useFluidConfirmation`
