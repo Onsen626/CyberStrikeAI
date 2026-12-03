@@ -1,13 +1,14 @@
 /** 工作流：列表、统计、新建/编辑/删除、详情抽屉、运行历史与包导入导出。 */
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useId, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Button, Input, Space, Switch, Tabs, Tag, Typography } from '@douyinfe/semi-ui';
+import { Button, Input, Space, Switch, Tag, Typography } from '@douyinfe/semi-ui';
 import { IconPlus, IconRefresh, IconSearch } from '@douyinfe/semi-icons';
 import { api, downloadFile } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth';
 import { useDebounced, useResource } from '../../components/hooks';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
+import { Tabs, TabsItem, TabsPanel } from '../../components/fluid/vendor/base/tabs';
 import {
     ErrorBanner, PageHeader, SectionCard, StatGrid, confirmAction, toastError, toastSuccess
 } from '../../components/ui';
@@ -20,6 +21,7 @@ import { graphSummary, errText, errorProp } from './helpers';
 import './page.css';
 
 const { Text } = Typography;
+const tabKeys = ['list', 'runs'];
 
 async function loadWorkflows() {
     const [list, pending] = await Promise.all([
@@ -42,6 +44,9 @@ export default function WorkflowsPage() {
     const [params, setParams] = useSearchParams();
     const selectedId = params.get('id') || '';
     const tab = params.get('tab') || 'list';
+    const tabIndex = tabKeys.indexOf(tab);
+    const panelIndex = tab === 'runs' ? 1 : 0;
+    const tabsId = useId();
 
     const [search, setSearch] = useState('');
     const debounced = useDebounced(search, 250);
@@ -219,20 +224,17 @@ export default function WorkflowsPage() {
             <ErrorBanner error={errorProp(overview.error)} onRetry={refresh} />
             <StatGrid metrics={metrics} columns={4} />
 
-            <Tabs
-                type="line"
-                activeKey={tab}
-                onChange={key => navigate(undefined, key)}
-                tabList={[
-                    { itemKey: 'list', tab: t('workflows.processLibrary', null, '工作流列表') },
-                    { itemKey: 'runs', tab: t('workflows.runsPending', null, '运行历史') }
-                ]}
-                className="workflow-tabs"
-            />
+            <div className="cs-fluid-scope">
+                <Tabs className="workflow-tabs" selectedIndex={tabIndex} idPrefix={tabsId}
+                    onSelect={index => navigate(undefined, tabKeys[index])}>
+                    <TabsItem index={0} tabIndex={tabIndex === 0 ? 0 : -1}
+                        label={t('workflows.processLibrary', null, '工作流列表')} />
+                    <TabsItem index={1} tabIndex={tabIndex === 1 ? 0 : -1}
+                        label={t('workflows.runsPending', null, '运行历史')} />
+                </Tabs>
+            </div>
 
-            {tab === 'runs' ? (
-                <RunsPanel canExecute={canExecute} />
-            ) : (
+            <TabsPanel index={0} selectedIndex={panelIndex} idPrefix={tabsId}>
                 <SectionCard
                     title={t('workflows.processLibrary', null, '工作流列表')}
                     description={t('workflows.metaIdHint', null, '创建后不可修改，用于 API 与角色绑定')}
@@ -266,7 +268,10 @@ export default function WorkflowsPage() {
                         emptyText={t('workflows.emptyList', null, '暂无工作流')}
                     />
                 </SectionCard>
-            )}
+            </TabsPanel>
+            <TabsPanel index={1} selectedIndex={panelIndex} idPrefix={tabsId}>
+                <RunsPanel canExecute={canExecute} />
+            </TabsPanel>
 
             <WorkflowFormModal
                 visible={formState.visible}

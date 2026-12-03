@@ -69,7 +69,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         await expect(table.getByRole('columnheader')).toHaveText(['名称', '状态', '版本', '更新', '操作']);
         await expect(range(main, 1, 10, 26)).toBeVisible();
         await expect(main.getByText('每页条数：10', { exact: true })).toBeVisible();
-        await expect(main.getByRole('tab', { selected: true })).toHaveText('工作流列表');
+        await expect(main.getByRole('tab', { selected: true })).toHaveAccessibleName('工作流列表');
         await expect(main.getByRole('tab')).toHaveCount(2);
         await expect(search).toBeVisible();
         await expect(main.getByRole('switch')).toBeChecked();
