@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
+import { TooltipPortalContainer } from './vendor/base/tooltip';
 import { X } from 'lucide-react';
 import { Button } from './Button';
 import { Dialog, DialogFooter, DialogHeader } from './vendor/dialog-shell';
@@ -16,6 +17,7 @@ export function FluidDrawer({
 }) {
     const t = useT();
     const contentRef = useRef(null);
+    const [tooltipHost, setTooltipHost] = useState(null);
     const previousFocus = useRef(null);
     const [pending, setPending] = useState(false);
     const loading = confirmLoading ?? pending;
@@ -85,16 +87,18 @@ export function FluidDrawer({
                         }
                     }}
                 >
-                    <div className="cs-fluid-scope">
-                        <DialogHeader className="cs-fluid-drawer-header">
-                            <DialogPrimitive.Title className="cs-fluid-drawer-title">{title}</DialogPrimitive.Title>
-                            {onCancel && closable && (
-                                <Button variant="ghost" size="icon-compact" leadingIcon={X} onClick={cancel}
-                                    aria-label={t('common.close', null, '关闭')} />
-                            )}
-                        </DialogHeader>
-                        <div className="cs-fluid-drawer-body">{children}</div>
-                        {actions != null && <DialogFooter className="cs-fluid-drawer-footer">{actions}</DialogFooter>}
+                    <div className="cs-fluid-scope" ref={setTooltipHost}>
+                        <TooltipPortalContainer value={tooltipHost}>
+                            <DialogHeader className="cs-fluid-drawer-header">
+                                <DialogPrimitive.Title className="cs-fluid-drawer-title">{title}</DialogPrimitive.Title>
+                                {onCancel && closable && (
+                                    <Button variant="ghost" size="icon-compact" leadingIcon={X} onClick={cancel}
+                                        aria-label={t('common.close', null, '关闭')} />
+                                )}
+                            </DialogHeader>
+                            <div className="cs-fluid-drawer-body">{children}</div>
+                            {actions != null && <DialogFooter className="cs-fluid-drawer-footer">{actions}</DialogFooter>}
+                        </TooltipPortalContainer>
                     </div>
                 </DialogPrimitive.Content>
             </DialogPrimitive.Portal>

@@ -1,5 +1,7 @@
 /** 资产相关的轻量展示原子：截断文本、风险/状态/协议标签、标签列表。 */
-import { Space, Tooltip, Typography } from '@douyinfe/semi-ui';
+import { Tooltip, Typography } from '@douyinfe/semi-ui';
+import { Tooltip as FluidTooltip } from '../../../components/fluid/vendor/base/tooltip';
+import './asset-labels.css';
 import { DisplayBadge } from '../../../components/fluid/DisplayBadge';
 import { RISK_COLORS, riskLevelOf, riskLabel, STATUS_LABELS } from './assetConstants';
 
@@ -46,28 +48,28 @@ export function AssetStatusTag({ status, size = 'small' }) {
 export function ProtocolTag({ protocol, port, size = 'small' }) {
     const value = String(protocol || '').trim();
     const suffix = Number(port || 0) > 0 ? `:${port}` : '';
-    if (!value && !suffix) return <Text type="tertiary">—</Text>;
+    if (!value && !suffix) return <span className="asset-label-empty">—</span>;
     return (
-        <Space spacing={4}>
+        <span className="asset-label-group">
             {value ? <AssetBadge size={size} tone="blue">{value}</AssetBadge> : null}
-            {suffix ? <Text type="tertiary" size="small">{suffix}</Text> : null}
-        </Space>
+            {suffix ? <span className="asset-label-port">{suffix}</span> : null}
+        </span>
     );
 }
 
 export function TagList({ tags, max = 3 }) {
     const list = Array.isArray(tags) ? tags.filter(Boolean) : [];
-    if (!list.length) return <Text type="tertiary">—</Text>;
+    if (!list.length) return <span className="asset-label-empty">—</span>;
     const visible = list.slice(0, max);
     const rest = list.slice(max);
     return (
-        <Space spacing={4} wrap>
+        <span className="asset-label-group asset-label-wrap">
             {visible.map(tag => <AssetBadge key={tag} tone="violet">{tag}</AssetBadge>)}
             {rest.length ? (
-                <Tooltip content={rest.join('、')}>
-                    <span><AssetBadge>+{rest.length}</AssetBadge></span>
-                </Tooltip>
+                <FluidTooltip content={rest.join('、')}><span className="asset-label-more">
+                    <AssetBadge>+{rest.length}</AssetBadge>
+                </span></FluidTooltip>
             ) : null}
-        </Space>
+        </span>
     );
 }
