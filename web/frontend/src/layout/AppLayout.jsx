@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-    Avatar, Button, Form, Nav, SideSheet, Space
+    Avatar, Button, Form, Nav, SideSheet
 } from '@douyinfe/semi-ui';
 import { IconMenu } from '@douyinfe/semi-icons';
 import { ChevronLeft, ChevronRight, KeyRound, Languages, LogOut, Moon, RefreshCw, Sun } from 'lucide-react';
@@ -107,6 +107,7 @@ function UserMenu({ navigate, mobile }) {
     const [passwordOpen, setPasswordOpen] = useState(false);
     const passwordFormId = useId();
     const userMenuId = useId();
+    const initial = (user?.display_name || user?.username || 'A').slice(0, 1).toUpperCase();
     const PasswordDrawer = mobile ? Drawer : FluidDrawer;
     const PasswordFields = mobile ? Fragment : FormFields;
     const PasswordInput = mobile ? Form.Input : FormInput;
@@ -134,7 +135,9 @@ function UserMenu({ navigate, mobile }) {
                     id={userMenuId}
                     render={<FluidButton variant="ghost" size="compact" className="cs-user-trigger"
                         aria-label={t('auth.userMenu', null, '用户菜单')}>
-                        <Avatar size="extra-small" color="blue">{(user?.display_name || user?.username || 'A').slice(0, 1).toUpperCase()}</Avatar>
+                        {mobile
+                            ? <Avatar size="extra-small" color="blue">{initial}</Avatar>
+                            : <span className="cs-user-avatar" role="img" aria-label={initial}>{initial}</span>}
                         <span className="cs-user-name">{user?.display_name || user?.username || 'admin'}</span>
                     </FluidButton>}
                 />
@@ -310,12 +313,12 @@ export default function AppLayout() {
                             </Breadcrumb>
                         </div>
                     </div>
-                    <Space className="cs-header-actions" spacing={4}>
+                    <div className="cs-header-actions">
                         <NotificationsBell navigate={navigate} />
                         <LanguageMenu />
                         <ThemeMenu />
                         <UserMenu navigate={navigate} mobile={mobile} />
-                    </Space>
+                    </div>
                 </header>
                 <main className={`cs-content ${pageId === 'chat' ? 'cs-content-workspace' : ''}`} id="main-content">
                     <Outlet context={{ navigate, pageId, mobile }} />

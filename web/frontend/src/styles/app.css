@@ -138,8 +138,21 @@ body[theme-mode="dark"] .semi-button-primary.semi-button-solid:not(.semi-button-
 .cs-header-crumb { font-size: 12px; min-width: 0; }
 .cs-header-crumb ol { margin: 0; padding: 0; list-style: none; }
 .cs-header-crumb a { text-decoration: none; }
-.cs-header-actions { flex-shrink: 0; }
-.cs-header-actions > .semi-space-item:last-child { border-inline-start: 1px solid var(--semi-color-border); margin-inline-start: 8px !important; padding-inline-start: 8px; }
+.cs-header-actions { display: inline-flex; flex-shrink: 0; align-items: center; gap: 4px; }
+.cs-user-avatar {
+    display: inline-flex;
+    vertical-align: middle;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: rgb(var(--semi-blue-3));
+    color: rgb(var(--semi-white));
+    font: 600 10px/15px "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    user-select: none;
+}
 .cs-user-trigger.semi-button { height: 36px; padding-inline: 6px; }
 .cs-user-trigger .semi-button-content { gap: 8px; }
 .cs-user-name { font-size: 12px; font-weight: 500; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
