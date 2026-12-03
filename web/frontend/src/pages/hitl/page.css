@@ -109,6 +109,32 @@
     font-size: 12px;
     color: var(--semi-color-text-2);
 }
+.hitl-log-table {
+    --cs-table-rule: var(--semi-color-border);
+}
+.hitl-log-table table {
+    font: 14px/20px "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.hitl-log-table :is(thead th, tbody tr[data-fluid-hover-index] > td) {
+    box-sizing: border-box;
+    padding: 8px 16px;
+    overflow-wrap: break-word;
+    vertical-align: middle;
+}
+.hitl-log-table thead th {
+    background-color: var(--semi-color-fill-0);
+    color: var(--semi-color-text-2);
+    font-size: 12px;
+    font-weight: 500;
+    border-bottom-width: 2px;
+}
+.hitl-log-table tbody tr[data-fluid-hover-index] > td {
+    color: var(--semi-color-text-0);
+    font-size: 13px;
+}
+.hitl-log-table :is(thead th, tbody tr[data-fluid-hover-index] > td):first-child {
+    text-align: center;
+}
 .hitl-log-search {
     display: inline-flex;
     align-items: center;

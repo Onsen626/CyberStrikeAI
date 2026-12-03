@@ -101,7 +101,8 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         expect(observations.layout.documentWidth).toBeLessThanOrEqual(width);
         expect(observations.layout.tableWidth).toBe(1280);
         expect(observations.layout.scroll).toBeGreaterThan(0);
-        expect.soft(observations.layout.columns).toEqual([48, 220, 200, 100, 140, 302, 180, 90]);
+        expect(observations.layout.columns).toEqual([48, 220, 200, 100, 140, 302, 180, 90]);
+        expect(observations.layout.heights).toEqual([38, 41, 137]);
         expect(observations.layout.headShift).toEqual(Array(8).fill(-observations.layout.scroll));
         expect(observations.layout.bodyShift).toEqual(observations.layout.headShift);
         observations.pager = await group.evaluate(el => {
@@ -153,15 +154,11 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         await activeFirst(61, 7, 4, 20, 61, 67);
         const sizeBefore = requests().length;
         await selectSize(20, 50);
-        await expect.poll(() => requests().at(-1)?.pageSize).toBe('50');
-        observations.sizeChange = requests().slice(sizeBefore);
-        // Semi keeps record 61 in view by moving to page 2. A soft check leaves
-        // the rest of the probe available when testing a replacement.
-        expect.soft(observations.sizeChange).toEqual([query(2, 50)]);
-        observations.sizeRange = await group.locator('.semi-table-pagination-info, .cs-pager-range').textContent();
-        expect.soft(observations.sizeRange).toBe('显示第 51 条-第 67 条，共 67 条');
-        if (requests().at(-1).page !== '2') await selectPage(2);
         await activeFirst(51, 17, 2, 50, 51, 67);
+        // No intervening request to page 1: record 61 remains in view after the change.
+        observations.sizeChange = mockApi.calls('GET', logPath).slice(sizeBefore).map(call => call.query);
+        expect(observations.sizeChange).toEqual(['?page=2&pageSize=50']);
+        await expect(rows.getByText(title(61), { exact: true })).toBeVisible();
         await expect(batch).toHaveText('批量删除（1）');
         await selectSize(50, 100);
         await activeFirst(1, 67, 1, 100, 1, 67);

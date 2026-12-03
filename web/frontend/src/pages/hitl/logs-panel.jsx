@@ -5,10 +5,11 @@ import {
 } from '@douyinfe/semi-ui';
 import { IconClear, IconRefresh } from '@douyinfe/semi-icons';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { SearchField } from '../../components/fluid/forms/SearchField';
 import { typeClass } from '../../components/fluid/vendor/type-scale';
 import {
-    CopyButton, DataTable, ErrorBanner, JsonViewer, KeyValueList, confirmAction, toastError, toastSuccess
+    CopyButton, ErrorBanner, JsonViewer, KeyValueList, confirmAction, toastError, toastSuccess
 } from '../../components/ui';
 import { useDebounced, useResource } from '../../components/hooks';
 import { api } from '../../lib/http';
@@ -227,6 +228,9 @@ export default function LogsPanel({ canWrite, detailId, onOpenDetail, onCloseDet
         showSizeChanger: true,
         pageSizeOpts: [20, 50, 100],
         showTotal: true,
+        showRange: true,
+        hideOnEmpty: true,
+        preserveFirstRecord: true,
         onPageChange: next => setPage(next),
         onPageSizeChange: size => { setPageSize(size); setPage(1); }
     };
@@ -239,7 +243,9 @@ export default function LogsPanel({ canWrite, detailId, onOpenDetail, onCloseDet
                 </p>
             )}
             <ErrorBanner error={list.error} onRetry={reload} />
-            <DataTable
+            <FluidDataTable
+                className="hitl-log-table"
+                role="grid"
                 columns={columns}
                 dataSource={items}
                 rowKey="id"
