@@ -4,8 +4,8 @@ import { FluidDrawer } from '../../components/fluid/Drawer';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { RefreshCw, Search, Trash2 } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
-import { useState } from 'react';
-import { Space, Typography } from '@douyinfe/semi-ui';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { Tooltip } from '../../components/fluid/vendor/base/tooltip';
 import { Input } from '../../components/fluid/forms/TextFields';
 import './controls.css';
 import { api } from '../../lib/http';
@@ -15,7 +15,24 @@ import { useResource } from '../../components/hooks';
 import { ErrorBanner, JsonViewer, KeyValueList, PageHeader, SectionCard, toastError, toastSuccess } from '../../components/ui';
 import { formatDateTime } from '../../lib/format';
 
-const { Text } = Typography;
+function ConversationId({ value }) {
+    const label = useRef(null);
+    const [clipped, setClipped] = useState(false);
+    useLayoutEffect(() => {
+        const el = label.current;
+        const measure = () => setClipped(el.scrollWidth > el.clientWidth);
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [value]);
+
+    return (
+        <Tooltip content={value} className="retrieval-history-tooltip" forceOpen={clipped ? undefined : false}>
+            <span ref={label} className="retrieval-history-muted retrieval-history-id">{value}</span>
+        </Tooltip>
+    );
+}
 
 export default function KnowledgeRetrievalLogsPage() {
     const t = useT();
@@ -45,27 +62,27 @@ export default function KnowledgeRetrievalLogsPage() {
     const columns = [
         {
             title: '检索语句', dataIndex: 'query', render: (value, record) => (
-                <button type="button" className="link-button" onClick={() => setDetail(record)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left', color: 'var(--semi-color-primary)' }}>
+                <FluidButton variant="ghost" size="compact" className="retrieval-history-query" onClick={() => setDetail(record)}>
                     {value || '—'}
-                </button>
+                </FluidButton>
             )
         },
         { title: '风险类型', dataIndex: 'riskType', width: 140, render: value => (value ? <DisplayBadge>{value}</DisplayBadge> : '—') },
         {
             title: '命中知识项', dataIndex: 'retrievedItems', width: 120,
-            render: value => <Text type="tertiary">{Array.isArray(value) ? value.length : 0} 条</Text>
+            render: value => <span className="retrieval-history-muted">{Array.isArray(value) ? value.length : 0} 条</span>
         },
-        { title: '会话', dataIndex: 'conversationId', width: 200, render: value => <Text type="tertiary" ellipsis={{ showTooltip: true }}>{value || '—'}</Text> },
+        { title: '会话', dataIndex: 'conversationId', width: 200, render: value => <ConversationId value={value || '—'} /> },
         { title: '时间', dataIndex: 'createdAt', width: 180, render: value => formatDateTime(value) },
         {
             title: '操作', width: 110, render: (_, record) => (
-                <Space>
+                <div className="retrieval-history-group">
                     <FluidButton variant="ghost" size="compact" onClick={() => setDetail(record)}>详情</FluidButton>
                     {canDelete && <FluidButton variant="destructive" size="icon-compact" style={{ width: 24, height: 24 }}
                         aria-label={t('common.delete', null, '删除')} onClick={() => remove(record)}>
                         <Trash2 aria-hidden="true" />
                     </FluidButton>}
-                </Space>
+                </div>
             )
         }
     ];
@@ -87,7 +104,7 @@ export default function KnowledgeRetrievalLogsPage() {
                     loading={logs.loading}
                     pagination={false}
                     toolbar={(
-                        <Space>
+                        <div className="retrieval-history-group">
                             <span className="retrieval-history-filter retrieval-history-conversation">
                                 <Input placeholder="按会话 ID 过滤" value={conversationId}
                                     onChange={event => setConversationId(event.currentTarget.value)} />
@@ -98,7 +115,7 @@ export default function KnowledgeRetrievalLogsPage() {
                                     onChange={event => setLimit(Math.min(Math.max(Number(event.currentTarget.value) || 50, 1), 500))} />
                                 <span aria-hidden="true">条</span>
                             </span>
-                        </Space>
+                        </div>
                     )}
                 />
             </SectionCard>
