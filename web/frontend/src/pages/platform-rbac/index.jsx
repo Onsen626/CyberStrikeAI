@@ -1,7 +1,7 @@
 import { RecordActions } from '../../components/fluid/RecordActions';
 import { useId, useMemo, useState } from 'react';
 import {
-    Checkbox, Form, Input, Typography
+    Checkbox, Form, Input, Typography, withField
 } from '@douyinfe/semi-ui';
 import { IconDelete, IconEdit, IconPlus, IconRefresh } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
@@ -13,6 +13,7 @@ import {
 } from '../../components/ui';
 
 import { useFluidConfirmation } from '../../components/fluid/Confirmation';
+import { Input as FluidInput } from '../../components/fluid/forms/TextFields';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import './record-lists.css';
@@ -24,6 +25,16 @@ import ResourceGrant from './ResourceGrant';
 import { formatDateTime } from '../../lib/format';
 
 const { Text } = Typography;
+
+// Retain the Semi field IDs and validation; only render the input with Fluid.
+const RoleTextInput = withField(function RoleTextControl({ value, onChange, validateStatus, ...props }) {
+    return <FluidInput
+        {...props}
+        value={value ?? ''}
+        onChange={event => onChange(event.currentTarget.value, event)}
+        style={{ width: '100%', height: 32, boxSizing: 'border-box' }}
+    />;
+}, { maintainCursor: true });
 
 function PermissionPicker({ value = [], options, onChange }) {
     const groups = useMemo(() => {
@@ -285,8 +296,8 @@ export default function PlatformRbacPage() {
                             scope: roleEditor.role.scope
                         } : {}}
                     >
-                        <Form.Input field="name" label="角色名称" rules={[{ required: true, message: '请输入角色名称' }]} />
-                        <Form.Input field="description" label="描述" />
+                        <RoleTextInput field="name" label="角色名称" rules={[{ required: true, message: '请输入角色名称' }]} />
+                        <RoleTextInput field="description" label="描述" />
                         <Form.Select
                             field="scope"
                             getPopupContainer={roleForm.getPopupContainer}
