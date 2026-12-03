@@ -57,7 +57,7 @@ for (const theme of ['light', 'dark']) test(theme + ': filters, scopes and local
     await expect.poll(() => latest(mockApi, scoped)).toEqual({ days: '365', limit: '50' });
     await expect(project).toHaveCount(0);
     await picker.hover();
-    await picker.locator('.semi-select-clear').click();
+    await bar.getByRole('button', { name: label('assets.clearSelection', '清除选择'), exact: true }).click();
     await expect(project).toBeVisible();
     await expect(days).toContainText('30');
     const before = mockApi.calls('GET', overall).length;

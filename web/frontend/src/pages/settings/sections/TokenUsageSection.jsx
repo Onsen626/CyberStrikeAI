@@ -1,7 +1,9 @@
 import { FluidDataTable } from '../../../components/fluid/FluidDataTable';
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
-import { Select, Space } from '@douyinfe/semi-ui';
-import { RefreshCw, X } from 'lucide-react';
+import { Space } from '@douyinfe/semi-ui';
+import { Combobox } from '@base-ui/react/combobox';
+import './usage-picker.css';
+import { Check, ChevronDown, RefreshCw, X } from 'lucide-react';
 import { Button } from '../../../components/fluid/Button';
 import { Input } from '../../../components/fluid/forms/TextFields';
 import { Select as FluidSelect, SelectContent, SelectItem, SelectTrigger } from '../../../components/fluid/vendor/base/select';
@@ -56,6 +58,44 @@ function breakdownColumns(t, firstTitle) {
             render: value => formatNumber(count(value))
         }))
     ];
+}
+
+// The remote list supplies its own matches; typing and opening are separate GET triggers.
+function ConversationPicker({ labelledBy, placeholder, options, selected, open, query, loading, onOpen, onSearch, onSelect }) {
+    const anchor = useRef(null);
+    const t = useT();
+    return <Combobox.Root items={loading ? [] : options} filter={null} autoHighlight="always" loopFocus openOnInputClick
+        value={selected} isItemEqualToValue={(a, b) => a.value === b.value}
+        open={open} onOpenChange={onOpen} inputValue={open ? query : selected?.label || ''}
+        onInputValueChange={(text, details) => {
+            if (['input-change', 'clear-press'].includes(details.reason)) onSearch(text);
+        }}
+        onValueChange={(next, details) => {
+            // Erasing search text keeps the selected scope until the clear control is pressed.
+            if (details.reason !== 'input-clear') onSelect(next);
+        }}>
+        <Combobox.InputGroup ref={anchor} className="settings-token-conversation usage-picker">
+            <Combobox.Input render={<Input />} aria-labelledby={labelledBy}
+                onBeforeInput={event => { if (!open) event.preventDefault(); }}
+                placeholder={selected?.label || placeholder}
+                onKeyDown={event => {
+                    if (!open && event.key === 'Enter') { event.preventDefault(); onOpen(true); }
+                }} />
+            <Combobox.Trigger tabIndex={-1} aria-label={placeholder}><ChevronDown size={16} /></Combobox.Trigger>
+            {(selected || query) && <Combobox.Clear className="usage-picker-clear" aria-label={t('assets.clearSelection', null, '清除选择')}>
+                <X size={14} />
+            </Combobox.Clear>}
+        </Combobox.InputGroup>
+        <Combobox.Portal><Combobox.Positioner anchor={anchor} sideOffset={4} className="usage-picker-positioner">
+            <Combobox.Popup className="usage-picker-popup">
+                {loading ? <span role="status">{t('common.loading', null, '加载中…')}</span> :
+                    <Combobox.Empty>{t('common.noData', null, '暂无数据')}</Combobox.Empty>}
+                <Combobox.List>{option => <Combobox.Item key={option.value} value={option}>
+                    <span>{option.label}</span><Combobox.ItemIndicator><Check size={14} /></Combobox.ItemIndicator>
+                </Combobox.Item>}</Combobox.List>
+            </Combobox.Popup>
+        </Combobox.Positioner></Combobox.Portal>
+    </Combobox.Root>;
 }
 
 function NumberFilter({ labelledBy, value, onChange, options, format, width }) {
@@ -152,23 +192,13 @@ export default function TokenUsageSection() {
                     {canReadConversation && (
                         <>
                             <span id={filtersId + '-conversation'} hidden>{pickerLabel}</span>
-                            <Select
-                                className="settings-token-conversation"
-                                aria-labelledby={filtersId + '-conversation'}
-                                placeholder={pickerLabel}
-                                value={conversationId}
-                                optionList={options}
-                                filter
-                                remote
-                                showClear
-                                loading={picker.loading}
-                                onSearch={setPickerInput}
-                                onDropdownVisibleChange={open => {
+                            <ConversationPicker labelledBy={filtersId + '-conversation'} placeholder={pickerLabel}
+                                selected={selectedConversation} options={options} open={pickerOpen} query={pickerInput}
+                                loading={picker.loading} onSearch={setPickerInput} onSelect={setSelectedConversation}
+                                onOpen={open => {
                                     setPickerOpen(open);
                                     if (!open) setPickerInput('');
-                                }}
-                                onChange={value => setSelectedConversation(options.find(option => option.value === value) || null)}
-                            />
+                                }} />
                         </>
                     )}
                     <span id={filtersId + '-days'} hidden>{t('settings.usageDays', null, '时间范围')}</span>
