@@ -4,7 +4,7 @@
 
 | 页面 | 进度 | 证据 | 保留项或待核对范围 |
 | --- | --- | --- | --- |
-| `dashboard` | 部分已验证 | [指标卡及键盘跳转](../../web/frontend/tests/fluid-overview-records.spec.mjs)、[最近项目列表](../../web/frontend/tests/dashboard-recent-projects.md)、[调用排行显示](../../web/frontend/tests/dashboard-top-tools.md)、[近期记录](../../web/frontend/tests/dashboard-recent-records.md)、[共用状态](../../web/frontend/tests/shared-status.spec.mjs) | 页面专用筛选、图表和能力列表仍逐项核对。 |
+| `dashboard` | 部分已验证 | [指标卡及键盘跳转](../../web/frontend/tests/fluid-overview-records.spec.mjs)、[最近项目列表](../../web/frontend/tests/dashboard-recent-projects.md)、[调用排行显示](../../web/frontend/tests/dashboard-top-tools.md)、[近期记录](../../web/frontend/tests/dashboard-recent-records.md)、[能力与运行态](../../web/frontend/tests/dashboard-capability.md)、[共用状态](../../web/frontend/tests/shared-status.spec.mjs) | 页面专用筛选和图表仍逐项核对。能力列表保留八个导航地址、顺序和焦点。 |
 | `chat` | 部分已验证 | [空白提交提示和草稿换行](../../web/frontend/tests/ui.spec.mjs)；共用页面外壳 | 保留输入编辑、阅读位置、规划与审批操作；人工验收待填写。 |
 | `deep-assessments` | 仅核对公共外壳 | 继承主题、页面标题及公共卡片 | 测评表单、图表和任务操作未取得等效替换证据。 |
 | `hitl` | 部分已验证 | [审批日志的只读决策标签](../../web/frontend/tests/hitl-log-decision-badges.md)、[审批日志搜索](../../web/frontend/tests/hitl-log-search.md) | 保留状态文字、未知值、颜色，以及搜索延迟、清空后的焦点和分页请求。下拉筛选、详情、审批与管理操作保持原样。 |
