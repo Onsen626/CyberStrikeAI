@@ -44,9 +44,9 @@ const supplemental = {
 const allowed = new Set([...Object.keys(supplemental), stats, '/api/auth/validate', '/api/notifications/summary']);
 test.use({ appPermissions: ['auth:self', 'dashboard:read'] });
 
-async function openDashboard(page, mockApi, response, width, theme) {
+async function openDashboard(page, mockApi, response, width, theme, pendingRisk) {
     await page.setViewportSize({ width, height: 900 });
-    await page.emulateMedia({ colorScheme: theme });
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: width === 390 ? 'reduce' : 'no-preference' });
     await page.route('**/*', route => {
         const request = route.request(), { pathname } = new URL(request.url());
         if (request.method() === 'GET' && (!pathname.startsWith('/api/') || allowed.has(pathname))) return route.fallback();
@@ -54,12 +54,35 @@ async function openDashboard(page, mockApi, response, width, theme) {
         return route.abort('blockedbyclient');
     });
     for (const [pathname, json] of Object.entries(supplemental)) mockApi.respond('GET', pathname, { json });
+    if (pendingRisk !== undefined) {
+        mockApi.respond('GET', '/api/vulnerabilities/stats', (_, url) => ({
+            json: url.searchParams.get('status') === 'open' ? pendingRisk : {}
+        }));
+    }
     mockApi.respond('GET', stats, response);
     await page.goto('/static/app/#/dashboard');
     const main = page.locator('#main-content');
     return main.locator('.cs-section-card').filter({
         has: page.getByText(label('dashboard.toolsTop', '工具调用 Top'), { exact: true })
     });
+}
+
+function progressMetrics(el, colorToken) {
+    const track = el.firstElementChild;
+    const fill = track.firstElementChild;
+    const rect = track.getBoundingClientRect();
+    const css = getComputedStyle(el), trackCss = getComputedStyle(track), fillCss = getComputedStyle(fill);
+    const probe = document.createElement('span');
+    probe.style.color = `var(${colorToken})`;
+    el.append(probe);
+    const expectedColor = getComputedStyle(probe).color;
+    probe.remove();
+    return {
+        height: rect.height, margins: [css.marginTop, css.marginBottom], radius: trackCss.borderRadius,
+        fill: Math.round(10000 * fill.getBoundingClientRect().width / rect.width) / 100,
+        color: fillCss.backgroundColor, expectedColor, background: trackCss.backgroundColor,
+        transition: fillCss.transitionDuration
+    };
 }
 
 function measure(el) {
@@ -110,6 +133,9 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
             if (percent === null) {
                 await expect(progress).toHaveCount(0);
             } else {
+                await expect(progress).toHaveAccessibleName(`${name}调用次数`);
+                await expect(progress).toHaveAttribute('aria-valuemin', '0');
+                await expect(progress).toHaveAttribute('aria-valuemax', '100');
                 await expect(progress).toHaveAttribute('aria-valuenow', String(percent));
                 await expect(progress).toHaveAttribute('aria-valuetext', count);
             }
@@ -137,6 +163,40 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         const offset = (await missingName.boundingBox()).y - (await missing.boundingBox()).y;
         console.log('top tools missing row offset', width, offset);
         expect(offset).toBe(14);
+        const bar = first.getByRole('progressbar');
+        const progress = await bar.evaluate(progressMetrics, '--semi-color-primary');
+        console.log('top tools progress', width, JSON.stringify(progress));
+        expect(progress).toMatchObject({ height: 4, margins: ['4px', '4px'], radius: '6px', fill: 100,
+            color: progress.expectedColor, background: desktop ? 'rgba(36, 55, 88, 0.035)' : 'rgba(167, 184, 215, 0.043)' });
+        expect(progress.transition).toBe(desktop ? '0.3s' : '0s');
+    });
+}
+
+for (const [width, theme, bySeverity, displayed, value, spoken, tone, token] of [
+    [1440, 'light', {}, '0', 0, '0', 'safe', '--semi-color-success'],
+    [390, 'dark', { high: 1, medium: 1, low: 1 }, '7.5', 7.5, '7.5', 'medium', '--semi-color-warning'],
+    [1440, 'light', { critical: 12, high: 1 }, '125+', 100, '125+', 'severe', '--semi-color-danger'],
+    [390, 'dark', { critical: '' }, '—', 0, label('common.noData', '暂无数据'), 'unknown', '--semi-color-text-2']
+]) {
+    test(`${width}px ${theme}: weighted risk keeps ${displayed} and announces the displayed value`, async ({ page, mockApi }, info) => {
+        const card = await openDashboard(page, mockApi, { json: { summary: {}, topTools: [recent[0]] } }, width, theme,
+            { by_severity: bySeverity });
+        await expect(card.getByText('1,234 次', { exact: true })).toBeVisible();
+        const summary = page.locator('#main-content .dashboard-risk-score');
+        await expect(summary.locator('strong')).toHaveText(displayed);
+        await expect(summary).toHaveAttribute('data-tone', tone);
+        const bar = summary.getByRole('progressbar', { name: label('dashboard.riskScore', '加权风险分'), exact: true });
+        await expect(bar).toHaveAttribute('aria-valuemin', '0');
+        await expect(bar).toHaveAttribute('aria-valuemax', '100');
+        await expect(bar).toHaveAttribute('aria-valuenow', String(value));
+        const read = () => bar.evaluate(progressMetrics, token);
+        await expect.poll(async () => (await read()).fill).toBeCloseTo(value, 1);
+        const progress = await read();
+        await info.attach('risk-track-layout', { body: JSON.stringify(progress), contentType: 'application/json' });
+        console.log('risk score progress', displayed, JSON.stringify(progress));
+        expect(progress).toMatchObject({ height: 4, margins: ['4px', '4px'], radius: '6px', color: progress.expectedColor,
+            background: theme === 'light' ? 'rgba(36, 55, 88, 0.035)' : 'rgba(167, 184, 215, 0.043)' });
+        await expect(bar).toHaveAttribute('aria-valuetext', spoken, { timeout: 1500 });
     });
 }
 

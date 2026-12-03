@@ -1,12 +1,13 @@
 import { useMemo } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { Banner, Button, Progress, Space, Spin, Tag, Typography } from '@douyinfe/semi-ui';
+import { Banner, Button, Space, Spin, Tag, Typography } from '@douyinfe/semi-ui';
 import {
     IconArrowRight, IconBolt, IconCheckCircleStroked, IconCheckList,
     IconComment, IconShield, IconTerminal
 } from '@douyinfe/semi-icons';
 import { Button as FluidButton } from '../../components/fluid/Button';
+import { ProgressTrack } from '../../components/fluid/ProgressTrack';
 import { typeClass } from '../../components/fluid/vendor/type-scale';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
@@ -389,7 +390,8 @@ function TopTools({ data, loading }) {
                             <span className={`dashboard-count ${typeClass('caption')}`}>{displayCount(tool.count)} 次</span>
                         </div>
                         {tool.count !== null && (
-                            <Progress percent={Math.round((tool.count / max) * 100)} showInfo={false} size="small" stroke="var(--semi-color-primary)" aria-label={`${tool.name}调用次数`} aria-valuetext={`${displayCount(tool.count)} 次`} />
+                            <ProgressTrack value={Math.round((tool.count / max) * 100)} fill="var(--semi-color-primary)"
+                                label={`${tool.name}调用次数`} valueText={`${displayCount(tool.count)} 次`} />
                         )}
                     </div>
                 </li>
