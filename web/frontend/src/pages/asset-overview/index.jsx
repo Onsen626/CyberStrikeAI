@@ -1,10 +1,11 @@
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
+import { ProgressTrack } from '../../components/fluid/ProgressTrack';
 import { ArrowRight, RefreshCw } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
 /** 资产概览：统计卡、协议分布、扫描覆盖、最近资产。 */
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Banner, Button, Empty, Progress, RadioGroup, Space, Typography } from '@douyinfe/semi-ui';
+import { Banner, Button, Empty, RadioGroup, Space, Typography } from '@douyinfe/semi-ui';
 import { IconSearch } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
@@ -216,7 +217,7 @@ export default function AssetOverviewPage() {
                                         <Text size="small" className="asset-overview-bar-label">
                                             {item.name || 'unknown'}
                                         </Text>
-                                        <Progress percent={percent} showInfo={false} stroke="var(--semi-color-primary)" />
+                                        <ProgressTrack value={percent} label={item.name || 'unknown'} fill="var(--semi-color-primary)" />
                                         <Text type="tertiary" size="small" className="asset-overview-bar-value">
                                             {formatNumber(item.count || 0)} · {percent}%
                                         </Text>
@@ -236,11 +237,8 @@ export default function AssetOverviewPage() {
                     <div className="asset-overview-coverage">
                         <div className="asset-overview-coverage-main">
                             <Text type="tertiary" size="small">{t('assets.overallCoverage', null, '总体覆盖率')}</Text>
-                            <Progress
-                                percent={Number(coverage.rate || 0)}
-                                stroke={Number(coverage.rate || 0) >= 80 ? 'var(--semi-color-success)' : undefined}
-                                format={percent => `${percent}%`}
-                            />
+                            <ProgressTrack value={coverage.rate}
+                                label={t('assets.overallCoverage', null, '总体覆盖率')} />
                         </div>
                         <div className="asset-overview-coverage-grid">
                             {coverageItems.map(item => (
@@ -260,10 +258,7 @@ export default function AssetOverviewPage() {
                 >
                     <div className="asset-overview-coverage">
                         <Text type="tertiary" size="small">已有观察证据</Text>
-                        <Progress
-                            percent={Number(stats.observation?.rate || 0)}
-                            format={percent => `${percent}%`}
-                        />
+                        <ProgressTrack value={stats.observation?.rate} label="已有观察证据" />
                     </div>
                 </SectionCard>
             </div>)}

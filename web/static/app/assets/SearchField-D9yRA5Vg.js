@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-WkwZ5CU-.js";import{ft as t}from"./ui-CTjAcnnT.js";import{b as n}from"./index-DtQHYjVW.js";import{n as r}from"./react-BECw8WTO.js";var i=e(r(),1);function a({width:e,...r}){return(0,i.jsxs)(`span`,{className:`cs-record-search`,style:{width:e},children:[(0,i.jsx)(n,{...r}),(0,i.jsx)(t,{size:16,"aria-hidden":`true`})]})}export{a as t};
