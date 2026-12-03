@@ -143,7 +143,8 @@ for (const [width, theme, motion] of [[1440, 'light', 'no-preference'], [390, 'd
 test('skills: button uses system theme, visible keyboard focus and reduced transitions', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
     const main = await visit(page, 'skills-management');
-    const refresh = main.getByRole('button', { name: '刷新', exact: true });
+    const refresh = main.locator('.cs-page-header').getByRole('button', { name: '刷新', exact: true });
+    await page.mouse.move(0, 0);
     await expect(page.locator('html')).toHaveAttribute('data-theme-preference', 'system');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect(refresh).toHaveCSS('color', 'rgb(245, 245, 245)');

@@ -19,14 +19,14 @@
     --task-queue-actions-width: 250px;
 }
 
-.task-queue-table :is(th, td) {
+:is(.task-queue-table, .task-live-table) :is(th, td) {
     box-sizing: border-box;
     padding-inline: 16px;
     overflow-wrap: break-word;
     vertical-align: middle;
     border-bottom-color: var(--semi-color-border);
 }
-.task-queue-table thead th {
+:is(.task-queue-table, .task-live-table) thead th {
     background-color: var(--semi-color-fill-0);
     color: var(--semi-color-text-2);
     font-size: 12px;
@@ -40,10 +40,17 @@
 .task-queue-table th:nth-child(5) { min-inline-size: var(--task-queue-schedule-width); }
 .task-queue-table th:nth-child(6) { min-inline-size: var(--task-queue-date-width); }
 .task-queue-table th:nth-child(7) { min-inline-size: var(--task-queue-actions-width); }
-.task-queue-table tbody tr:not([data-slot="table-empty"]) > td {
+:is(.task-queue-table, .task-live-table) tbody tr:not([data-slot="table-empty"]) > td {
     padding-block: 16px;
     color: var(--semi-color-text-0);
 }
+
+.task-live-table th:first-child { min-inline-size: 104px; }
+.task-live-table th:nth-child(2) { min-inline-size: 110px; }
+.task-live-table th:nth-child(3) { min-inline-size: 230px; }
+.task-live-table th:nth-child(4) { min-inline-size: 165px; }
+.task-live-table th:nth-child(5) { min-inline-size: 110px; }
+.task-live-table th:nth-child(6) { min-inline-size: 112px; }
 
 .task-queue-name {
     display: flex;

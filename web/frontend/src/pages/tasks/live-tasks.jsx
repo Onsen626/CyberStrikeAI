@@ -5,7 +5,8 @@ import { IconRefresh } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useInterval, useResource } from '../../components/hooks';
-import { DataTable, ErrorBanner, SectionCard } from '../../components/ui';
+import { ErrorBanner, SectionCard } from '../../components/ui';
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { formatDateTime } from '../../lib/format';
 import { durationText, errorProp } from './helpers';
 
@@ -62,14 +63,16 @@ export default function LiveTasks() {
         },
         {
             title: t('tasks.duration', null, '执行时长'),
+            key: 'duration',
             dataIndex: 'startedAt',
             width: 110,
             render: value => <Text size="small">{durationText(value)}</Text>
         },
         {
             title: t('common.actions', null, '操作'),
+            key: 'conversation-action',
             dataIndex: 'conversationId',
-            width: 110,
+            width: 112,
             render: value => (
                 <Space>
                     <Button
@@ -96,12 +99,17 @@ export default function LiveTasks() {
             )}
         >
             <ErrorBanner error={errorProp(tasks.error)} onRetry={() => tasks.reload()} />
-            <DataTable
+            <FluidDataTable
                 columns={columns}
                 dataSource={rows}
                 rowKey={record => record.runId || record.conversationId || 'unknown-task'}
                 loading={tasks.loading}
-                pagination={{ pageSize: 10 }}
+                className="task-live-table"
+                role="grid"
+                pagination={{
+                    client: true, pageSize: 10, showRange: true, hideOnEmpty: true, showTotal: false,
+                    resetOnDataChange: true, resetPageSizeOnDataChange: true
+                }}
                 emptyText={t('tasks.noMatchingTasks', null, '当前没有符合条件的任务')}
             />
         </SectionCard>
