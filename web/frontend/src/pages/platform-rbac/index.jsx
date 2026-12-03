@@ -8,9 +8,11 @@ import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
 import {
-    Drawer, ErrorBanner, PageHeader, SectionCard, confirmAction, toastError, toastSuccess
+    ErrorBanner, PageHeader, SectionCard, confirmAction, toastError, toastSuccess
 } from '../../components/ui';
 
+import { FluidDrawer } from '../../components/fluid/Drawer';
+import { useDrawerForm } from './useDrawerForm';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import ResourceGrant from './ResourceGrant';
 import { formatDateTime } from '../../lib/format';
@@ -62,6 +64,8 @@ export default function PlatformRbacPage() {
     const [roleEditor, setRoleEditor] = useState(null);
     const [userEditor, setUserEditor] = useState(null);
     const [grantOpen, setGrantOpen] = useState(false);
+    const roleForm = useDrawerForm();
+    const userForm = useDrawerForm();
     const [saving, setSaving] = useState(false);
 
     const metadata = useResource(() => api.get('/rbac/metadata'), []);
@@ -247,7 +251,7 @@ export default function PlatformRbacPage() {
                 }} />
             )}
 
-            <Drawer
+            <FluidDrawer
                 title={roleEditor?.role ? '编辑角色' : '新建角色'}
                 visible={Boolean(roleEditor)}
                 key={roleEditor?.role?.id || 'new-rbac-role'}
@@ -258,6 +262,7 @@ export default function PlatformRbacPage() {
             >
                 {roleEditor && (
                     <Form
+                        id={roleForm.formId}
                         getFormApi={form => setRoleEditor(current => (current ? { ...current, form } : current))}
                         initValues={roleEditor.role ? {
                             name: roleEditor.role.name,
@@ -269,6 +274,7 @@ export default function PlatformRbacPage() {
                         <Form.Input field="description" label="描述" />
                         <Form.Select
                             field="scope"
+                            getPopupContainer={roleForm.getPopupContainer}
                             label="数据范围"
                             optionList={(metadata.data?.scopes || ['all', 'assigned', 'own']).map(item => ({ value: item, label: item }))}
                         />
@@ -281,9 +287,9 @@ export default function PlatformRbacPage() {
                         </Form.Slot>
                     </Form>
                 )}
-            </Drawer>
+            </FluidDrawer>
 
-            <Drawer
+            <FluidDrawer
                 title={userEditor?.user ? '编辑用户' : '新建用户'}
                 visible={Boolean(userEditor)}
                 key={userEditor?.user?.id || 'new-rbac-user'}
@@ -294,6 +300,7 @@ export default function PlatformRbacPage() {
             >
                 {userEditor && (
                     <Form
+                        id={userForm.formId}
                         getFormApi={form => setUserEditor(current => (current ? { ...current, form } : current))}
                         initValues={userEditor.user ? {
                             username: userEditor.user.username,
@@ -305,11 +312,11 @@ export default function PlatformRbacPage() {
                         <Form.Input field="username" label="用户名" disabled={Boolean(userEditor.user)} rules={[{ required: true, message: '请输入用户名' }]} />
                         <Form.Input field="display_name" label="显示名称" />
                         <Form.Input field="password" label={userEditor.user ? '重置密码（留空不修改）' : '密码'} mode="password" rules={userEditor.user ? [] : [{ required: true, min: 8, message: '至少 8 位' }]} />
-                        <Form.Select field="roles" label="角色" multiple optionList={roleOptions} />
+                        <Form.Select getPopupContainer={userForm.getPopupContainer} field="roles" label="角色" multiple optionList={roleOptions} />
                         <Form.Slot label="启用"><Form.Switch field="enabled" /></Form.Slot>
                     </Form>
                 )}
-            </Drawer>
+            </FluidDrawer>
         </div>
     );
 }
