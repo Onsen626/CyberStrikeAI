@@ -1,9 +1,10 @@
 import { RefreshCw } from 'lucide-react';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { Button as FluidButton } from '../../components/fluid/Button';
-import { useEffect, useMemo, useState } from 'react';
+import { Tabs, TabsItem, TabsPanel } from '../../components/fluid/vendor/base/tabs';
+import { useEffect, useId, useMemo, useState } from 'react';
 import {
-    Button, Divider, Input, Space, Tabs, Tag, TextArea, Typography
+    Button, Divider, Input, Space, Tag, TextArea, Typography
 } from '@douyinfe/semi-ui';
 import { SearchField } from '../../components/fluid/forms/SearchField';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '../../components/fluid/vendor/base/select';
@@ -172,6 +173,31 @@ function TryPanel({ operation, spec }) {
     );
 }
 
+function ReferenceTabs({ operation }) {
+    const idPrefix = useId();
+    const [tab, setTab] = useState(0);
+    const sections = [
+        { label: '参数', title: 'Request Parameters', value: operation.parameters || [] },
+        { label: '请求体', title: 'Request Body', value: operation.requestBody || {} },
+        { label: '响应', title: 'Responses', value: operation.responses || {} }
+    ];
+    return (
+        <div className="cs-fluid-scope">
+            <Tabs className="api-docs-reference-tabs" selectedIndex={tab} onSelect={setTab} idPrefix={idPrefix}>
+                {sections.map(({ label }, index) => <TabsItem key={label} index={index} label={label} />)}
+            </Tabs>
+            <div className="api-docs-reference-content">
+                {sections.map(({ title, value }, index) => (
+                    <TabsPanel key={title} className="api-docs-reference-panel" keepMounted index={index}
+                        selectedIndex={tab} idPrefix={idPrefix} tabIndex={0}>
+                        <JsonViewer value={value} title={title} collapsed />
+                    </TabsPanel>
+                ))}
+            </div>
+        </div>
+    );
+}
+
 export default function ApiDocsPage() {
     const t = useT();
     const [spec, setSpec] = useState(null);
@@ -259,7 +285,7 @@ export default function ApiDocsPage() {
                     </div>
                 </SectionCard>
                 <div className="api-docs-detail">
-                    {error && <SectionCard><Text type="danger">{errorMessage(error)}</Text></SectionCard>}
+                    {error && <SectionCard><span style={{ ...catalogText, color: 'var(--semi-color-danger)' }}>{errorMessage(error)}</span></SectionCard>}
                     {selected ? (
                         <SectionCard>
                             <div className="api-docs-detail-head">
@@ -267,17 +293,7 @@ export default function ApiDocsPage() {
                                 <code className="api-docs-detail-path">{selected.path}</code>
                             </div>
                             <p style={{ ...catalogText, margin: 0 }}>{selected.summary || '无说明'}</p>
-                            <Tabs type="line">
-                                <Tabs.TabPane itemKey="params" tab="参数">
-                                    <JsonViewer value={selected.operation.parameters || []} title="Request Parameters" collapsed />
-                                </Tabs.TabPane>
-                                <Tabs.TabPane itemKey="body" tab="请求体">
-                                    <JsonViewer value={selected.operation.requestBody || {}} title="Request Body" collapsed />
-                                </Tabs.TabPane>
-                                <Tabs.TabPane itemKey="responses" tab="响应">
-                                    <JsonViewer value={selected.operation.responses || {}} title="Responses" collapsed />
-                                </Tabs.TabPane>
-                            </Tabs>
+                            <ReferenceTabs operation={selected.operation} />
                             <TryPanel operation={selected} spec={spec} />
                         </SectionCard>
                     ) : (
