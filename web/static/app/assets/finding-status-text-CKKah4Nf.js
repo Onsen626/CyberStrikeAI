@@ -1,0 +1,1 @@
+var e=Object.freeze({open:{key:`vulnerabilityPage.statusOpen`,fallback:`待处理`},confirmed:{key:`vulnerabilityPage.statusConfirmed`,fallback:`已确认`},false_positive:{key:`vulnerabilityPage.statusFalsePositive`,fallback:`误报`}});function t(t,n){if(!Object.hasOwn(e,n))return;let{key:r,fallback:i}=e[n];return t(r,null,i)}export{t};
