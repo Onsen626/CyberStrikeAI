@@ -1,7 +1,8 @@
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { RefreshCw } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
-import { Button, Space, Typography } from '@douyinfe/semi-ui';
+import { Button, Space } from '@douyinfe/semi-ui';
+import { typeClass } from '../../components/fluid/vendor/type-scale';
 import { IconDelete } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
@@ -11,8 +12,9 @@ import {
     ErrorBanner, PageHeader, SectionCard, StatGrid, confirmAction, toastError, toastSuccess
 } from '../../components/ui';
 import { formatNumber, formatPercent } from '../../lib/format';
+import './page.css';
 
-const { Text } = Typography;
+const statText = `skill-stat-text ${typeClass('subtitle')}`;
 
 export default function SkillsMonitorPage() {
     const t = useT();
@@ -44,12 +46,12 @@ export default function SkillsMonitorPage() {
     });
 
     const columns = [
-        { title: '技能', dataIndex: 'skill_name', render: value => <Text strong>{value}</Text> },
+        { title: '技能', dataIndex: 'skill_name', render: value => <strong className={statText}>{value}</strong> },
         { title: '调用次数', dataIndex: 'total_calls', width: 120, render: value => formatNumber(value || 0) },
         { title: '成功', dataIndex: 'success_calls', width: 100, render: value => formatNumber(value || 0) },
         {
             title: '失败', dataIndex: 'failed_calls', width: 100,
-            render: value => (Number(value) > 0 ? <Text type="danger">{formatNumber(value)}</Text> : '0')
+            render: value => (Number(value) > 0 ? <span className={`${statText} skill-stat-failed`}>{formatNumber(value)}</span> : '0')
         },
         { title: '最后调用', dataIndex: 'last_call_time', width: 180, render: value => value || '—' },
         {

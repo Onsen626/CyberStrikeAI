@@ -28,7 +28,7 @@
 | `mcp-management` | 仅核对公共外壳 | 继承主题、公共卡片和反馈 | 接入启停、工具表格及权限操作保持原状。 |
 | `knowledge-retrieval-logs` | 已验证普通控件 | [筛选与行操作](../../web/frontend/tests/retrieval-history-controls.spec.mjs)、[详情、截断提示及焦点](../../web/frontend/tests/retrieval-history-display.spec.mjs) | 当前普通控件有定向检查；两种主题的人工验收待填写。 |
 | `knowledge-management` | 部分已验证 | [目录筛选](../../web/frontend/tests/knowledge-catalog-filters.spec.mjs)、[正文及自适应高度](../../web/frontend/tests/knowledge-entry-body.spec.mjs) | 检索测试和索引操作保持原状。 |
-| `skills-monitor` | 部分已验证 | [统计表排序、分页](../../web/frontend/tests/fluid-remaining-tables.spec.mjs) | 统计页仍有旧操作和文字控件。 |
+| `skills-monitor` | 部分已验证 | [统计表排序、分页](../../web/frontend/tests/fluid-remaining-tables.spec.mjs)、[名称、计数及空值](../../web/frontend/tests/skill-stats-text.spec.mjs) | 清空统计的操作和原有工具栏排列保持原状。 |
 | `skills-management` | 部分已验证 | [资料表单](../../web/frontend/tests/fluid-skills.spec.mjs)、[只读目录与删除确认](../../web/frontend/tests/skill-document-row-actions.spec.mjs) | 保留原字段校验绑定；两种主题的人工验收待填写。 |
 | `agents-management` | 仅核对公共外壳 | 继承主题、公共卡片与文档展示 | 本页面专用管理表格与编辑器尚未取得等效替换证据。 |
 | `roles-management` | 仅核对公共外壳 | 继承主题、公共卡片和反馈 | 角色筛选、表单及分页仍待逐控件核对。 |
