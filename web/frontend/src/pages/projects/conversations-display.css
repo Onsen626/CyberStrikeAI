@@ -1,0 +1,22 @@
+/* Keep the previous text wrapping and count badge size in this panel. */
+.project-conversation-meta,
+.cs-fluid-scope .project-conversation-count {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 400;
+}
+.project-conversation-meta { color: var(--semi-color-text-0); }
+.project-conversation-id {
+    border: 1px solid var(--semi-color-border);
+    border-radius: 2px;
+    color: var(--semi-color-text-2);
+    background: var(--semi-color-fill-1);
+    padding: 2px 4px;
+}
+.cs-fluid-scope .project-conversation-count {
+    box-sizing: border-box;
+    height: 20px;
+    padding: 2px 8px;
+    border-radius: var(--semi-border-radius-small);
+    vertical-align: bottom;
+}
+.project-conversation-count > span { text-box: normal; }
