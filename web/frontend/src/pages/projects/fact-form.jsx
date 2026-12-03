@@ -4,7 +4,7 @@ import { Checkbox, Input, Select, TextArea, Typography } from '@douyinfe/semi-ui
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { FluidDrawer } from '../../components/fluid/Drawer';
-import { Drawer, toastError, toastSuccess } from '../../components/ui';
+import { toastError, toastSuccess } from '../../components/ui';
 import {
     CONFIDENCE_OPTIONS, EDGE_TYPE_HINTS, FACT_CATEGORIES, errText, formatIncomingLinks
 } from './helpers';
@@ -34,7 +34,6 @@ export default function FactFormModal({ visible, projectId, factKey, onCancel, o
     const getPopupContainer = () => formGrid.current?.closest('.cs-fluid-drawer') || document.body;
 
     const editing = Boolean(factKey);
-    const EditorDrawer = editing ? FluidDrawer : Drawer;
 
     useEffect(() => {
         if (!visible) return;
@@ -121,7 +120,7 @@ export default function FactFormModal({ visible, projectId, factKey, onCancel, o
     };
 
     return (
-        <EditorDrawer
+        <FluidDrawer
             visible={visible}
             title={editing ? t('projects.editFact', null, '编辑事实') : t('projects.addFact', null, '添加事实')}
             onCancel={onCancel}
@@ -151,7 +150,7 @@ export default function FactFormModal({ visible, projectId, factKey, onCancel, o
                     <Select
                         value={form.category}
                         optionList={categoryOptions}
-                        getPopupContainer={editing ? getPopupContainer : undefined}
+                        getPopupContainer={getPopupContainer}
                         onChange={value => update({ category: value })}
                         style={{ width: '100%' }}
                     />
@@ -173,7 +172,7 @@ export default function FactFormModal({ visible, projectId, factKey, onCancel, o
                     <Select
                         value={form.confidence}
                         optionList={CONFIDENCE_OPTIONS}
-                        getPopupContainer={editing ? getPopupContainer : undefined}
+                        getPopupContainer={getPopupContainer}
                         onChange={value => update({ confidence: value })}
                         style={{ width: '100%' }}
                     />
@@ -229,6 +228,6 @@ export default function FactFormModal({ visible, projectId, factKey, onCancel, o
             <Checkbox checked={form.pinned} onChange={event => update({ pinned: event.target.checked })}>
                 {t('projects.pinFact', null, '置顶事实（列表与黑板索引优先）')}
             </Checkbox>
-        </EditorDrawer>
+        </FluidDrawer>
     );
 }

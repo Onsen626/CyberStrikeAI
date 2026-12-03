@@ -13,12 +13,14 @@
 - 上一批次改用 Fluid Drawer 渲染 6 处抽屉入口：新建技能、技能详情及文件编辑、知识项新增和编辑、知识检索测试、创建文件夹、项目资料新增和编辑。保留原表单、保存调用与错误反馈；验证失败时知识项表单继续显示字段错误，不发送请求。
 - 资产库和漏洞记录现使用 Fluid Table。表头复选框只切换当前页的可选行；部分选中时显示半选。选择回调保留其他页的选中标识，并返回已加载的完整选中记录。资产库独立的「选择全部筛选结果」保持原行为。两个表格在窄屏上横向滚动，分页及原有权限条件未变。
 - 附件预览、资产详情、项目事实详情、审计详情和漏洞记录新增/编辑现使用 Fluid Drawer。四处预览保留原有遮罩和 Escape 行为；记录编辑保留表单校验、保存失败后的草稿及重试行为。现有下拉菜单在记录编辑抽屉内部渲染，避免被弹窗拦截点击；保存接口和表单数据未改。
-- 已有资产与项目事实的编辑抽屉现使用 Fluid Drawer，原有下拉菜单在抽屉内渲染。保留表单数据、校验、遮罩规则、重试和关闭后的焦点；从各自详情进入编辑也有浏览器验证。项目事实新增继续使用现有抽屉。
+- 已有资产与项目事实的编辑抽屉现使用 Fluid Drawer，原有下拉菜单在抽屉内渲染。保留表单数据、校验、遮罩规则、重试和关闭后的焦点；从各自详情进入编辑也有浏览器验证。
 - API 文档页面的卡片通过共享 SectionCard 使用 Fluid Card；搜索、接口说明与现有表单行为不变。仪表盘刷新、资产概览的资料查看入口和检索历史的行内详情改用 Fluid Button。
 - 项目事实列表改用 Fluid Table，保留现有读取和筛选接口、每页 20 条和行内操作；已加载的记录在浏览器内翻页。资产风险、状态、协议和标签清单改用 Fluid Badge，保留文字、标签折叠数量和端口显示。
 - 生产包检查发现部分 Fluid 色值被 CSS 压缩器改写为无效的组合。浅色与深色色值现在直接读取现有的 `html[data-theme]`，沿用主题偏好和原色值。检查覆盖资产标签文字、底色和抽屉底色。
 - 资产批量导入和合并抽屉改用 Fluid Drawer，导入预览改用 Fluid Table，仍只展示前 10 行。确认按钮沿用原有禁用条件；有效行校验、项目范围、合并主记录、请求内容和失败重试行为保持不变。
 - 资产新增、项目绑定与解绑、资产批量编辑现使用 Fluid Drawer。现有下拉菜单仍在抽屉内打开，表单字段、权限判断、请求地址和提交数据未改。
+- 项目事实新增在 `projects/fact-form.jsx` 使用 Fluid Drawer，与编辑共用抽屉。保留键名和摘要必填、标记为已确认时需要审核说明、失败后保留草稿及同一请求重试。分类与置信度菜单仍可操作。
+- 无编辑和删除权限时，漏洞详情在 `vulnerabilities/DetailDrawer.jsx` 使用 Fluid Drawer。保留概览、证据、关联记录、报告下载、刷新与遮罩关闭；按 Escape 仍保持打开。带操作权限的详情继续使用原有抽屉，维持原有的嵌套弹窗。
 
 ## 资产库控件明细
 
@@ -35,7 +37,7 @@
 ## 未纳入已完成迁移
 
 - 其他使用旧表格的页面还需分别核对，见下方清单。Fluid 表格的分页和加载提示沿用 Semi 组件；本批次的表头和行复选框使用原生控件。
-- 移动导航、项目事实新增、漏洞详情和其他未列出的抽屉仍保留旧组件。扫描、复测、工具执行与代理编排的操作入口保持原状；本批次没有替换表单字段。
+- 移动导航、带操作权限的漏洞详情和其他未列出的抽屉仍保留旧组件。扫描、复测、工具执行与代理编排的操作入口保持原状；本批次没有替换表单字段。
 - 聊天内的人机审批卡片保留原实现，既有审批行为未修改。
 - 既有状态标签有部分由页面直接渲染，可能包含关闭按钮或业务条件。工作流操作、权限、聊天输入及阅读位置未修改。
 - 其余直接使用的 Semi 和自建控件列在下表。尚未逐项证明功能等效的部分保留，且不计入迁移完成。首次访问测试只验证使用模拟数据时能加载页面，不等同于全面交互验收。
@@ -46,6 +48,7 @@
 
 - 资产批量导入与合并：替换前 3 项基线检查通过。替换后生产包 80/80 项、开发服务器 9 项定向检查通过，覆盖无有效行时禁用确认、项目范围限制、保存期间防止重复提交、主记录选择、失败重试、窄屏预览和取消后返回焦点。
 - 资产新增、项目归属与批量编辑：替换前 4/4 项基线检查通过。替换后开发服务器 11/11 项定向检查、生产包 84/84 项回归通过，包含 31 页首次访问和静态资源加载。Node 4/4、Go 页面入口检查通过，两次构建输出逐一比对一致。
+- 项目事实新增与只读漏洞详情：替换前 4/4 项基线检查通过。替换后开发服务器 10/10 项定向检查、生产包 88/88 项回归通过，包含 31 页首次访问。验证了审核说明校验、草稿重试、关联记录切换、模拟报告下载及 390 像素宽度下的显示。带操作权限的详情仅核对入口仍在，未触发操作。Node 4/4、Go 页面入口检查通过，两次构建输出逐一比对一致。
 
 #10 尚未达到全部适用控件已替换的条件；远端 CI 和人工验收待执行。
 
@@ -59,11 +62,11 @@
 | `deep-assessments` | `Banner`、`Button`、`Checkbox`、`Empty`、`Form`、`Form.Input`、`Form.InputNumber`、`Form.RadioGroup`、`Form.Select`、`Form.Slot`、`Form.Switch`、`Form.TextArea`、`Input`、`InputNumber`、`Progress`、`RadioGroup`、`Select`、`Space`、`Spin`、`Switch`、`Tabs`、`Tag`、`TextArea`、`Timeline`、`Timeline.Item`、`Typography.Paragraph`、`Typography.Text` | `CopyButton`、`DataTable`、`Drawer`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard`、`SeverityTag`、`StatGrid`、`StatusTag` | `FluidDrawer` | `details`、`form`、`summary` | `ActiveElapsed`、`AssetPicker`、`CollectionNote`、`LinkedEndpoints`、`ProjectAssetScope`、`SourceBrowser`、`SurfaceItemEditor` |
 | `hitl` | `Badge`、`Banner`、`Button`、`Empty`、`Input`、`Pagination`、`Radio`、`RadioGroup`、`Select`、`SideSheet`、`Space`、`Spin`、`Tabs`、`Tabs.TabPane`、`Tag`、`TextArea`、`Typography.Text` | `CopyButton`、`DataTable`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard` | — | — | `LogDetail`、`PendingItem` |
 | `tool-guard` | `Banner`、`Button`、`Collapse`、`Collapse.Panel`、`Input`、`Space`、`Switch`、`Tag`、`TextArea`、`Typography.Text` | `ErrorBanner`、`PageHeader`、`SectionCard` | — | — | — |
-| `projects` | `Banner`、`Button`、`Checkbox`、`Divider`、`Empty`、`Form`、`Form.Input`、`Form.InputNumber`、`Form.Select`、`Form.TagInput`、`Form.TextArea`、`Input`、`Pagination`、`Popconfirm`、`Select`、`Space`、`Spin`、`Switch`、`Tabs`、`Tag`、`TextArea`、`Typography.Paragraph`、`Typography.Text`、`Typography.Title` | `ErrorBanner`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard`、`StatGrid` | `FluidDataTable`、`FluidDrawer` | `button` | `ConfidenceTag`、`EditorDrawer`、`GraphSearch` |
+| `projects` | `Banner`、`Button`、`Checkbox`、`Divider`、`Empty`、`Form`、`Form.Input`、`Form.InputNumber`、`Form.Select`、`Form.TagInput`、`Form.TextArea`、`Input`、`Pagination`、`Popconfirm`、`Select`、`Space`、`Spin`、`Switch`、`Tabs`、`Tag`、`TextArea`、`Typography.Paragraph`、`Typography.Text`、`Typography.Title` | `ErrorBanner`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard`、`StatGrid` | `FluidDataTable`、`FluidDrawer` | `button` | `ConfidenceTag`、`GraphSearch` |
 | `asset-overview` | `Banner`、`Button`、`Empty`、`Progress`、`RadioGroup`、`Space`、`Tooltip`、`Typography.Text` | `ErrorBanner`、`PageHeader`、`SectionCard`、`StatGrid` | `Button`、`DisplayBadge`、`FluidDataTable` | — | `AssetBadge` |
 | `asset-library` | `Banner`、`Button`、`Collapse`、`Collapse.Panel`、`Divider`、`Form`、`Form.Input`、`Form.InputNumber`、`Form.Select`、`Form.TagInput`、`Form.TextArea`、`Input`、`Radio`、`RadioGroup`、`Select`、`Space`、`Switch`、`TextArea`、`Tooltip`、`Typography.Text` | `CopyButton`、`ErrorBanner`、`KeyValueList`、`PageHeader`、`SectionCard` | `DisplayBadge`、`FluidDataTable`、`FluidDrawer` | `input` | `AssetBadge`、`AssetLibraryWorkspace` |
 | `info-collect` | `Banner`、`Button`、`Empty`、`Input`、`InputNumber`、`Pagination`、`Select`、`SideSheet`、`Space`、`Spin`、`Switch`、`TextArea`、`Tooltip`、`Typography.Text` | `DataTable`、`Drawer`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard` | `DisplayBadge` | `a` | `AssetBadge` |
-| `vulnerabilities` | `Button`、`Collapse`、`Collapse.Panel`、`Form`、`Form.Input`、`Form.Select`、`Form.TextArea`、`Input`、`Radio`、`RadioGroup`、`Select`、`SideSheet`、`Space`、`Spin`、`Tabs`、`Tabs.TabPane`、`Tag`、`Timeline`、`Timeline.Item`、`Tree`、`Typography.Paragraph`、`Typography.Text` | `CopyButton`、`Drawer`、`ErrorBanner`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard`、`SeverityTag`、`StatGrid`、`StatusTag` | `FluidDataTable`、`FluidDrawer` | — | `Narrative`、`RelatedFacts`、`Section`、`SourceCell` |
+| `vulnerabilities` | `Button`、`Collapse`、`Collapse.Panel`、`Form`、`Form.Input`、`Form.Select`、`Form.TextArea`、`Input`、`Radio`、`RadioGroup`、`Select`、`Space`、`Spin`、`Tabs`、`Tabs.TabPane`、`Tag`、`Timeline`、`Timeline.Item`、`Tree`、`Typography.Paragraph`、`Typography.Text` | `CopyButton`、`Drawer`、`ErrorBanner`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard`、`SeverityTag`、`StatGrid`、`StatusTag` | `FluidDataTable`、`FluidDrawer` | — | `DrawerShell`、`Narrative`、`RelatedFacts`、`Section`、`SourceCell`、`TitleLayout` |
 | `tasks` | `Button`、`Checkbox`、`Input`、`Progress`、`Select`、`SideSheet`、`Space`、`Tabs`、`Tag`、`TextArea`、`Typography.Text` | `DataTable`、`Drawer`、`ErrorBanner`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard`、`StatGrid` | — | `button` | `TaskStatusTag` |
 | `workflows` | `Banner`、`Button`、`Checkbox`、`Input`、`InputNumber`、`Radio`、`RadioGroup`、`SideSheet`、`Space`、`Switch`、`Table`、`Tabs`、`Tag`、`TextArea`、`Timeline`、`Timeline.Item`、`Typography.Paragraph`、`Typography.Text` | `DataTable`、`Drawer`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard`、`StatGrid` | — | `button`、`input` | `GraphPreview` |
 | `webshell` | `Button`、`Empty`、`Form`、`Form.Input`、`Form.Select`、`Input`、`Space`、`Spin`、`Tabs`、`Tag`、`TextArea`、`Typography.Text` | `CopyButton`、`DataTable`、`Drawer`、`ErrorBanner`、`JsonViewer`、`MarkdownView`、`PageHeader` | — | `button` | — |
