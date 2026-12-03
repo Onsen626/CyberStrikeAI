@@ -4,6 +4,7 @@
  * 查询参数取自 internal/handler/vulnerability.go 的 parseVulnerabilityListFilter。
  */
 import { SEVERITY_LABEL } from '../../lib/format';
+import { sharedFindingStatusText } from '../../lib/finding-status-text';
 
 export const SEVERITY_CODES = ['critical', 'high', 'medium', 'low', 'info'];
 export const STATUS_CODES = ['open', 'confirmed', 'fixed', 'ignored', 'false_positive'];
@@ -19,20 +20,9 @@ const SEVERITY_KEYS = {
     info: 'dashboard.severityInfo'
 };
 
-const STATUS_KEYS = {
-    open: 'vulnerabilityPage.statusOpen',
-    confirmed: 'vulnerabilityPage.statusConfirmed',
-    fixed: 'vulnerabilityPage.statusFixed',
-    ignored: 'vulnerabilityPage.statusIgnored',
-    false_positive: 'vulnerabilityPage.statusFalsePositive'
-};
-
-const STATUS_FALLBACK = {
-    open: '待处理',
-    confirmed: '已确认',
-    fixed: '已修复',
-    ignored: '已忽略',
-    false_positive: '误报'
+const LOCAL_STATUS = {
+    fixed: ['vulnerabilityPage.statusFixed', '已修复'],
+    ignored: ['vulnerabilityPage.statusIgnored', '已忽略']
 };
 
 const HISTORY_FALLBACK = {
@@ -58,8 +48,8 @@ export function severityText(t, code) {
 
 export function statusText(t, code) {
     if (!code) return '—';
-    const key = STATUS_KEYS[code];
-    return key ? t(key, null, STATUS_FALLBACK[code] || code) : String(code);
+    const local = Object.hasOwn(LOCAL_STATUS, code) ? LOCAL_STATUS[code] : null;
+    return local ? t(local[0], null, local[1]) : sharedFindingStatusText(t, code) ?? String(code);
 }
 
 export function historyText(t, kind) {

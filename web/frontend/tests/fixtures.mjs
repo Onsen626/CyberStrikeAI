@@ -85,7 +85,7 @@ export function conversationListFixture(items, url) {
     return response;
 }
 
-function makeReads(session) {
+export function makeReads(session) {
     const vulnerabilities = [
         VULNERABILITY,
         { ...VULNERABILITY, id: 'fixture-vulnerability-high', title: '示例响应头问题', severity: 'high' },
