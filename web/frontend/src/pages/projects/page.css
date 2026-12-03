@@ -83,7 +83,8 @@
 
 .project-detail-col { min-width: 0; display: flex; flex-direction: column; gap: 0; }
 .project-detail { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.project-detail > .cs-section-card:last-child,
+.project-detail-panel:not([hidden]) { display: flex; flex: 1; min-width: 0; flex-direction: column; }
+.project-detail-panel > .cs-section-card,
 .project-detail-col > .cs-section-card:last-child { flex: 1; }
 
 .project-detail-summary { display: contents; }
@@ -124,8 +125,6 @@
     max-height: 120px;
     overflow: auto;
 }
-
-.project-tabs { margin-bottom: 12px; }
 
 .project-fact-key { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .project-fact-key-chip {
@@ -195,8 +194,8 @@
 .project-layout--graph .project-detail-col,
 .project-layout--graph .project-detail { display: contents; }
 .project-layout--graph .project-detail-summary { display: block; min-width: 0; }
-.project-layout--graph .project-tabs { margin-bottom: 0; }
-.project-layout--graph .project-graph-card { grid-column: 1 / -1; }
+.project-layout--graph .cs-underlined-tabs[role="tablist"] { margin-bottom: 10px; }
+.project-layout--graph .project-detail-panel { grid-column: 1 / -1; }
 .project-graph-card, .project-graph-card .cs-card-content { min-width: 0; }
 .project-graph-toolbar { margin-bottom: 12px; }
 .project-graph-edges-toggle { margin-inline-start: auto; }
