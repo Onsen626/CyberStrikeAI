@@ -375,7 +375,23 @@
     background: var(--semi-color-danger-light-default);
 }
 
-.project-empty-state { padding: 8px 0; }
+.project-empty-state { padding: 56px 24px 32px; }
+.project-empty-content { width: fit-content; max-width: 100%; margin-inline: auto; }
+.project-empty-content h6 {
+    margin: 0;
+    text-align: center;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 400;
+}
+.project-empty-content p { margin: 16px 0 24px; text-align: center; color: var(--semi-color-text-1); }
+.project-empty-content .cs-fluid-control {
+    height: 32px;
+    padding-inline: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+}
 
 .project-recent-facts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .project-recent-fact {

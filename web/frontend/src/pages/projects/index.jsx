@@ -3,7 +3,7 @@ import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 /** 项目管理：项目列表（含仪表盘统计）、项目详情、深链接 ?id=。 */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Button, Empty, Tag, Typography } from '@douyinfe/semi-ui';
+import { Tag, Typography } from '@douyinfe/semi-ui';
 import { ChevronLeft, ChevronRight, LoaderCircle, Plus, RefreshCw, Search, X } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
@@ -309,18 +309,16 @@ export default function ProjectsPage() {
                         <>
                             <SectionCard
                                 title={t('projects.selectOrCreateTitle', null, '选择或创建项目')}
-                                extra={canWrite ? null : <Text type="tertiary" size="small">{t('projects.writePermissionDenied', null, '当前账号仅有只读权限，无法创建或修改项目')}</Text>}
+                                extra={canWrite ? null : <span className="project-list-secondary">{t('projects.writePermissionDenied', null, '当前账号仅有只读权限，无法创建或修改项目')}</span>}
                             >
                                 <div className="project-empty-state">
-                                    <Empty
-                                        title={t('projects.noProjectsClickCreate', null, '暂无项目，点击下方「新建项目」')}
-                                        description={t('projects.selectOrCreateHint', null, '项目用于跨对话共享「事实黑板」：目标、环境、认证等信息会在绑定项目的对话中自动注入。')}
-                                        style={{ padding: 24 }}
-                                    >
-                                        <Button type="primary" disabled={!canWrite} onClick={() => setModal({ visible: true, project: null })}>
+                                    <div className="project-empty-content">
+                                        <h6>{t('projects.noProjectsClickCreate', null, '暂无项目，点击下方「新建项目」')}</h6>
+                                        <p>{t('projects.selectOrCreateHint', null, '项目用于跨对话共享「事实黑板」：目标、环境、认证等信息会在绑定项目的对话中自动注入。')}</p>
+                                        <FluidButton variant="secondary" disabled={!canWrite} onClick={() => setModal({ visible: true, project: null })}>
                                             {t('projects.createFirstProject', null, '创建第一个项目')}
-                                        </Button>
-                                    </Empty>
+                                        </FluidButton>
+                                    </div>
                                 </div>
                             </SectionCard>
 
