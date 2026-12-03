@@ -2,7 +2,8 @@
  * 附件预览 Drawer：文本走 /chat-uploads/content，图片走 /chat-uploads/download 二进制。
  */
 import { useEffect, useState } from 'react';
-import { Button, SideSheet, Spin, Typography } from '@douyinfe/semi-ui';
+import { Button, Spin, Typography } from '@douyinfe/semi-ui';
+import { FluidDrawer } from '../../components/fluid/Drawer';
 import { useT } from '../../lib/i18n';
 import { CopyButton, ErrorBanner, toastError } from '../../components/ui';
 import { formatBytes } from '../../lib/format';
@@ -86,11 +87,12 @@ export default function PreviewDrawer({ item, onClose }) {
     };
 
     return (
-        <SideSheet
+        <FluidDrawer
             visible={Boolean(item)}
             title={item?.name || t('chatFilesPage.previewTitle', null, '文件预览')}
             width={720}
             onCancel={onClose}
+            closeOnEsc={false}
             footer={(
                 <Button onClick={download}>{t('chatFilesPage.download', null, '下载')}</Button>
             )}
@@ -120,6 +122,6 @@ export default function PreviewDrawer({ item, onClose }) {
                     )}
                 </div>
             )}
-        </SideSheet>
+        </FluidDrawer>
     );
 }

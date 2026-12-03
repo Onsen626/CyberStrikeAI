@@ -1,7 +1,8 @@
 /** 资产详情抽屉：全字段 + 关联漏洞/项目跳转。 */
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Divider, SideSheet, Space, Typography } from '@douyinfe/semi-ui';
+import { Button, Divider, Space, Typography } from '@douyinfe/semi-ui';
+import { FluidDrawer } from '../../../components/fluid/Drawer';
 import { api } from '../../../lib/http';
 import { CopyButton, KeyValueList } from '../../../components/ui';
 import { formatDateTime } from '../../../lib/format';
@@ -76,12 +77,12 @@ export default function AssetDetailDrawer({ asset, visible, onClose, onEdit, onD
     ];
 
     return (
-        <SideSheet
+        <FluidDrawer
             visible={visible}
             onCancel={onClose}
             title={t('assets.detailTitle', null, '资产详情')}
             width={620}
-            placement="right"
+            closeOnEsc={false}
             footer={(
                 <Space>
                     {canWrite && <Button onClick={() => onEdit(asset)}>{t('common.edit', null, '编辑')}</Button>}
@@ -153,6 +154,6 @@ export default function AssetDetailDrawer({ asset, visible, onClose, onEdit, onD
                     </Button>
                 )}
             </Space>
-        </SideSheet>
+        </FluidDrawer>
     );
 }

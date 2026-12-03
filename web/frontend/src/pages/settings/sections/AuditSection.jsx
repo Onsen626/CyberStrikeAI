@@ -1,11 +1,12 @@
 import { FluidDataTable } from '../../../components/fluid/FluidDataTable';
+import { FluidDrawer } from '../../../components/fluid/Drawer';
 /**
  * 审计日志：GET /audit/logs（分页/筛选）、GET /audit/logs/:id、GET /audit/logs/export、
- * GET /audit/summary、GET /audit/meta。表格 + 详情 SideSheet + JSON/CSV 导出。
+ * GET /audit/summary、GET /audit/meta。表格、详情抽屉和 JSON/CSV 导出。
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-    Banner, Button, DatePicker, Input, Select, SideSheet, Space, Tag, Tooltip, Typography
+    Banner, Button, DatePicker, Input, Select, Space, Tag, Tooltip, Typography
 } from '@douyinfe/semi-ui';
 import { IconRefresh, IconSearch } from '@douyinfe/semi-icons';
 import { api, downloadFile } from '../../../lib/http';
@@ -334,15 +335,15 @@ export default function AuditSection() {
                 />
             </SectionCard>
 
-            <SideSheet
+            <FluidDrawer
                 title={t('settingsAudit.detailTitle', null, '审计详情')}
                 visible={Boolean(detailId)}
                 onCancel={() => setDetailId('')}
                 width={640}
-                placement="right"
+                closeOnEsc={false}
             >
                 {detailId && <AuditDetail id={detailId} categoryLabel={categoryLabel} actionLabel={actionLabel} resultLabel={resultLabel} />}
-            </SideSheet>
+            </FluidDrawer>
         </>
     );
 }

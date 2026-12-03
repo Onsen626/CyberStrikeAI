@@ -1742,8 +1742,8 @@ test('vulnerability: dashboard deep link, detail retry, evidence and close; new 
     await expect(page).toHaveURL(/#\/vulnerabilities$/);
     await button(page.locator('#main-content'), label('vulnerability.addVuln', '添加漏洞')).click();
     const editor = page.getByRole('dialog');
-    await expect(editor).toHaveClass(/semi-sidesheet-inner/);
-    await button(editor.locator('.semi-sidesheet-footer'), label('common.save', '保存')).click();
+    await expect(editor).toHaveClass(/cs-fluid-drawer/);
+    await button(editor.locator('.cs-fluid-drawer-footer'), label('common.save', '保存')).click();
     await expect(editor.getByText(label('vulnerabilityModal.titleRequired', '请填写漏洞标题'), { exact: true })).toBeVisible();
     expect(mockApi.writes()).toEqual([]);
     await button(editor, label('common.cancel', '取消')).click();
@@ -1929,13 +1929,18 @@ test('project: dashboard jump, fact detail opens/closes and create validates the
     await button(page.locator('#main-content'), PROJECT.name).click();
     await expect(page).toHaveURL(new RegExp(`#/projects\\?id=${PROJECT.id}$`));
     const main = await ready(page);
-    await button(main, FACT.summary).click();
+    const fact = button(main, FACT.summary);
+    await fact.click();
     const drawer = page.getByRole('dialog');
+    await expect(drawer).toHaveClass(/cs-fluid-drawer/);
     await expect(drawer.getByText(FACT.body, { exact: true })).toBeVisible();
-    const backdrop = page.locator('.semi-sidesheet-mask');
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeVisible();
+    const backdrop = page.locator('.cs-fluid-drawer-backdrop');
     const outside = { position: { x: 32, y: 300 } };
     await backdrop.click(outside);
     await expect(drawer).toHaveCount(0);
+    await expect(fact).toBeFocused();
 
     const projectRow = main.getByRole('row').filter({ hasText: PROJECT.name });
     await button(projectRow, label('projects.archiveProject', '归档')).click();

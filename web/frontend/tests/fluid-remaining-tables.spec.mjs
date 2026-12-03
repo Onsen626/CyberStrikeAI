@@ -54,7 +54,13 @@ test('audit table retains server pages and row detail without writes', async ({ 
     const drawer = page.getByRole('dialog').filter({
         has: page.getByRole('heading', { name: /^审计详情/ })
     });
+    await expect(drawer).toHaveClass(/cs-fluid-drawer/);
     await expect(drawer.getByText('示例操作者', { exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeVisible();
+    await drawer.getByRole('button', { name: label('common.close', '关闭'), exact: true }).click();
+    await expect(drawer).toBeHidden();
+    await expect(log).toBeVisible();
     expect(mockApi.writes()).toEqual([]);
 });
 
