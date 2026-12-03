@@ -436,6 +436,7 @@ export default function ProbePanel({ config, canWrite, reloadConfig }) {
         setAuditState(EMPTY_PROBE);
     }, [auditBaseline.audit_backend, auditBaseline.provider, auditBaseline.base_url, auditBaseline.api_key, auditBaseline.model]);
 
+    // Commit select choices before the menu closes so an immediate Save or Reset uses the current draft.
     const updateAudit = (field, value) => {
         setAuditState(EMPTY_PROBE);
         if (!auditApplyPending) setAuditSaveError(null);
@@ -708,7 +709,7 @@ export default function ProbePanel({ config, canWrite, reloadConfig }) {
                                 </Text>
                                 <Select
                                     value={auditForm.audit_backend}
-                                    onChange={value => updateAudit('audit_backend', value)}
+                                    onSelect={value => updateAudit('audit_backend', value)}
                                     optionList={auditBackendOptions}
                                     aria-labelledby={auditBackendLabelId}
                                     disabled={auditLocked}
@@ -722,7 +723,7 @@ export default function ProbePanel({ config, canWrite, reloadConfig }) {
                                     </Text>
                                     <Select
                                         value={auditForm.provider}
-                                        onChange={value => updateAudit('provider', value)}
+                                        onSelect={value => updateAudit('provider', value)}
                                         optionList={auditProviderOptions}
                                         aria-labelledby={auditProviderLabelId}
                                         disabled={auditLocked}

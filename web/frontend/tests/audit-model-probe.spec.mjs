@@ -93,6 +93,7 @@ test.describe('audit model configuration and connection test', () => {
         await save.click();
         await expect(card.getByText('示例审计模型保存失败', { exact: true })).toBeVisible();
         await expect(save).toBeEnabled();
+        expect(mockApi.calls('PUT', '/api/config').at(-1).body.hitl_audit_model.provider).toBe('openai_compatible');
 
         mockApi.respond('PUT', '/api/config', ({ body }) => {
             const patch = body.hitl_audit_model;
