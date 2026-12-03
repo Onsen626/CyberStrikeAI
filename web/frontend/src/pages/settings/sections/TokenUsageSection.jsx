@@ -1,7 +1,11 @@
 import { FluidDataTable } from '../../../components/fluid/FluidDataTable';
-import { useCallback, useId, useMemo, useState } from 'react';
-import { Button, Input, Select, Space, Tag, Typography } from '@douyinfe/semi-ui';
-import { IconRefresh } from '@douyinfe/semi-icons';
+import { useCallback, useId, useMemo, useRef, useState } from 'react';
+import { Select, Space, Tag, Typography } from '@douyinfe/semi-ui';
+import { RefreshCw, X } from 'lucide-react';
+import { Button } from '../../../components/fluid/Button';
+import { Input } from '../../../components/fluid/forms/TextFields';
+import { Select as FluidSelect, SelectContent, SelectItem, SelectTrigger } from '../../../components/fluid/vendor/base/select';
+import './token-usage-filters.css';
 import { api } from '../../../lib/http';
 import { useAuth } from '../../../lib/auth';
 import { useT } from '../../../lib/i18n';
@@ -47,12 +51,24 @@ function breakdownColumns(t, firstTitle) {
     ];
 }
 
+function NumberFilter({ labelledBy, value, onChange, options, format, width }) {
+    return <div className="cs-fluid-scope">
+        <FluidSelect value={String(value)} onValueChange={next => onChange(Number(next))}>
+            <SelectTrigger aria-labelledby={labelledBy} style={{ width, minWidth: 0, height: 32 }} />
+            <SelectContent>{options.map((option, index) =>
+                <SelectItem key={option} index={index} value={String(option)}>{format(option)}</SelectItem>
+            )}</SelectContent>
+        </FluidSelect>
+    </div>;
+}
+
 export default function TokenUsageSection() {
     const t = useT();
     const { hasPermission } = useAuth();
     const canReadOverall = hasPermission('dashboard:read');
     const canReadConversation = hasPermission('chat:read');
     const filtersId = useId();
+    const projectField = useRef(null);
     const [overallDays, setOverallDays] = useState(7);
     const [conversationDays, setConversationDays] = useState(365);
     const [limit, setLimit] = useState(20);
@@ -149,35 +165,25 @@ export default function TokenUsageSection() {
                         </>
                     )}
                     <span id={filtersId + '-days'} hidden>{t('settings.usageDays', null, '时间范围')}</span>
-                    <Select
-                        aria-labelledby={filtersId + '-days'}
-                        value={days}
-                        onChange={value => (conversationId ? setConversationDays : setOverallDays)(Number(value))}
-                        style={{ width: 120 }}
-                        optionList={[7, 30, 90, 365].map(value => ({
-                            value, label: t('tokenUsageUI.periodDays', { count: value }, `${value} 天`)
-                        }))}
-                    />
+                    <NumberFilter labelledBy={filtersId + '-days'} value={days}
+                        onChange={conversationId ? setConversationDays : setOverallDays}
+                        width={120} options={[7, 30, 90, 365]}
+                        format={value => t('tokenUsageUI.periodDays', { count: value }, `${value} 天`)} />
                     <span id={filtersId + '-limit'} hidden>{t('tokenUsageUI.recentTitle', null, '最近记录')}</span>
-                    <Select
-                        aria-labelledby={filtersId + '-limit'}
-                        value={limit}
-                        onChange={value => setLimit(Number(value))}
-                        style={{ width: 130 }}
-                        optionList={[20, 50, 100, 200].map(value => ({
-                            value, label: t('tokenUsageUI.recentLimit', { count: value }, `最近 ${value} 条`)
-                        }))}
-                    />
+                    <NumberFilter labelledBy={filtersId + '-limit'} value={limit} onChange={setLimit}
+                        width={130} options={[20, 50, 100, 200]}
+                        format={value => t('tokenUsageUI.recentLimit', { count: value }, `最近 ${value} 条`)} />
                     {canReadOverall && !conversationId && (
-                        <Input
-                            value={projectInput}
-                            onChange={value => setProjectInput(value)}
-                            placeholder={t('settingsDisplay.projectIdOptional', null, '项目 ID（可选）')}
-                            style={{ width: 180 }}
-                            showClear
-                        />
+                        <span className="usage-project-field">
+                            <Input ref={projectField} value={projectInput} onChange={event => setProjectInput(event.target.value)}
+                                placeholder={t('settingsDisplay.projectIdOptional', null, '项目 ID（可选）')} />
+                            {projectInput && <Button variant="ghost" className="usage-project-clear" tabIndex={-1}
+                                aria-label={t('common.clearSearch', null, '清除搜索')}
+                                onClick={() => { setProjectInput(''); projectField.current?.focus(); }}><X size={14} /></Button>}
+                        </span>
                     )}
-                    <Button icon={<IconRefresh />} onClick={usage.reload} loading={usage.loading} disabled={!canQueryUsage}>
+                    <Button variant="secondary" leadingIcon={RefreshCw} style={{ height: 32 }}
+                        onClick={usage.reload} loading={usage.loading} disabled={!canQueryUsage}>
                         {t('common.refresh', null, '刷新')}
                     </Button>
                 </div>
