@@ -22,6 +22,30 @@
     overflow-wrap: anywhere;
 }
 
+.cs-skill-files {
+    border: 1px solid var(--semi-color-border);
+    border-radius: 8px;
+    max-height: 420px;
+    overflow: auto;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.cs-skill-file-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.cs-skill-file-list > li {
+    display: flex;
+    padding: 12px 24px;
+}
+.cs-skill-file-list > li:not(:last-child) { border-bottom: 1px solid var(--semi-color-border); }
+.cs-skill-file-action { min-width: 0; }
+.cs-skill-file-empty {
+    padding: 12px 0;
+    color: var(--semi-color-text-2);
+    text-align: center;
+}
+
 .cs-skill-file-button {
     width: 100%;
     justify-content: flex-start;

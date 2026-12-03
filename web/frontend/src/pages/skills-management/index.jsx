@@ -7,7 +7,7 @@ import { useEffect, useId, useState } from 'react';
 import { Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { FormFields, FormInput, FormTextarea, Textarea } from '../../components/fluid/forms/TextFields';
-import { Form, List } from '@douyinfe/semi-ui';
+import { Form } from '@douyinfe/semi-ui';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
@@ -200,28 +200,28 @@ function SkillDetail({ skill, onClose, canWrite }) {
                     ]} />
                     <span className={`cs-skill-muted ${typeClass('subtitle')}`}>{skill.description}</span>
                     <div style={{ display: 'grid', gridTemplateColumns: '220px minmax(0, 1fr)', gap: 12 }}>
-                        <div style={{ border: '1px solid var(--semi-color-border)', borderRadius: 8, maxHeight: 420, overflow: 'auto' }}>
-                            <List
-                                dataSource={fileList}
-                                renderItem={item => (
-                                    <List.Item
-                                        main={(
-                                            <FluidButton
-                                                size="compact"
-                                                variant="ghost"
-                                                aria-pressed={item === activeFile}
-                                                onClick={() => openFile(item)}
-                                                className="cs-skill-file-button"
-                                                title={item}
-                                                active={item === activeFile}
-                                            >
-                                                <span className="cs-skill-file-label">{item}</span>
-                                            </FluidButton>
-                                        )}
-                                    />
-                                )}
-                                emptyContent="暂无文件"
-                            />
+                        <div className="cs-skill-files">
+                            {fileList.length ? (
+                                <ul className="cs-skill-file-list" role="list">
+                                    {fileList.map(item => (
+                                        <li key={item}>
+                                            <span className="cs-skill-file-action">
+                                                <FluidButton
+                                                    size="compact"
+                                                    variant="ghost"
+                                                    aria-pressed={item === activeFile}
+                                                    onClick={() => openFile(item)}
+                                                    className="cs-skill-file-button"
+                                                    title={item}
+                                                    active={item === activeFile}
+                                                >
+                                                    <span className="cs-skill-file-label">{item}</span>
+                                                </FluidButton>
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            ) : <div className={`cs-skill-file-empty ${typeClass('subtitle')}`}>暂无文件</div>}
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                             <div className="cs-skill-actions">
