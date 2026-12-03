@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import { Button, Divider, Input, Select, Space, Switch, TextArea, Typography } from '@douyinfe/semi-ui';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
-import { SectionCard, confirmAction, toastError, toastSuccess } from '../../components/ui';
+import { SectionCard, toastError, toastSuccess } from '../../components/ui';
+import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { PROJECT_STATUS, errText } from './helpers';
 
 const { Text } = Typography;
@@ -16,6 +17,7 @@ const SCOPE_EXAMPLE = {
 
 export default function SettingsPanel({ project, canWrite, canDelete, onChanged, onDeleted }) {
     const t = useT();
+    const confirmAction = useFluidConfirmation();
     const [form, setForm] = useState({ name: '', description: '', scope_json: '', status: 'active', pinned: false });
     const [saving, setSaving] = useState(false);
 
