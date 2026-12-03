@@ -1,13 +1,14 @@
 /** 审批日志：GET /hitl/logs、GET /hitl/logs/:id、DELETE /hitl/logs（批量/清空）。 */
 import { useCallback, useMemo, useState } from 'react';
 import {
-    Button, Select, Space, Spin, Tag, Typography
+    Button, Select, Space, Tag, Typography
 } from '@douyinfe/semi-ui';
 import { IconClear, IconRefresh } from '@douyinfe/semi-icons';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { FluidDrawer } from '../../components/fluid/Drawer';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { SearchField } from '../../components/fluid/forms/SearchField';
+import { InlineLoading } from '../../components/fluid/InlineLoading';
 import { typeClass } from '../../components/fluid/vendor/type-scale';
 import {
     CopyButton, ErrorBanner, JsonViewer, KeyValueList, confirmAction, toastError, toastSuccess
@@ -46,7 +47,7 @@ function LogDetail({ logId, onClose }) {
             footer={<Button onClick={onClose}>{t('common.close', null, '关闭')}</Button>}
         >
             <ErrorBanner error={error} onRetry={reload} />
-            {loading && !data && <div className="hitl-panel-loading"><Spin /></div>}
+            {loading && !data && <InlineLoading className="hitl-panel-loading" />}
             {data && (
                 <div className="hitl-log-detail">
                     <KeyValueList

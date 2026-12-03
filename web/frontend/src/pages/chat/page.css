@@ -178,7 +178,7 @@
     scrollbar-gutter: stable;
 }
 .chat-messages > * { flex-shrink: 0; }
-.chat-loading { display: flex; justify-content: center; padding: 24px; }
+.chat-loading { padding: 24px; }
 
 .chat-welcome { width: 100%; max-width: 560px; margin: auto; padding: 24px 0; text-align: center; }
 .chat-welcome-mark { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; color: var(--semi-color-text-2); }
