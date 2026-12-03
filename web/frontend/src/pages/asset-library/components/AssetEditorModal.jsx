@@ -363,10 +363,10 @@ export default function AssetEditorModal({ visible, asset, defaultProjectId = ''
                                 showClear
                                 placeholder="—"
                             />
-                            <Form.Input field="country" label={t('assets.country', null, '国家/地区')} />
-                            <Form.Input field="province" label={t('assets.province', null, '省份/州')} />
-                            <Form.Input field="city" label={t('assets.city', null, '城市')} />
-                            <Form.Input field="responsible_person" label={t('assets.responsiblePerson', null, '负责人')} />
+                            <AssetTextInput field="country" label={t('assets.country', null, '国家/地区')} />
+                            <AssetTextInput field="province" label={t('assets.province', null, '省份/州')} />
+                            <AssetTextInput field="city" label={t('assets.city', null, '城市')} />
+                            <AssetTextInput field="responsible_person" label={t('assets.responsiblePerson', null, '负责人')} />
                             <AssetTextInput field="department" label={t('assets.department', null, '部门')} />
                             <AssetTextInput field="business_system" label={t('assets.businessSystem', null, '业务系统')} />
                         </div>
