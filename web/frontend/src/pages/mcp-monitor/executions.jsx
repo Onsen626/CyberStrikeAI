@@ -1,6 +1,8 @@
 /** 执行记录列表：筛选、分页、批量选择、行操作。 */
-import { Button, Input, Select, Space, Tag } from '@douyinfe/semi-ui';
-import { IconSearch } from '@douyinfe/semi-icons';
+import { Button, Select, Space, Tag } from '@douyinfe/semi-ui';
+import { X } from 'lucide-react';
+import { Button as FluidButton } from '../../components/fluid/Button';
+import { SearchField } from '../../components/fluid/forms/SearchField';
 import { DataTable, ErrorBanner } from '../../components/ui';
 import { useT } from '../../lib/i18n';
 import { formatDateTime } from '../../lib/format';
@@ -118,14 +120,19 @@ export default function ExecutionTable({
                 }}
                 toolbar={(
                     <Space spacing={8} wrap>
-                        <Input
-                            prefix={<IconSearch />}
-                            value={toolInput}
-                            showClear
-                            style={{ width: 220 }}
-                            placeholder={t('mcp.toolSearchPlaceholder', null, '输入工具名称…')}
-                            onChange={value => onQuery({ toolInput: value })}
-                        />
+                        <div className="mcp-monitor-filter-input">
+                            <SearchField width="100%" value={toolInput}
+                                placeholder={t('mcp.toolSearchPlaceholder', null, '输入工具名称…')}
+                                onChange={event => onQuery({ toolInput: event.currentTarget.value })} />
+                            {toolInput && (
+                                <FluidButton variant="ghost" size="icon-compact" tabIndex={-1}
+                                    className="mcp-monitor-filter-clear"
+                                    aria-label={t('common.clearSearch', null, '清除搜索')}
+                                    onClick={() => onQuery({ toolInput: '' })}>
+                                    <X size={16} aria-hidden="true" />
+                                </FluidButton>
+                            )}
+                        </div>
                         <Select
                             value={status}
                             style={{ width: 150 }}
