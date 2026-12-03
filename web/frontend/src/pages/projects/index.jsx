@@ -1,9 +1,13 @@
 import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 /** 项目管理：项目列表（含仪表盘统计）、项目详情、深链接 ?id=。 */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Button, Empty, Input, Pagination, Select, Space, Tag, Typography } from '@douyinfe/semi-ui';
+import { Button, Empty, Pagination, Space, Tag, Typography } from '@douyinfe/semi-ui';
+import { X } from 'lucide-react';
+import { Button as FluidButton } from '../../components/fluid/Button';
+import { Input } from '../../components/fluid/forms/TextFields';
+import { Select, SelectContent, SelectItem, SelectTrigger } from '../../components/fluid/vendor/base/select';
 import { IconPlus, IconRefresh, IconSearch } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
@@ -44,6 +48,7 @@ export default function ProjectsPage() {
     const selectedId = searchParams.get('id') || '';
     const activeTab = searchParams.get('tab') || 'facts';
 
+    const searchInput = useRef(null);
     const [search, setSearch] = useState('');
     const debounced = useDebounced(search, 250);
     const [statusFilter, setStatusFilter] = useState('all');
@@ -231,24 +236,27 @@ export default function ProjectsPage() {
                     extra={<Text type="tertiary" size="small">{filtered.length} / {projects.length}</Text>}
                 >
                     <div className="project-toolbar project-toolbar--stack">
-                        <Input
-                            prefix={<IconSearch />}
-                            value={search}
-                            showClear
-                            placeholder={t('projects.searchProjectsPlaceholder', null, '搜索项目…')}
-                            onChange={value => { setSearch(value); setListPage(1); }}
-                            style={{ width: '100%' }}
-                        />
-                        <Select
-                            value={statusFilter}
-                            onChange={value => { setStatusFilter(value); setListPage(1); }}
-                            style={{ width: '100%' }}
-                            optionList={[
-                                { value: 'all', label: t('projects.all', null, '全部') },
-                                { value: 'active', label: t('projects.statusActive', null, '进行中') },
-                                { value: 'archived', label: t('projects.statusArchived', null, '已归档') }
-                            ]}
-                        />
+                        <div className="project-list-search">
+                            <IconSearch aria-hidden="true" />
+                            <Input ref={searchInput} value={search}
+                                placeholder={t('projects.searchProjectsPlaceholder', null, '搜索项目…')}
+                                onChange={event => { setSearch(event.target.value); setListPage(1); }} />
+                            {search && <FluidButton variant="ghost" size="icon-compact" className="project-list-clear"
+                                aria-label={t('common.clearSearch', null, '清除搜索')}
+                                onClick={() => { setSearch(''); setListPage(1); searchInput.current?.focus(); }}>
+                                <X size={14} aria-hidden="true" />
+                            </FluidButton>}
+                        </div>
+                        <span className="cs-fluid-scope">
+                            <Select value={statusFilter} onValueChange={value => { setStatusFilter(value); setListPage(1); }}>
+                                <SelectTrigger className="project-list-status" aria-label={t('projects.status', null, '状态')} />
+                                <SelectContent className="project-list-status-menu">
+                                    <SelectItem value="all">{t('projects.all', null, '全部')}</SelectItem>
+                                    <SelectItem value="active">{t('projects.statusActive', null, '进行中')}</SelectItem>
+                                    <SelectItem value="archived">{t('projects.statusArchived', null, '已归档')}</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </span>
                     </div>
                     <FluidDataTable label={t('projects.projectList', null, '项目列表')}
                         columns={columns}

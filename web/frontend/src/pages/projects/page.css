@@ -25,7 +25,23 @@
     margin-bottom: 10px;
 }
 
-.project-toolbar--stack { align-items: stretch; }
+.project-toolbar--stack { align-items: stretch; flex-direction: column; }
+.project-list-search { position: relative; width: 100%; }
+.project-list-search input, .project-list-status {
+    width: 100%;
+    min-width: 0;
+    height: 32px;
+    font-family: inherit;
+}
+.project-list-search input { padding-inline: 32px; }
+.project-list-search > .semi-icon, .project-list-search .project-list-clear {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+}
+.project-list-search > .semi-icon { inset-inline-start: 10px; pointer-events: none; color: var(--muted-foreground); }
+.project-list-search .project-list-clear { inset-inline-end: 4px; height: 24px; width: 24px; padding: 0; }
+.project-list-status-menu { background-color: var(--semi-color-bg-2); box-shadow: var(--semi-shadow-elevated); }
 
 .project-list-name { min-width: 0; }
 .project-list-name-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
