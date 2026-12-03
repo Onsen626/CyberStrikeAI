@@ -1,9 +1,10 @@
 /** 批量绑定项目：PUT /assets/project-binding，支持解绑（project_id 置空）。 */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Banner, Select, Space, Switch, Typography } from '@douyinfe/semi-ui';
 import { api, errorMessage } from '../../../lib/http';
 import { useT } from '../../../lib/i18n';
-import { Drawer, toastSuccess } from '../../../components/ui';
+import { FluidDrawer } from '../../../components/fluid/Drawer';
+import { toastSuccess } from '../../../components/ui';
 
 const { Text } = Typography;
 
@@ -13,6 +14,8 @@ export default function AssetProjectModal({ visible, projects, assetIds, onClose
     const [unbind, setUnbind] = useState(false);
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
+    const projectField = useRef(null);
+    const getPopupContainer = () => projectField.current?.closest('.cs-fluid-drawer') || document.body;
 
     const ids = useMemo(() => (Array.isArray(assetIds) ? assetIds : []), [assetIds]);
     const projectOptions = useMemo(
@@ -53,7 +56,7 @@ export default function AssetProjectModal({ visible, projects, assetIds, onClose
     };
 
     return (
-        <Drawer
+        <FluidDrawer
             visible={visible}
             title={t('assets.bindProjectTitle', null, '绑定项目')}
             width={520}
@@ -66,16 +69,19 @@ export default function AssetProjectModal({ visible, projects, assetIds, onClose
                 <Text type="tertiary">
                     {t('assets.bindProjectCount', { count: ids.length }, `将更新 ${ids.length} 个资产`)}
                 </Text>
-                <Select
-                    value={projectId || undefined}
-                    optionList={projectOptions}
-                    filter
-                    showClear
-                    disabled={unbind}
-                    placeholder={t('assets.chooseProject', null, '请选择项目')}
-                    onChange={value => setProjectId(value || '')}
-                    style={{ width: '100%' }}
-                />
+                <div ref={projectField} style={{ width: '100%' }}>
+                    <Select
+                        value={projectId || undefined}
+                        optionList={projectOptions}
+                        getPopupContainer={getPopupContainer}
+                        filter
+                        showClear
+                        disabled={unbind}
+                        placeholder={t('assets.chooseProject', null, '请选择项目')}
+                        onChange={value => setProjectId(value || '')}
+                        style={{ width: '100%' }}
+                    />
+                </div>
                 <Space>
                     <Switch checked={unbind} onChange={setUnbind} size="small" />
                     <Text size="small">{t('assets.unbindProject', null, '解除项目绑定')}</Text>
@@ -83,6 +89,6 @@ export default function AssetProjectModal({ visible, projects, assetIds, onClose
                 <Text type="tertiary" size="small">{t('assets.bindProjectHint', null, '所选资产将统一更新为该项目归属。')}</Text>
             </Space>
             {error && <Banner type="danger" bordered closeIcon={null} description={error} className="asset-library-form-error" />}
-        </Drawer>
+        </FluidDrawer>
     );
 }

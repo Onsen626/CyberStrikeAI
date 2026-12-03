@@ -4,7 +4,7 @@ import { Banner, Button, Form, Space } from '@douyinfe/semi-ui';
 import { api, errorMessage } from '../../../lib/http';
 import { useT } from '../../../lib/i18n';
 import { FluidDrawer } from '../../../components/fluid/Drawer';
-import { Drawer, toastSuccess, toastWarning } from '../../../components/ui';
+import { toastSuccess, toastWarning } from '../../../components/ui';
 import {
     CRITICALITY_OPTIONS, ENVIRONMENT_OPTIONS, STATUS_OPTIONS
 } from './assetConstants';
@@ -44,12 +44,11 @@ export default function AssetEditorModal({ visible, asset, defaultProjectId = ''
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const parsedTarget = useRef(targetInputFromAsset(asset));
-    const editGrid = useRef(null);
-    const getPopupContainer = () => editGrid.current?.closest('.cs-fluid-drawer') || document.body;
+    const formFields = useRef(null);
+    const getPopupContainer = () => formFields.current?.closest('.cs-fluid-drawer') || document.body;
 
     const values = useMemo(() => initialValues(asset, defaultProjectId), [asset, defaultProjectId, visible]);
     const editing = Boolean(asset?.id);
-    const EditorDrawer = editing ? FluidDrawer : Drawer;
 
     useEffect(() => {
         if (!visible) return;
@@ -199,7 +198,7 @@ export default function AssetEditorModal({ visible, asset, defaultProjectId = ''
     };
 
     return (
-        <EditorDrawer
+        <FluidDrawer
             visible={visible}
             title={editing ? t('assets.editAssetTitle', null, '编辑资产') : t('assets.addAssetTitle', null, '新增资产')}
             width={editing ? 760 : 520}
@@ -219,7 +218,7 @@ export default function AssetEditorModal({ visible, asset, defaultProjectId = ''
                 onSubmit={submit}
             >
                 {!editing ? (
-                    <>
+                    <div ref={formFields}>
                         <Form.TextArea
                             field="targets"
                             label={t('assets.assetAddress', null, '资产地址')}
@@ -250,16 +249,17 @@ export default function AssetEditorModal({ visible, asset, defaultProjectId = ''
                             field="project_id"
                             label={t('assets.project', null, '所属项目')}
                             optionList={projectOptions}
+                            getPopupContainer={getPopupContainer}
                             disabled={fixedProject}
                             filter
                             showClear={!fixedProject}
                             placeholder={t('assets.unboundProject', null, '暂不绑定')}
                             style={{ width: '100%' }}
                         />
-                    </>
+                    </div>
                 ) : (
                     <>
-                        <div ref={editGrid} className="asset-library-form-grid asset-library-form-grid--full">
+                        <div ref={formFields} className="asset-library-form-grid asset-library-form-grid--full">
                             <Form.Input
                                 field="target"
                                 label={t('assets.assetAddress', null, '资产地址')}
@@ -373,6 +373,6 @@ export default function AssetEditorModal({ visible, asset, defaultProjectId = ''
                     </>
                 )}
             </Form>
-        </EditorDrawer>
+        </FluidDrawer>
     );
 }
