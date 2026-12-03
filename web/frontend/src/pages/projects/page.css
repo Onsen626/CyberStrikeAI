@@ -53,12 +53,12 @@
     font-family: inherit;
 }
 .project-list-search input { padding-inline: 32px; }
-.project-list-search > .semi-icon, .project-list-search .project-list-clear {
+.project-list-search > .project-list-search-icon, .project-list-search .project-list-clear {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
 }
-.project-list-search > .semi-icon { inset-inline-start: 10px; pointer-events: none; color: var(--muted-foreground); }
+.project-list-search > .project-list-search-icon { inset-inline-start: 10px; pointer-events: none; color: var(--muted-foreground); }
 .project-list-search .project-list-clear { inset-inline-end: 4px; height: 24px; width: 24px; padding: 0; }
 .project-list-status-menu { background-color: var(--semi-color-bg-2); box-shadow: var(--semi-shadow-elevated); }
 
@@ -429,3 +429,18 @@
 .project-edge-row code { font-size: 11px; }
 .project-edge-type { color: var(--semi-color-text-2); }
 .project-edge-arrow { color: var(--semi-color-text-3); }
+
+.project-list-row-actions, .project-list-header-actions { display: inline-flex; align-items: center; }
+.project-list-row-actions { gap: 2px; }
+.project-list-header-actions { gap: 8px; }
+.project-list-row-actions .cs-fluid-control,
+.project-list-header-actions .cs-fluid-control {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding-inline: 12px;
+}
+.project-list-row-actions .cs-fluid-control { height: 24px; }
+.project-list-header-actions .cs-fluid-control { height: 32px; gap: 8px; }
+.project-list-card .project-list-badge { height: 20px; padding-inline: 8px; font-size: 12px; }
+.project-list-secondary { font-size: 12px; line-height: 16px; font-weight: 400; color: var(--semi-color-text-2); }

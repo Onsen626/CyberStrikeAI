@@ -3,12 +3,13 @@ import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 /** 项目管理：项目列表（含仪表盘统计）、项目详情、深链接 ?id=。 */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Button, Empty, Space, Tag, Typography } from '@douyinfe/semi-ui';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { Button, Empty, Tag, Typography } from '@douyinfe/semi-ui';
+import { ChevronLeft, ChevronRight, Plus, Search, X } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
+import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { Input } from '../../components/fluid/forms/TextFields';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '../../components/fluid/vendor/base/select';
-import { IconPlus, IconRefresh, IconSearch } from '@douyinfe/semi-icons';
+import { IconRefresh } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth';
@@ -160,10 +161,10 @@ export default function ProjectsPage() {
                 <div className="project-list-name">
                     <div className="project-list-name-row">
                         <span className={`project-list-name-text${record.id === selectedId ? ' is-active' : ''}`}>{value || record.id}</span>
-                        {record.pinned ? <Tag size="small" color="blue" type="light">{t('projects.pinned', null, '置顶')}</Tag> : null}
+                        {record.pinned ? <DisplayBadge className="project-list-badge" tone="blue">{t('projects.pinned', null, '置顶')}</DisplayBadge> : null}
                     </div>
                     {record.description
-                        ? <Text type="tertiary" size="small" className="project-list-desc">{record.description}</Text>
+                        ? <span className="project-list-secondary project-list-desc">{record.description}</span>
                         : null}
                 </div>
             )
@@ -175,9 +176,9 @@ export default function ProjectsPage() {
             render: value => {
                 const archived = (value || 'active') === 'archived';
                 return (
-                    <Tag size="small" color={archived ? 'grey' : 'green'}>
+                    <DisplayBadge className="project-list-badge" tone={archived ? 'gray' : 'green'}>
                         {archived ? t('projects.statusArchived', null, '已归档') : t('projects.statusActive', null, '进行中')}
-                    </Tag>
+                    </DisplayBadge>
                 );
             }
         },
@@ -185,26 +186,26 @@ export default function ProjectsPage() {
             title: t('projects.updated', null, '更新'),
             dataIndex: 'updated_at',
             width: 150,
-            render: value => <Text type="tertiary" size="small">{formatDateTime(value)}</Text>
+            render: value => <span className="project-list-secondary">{formatDateTime(value)}</span>
         },
         {
             title: t('common.actions', null, '操作'),
             dataIndex: 'id',
             width: 176,
             render: (value, record) => (
-                <Space spacing={2} onClick={event => event.stopPropagation()}>
-                    <Button size="small" theme="borderless" onClick={() => setModal({ visible: true, project: record })} disabled={!canWrite}>
+                <span className="project-list-row-actions" onClick={event => event.stopPropagation()}>
+                    <FluidButton size="compact" variant="ghost" onClick={() => setModal({ visible: true, project: record })} disabled={!canWrite}>
                         {t('common.edit', null, '编辑')}
-                    </Button>
-                    <Button size="small" theme="borderless" onClick={() => toggleArchive(record)} disabled={!canWrite}>
+                    </FluidButton>
+                    <FluidButton size="compact" variant="ghost" onClick={() => toggleArchive(record)} disabled={!canWrite}>
                         {(record.status || 'active') === 'archived'
                             ? t('projects.restore', null, '恢复')
                             : t('projects.archiveProject', null, '归档')}
-                    </Button>
-                    <Button size="small" theme="borderless" type="danger" onClick={() => removeProject(record)} disabled={!canDelete}>
+                    </FluidButton>
+                    <FluidButton size="compact" variant="destructive" onClick={() => removeProject(record)} disabled={!canDelete}>
                         {t('common.delete', null, '删除')}
-                    </Button>
-                </Space>
+                    </FluidButton>
+                </span>
             )
         }
     ];
@@ -215,14 +216,14 @@ export default function ProjectsPage() {
                 title={t('projects.title', null, '项目管理')}
                 description={t('projects.selectOrCreateHint', null, '项目用于跨对话共享「事实黑板」：目标、环境、认证等信息会在绑定项目的对话中自动注入。')}
                 extra={(
-                    <Space>
+                    <span className="project-list-header-actions">
                         <Button icon={<IconRefresh />} theme="borderless" loading={overview.loading} onClick={() => overview.reload()}>
                             {t('common.refresh', null, '刷新')}
                         </Button>
-                        <Button type="primary" icon={<IconPlus />} disabled={!canWrite} onClick={() => setModal({ visible: true, project: null })}>
+                        <FluidButton leadingIcon={Plus} variant="secondary" disabled={!canWrite} onClick={() => setModal({ visible: true, project: null })}>
                             {t('projects.newProjectCta', null, '+ 新建项目')}
-                        </Button>
-                    </Space>
+                        </FluidButton>
+                    </span>
                 )}
             />
 
@@ -234,11 +235,11 @@ export default function ProjectsPage() {
                     title={t('projects.projectList', null, '项目列表')}
                     className="project-list-card"
                     bodyClassName="project-list-body"
-                    extra={<Text type="tertiary" size="small">{filtered.length} / {projects.length}</Text>}
+                    extra={<span className="project-list-secondary">{filtered.length} / {projects.length}</span>}
                 >
                     <div className="project-toolbar project-toolbar--stack">
                         <div className="project-list-search">
-                            <IconSearch aria-hidden="true" />
+                            <Search className="project-list-search-icon" size={16} aria-hidden="true" />
                             <Input ref={searchInput} value={search}
                                 placeholder={t('projects.searchProjectsPlaceholder', null, '搜索项目…')}
                                 onChange={event => { setSearch(event.target.value); setListPage(1); }} />
