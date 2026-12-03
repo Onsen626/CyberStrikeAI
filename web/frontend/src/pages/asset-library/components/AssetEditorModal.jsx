@@ -378,10 +378,12 @@ export default function AssetEditorModal({ visible, asset, defaultProjectId = ''
                                 placeholder={t('assets.unboundProject', null, '暂不绑定')}
                             />
                             <AssetClassificationSelect field="status" label={t('assets.status', null, '状态')} optionList={STATUS_OPTIONS} />
-                            <AssetClassificationSelect
+                            {/* Keep the keyboard highlight after clearing; Base UI Select has no initial-highlight option. */}
+                            <Form.Select
                                 field="environment"
                                 label={t('assets.environment', null, '环境')}
                                 optionList={ENVIRONMENT_OPTIONS}
+                                getPopupContainer={getPopupContainer}
                                 showClear
                                 placeholder="—"
                             />
