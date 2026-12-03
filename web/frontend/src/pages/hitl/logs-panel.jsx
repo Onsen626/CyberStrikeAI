@@ -1,10 +1,11 @@
 /** 审批日志：GET /hitl/logs、GET /hitl/logs/:id、DELETE /hitl/logs（批量/清空）。 */
 import { useCallback, useMemo, useState } from 'react';
 import {
-    Button, Select, SideSheet, Space, Spin, Tag, Typography
+    Button, Select, Space, Spin, Tag, Typography
 } from '@douyinfe/semi-ui';
 import { IconClear, IconRefresh } from '@douyinfe/semi-icons';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
+import { FluidDrawer } from '../../components/fluid/Drawer';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { SearchField } from '../../components/fluid/forms/SearchField';
 import { typeClass } from '../../components/fluid/vendor/type-scale';
@@ -33,7 +34,11 @@ function LogDetail({ logId, onClose }) {
     const engineLabel = [data?.auditBackend, data?.auditModel].filter(Boolean).join(' · ');
 
     return (
-        <SideSheet
+        <FluidDrawer
+            className="hitl-log-drawer"
+            preservePageFocus
+            animate
+            closeOnEsc={false}
             visible={Boolean(logId)}
             onCancel={onClose}
             width={720}
@@ -81,7 +86,7 @@ function LogDetail({ logId, onClose }) {
                     <JsonViewer title={t('hitl.fieldPayload', null, '载荷')} value={payload} collapsed />
                 </div>
             )}
-        </SideSheet>
+        </FluidDrawer>
     );
 }
 

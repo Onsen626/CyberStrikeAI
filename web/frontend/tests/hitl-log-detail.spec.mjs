@@ -192,7 +192,13 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         expect(mockApi.calls('GET', detail).length).toBeGreaterThan(observations.closes.length - 1);
         expect(mockApi.writes()).toEqual([]);
         await info.attach('log-drawer-observations', { body: JSON.stringify(observations), contentType: 'application/json' });
-        expect.soft(observations.geometry.bodyScrollLock).toBe('hidden');
+        expect.soft(observations.geometry).toEqual({
+            size: [Math.min(width, 720), 900, width],
+            bodyScrollLock: 'hidden',
+            header: [68, '24px', '24px', '20px'],
+            body: [752, '0px', '24px', '0px'],
+            footer: [80, '24px', '24px', '24px']
+        });
         expect.soft(observations.openFocus).toBe('row:查看');
         expect.soft(observations.beforeHeader).toBe('outside:Page size selector');
         expect.soft(observations.afterFooter).toBe('body');
@@ -205,3 +211,19 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         }
     });
 }
+
+test('library log dismissal skips motion when the browser requests reduced motion', async ({ page, mockApi }) => {
+    await setup(page, mockApi, 1440, 'light');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const main = await visit(page, pageId);
+    await main.locator('.hitl-logs-panel').getByRole('button', { name: label('common.view'), exact: true }).press('Enter');
+    const panel = page.getByRole('dialog', { name: /审计日志详情/ });
+    await expect(panel.getByText(record.toolName, { exact: true })).toBeVisible();
+    await armCloseObservation(page);
+    await panel.locator('.cs-fluid-drawer-footer').getByRole('button').click();
+    await expect.poll(() => params(page.url())).toEqual(closed);
+    const observation = await page.evaluate(() => window.logCloseObservation);
+    expect(observation).toEqual({ mounted: false, maskMounted: false, maskIntercepts: false, detailParam: false });
+    expect(await focusState(page)).toBe('body');
+    expect(mockApi.writes()).toEqual([]);
+});
