@@ -39,7 +39,9 @@
     flex-wrap: wrap;
 }
 .chat-sidebar-head { padding: 16px 12px 8px; }
-.chat-sidebar-title { font-size: 15px; }
+.chat-sidebar-title { margin: 0; font-weight: 600; color: var(--semi-color-text-0); }
+.chat-sidebar-caption { font-weight: 400; color: var(--semi-color-text-0); }
+.chat-sidebar-recent { color: var(--semi-color-text-2); }
 .chat-sidebar-action.cs-fluid-control {
     --hover: var(--semi-color-fill-0);
     --active: var(--semi-color-fill-1);
@@ -94,7 +96,8 @@ html[data-theme="dark"] .chat-sidebar-action.chat-batch-toggle[aria-expanded="tr
     padding-inline: 4px;
 }
 .chat-sidebar-refresh svg { display: block; }
-.chat-sidebar-empty { padding: 32px 12px; }
+.chat-sidebar-empty { padding: 56px 12px 32px; text-align: center; color: var(--semi-color-text-0); }
+.chat-sidebar-empty p { margin: 0; font-weight: 400; }
 
 .chat-conv-list {
     flex: 1 1 auto;
@@ -103,14 +106,19 @@ html[data-theme="dark"] .chat-sidebar-action.chat-batch-toggle[aria-expanded="tr
     padding: 0 8px 12px;
     overscroll-behavior: contain;
 }
+.chat-sidebar-title,
+.chat-sidebar-caption,
+.chat-sidebar-empty,
 .chat-conv-rows,
 .chat-conv-empty-summary {
-    font: 14px/20px "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 .chat-conv-rows {
     display: flex;
     flex-direction: column;
+    font-size: 14px;
+    line-height: 20px;
     gap: 4px;
     margin: 0;
     padding: 0;
@@ -118,6 +126,7 @@ html[data-theme="dark"] .chat-sidebar-action.chat-batch-toggle[aria-expanded="tr
 }
 
 .chat-conv-empty-summary {
+    margin: 0;
     padding: 12px 0;
     color: var(--semi-color-text-2);
     text-align: center;

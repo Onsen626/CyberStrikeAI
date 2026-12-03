@@ -1,6 +1,5 @@
 /** 左侧会话列表：搜索、项目过滤、分页、新建/重命名/置顶/删除/批量删除。 */
 import { useEffect, useId, useMemo, useState } from 'react';
-import { Empty, Typography } from '@douyinfe/semi-ui';
 import { IconChevronDown, IconFolder, IconStar } from '@douyinfe/semi-icons';
 import { PencilLine, Plus, Star, Trash2 } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
@@ -13,13 +12,28 @@ import { Input } from '../../components/fluid/forms/TextFields';
 import { Checkbox } from '../../components/fluid/vendor/base/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '../../components/fluid/vendor/base/select';
 import { Tooltip } from '../../components/fluid/vendor/base/tooltip';
+import { typeClass } from '../../components/fluid/vendor/type-scale';
 import { ErrorBanner } from '../../components/ui';
 import { useT } from '../../lib/i18n';
 import { formatDateTime } from '../../lib/format';
 
-const { Text } = Typography;
 const allProjectsValue = 'all';
 const filterValue = id => id ? `project:${id}` : allProjectsValue;
+
+function HistoryEmpty({ visible, title, summary }) {
+    return (
+        <div role="status">
+            {visible && (
+                <div className="cs-fluid-scope">
+                    <div className="chat-sidebar-empty">
+                        <p className={typeClass('title')}>{title}</p>
+                    </div>
+                    {summary && <p className={`chat-conv-empty-summary ${typeClass('subtitle')}`}>{summary}</p>}
+                </div>
+            )}
+        </div>
+    );
+}
 
 function ConversationAction({ label, icon: Icon, tone, onClick }) {
     const hintId = useId();
@@ -121,6 +135,8 @@ export default function ConversationList({
     const selectPageId = useId();
     const batchBarId = useId();
     const selectPageLabel = t('chat.selectPage', null, '全选本页');
+    const historyLabel = t('chat.conversations', null, '会话');
+    const emptyLabel = t('chat.noHistoryConversations', null, '暂无历史对话');
     const createLabel = t('chat.newChat', null, '新建对话');
     const refreshLabel = t('chat.refreshConversationList', null, '刷新会话列表');
     const [editingId, setEditingId] = useState('');
@@ -164,16 +180,8 @@ export default function ConversationList({
     const groupContents = (
         <>
             {loading && !list.length && <SkeletonParagraph rows={6} />}
-            {!loading && !error && !list.length && (
-                <>
-                    <Empty
-                        title={t('chat.noHistoryConversations', null, '暂无历史对话')}
-                        description={null}
-                        className="chat-sidebar-empty"
-                    />
-                    <div className="chat-conv-empty-summary">{t('common.noData', null, '暂无数据')}</div>
-                </>
-            )}
+            <HistoryEmpty visible={!loading && !error && !list.length} title={emptyLabel}
+                summary={t('common.noData', null, '暂无数据')} />
             {list.length > 0 && (
                 <ul className="chat-conv-rows" role="list" aria-label={groups.find(group => group.id === expandedGroup)?.title}>
                     {list.map(item => (
@@ -205,7 +213,9 @@ export default function ConversationList({
     return (
         <div className="chat-sidebar-inner">
             <div className="chat-sidebar-head">
-                <Text strong className="chat-sidebar-title">{t('chat.conversations', null, '会话')}</Text>
+                <div className="cs-fluid-scope">
+                    <h2 className={`chat-sidebar-title ${typeClass('title', 'compact')}`}>{historyLabel}</h2>
+                </div>
                 <FluidButton variant="ghost" className="chat-sidebar-action chat-new-chat" onClick={onCreate} disabled={!canWrite}>
                     <span className="chat-new-chat-label"><Plus size={16} aria-hidden="true" />{createLabel}</span>
                 </FluidButton>
@@ -235,7 +245,11 @@ export default function ConversationList({
                 </span>
             </div>
             <div className="chat-sidebar-tools">
-                <Text type="tertiary" size="small">{t('chat.recentConversations', null, '最近对话')} · {groups.reduce((total, group) => total + group.total, 0)}</Text>
+                <span className="cs-fluid-scope">
+                    <span className={`chat-sidebar-caption chat-sidebar-recent ${typeClass('caption')}`}>
+                        {t('chat.recentConversations', null, '最近对话')} · {groups.reduce((total, group) => total + group.total, 0)}
+                    </span>
+                </span>
                 <div className="chat-sidebar-tools-actions">
                     {canDelete && list.length > 0 && (
                         <FluidButton
@@ -272,7 +286,9 @@ export default function ConversationList({
                         </span>
                         <span>{selectPageLabel}</span>
                     </label>
-                    <Text size="small">{t('chat.selectedCount', null, '已选')} {selectedIds.length}</Text>
+                    <span className="cs-fluid-scope">
+                        <span className={`chat-sidebar-caption ${typeClass('caption')}`}>{t('chat.selectedCount', null, '已选')} {selectedIds.length}</span>
+                    </span>
                     <FluidButton
                         size="compact"
                         variant="secondary"
@@ -290,9 +306,7 @@ export default function ConversationList({
             )}
             <div className="chat-conv-list">
                 <ErrorBanner error={error} onRetry={onRetry} />
-                {!groups.length && !loading && !error && (
-                    <Empty title={t('chat.noHistoryConversations', null, '暂无历史对话')} description={null} className="chat-sidebar-empty" />
-                )}
+                {!groups.length && <HistoryEmpty visible={!loading && !error} title={emptyLabel} />}
                 {groups.map(group => {
                     const expanded = group.id === expandedGroup;
                     const contentId = groupContentId + '-' + group.id;

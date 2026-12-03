@@ -14,6 +14,8 @@ const accepted = new Set(['/api/auth/validate', '/api/notifications/summary', '/
 const empty = label('chat.noHistoryConversations', '暂无历史对话');
 const noData = label('common.noData', '暂无数据');
 const loading = label('common.loading', '加载中…');
+const sidebarTitle = label('chat.conversations', '会话');
+const recentLabel = label('chat.recentConversations', '最近对话');
 const button = (area, name) => area.getByRole('button', { name, exact: true });
 const listResponse = url => ({ json: conversationListFixture([archive, defaultOther, ...items], url) });
 test.use({ appPermissions: ['auth:self', 'chat:read'] });
@@ -97,24 +99,74 @@ for (const [width, colorScheme, hasTouch] of [[1440, 'light', false], [390, 'dar
             expect(obs.sizes[5].y - obs.sizes[0].y).toBe(130);
             expect(names.map((name, i) => name.startsWith(items[i].title))).toEqual([true, true]);
         });
+
+        test('announces empty history only after a successful retry and keeps sidebar text readable', async ({ page, mockApi }) => {
+            await fixtures(page, mockApi);
+            const failure = '模拟馆藏清单暂未返回';
+            mockApi.respond('GET', listPath, { status: 503, json: { error: failure } });
+            const main = await visit(page, 'chat');
+            if (hasTouch) await main.getByRole('button', { name: /会话$/ }).tap();
+            const sidebar = page.locator('.chat-sidebar-inner:visible');
+            const status = sidebar.getByRole('status').filter({ hasText: empty });
+            const emptyTitle = sidebar.getByText(empty, { exact: true });
+            const summary = sidebar.getByText(noData, { exact: true });
+            const heading = sidebar.getByText(sidebarTitle, { exact: true });
+            const recent = sidebar.getByText(recentLabel + ' · 0', { exact: true });
+            const appearance = control => control.evaluate(el => {
+                const css = getComputedStyle(el);
+                return [css.fontSize, css.lineHeight, css.fontWeight, css.color];
+            });
+            await expect(sidebar.getByText(failure, { exact: true })).toBeVisible();
+            await expect(emptyTitle).toHaveCount(0);
+            await expect(summary).toHaveCount(0);
+            await expect(status).toHaveCount(0);
+            const failedReads = mockApi.calls('GET', listPath).length;
+            mockApi.respond('GET', listPath, { json: { conversations: [], projectGroups: [], total: 0 } });
+            const retry = button(sidebar, label('common.refresh', '刷新'));
+            if (hasTouch) await retry.tap(); else await retry.click();
+            await expect(emptyTitle).toBeVisible();
+            await expect(summary).toBeVisible();
+            await expect(sidebar.getByText(failure, { exact: true })).toHaveCount(0);
+            const spacing = await emptyTitle.evaluate(el => {
+                const box = el.closest('.chat-sidebar-empty').getBoundingClientRect();
+                return [el.getBoundingClientRect().top - box.top, box.height];
+            });
+            const metrics = {
+                heading: await appearance(heading), recent: await appearance(recent),
+                empty: await appearance(emptyTitle), summary: await appearance(summary), spacing
+            };
+            console.log('empty sidebar appearance', width, JSON.stringify(metrics));
+            const textColor = hasTouch ? 'rgb(232, 237, 246)' : 'rgb(25, 36, 56)';
+            const mutedColor = hasTouch ? 'rgb(146, 159, 181)' : 'rgb(115, 127, 147)';
+            expect(metrics).toEqual({
+                heading: ['15px', '20px', '600', textColor],
+                recent: ['12px', '16px', '400', mutedColor],
+                empty: ['16px', '22px', '400', textColor],
+                summary: ['14px', '20px', '400', mutedColor],
+                spacing: [56, 110]
+            });
+            expect(mockApi.calls('GET', listPath)).toHaveLength(failedReads + 1);
+            expect(mockApi.writes()).toEqual([]);
+            const defaultSemantics = {
+                heading: await sidebar.getByRole('heading', { name: sidebarTitle, exact: true }).count(),
+                status: await status.count(),
+                summaryInStatus: await status.getByText(noData, { exact: true }).count()
+            };
+            const filter = sidebar.getByRole('combobox', {
+                name: label('chat.filterByProject', '按项目筛选'), exact: true
+            });
+            if (hasTouch) await filter.tap(); else await filter.press('Enter');
+            const project = page.getByRole('option', { name: book.name, exact: true });
+            if (hasTouch) await project.tap(); else await project.click();
+            await expect(summary).toHaveCount(0);
+            await expect(emptyTitle).toBeVisible();
+            await expect.poll(() => mockApi.calls('GET', listPath).at(-1)?.query)
+                .toBe(`?limit=20&offset=0&project_id=${book.id}&group_by_project=1`);
+            expect(mockApi.calls('GET', listPath)).toHaveLength(failedReads + 2);
+            expect(mockApi.writes()).toEqual([]);
+            const projectSemantics = { status: await status.count(), summaryInStatus: await status.getByText(noData).count() };
+            expect(defaultSemantics).toEqual({ heading: 1, status: 1, summaryInStatus: 1 });
+            expect(projectSemantics).toEqual({ status: 1, summaryInStatus: 0 });
+        });
     });
 }
-
-test('a history error exposes retry and only a successful empty response shows empty copy', async ({ page, mockApi }) => {
-    await fixtures(page, mockApi);
-    const failure = '模拟馆藏清单暂未返回';
-    mockApi.respond('GET', listPath, { status: 503, json: { error: failure } });
-    const main = await visit(page, 'chat');
-    const sidebar = main.locator('.chat-sidebar-inner');
-    await expect(sidebar.getByText(failure, { exact: true })).toBeVisible();
-    const invalidEmpty = await sidebar.getByText(noData, { exact: true }).count();
-    const failedReads = mockApi.calls('GET', listPath).length;
-    mockApi.respond('GET', listPath, { json: { conversations: [], projectGroups: [], total: 0 } });
-    await button(sidebar, label('common.refresh', '刷新')).click();
-    await expect(sidebar.getByText(empty, { exact: true })).toBeVisible();
-    await expect(sidebar.getByText(noData, { exact: true })).toBeVisible();
-    await expect(sidebar.getByText(failure, { exact: true })).toHaveCount(0);
-    expect(mockApi.calls('GET', listPath)).toHaveLength(failedReads + 1);
-    expect(mockApi.writes()).toEqual([]);
-    expect(invalidEmpty).toBe(0);
-});
