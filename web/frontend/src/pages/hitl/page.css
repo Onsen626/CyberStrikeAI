@@ -110,6 +110,14 @@
     color: var(--semi-color-text-2);
 }
 .hitl-log-detail { display: flex; flex-direction: column; gap: 14px; }
+span.hitl-log-decision-badge {
+    max-width: none;
+    border-radius: var(--semi-border-radius-small);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    user-select: none;
+    vertical-align: bottom;
+}
+.hitl-log-decision-badge > span { text-box-trim: none; }
 .hitl-log-by { display: flex; flex-direction: column; gap: 1px; }
 .hitl-log-engine { font-size: 11px; color: var(--semi-color-text-2); }
 

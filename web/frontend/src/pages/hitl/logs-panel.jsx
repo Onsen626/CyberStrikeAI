@@ -4,6 +4,8 @@ import {
     Button, Input, Select, SideSheet, Space, Spin, Tag, Typography
 } from '@douyinfe/semi-ui';
 import { IconRefresh } from '@douyinfe/semi-icons';
+import { DisplayBadge } from '../../components/fluid/DisplayBadge';
+import { typeClass } from '../../components/fluid/vendor/type-scale';
 import {
     CopyButton, DataTable, ErrorBanner, JsonViewer, KeyValueList, confirmAction, toastError, toastSuccess
 } from '../../components/ui';
@@ -166,7 +168,17 @@ export default function LogsPanel({ canWrite, detailId, onOpenDetail, onCloseDet
             title: t('hitl.colDecision', null, '决策'),
             dataIndex: 'decision',
             width: 100,
-            render: value => <Tag size="small" color={decisionColor(value)}>{decisionLabel(value)}</Tag>
+            render: value => {
+                const tone = decisionColor(value);
+                const label = decisionLabel(value);
+                return (
+                    <DisplayBadge tone={tone} className={`hitl-log-decision-badge ${typeClass('caption')}`}
+                        aria-label={`Tag: ${label}`}
+                        style={{ color: `rgb(var(--semi-${tone}-8))`, backgroundColor: `rgba(var(--semi-${tone}-5), 0.15)` }}>
+                        {label}
+                    </DisplayBadge>
+                );
+            }
         },
         {
             title: t('hitl.colDecidedBy', null, '审批方'),
