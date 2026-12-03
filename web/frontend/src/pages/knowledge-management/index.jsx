@@ -1,13 +1,13 @@
 import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
-import { Pencil, RefreshCw, Trash2, X } from 'lucide-react';
+import { Pencil, Plus, RefreshCw, Trash2, X } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Form, Space, Typography } from '@douyinfe/semi-ui';
 import { FormFields, FormInput, Input } from '../../components/fluid/forms/TextFields';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '../../components/fluid/vendor/base/select';
 import './catalog-filters.css';
-import { IconPlus, IconSearch } from '@douyinfe/semi-icons';
+import { IconSearch } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
@@ -106,7 +106,9 @@ export default function KnowledgeManagementPage() {
     };
 
     const columns = [
-        { title: '标题', dataIndex: 'title', render: (value, record) => <Text strong>{value || record.filePath}</Text> },
+        { title: '标题', dataIndex: 'title', render: (value, record) => <strong style={{
+            fontFamily: 'var(--cs-font-sans)', fontSize: 14, lineHeight: '20px', fontWeight: 600, color: 'var(--semi-color-text-0)'
+        }}>{value || record.filePath}</strong> },
         { title: '分类', dataIndex: 'category', width: 160, render: value => (value ? <DisplayBadge>{value}</DisplayBadge> : '—') },
         { title: '更新时间', dataIndex: 'updatedAt', width: 180, render: value => formatDateTime(value) },
         {
@@ -132,7 +134,8 @@ export default function KnowledgeManagementPage() {
                         <FluidButton variant="secondary" leadingIcon={RefreshCw} onClick={refreshAll}>刷新</FluidButton>
                         {canWrite && <Button onClick={() => buildIndex(false)}>构建索引</Button>}
                         {canWrite && <Button onClick={() => buildIndex(true)}>全量重建</Button>}
-                        {canWrite && <Button theme="solid" type="primary" icon={<IconPlus />} onClick={() => setEditor({ item: null, form: {} })}>新增知识</Button>}
+                        {canWrite && <FluidButton variant="primary" leadingIcon={Plus} style={{ width: 104, height: 32 }}
+                            onClick={() => setEditor({ item: null, form: {} })}>新增知识</FluidButton>}
                     </Space>
                 )}
             />
