@@ -1,18 +1,43 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
-test('page inventory distinguishes shared confirmation imports and includes shared graph components', () => {
-    const script = fileURLToPath(new URL('../scripts/ui-inventory.mjs', import.meta.url));
-    const output = execFileSync(process.execPath, [script], { encoding: 'utf8' });
-    const rows = output.split('\n').filter(line => line.startsWith('| `'));
-    assert.equal(rows.length, 31);
-    const cells = id => rows.find(line => line.startsWith('| `' + id + '` |')).split('|').map(s => s.trim());
-    const feedback = cells('knowledge-retrieval-logs').at(-2);
-    assert.match(feedback, /`useFluidConfirmation`/);
-    assert.match(feedback, /`toastSuccess`/);
-    assert.doesNotMatch(feedback, /`confirmAction`/);
-    assert.match(cells('platform-rbac').at(-2), /`confirmAction`/);
-    assert.match(cells('projects')[3], /`GraphNodeCard`/);
+const script = fileURLToPath(new URL('../scripts/ui-inventory.mjs', import.meta.url));
+const run = path => execFileSync(process.execPath, [path], { encoding: 'utf8' });
+
+test('published inventory covers all 31 pages and matches current sources', () => {
+    const output = run(script);
+    assert.equal(output.split('\n').filter(line => line.startsWith('| `')).length, 31);
+    const doc = readFileSync(new URL('../../../docs/zh-CN/fluid-controls-inventory.md', import.meta.url), 'utf8');
+    assert.ok(doc.endsWith(output), 'regenerate the page table after changing UI imports');
+});
+
+test('inventory credits both implementations of a conditional drawer and separates confirmation imports', t => {
+    const dir = mkdtempSync(join(tmpdir(), 'ui-inventory-'));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    mkdirSync(join(dir, 'scripts'));
+    const pages = join(dir, 'src/pages');
+    mkdirSync(pages, { recursive: true });
+    const fixtureScript = join(dir, 'scripts/ui-inventory.mjs');
+    copyFileSync(script, fixtureScript);
+    writeFileSync(join(pages, 'registry.js'), "notes: lazy(() => import('./notes'))");
+    writeFileSync(join(pages, 'notes.jsx'), `
+        import { SideSheet as Legacy } from '@douyinfe/semi-ui';
+        import { FluidDrawer } from '../components/fluid/Drawer';
+        import { GraphNodeCard } from '../components/graph-card';
+        import { toastSuccess, confirmAction } from '../components/ui';
+        import { useFluidConfirmation } from '../components/fluid/Confirmation';
+        const Panel = readOnly ? FluidDrawer : Legacy;
+        export const view = <Panel><GraphNodeCard /></Panel>;
+    `);
+    const cells = run(fixtureScript).split('\n').find(s => s.startsWith('| \`notes\`')).split('|').map(s => s.trim());
+    assert.equal(cells[2], '`SideSheet`');
+    assert.equal(cells[3], '`GraphNodeCard`');
+    assert.equal(cells[4], '`FluidDrawer`');
+    assert.equal(cells[6], '—');
+    assert.equal(cells[7], '`confirmAction`、`toastSuccess`、`useFluidConfirmation`');
 });

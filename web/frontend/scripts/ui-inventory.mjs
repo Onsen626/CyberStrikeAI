@@ -39,6 +39,12 @@ function collect(entry) {
         const source = readFileSync(file, 'utf8');
         const tags = names(source);
         const known = new Set();
+        // Attribute a rendered conditional alias to the two possible components.
+        for (const [, alias, left, right] of source.matchAll(/\bconst\s+([A-Z]\w*)\s*=\s*\w+\s*\?\s*([A-Z]\w*)\s*:\s*([A-Z]\w*)\s*;/g)) {
+            if (!tags.includes(alias)) continue;
+            known.add(alias);
+            tags.push(left, right);
+        }
         for (const [, bindings, specifier] of source.matchAll(/\bimport\s+([\w\s{},*$]+?)\s+from\s+['"]([^'"]+)['"]/g)) {
             const imports = bindings.replace(/[{}]/g, '').split(',').map(value => value.trim()).filter(Boolean);
             const classified = specifier === '@douyinfe/semi-ui' ? semi
