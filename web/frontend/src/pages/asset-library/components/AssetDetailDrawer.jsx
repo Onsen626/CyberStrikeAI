@@ -1,9 +1,10 @@
 /** 资产详情抽屉：全字段 + 关联漏洞/项目跳转。 */
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Divider, Space, Typography } from '@douyinfe/semi-ui';
+import { Button, Space, Typography } from '@douyinfe/semi-ui';
 import { Button as FluidButton } from '../../../components/fluid/Button';
 import { FluidDrawer } from '../../../components/fluid/Drawer';
+import { SectionSeparator } from '../../../components/fluid/SectionSeparator';
 import { typeClass } from '../../../components/fluid/vendor/type-scale';
 import { api } from '../../../lib/http';
 import { CopyButton, KeyValueList } from '../../../components/ui';
@@ -125,9 +126,9 @@ export default function AssetDetailDrawer({ asset, visible, onClose, onEdit, onD
                     </span>
                 </Space>
             </div>
-            <hr className="asset-library-detail-divider" aria-hidden="true" />
+            <SectionSeparator decorative />
             <KeyValueList items={items} columns={2} />
-            <hr className="asset-library-detail-divider" aria-hidden="true" />
+            <SectionSeparator decorative />
             <strong className={`${detailText} ${emphasis}`}>项目事实</strong>
             {facts.length === 0 ? (
                 <span className={`${detailCaption} ${muted}`}>还没有关联到这条资产的项目事实。</span>
@@ -152,7 +153,7 @@ export default function AssetDetailDrawer({ asset, visible, onClose, onEdit, onD
                     </Space>
                 </div>
             ))}
-            <Divider margin="12px" />
+            <SectionSeparator decorative />
             <Space>
                 <Button theme="light" onClick={openVulnerabilities}>
                     {t('assets.viewRelatedVulnerabilities', null, '查看关联漏洞')}

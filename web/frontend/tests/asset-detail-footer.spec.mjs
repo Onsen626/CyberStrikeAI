@@ -46,20 +46,29 @@ for (const { width, theme, permissions, key, border } of [
             }
 
             const body = dialog.locator('.cs-fluid-drawer-body');
-            const lines = body.locator(':scope > :is(hr, .semi-divider-horizontal)');
+            const lineSelector = ':is(hr, .semi-divider-horizontal, [data-slot="field-separator"])';
+            const lines = body.locator(`:scope > ${lineSelector}`);
             await expect(lines).toHaveCount(3);
             await expect(body.getByRole('separator')).toHaveCount(0);
-            await expect(body.locator(':scope > .asset-library-detail-target + :is(hr, .semi-divider-horizontal) + *').getByRole('definition').first()).toBeVisible();
+            await expect(body.locator(`:scope > .asset-library-detail-target + ${lineSelector} + *`).getByRole('definition').first()).toBeVisible();
             await expect(lines.nth(1).locator('xpath=following-sibling::*[1]')).toHaveText('项目事实');
             await expect(lines.nth(2).locator('xpath=following-sibling::*[1]').getByRole('button', { name: '查看项目' })).toBeVisible();
             for (const line of await lines.all()) {
                 await expect(line).toHaveCSS('margin-top', '12px');
                 await expect(line).toHaveCSS('margin-bottom', '12px');
                 await expect(line).toHaveCSS('height', '1px');
-                await expect(line).toHaveCSS('border-bottom-color', border);
-                await expect(line).toHaveCSS('border-bottom-width', '1px');
                 await expect(line).toHaveCSS('width', Math.min(620, width) - 48 + 'px');
+                const stroke = await line.evaluate(el => {
+                    if (!el.firstElementChild) {
+                        const style = getComputedStyle(el);
+                        return [style.borderBottomWidth, style.borderBottomColor];
+                    }
+                    const style = getComputedStyle(el.firstElementChild);
+                    return [style.height, style.backgroundColor];
+                });
+                expect(stroke).toEqual(['1px', border]);
             }
+            const decoration = await lines.evaluateAll(elements => elements.map(el => el.getAttribute('aria-hidden')));
 
             const project = body.getByRole('button', { name: '查看项目', exact: true });
             await page.keyboard.press('Shift+Tab');
@@ -91,6 +100,8 @@ for (const { width, theme, permissions, key, border } of [
             await expect(page).not.toHaveURL(/[?&]id=/);
             expect(mockApi.calls('GET', factsPath)).toHaveLength(2);
             expect(mockApi.requests.every(r => r.method === 'GET' && reads.includes(r.path))).toBe(true);
+
+            expect(decoration).toEqual(['true', 'true', 'true']);
         });
     });
 }

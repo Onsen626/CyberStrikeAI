@@ -1,10 +1,11 @@
 import { RefreshCw } from 'lucide-react';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { Button as FluidButton } from '../../components/fluid/Button';
+import { SectionSeparator } from '../../components/fluid/SectionSeparator';
 import { Tabs, TabsItem, TabsPanel } from '../../components/fluid/vendor/base/tabs';
 import { useEffect, useId, useMemo, useState } from 'react';
 import {
-    Button, Divider, Input, Space, Tag, TextArea, Typography
+    Button, Input, Space, Tag, TextArea, Typography
 } from '@douyinfe/semi-ui';
 import { SearchField } from '../../components/fluid/forms/SearchField';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '../../components/fluid/vendor/base/select';
@@ -126,7 +127,7 @@ function TryPanel({ operation, spec }) {
 
     return (
         <div className="api-docs-try">
-            <Divider margin="12px 0" />
+            <SectionSeparator compact decorative />
             <Text strong>在线调试</Text>
             {pathParams.length > 0 && (
                 <div className="api-docs-try-fields">

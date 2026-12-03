@@ -6,7 +6,7 @@ import { useT } from '../../lib/i18n';
 import { SectionCard, toastError, toastSuccess } from '../../components/ui';
 import { RecordSwitch } from '../../components/fluid/forms/CompactSwitch';
 import { Input, Textarea } from '../../components/fluid/forms/TextFields';
-import { FieldSeparator } from '../../components/fluid/vendor/field';
+import { SectionSeparator } from '../../components/fluid/SectionSeparator';
 import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { PROJECT_STATUS, errText } from './helpers';
 import './settings-text-fields.css';
@@ -213,9 +213,7 @@ export default function SettingsPanel({ project, canWrite, canDelete, onChanged,
                 </Text>
             </div>
 
-            <div className="cs-fluid-scope">
-                <FieldSeparator className="project-settings-separator" role="separator" />
-            </div>
+            <SectionSeparator />
             <div className="project-danger-zone">
                 <div>
                     <Text strong>{t('projects.dangerZoneTitle', null, '危险操作')}</Text>
