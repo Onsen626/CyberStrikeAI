@@ -5,8 +5,11 @@ import { FluidDataTable } from '../../components/fluid/FluidDataTable';
  * 对话附件管理：列表/分页/搜索、文件夹浏览、上传、建目录、预览、下载、导出与删除。
  */
 import { useMemo, useRef, useState } from 'react';
-import { Button, Input, Select, Space, Tag, Typography } from '@douyinfe/semi-ui';
-import { IconPlus, IconRefresh, IconSearch, IconUpload } from '@douyinfe/semi-icons';
+import { Button, Input, Space, Tag, Typography } from '@douyinfe/semi-ui';
+import { IconPlus, IconRefresh, IconUpload } from '@douyinfe/semi-icons';
+import { Search } from 'lucide-react';
+import { Input as FluidInput } from '../../components/fluid/forms/TextFields';
+import { Select, SelectTrigger, SelectContent, SelectItem } from '../../components/fluid/vendor/base/select';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useDebounced, useResource } from '../../components/hooks';
@@ -35,6 +38,24 @@ const SOURCE_LABEL = {
     workspace: '工作目录',
     conversation_artifact: '会话产物'
 };
+
+const filterInputStyle = { width: 200, height: 32, boxSizing: 'border-box' };
+
+function FilterMenu({ id, label, options, value, width, onChange }) {
+    return (
+        <div className="chat-files-field">
+            <label className="chat-files-field-label" htmlFor={id}>{label}</label>
+            <div className="cs-fluid-scope">
+                <Select value={value} onValueChange={onChange}>
+                    <SelectTrigger id={id} aria-label={label} style={{ width, height: 32, boxSizing: 'border-box' }} />
+                    <SelectContent className="chat-files-filter-menu">
+                        {options.map(option => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
+                    </SelectContent>
+                </Select>
+            </div>
+        </div>
+    );
+}
 
 function dirOf(relativePath) {
     const parts = String(relativePath || '').split('/');
@@ -314,54 +335,47 @@ export default function ChatFilesPage() {
             <SectionCard title={t('chatFilesPage.filterTitle', null, '筛选')}>
                 <div className="chat-files-fields">
                     <div className="chat-files-field">
-                        <span className="chat-files-field-label">{t('chatFilesPage.conversationFilter', null, '会话 ID')}</span>
-                        <Input
+                        <label className="chat-files-field-label" htmlFor="chat-files-conversation">{t('chatFilesPage.conversationFilter', null, '会话 ID')}</label>
+                        <FluidInput id="chat-files-conversation"
                             value={conversation}
-                            onChange={value => { setConversation(value); setPage(1); }}
+                            onChange={event => { setConversation(event.currentTarget.value); setPage(1); }}
                             placeholder={t('chatFilesPage.conversationPlaceholder', null, '留空表示全部')}
-                            style={{ width: 200 }}
+                            style={filterInputStyle}
                         />
                     </div>
                     <div className="chat-files-field">
-                        <span className="chat-files-field-label">{t('chatFilesPage.projectFilter', null, '项目 ID')}</span>
-                        <Input
+                        <label className="chat-files-field-label" htmlFor="chat-files-project">{t('chatFilesPage.projectFilter', null, '项目 ID')}</label>
+                        <FluidInput id="chat-files-project"
                             value={project}
-                            onChange={value => { setProject(value); setPage(1); }}
+                            onChange={event => { setProject(event.currentTarget.value); setPage(1); }}
                             placeholder={t('chatFilesPage.projectPlaceholder', null, '留空表示全部')}
-                            style={{ width: 200 }}
+                            style={filterInputStyle}
                         />
                     </div>
                     <div className="chat-files-field">
-                        <span className="chat-files-field-label">{t('chatFilesPage.searchName', null, '文件名')}</span>
-                        <Input
-                            value={keyword}
-                            onChange={value => { setKeyword(value); setPage(1); }}
-                            prefix={<IconSearch />}
-                            placeholder={t('chatFilesPage.searchNamePlaceholder', null, '筛选文件名')}
-                            style={{ width: 200 }}
-                        />
+                        <label className="chat-files-field-label" htmlFor="chat-files-keyword">{t('chatFilesPage.searchName', null, '文件名')}</label>
+                        <span style={{ position: 'relative', display: 'inline-flex' }}>
+                            <FluidInput id="chat-files-keyword"
+                                value={keyword}
+                                onChange={event => { setKeyword(event.currentTarget.value); setPage(1); }}
+                                placeholder={t('chatFilesPage.searchNamePlaceholder', null, '筛选文件名')}
+                                style={{ ...filterInputStyle, paddingInlineStart: 32 }}
+                            />
+                            <Search size={16} aria-hidden="true" style={{ position: 'absolute', insetInlineStart: 8, top: 8, pointerEvents: 'none', color: 'var(--semi-color-text-2)' }} />
+                        </span>
                     </div>
-                    <div className="chat-files-field">
-                        <span className="chat-files-field-label">{t('chatFilesPage.sourceFilter', null, '来源')}</span>
-                        <Select
-                            value={source}
-                            onChange={value => { setSource(value || 'all'); setPage(1); }}
-                            optionList={SOURCE_OPTIONS}
-                            style={{ width: 160 }}
-                        />
-                    </div>
-                    <div className="chat-files-field">
-                        <span className="chat-files-field-label">{t('chatFilesPage.groupBy', null, '分组方式')}</span>
-                        <Select
-                            value={mode}
-                            onChange={value => { setMode(value || 'list'); setPage(1); setCurrentDir(''); }}
-                            optionList={[
-                                { value: 'list', label: t('chatFilesPage.groupNone', null, '不分组（平铺）') },
-                                { value: 'browse', label: t('chatFilesPage.groupByFolder', null, '按文件夹（路径浏览）') }
-                            ]}
-                            style={{ width: 200 }}
-                        />
-                    </div>
+                    <FilterMenu id="chat-files-source" label={t('chatFilesPage.sourceFilter', null, '来源')}
+                        value={source} options={SOURCE_OPTIONS} width={160}
+                        onChange={value => { setSource(value || 'all'); setPage(1); }}
+                    />
+                    <FilterMenu id="chat-files-mode" label={t('chatFilesPage.groupBy', null, '分组方式')}
+                        value={mode} width={200}
+                        onChange={value => { setMode(value || 'list'); setPage(1); setCurrentDir(''); }}
+                        options={[
+                            { value: 'list', label: t('chatFilesPage.groupNone', null, '不分组（平铺）') },
+                            { value: 'browse', label: t('chatFilesPage.groupByFolder', null, '按文件夹（路径浏览）') }
+                        ]}
+                    />
                 </div>
             </SectionCard>
 

@@ -114,3 +114,9 @@
     border-radius: 6px;
     background: var(--semi-color-fill-0);
 }
+
+/* Select menus render in a portal outside the filter card. */
+.cs-fluid-scope .chat-files-filter-menu {
+    background-color: var(--semi-color-bg-2);
+    box-shadow: var(--semi-shadow-elevated);
+}
