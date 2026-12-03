@@ -38,7 +38,7 @@
 | 资产列表、导入预览与资产标签 | Fluid Table：`AssetTable.jsx`、`AssetImportModal.jsx`；Fluid Badge：`AssetBits.jsx` | 保留分页、选择、窄屏滚动、导入预览行数限制和标签显示，见上文。 |
 | 页面卡片 | 通过 `asset-library/index.jsx` 的共享 `SectionCard` 继承 Fluid Card | 资产库首次加载及列表交互已纳入浏览器回归。 |
 | 常用和高级筛选 | `AssetFilterBar.jsx`：Fluid Combobox、Select、Accordion、Input 和 Button | 模拟数据核对项目范围、关键词、自定义协议、清除条件、折叠计数、排序和重置。筛选后回到第一页并清除选择；重置保留项目范围。 |
-| 表单、操作按钮和文件选择 | `asset-library/index.jsx` 及各抽屉仍有 Semi 控件和原生控件 | 资产编辑的页面标题、部门和业务系统采用 Fluid Input，保留原字段标识、预填、键盘顺序和取消焦点。见[资产普通文字字段测试](../../web/frontend/tests/asset-editor-text-fields.spec.mjs)。其他字段、按钮禁用规则和文件选择仍逐项核对。 |
+| 表单、操作按钮和文件选择 | `asset-library/index.jsx` 及各抽屉仍有 Semi 控件和原生控件 | 资产编辑的页面标题、部门、业务系统、国家或地区、省份或州、城市和负责人采用 Fluid Input，保留原字段标识、预填、键盘顺序和取消焦点。见[资产普通文字字段测试](../../web/frontend/tests/asset-editor-text-fields.spec.mjs)。其他字段、按钮禁用规则和文件选择仍逐项核对。 |
 
 筛选栏使用 sharp-dark 参考项目的官方 Base UI 组件。仅弹出菜单加入原项目的样式范围，继续使用现有主题。Base UI 的日期组件未引入；安装依赖时把旧版 `date-fns-tz@1.3.8` 使用的 `date-fns` 固定到 `2.30.0`，避免旧版日期控件加载失败。页面现有查询、权限和操作回调均未修改。
 
