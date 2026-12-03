@@ -354,3 +354,61 @@
 @media (prefers-reduced-motion: reduce) {
     .dashboard-ring-link { transition: none; }
 }
+
+.dashboard-recent-project-feed {
+    --dashboard-project-font: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font: 400 14px/20px var(--dashboard-project-font);
+}
+.dashboard-recent-projects { margin: 0; padding: 0; list-style: none; }
+.dashboard-recent-projects > li { padding: 12px 0; }
+.dashboard-recent-projects > li:not(:last-child) { border-bottom: 1px solid var(--semi-color-border); }
+.dashboard-recent-projects .dashboard-record-link.cs-fluid-control {
+    --hover: var(--semi-color-fill-0);
+    --active: var(--semi-color-fill-1);
+    justify-content: flex-start;
+    height: auto;
+    min-height: 28px;
+    max-width: 100%;
+    padding: 0;
+    border-radius: var(--semi-border-radius-small);
+    color: var(--semi-color-primary);
+    font: 600 14px/20px var(--dashboard-project-font);
+    text-align: left;
+    white-space: normal;
+}
+.dashboard-recent-projects .dashboard-record-link.cs-fluid-control > span:not([aria-hidden]) {
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.dashboard-recent-projects .dashboard-record-link.cs-fluid-control > span > span { text-box: normal; }
+.dashboard-recent-projects .dashboard-record-link.cs-fluid-control:focus-visible {
+    outline: 2px solid var(--semi-color-primary-light-active);
+    outline-offset: 3px;
+    box-shadow: none;
+}
+.dashboard-recent-projects .dashboard-meta { color: var(--semi-color-text-2); line-height: 1.6; }
+@media (max-width: 640px) {
+    .dashboard-recent-projects .dashboard-record-link.cs-fluid-control { min-height: 44px; }
+}
+.dashboard-recent-project-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 0;
+    color: var(--semi-color-text-2);
+    text-align: center;
+}
+.dashboard-recent-project-empty > div { margin-top: 24px; max-width: 100%; }
+.dashboard-recent-project-empty h6 {
+    margin: 0;
+    color: var(--semi-color-text-0);
+    font-weight: 400;
+    line-height: 22px;
+}
+.dashboard-recent-project-empty p {
+    max-width: 30em;
+    margin: 16px 0 0;
+    color: var(--semi-color-text-1);
+    line-height: 1.7;
+}

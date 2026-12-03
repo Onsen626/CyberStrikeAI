@@ -1,12 +1,13 @@
 import { useMemo } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { Banner, Button, Empty, List, Progress, Space, Tag, Typography } from '@douyinfe/semi-ui';
+import { Banner, Button, Empty, List, Progress, Space, Spin, Tag, Typography } from '@douyinfe/semi-ui';
 import {
     IconArrowRight, IconBolt, IconCheckCircleStroked, IconCheckList,
     IconComment, IconShield, IconTerminal
 } from '@douyinfe/semi-icons';
 import { Button as FluidButton } from '../../components/fluid/Button';
+import { typeClass } from '../../components/fluid/vendor/type-scale';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useInterval, useResource } from '../../components/hooks';
@@ -377,6 +378,11 @@ function TopTools({ data, loading }) {
 
 function ProjectSummary({ summary, loading, onOpen }) {
     const projects = getList(summary, 'projects');
+    const recent = projects?.slice(0, 6) || [];
+    const [emptyTitle, emptyNote] = loading ? ['正在加载数据', '正在读取最新记录，请稍候。']
+        : !summary ? ['数据暂不可用', '未能取得数据，请稍后刷新重试。']
+            : projects === null ? ['在项目中继续工作', '当前摘要提供项目与事实统计，完整列表请查看全部项目。']
+                : ['暂无项目', '创建项目后，在这里跟进项目进展。'];
     const facts = getList(summary, 'recent_facts', 'facts');
     const totalsSource = summary?.totals || summary;
     const totals = [
@@ -394,32 +400,31 @@ function ProjectSummary({ summary, loading, onOpen }) {
                     </div>
                 ))}
             </dl>
-            <List
-                className="dashboard-list dashboard-feed"
-                loading={loading}
-                dataSource={projects?.slice(0, 6) || []}
-                emptyContent={(
-                    <DashboardEmpty
-                        loading={loading}
-                        unavailable={!summary}
-                        title={projects === null ? '在项目中继续工作' : '暂无项目'}
-                        description={projects === null ? '当前摘要提供项目与事实统计，完整列表请查看全部项目。' : '创建项目后，在这里跟进项目进展。'}
-                    />
-                )}
-                renderItem={project => (
-                    <List.Item
-                        key={project.id}
-                        main={(
-                            <div className="dashboard-record">
-                                <Button theme="borderless" className="dashboard-record-link" onClick={() => onOpen(project.id)}>{project.name || '未命名项目'}</Button>
-                                <Text type="tertiary" size="small" className="dashboard-meta">
-                                    {project.status || '—'} · {formatDateTime(project.updated_at)}
-                                </Text>
+            <div className="cs-fluid-scope dashboard-recent-project-feed">
+                <Spin spinning={loading} size="large">
+                    {recent.length > 0 ? (
+                        <ul role="list" className="dashboard-recent-projects">
+                            {recent.map(project => (
+                                <li key={project.id} className="dashboard-record">
+                                    <FluidButton variant="ghost" className="dashboard-record-link" onClick={() => onOpen(project.id)}>
+                                        {project.name || '未命名项目'}
+                                    </FluidButton>
+                                    <span className={`dashboard-meta ${typeClass('caption')}`}>
+                                        {project.status || '—'} · {formatDateTime(project.updated_at)}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <div className="dashboard-recent-project-empty">
+                            <div>
+                                <h6 className={typeClass('subtitle')}>{emptyTitle}</h6>
+                                <p className={typeClass('caption')}>{emptyNote}</p>
                             </div>
-                        )}
-                    />
-                )}
-            />
+                        </div>
+                    )}
+                </Spin>
+            </div>
         </div>
     );
 }
