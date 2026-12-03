@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { Banner, Button, Empty, List, Progress, Space, Spin, Tag, Typography } from '@douyinfe/semi-ui';
+import { Banner, Button, List, Progress, Space, Spin, Tag, Typography } from '@douyinfe/semi-ui';
 import {
     IconArrowRight, IconBolt, IconCheckCircleStroked, IconCheckList,
     IconComment, IconShield, IconTerminal
@@ -77,39 +77,28 @@ function countList(value, ...keys) {
     return getList(value, ...keys)?.length ?? null;
 }
 
-function DashboardEmpty({ loading, unavailable, title, description }) {
-    return (
-        <Empty
-            className="dashboard-empty"
-            title={loading ? '正在加载数据' : unavailable ? '数据暂不可用' : title}
-            description={loading ? '正在读取最新记录，请稍候。' : unavailable ? '未能取得数据，请稍后刷新重试。' : description}
-        />
-    );
-}
-
 function RecentVulnerabilities({ data, loading, onOpen }) {
     const list = getList(data, 'vulnerabilities');
     return (
-        <List
-            className="dashboard-list dashboard-feed"
+        <DashboardSummaryFeed
+            items={list || []}
             loading={loading}
-            dataSource={list || []}
-            emptyContent={<DashboardEmpty loading={loading} unavailable={list === null} title="暂无漏洞记录" description="测评发现的漏洞会汇集到这里，便于跟进与复核。" />}
+            unavailable={list === null}
+            emptyTitle="暂无漏洞记录"
+            emptyDescription="测评发现的漏洞会汇集到这里，便于跟进与复核。"
+            listClassName="dashboard-record-feed"
             renderItem={item => (
-                <List.Item
-                    key={item.id}
-                    main={(
-                        <div className="dashboard-record">
-                            <Button theme="borderless" className="dashboard-record-link" onClick={() => onOpen(item.id)}>
-                                {item.title || item.name || '未命名漏洞'}
-                            </Button>
-                            <Text type="tertiary" size="small" className="dashboard-meta">
-                                {item.host || item.target || '—'} · {formatDateTime(item.created_at)}
-                            </Text>
-                        </div>
-                    )}
-                    extra={<SeverityTag severity={item.severity} />}
-                />
+                <li key={item.id}>
+                    <div className="dashboard-record">
+                        <FluidButton variant="ghost" className="dashboard-record-link" onClick={() => onOpen(item.id)}>
+                            {item.title || item.name || '未命名漏洞'}
+                        </FluidButton>
+                        <span className={`dashboard-meta ${typeClass('caption')}`}>
+                            {item.host || item.target || '—'} · {formatDateTime(item.created_at)}
+                        </span>
+                    </div>
+                    <div className="dashboard-record-extra"><SeverityTag severity={item.severity} /></div>
+                </li>
             )}
         />
     );
@@ -118,32 +107,40 @@ function RecentVulnerabilities({ data, loading, onOpen }) {
 function RecentFacts({ summary, loading, onOpen }) {
     const facts = getList(summary, 'recent_facts', 'facts');
     return (
-        <List
-            className="dashboard-list dashboard-feed dashboard-facts"
-            split={false}
+        <DashboardSummaryFeed
+            items={facts || []}
             loading={loading}
-            dataSource={facts || []}
-            emptyContent={<DashboardEmpty loading={loading} unavailable={facts === null} title="暂无近期事实" description="项目沉淀的事实与证据将在这里展示。" />}
+            unavailable={facts === null}
+            emptyTitle="暂无近期事实"
+            emptyDescription="项目沉淀的事实与证据将在这里展示。"
+            listClassName="dashboard-record-feed dashboard-facts"
             renderItem={(fact, index) => (
-                <List.Item
-                    key={fact.id || fact.key || fact.fact_key || index}
-                    main={(
-                        <div className="dashboard-record">
-                            <Text strong className="dashboard-fact-title">{fact.title || fact.summary || fact.key || fact.fact_key || fact.subject || '事实'}</Text>
-                            <Text type="tertiary" size="small" className="dashboard-meta">
-                                {fact.project_name || fact.projectName || fact.value || '—'}
-                            </Text>
-                        </div>
-                    )}
-                    extra={(
+                <li key={fact.id || fact.key || fact.fact_key || index}>
+                    <div className="dashboard-record">
+                        <span className={`dashboard-fact-title ${typeClass('subtitle')}`}>
+                            <strong>{fact.title || fact.summary || fact.key || fact.fact_key || fact.subject || '事实'}</strong>
+                        </span>
+                        <span className={`dashboard-meta ${typeClass('caption')}`}>
+                            {fact.project_name || fact.projectName || fact.value || '—'}
+                        </span>
+                    </div>
+                    <div className="dashboard-record-extra">
                         <Space spacing={8}>
                             {fact.status && <Tag size="small">{fact.status}</Tag>}
                             {fact.project_id && (
-                                <Button theme="borderless" icon={<IconArrowRight />} aria-label="查看所属项目" onClick={() => onOpen(fact.project_id)} />
+                                <FluidButton
+                                    variant="ghost"
+                                    size="icon"
+                                    className="dashboard-fact-project"
+                                    aria-label="查看所属项目"
+                                    onClick={() => onOpen(fact.project_id)}
+                                >
+                                    <IconArrowRight aria-hidden="true" />
+                                </FluidButton>
                             )}
                         </Space>
-                    )}
-                />
+                    </div>
+                </li>
             )}
         />
     );
