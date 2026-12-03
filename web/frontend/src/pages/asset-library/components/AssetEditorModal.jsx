@@ -1,8 +1,9 @@
 /** 新建/编辑资产：Form + 目标自动解析（host/ip/domain/port/protocol 联动）。 */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Banner, Button, Form, Space } from '@douyinfe/semi-ui';
+import { Banner, Button, Form, Space, withField } from '@douyinfe/semi-ui';
 import { api, errorMessage } from '../../../lib/http';
 import { useT } from '../../../lib/i18n';
+import { Input as FluidInput } from '../../../components/fluid/forms/TextFields';
 import { FluidDrawer } from '../../../components/fluid/Drawer';
 import { toastSuccess, toastWarning } from '../../../components/ui';
 import {
@@ -13,6 +14,20 @@ import {
 } from './assetTarget';
 
 const FORM_CLASS = 'asset-library-editor';
+
+// Keep the original field IDs and Semi form behavior, including the 32px field footprint.
+const AssetTextInput = withField(function AssetTextControl({ value, onChange, validateStatus, ...props }) {
+    return (
+        <div style={{ padding: 1 }}>
+            <FluidInput
+                {...props}
+                value={value ?? ''}
+                onChange={event => onChange(event.currentTarget.value, event)}
+                style={{ display: 'block', width: '100%', height: 30, boxSizing: 'border-box', fontSize: 14 }}
+            />
+        </div>
+    );
+}, { maintainCursor: true });
 
 function initialValues(asset, defaultProjectId) {
     return {
@@ -320,7 +335,7 @@ export default function AssetEditorModal({ visible, asset, defaultProjectId = ''
                                     }
                                 }]}
                             />
-                            <Form.Input field="title" label={t('assets.pageTitle', null, '页面标题')} />
+                            <AssetTextInput field="title" label={t('assets.pageTitle', null, '页面标题')} />
                             <Form.Input field="server" label={t('assets.serverProduct', null, '服务 / 产品')} />
                             <Form.Select
                                 field="project_id"
@@ -352,8 +367,8 @@ export default function AssetEditorModal({ visible, asset, defaultProjectId = ''
                             <Form.Input field="province" label={t('assets.province', null, '省份/州')} />
                             <Form.Input field="city" label={t('assets.city', null, '城市')} />
                             <Form.Input field="responsible_person" label={t('assets.responsiblePerson', null, '负责人')} />
-                            <Form.Input field="department" label={t('assets.department', null, '部门')} />
-                            <Form.Input field="business_system" label={t('assets.businessSystem', null, '业务系统')} />
+                            <AssetTextInput field="department" label={t('assets.department', null, '部门')} />
+                            <AssetTextInput field="business_system" label={t('assets.businessSystem', null, '业务系统')} />
                         </div>
                         <Form.TagInput
                             field="tags"
