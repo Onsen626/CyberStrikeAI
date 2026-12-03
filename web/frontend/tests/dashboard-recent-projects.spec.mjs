@@ -37,7 +37,7 @@ test.use({ appPermissions: ['auth:self', 'dashboard:read', 'project:read'] });
 
 async function openDashboard(page, mockApi, fixture, width, theme) {
     await page.setViewportSize({ width, height: 900 });
-    await page.emulateMedia({ colorScheme: theme });
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: width === 390 ? 'reduce' : 'no-preference' });
     await page.addInitScript(() => {
         window.interceptedDashboardDestinations = [];
         for (const method of ['pushState', 'replaceState']) {
@@ -96,6 +96,75 @@ test.afterEach(async ({ page, mockApi }) => {
     for (const call of mockApi.calls('GET', overview)) expect(call.query).toBe('?fact_limit=8');
     await expect(page).toHaveURL(/#\/dashboard$/);
 });
+
+for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
+    test(`${width}px ${theme}: summary loading preserves appearance and refresh interaction`, async ({ page, mockApi }) => {
+        let wait, release;
+        const hold = () => { wait = new Promise(resolve => { release = resolve; }); };
+        hold();
+        const card = await openDashboard(page, mockApi, async () => {
+            await wait;
+            return { json: { totals, projects, recent_facts: [] } };
+        }, width, theme);
+        const main = page.locator('#main-content');
+        const status = main.getByRole('status').filter({ hasText: label('common.loading', '加载中…') });
+        const observations = {};
+        try {
+            await expect(card.getByText('正在加载数据', { exact: true })).toBeVisible();
+            const feeds = main.locator('.dashboard-summary-feed');
+            await expect(feeds).toHaveCount(4);
+            observations.layout = await feeds.evaluateAll(items => items.map(feed => {
+                const icon = feed.querySelector('svg');
+                const placeholder = feed.querySelector('.dashboard-summary-empty');
+                const box = placeholder.getBoundingClientRect(), glyph = icon.getBoundingClientRect();
+                const style = getComputedStyle(icon);
+                return {
+                    size: [style.width, style.height],
+                    distance: Math.round(Math.hypot(glyph.x + glyph.width / 2 - box.x - box.width / 2,
+                        glyph.y + glyph.height / 2 - box.y - box.height / 2)),
+                    color: style.color, duration: style.animationDuration, hidden: icon.getAttribute('aria-hidden'),
+                    textOpacity: getComputedStyle(placeholder.parentElement).opacity,
+                    height: Math.round(box.height * 100) / 100
+                };
+            }));
+            observations.firstStatus = await status.count();
+            console.log('summary loading metrics', width, JSON.stringify(observations.layout));
+        } finally { release(); }
+        const record = card.getByRole('button', { name: book.name, exact: true });
+        const busy = main.locator('.dashboard-page');
+        await expect(record).toBeVisible();
+        await expect(busy).toHaveAttribute('aria-busy', 'false');
+        await expect(status).toHaveCount(0);
+        const reads = mockApi.calls('GET', overview).length;
+        hold();
+        try {
+            await main.getByRole('button', { name: label('common.refresh', '刷新'), exact: true }).click();
+            await expect(busy).toHaveAttribute('aria-busy', 'true');
+            observations.refreshStatus = await status.count();
+            await expect(record).toBeVisible();
+            await record.scrollIntoViewIfNeeded();
+            const rect = await record.boundingBox();
+            await page.mouse.click(rect.x + rect.width / 2, rect.y + rect.height / 2);
+            expect(await page.evaluate(() => window.interceptedDashboardDestinations)).toEqual([]);
+            await record.press('Enter');
+            await expect.poll(() => page.evaluate(() => window.interceptedDashboardDestinations))
+                .toEqual(['#/projects?id=' + encodeURIComponent(book.id)]);
+            await expect(record).toBeFocused();
+        } finally { release(); }
+        await expect(busy).toHaveAttribute('aria-busy', 'false');
+        await expect(record).toBeFocused();
+        await expect(status).toHaveCount(0);
+        expect(mockApi.calls('GET', overview)).toHaveLength(reads + 1);
+        for (const metrics of observations.layout) {
+            expect(metrics).toMatchObject({
+                size: ['32px', '32px'], distance: 0, height: 130.39, textOpacity: '0.5', hidden: 'true',
+                color: theme === 'dark' ? 'rgb(155, 184, 255)' : 'rgb(56, 95, 198)'
+            });
+        }
+        expect([observations.firstStatus, observations.refreshStatus]).toEqual([1, 1]);
+        expect(observations.layout.map(metrics => metrics.duration)).toEqual(Array(4).fill(width === 390 ? '0s' : '0.6s'));
+    });
+}
 
 for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
     test(`${width}px ${theme}: project list wraps names and preserves the key-triggered destination without navigating`, async ({ page, mockApi }) => {

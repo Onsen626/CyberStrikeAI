@@ -1,12 +1,13 @@
 import { useMemo } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { Banner, Button, Space, Spin, Tag, Typography } from '@douyinfe/semi-ui';
+import { Banner, Button, Space, Tag, Typography } from '@douyinfe/semi-ui';
 import {
     IconArrowRight, IconBolt, IconCheckCircleStroked, IconCheckList,
     IconComment, IconShield, IconTerminal
 } from '@douyinfe/semi-icons';
 import { Button as FluidButton } from '../../components/fluid/Button';
+import { LoadingOverlay, LoadingStatus } from '../../components/fluid/InlineLoading';
 import { ProgressTrack } from '../../components/fluid/ProgressTrack';
 import { typeClass } from '../../components/fluid/vendor/type-scale';
 import { api } from '../../lib/http';
@@ -242,7 +243,8 @@ export default function DashboardPage() {
     const lastUpdated = data?.loadedAt ? formatDateTime(data.loadedAt) : '—';
     const openProject = id => navigate(`/projects?id=${encodeURIComponent(id)}`);
 
-    return (
+    return (<>
+        <LoadingStatus loading={loading} />
         <div className="dashboard-page" aria-busy={loading}>
             <PageHeader
                 title={t('dashboard.title', null, '仪表盘')}
@@ -339,13 +341,13 @@ export default function DashboardPage() {
                 <RecentFacts summary={data?.projectSummary} loading={loading} onOpen={openProject} />
             </SectionCard>
         </div>
-    );
+    </>);
 }
 
 function DashboardSummaryFeed({ items, loading, unavailable, emptyTitle, emptyDescription, listClassName = '', renderItem }) {
     return (
         <div className="cs-fluid-scope dashboard-summary-feed">
-            <Spin spinning={loading} size="large">
+            <LoadingOverlay loading={loading}>
                 {items.length > 0 ? (
                     <ul role="list" className={`dashboard-summary-list ${listClassName}`}>
                         {items.map(renderItem)}
@@ -362,7 +364,7 @@ function DashboardSummaryFeed({ items, loading, unavailable, emptyTitle, emptyDe
                         </div>
                     </div>
                 )}
-            </Spin>
+            </LoadingOverlay>
         </div>
     );
 }
