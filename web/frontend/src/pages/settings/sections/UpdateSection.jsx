@@ -2,7 +2,7 @@
  * 更新源配置、远端版本检查和更新进度。
  */
 import { useEffect, useState } from 'react';
-import { Banner, Button, Input, Space, Timeline, Typography } from '@douyinfe/semi-ui';
+import { Banner, Button, Input, Space, Typography } from '@douyinfe/semi-ui';
 import { DisplayBadge } from '../../../components/fluid/DisplayBadge';
 import { RefreshButton } from '../../../components/fluid/RefreshButton';
 import { IconDownload } from '@douyinfe/semi-icons';
@@ -380,15 +380,15 @@ export default function UpdateSection() {
                             ]}
                         />
                         {Array.isArray(job.steps) && job.steps.length > 0 && (
-                            <Timeline className="settings-update-steps">
+                            <ol className="settings-update-steps" role="list" aria-label={t('update.jobTitle', null, '更新任务进度')}>
                                 {job.steps.map((step, index) => (
-                                    <Timeline.Item key={`${step.phase}-${index}`}>
-                                        <Text strong>{t('updateUi.phases.' + step.phase, null, step.phase)}</Text>
-                                        <div><Text type="tertiary" size="small">{truncate(step.message || '', 160)}</Text></div>
-                                        <Text type="tertiary" size="small">{step.at ? formatDateTime(step.at) : ''}</Text>
-                                    </Timeline.Item>
+                                    <li key={`${step.phase}-${index}`}>
+                                        <strong>{t('updateUi.phases.' + step.phase, null, step.phase)}</strong>
+                                        <div><span>{truncate(step.message || '', 160)}</span></div>
+                                        {step.at && <time dateTime={step.at}>{formatDateTime(step.at)}</time>}
+                                    </li>
                                 ))}
-                            </Timeline>
+                            </ol>
                         )}
                         {job.result && (
                             <KeyValueList
