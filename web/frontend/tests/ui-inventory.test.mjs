@@ -26,9 +26,11 @@ test('inventory credits both implementations of a conditional drawer and separat
     copyFileSync(script, fixtureScript);
     writeFileSync(join(pages, 'registry.js'), "notes: lazy(() => import('./notes'))");
     writeFileSync(join(pages, 'record-filter.jsx'), "import { Input as Filter, Select } from '@douyinfe/semi-ui';\nexport default () => <Filter />;");
+    writeFileSync(join(pages, 'note-link.jsx'), "import { toastSuccess } from '../components/ui';\nexport const NoteLink = () => <a onClick={() => toastSuccess('done')}>Note</a>;");
     writeFileSync(join(pages, 'local-panels.js'), 'export const unusedHelper = 1;');
     writeFileSync(join(pages, 'notes.jsx'), `
         import RecordFilter from './record-filter';
+        import { NoteLink } from './note-link';
         import { Details as RecordDetails, unusedHelper } from './local-panels';
         import { SideSheet as Legacy } from '@douyinfe/semi-ui';
         import { FluidDrawer } from '../components/fluid/Drawer';
@@ -36,7 +38,7 @@ test('inventory credits both implementations of a conditional drawer and separat
         import { toastSuccess, confirmAction } from '../components/ui';
         import { useFluidConfirmation } from '../components/fluid/Confirmation';
         const Panel = readOnly ? FluidDrawer : Legacy;
-        export const view = <Panel><GraphNodeCard /><RecordFilter /><RecordDetails /></Panel>;
+        export const view = <Panel><GraphNodeCard /><RecordFilter /><RecordDetails /><NoteLink /></Panel>;
     `);
     const report = run(fixtureScript);
     const cells = report.split('\n').find(s => s.startsWith('| \`notes\`')).split('|').map(s => s.trim());
@@ -46,8 +48,11 @@ test('inventory credits both implementations of a conditional drawer and separat
     assert.match(cells[8], /\(\.\.\/\.\.\/web\/frontend\/src\/pages\/notes\.jsx\)/);
     assert.match(cells[8], /\(\.\.\/\.\.\/web\/frontend\/src\/pages\/record-filter\.jsx\)/);
     assert.doesNotMatch(cells[8], /local-panels/);
-    assert.equal(cells[6], '`RecordDetails`、`RecordFilter`');
+    assert.equal(cells[6], '`NoteLink`、`RecordDetails`、`RecordFilter`');
     const entries = report.split('\n').filter(line => line.startsWith('- [`record-filter.jsx`]'));
+    const link = report.split('\n').find(line => line.startsWith('- [`note-link.jsx`]'));
+    assert.ok(link, 'native controls and feedback imports need a file location');
+    assert.match(link, /原生：`a`；提示与确认函数：`toastSuccess`$/);
     assert.equal(entries.length, 1);
     assert.match(entries[0], /Semi：`Input`$/);
     assert.equal(cells[7], '`confirmAction`、`toastSuccess`、`useFluidConfirmation`');

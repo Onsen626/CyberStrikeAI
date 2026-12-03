@@ -44,7 +44,7 @@ function collect(entry) {
         const tags = names(source);
         if (tags.length) locations.add(relative(pagesRoot, file));
         const known = new Set();
-        const localKinds = new Map([[semi, new Set()], [shared, new Set()], [fluid, new Set()]]);
+        const localKinds = new Map([semi, shared, fluid, native, feedback].map(kind => [kind, new Set()]));
         function record(kind, name) {
             kind.add(name);
             localKinds.get(kind).add(name);
@@ -66,7 +66,7 @@ function collect(entry) {
                 if ((/\/components\/ui(?:\.jsx)?$/.test(specifier) &&
                     ['confirmAction', 'useConfirmDelete', 'toastError', 'toastWarning', 'toastSuccess'].includes(original)) ||
                     (/\/components\/fluid\/Confirmation(?:\.jsx)?$/.test(specifier) && original === 'useFluidConfirmation')) {
-                    feedback.add(original);
+                    record(feedback, original);
                     locations.add(relative(pagesRoot, file));
                 }
                 known.add(local);
@@ -93,13 +93,13 @@ function collect(entry) {
                 if (child.startsWith(pagesRoot + sep)) read(findModule(child));
             }
         }
-        const groups = [...localKinds.values()].map((items, i) =>
-            items.size ? ['Semi', '共享', 'Fluid'][i] + '：' + display(items) : null).filter(Boolean);
-        if (groups.length) moduleIndex.set(relative(pagesRoot, file), groups);
         for (const tag of tags) {
-            if (nativeControls.has(tag)) native.add(tag);
+            if (nativeControls.has(tag)) record(native, tag);
             else if (/^[A-Z]/.test(tag) && !known.has(tag.split('.')[0]) && !tag.startsWith('Icon')) custom.add(tag);
         }
+        const groups = [...localKinds.values()].map((items, i) =>
+            items.size ? ['Semi', '共享', 'Fluid', '原生', '提示与确认函数'][i] + '：' + display(items) : null).filter(Boolean);
+        if (groups.length) moduleIndex.set(relative(pagesRoot, file), groups);
     }
 
     read(findModule(entry));
@@ -114,7 +114,7 @@ console.log('| --- | --- | --- | --- | --- | --- | --- | --- |');
 for (const [id, entry] of routes) console.log('| ' + ['`' + id + '`', ...collect(entry)].join(' | ') + ' |');
 
 console.log('\n### 按源文件查找控件\n');
-console.log('下列每行仅列出该文件直接渲染的 Semi、共享及 Fluid 控件。多个页面引用同一文件时只列一次。条件分支可能只显示其中一种控件；此处记录源码位置，浏览器验证结果见上文。\n');
+console.log('下列每行列出该文件直接渲染的 Semi、共享、Fluid 和原生控件，以及导入的公共提示与确认函数。多个页面引用同一文件时只列一次。条件分支可能只显示其中一种控件；此处记录源码位置，浏览器验证结果见上文。\n');
 for (const file of [...moduleIndex.keys()].sort()) {
     console.log(`- [\`${file}\`](../../web/frontend/src/pages/${file}) — ${moduleIndex.get(file).join('；')}`);
 }
