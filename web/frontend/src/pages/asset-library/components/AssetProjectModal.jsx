@@ -1,12 +1,14 @@
 /** 批量绑定项目：PUT /assets/project-binding，支持解绑（project_id 置空）。 */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Banner, Select, Space, Switch, Typography } from '@douyinfe/semi-ui';
+import { Select, Switch } from '@douyinfe/semi-ui';
+import { Banner, BannerTitle } from '../../../components/fluid/vendor/banner';
+import { typeClass } from '../../../components/fluid/vendor/type-scale';
 import { api, errorMessage } from '../../../lib/http';
 import { useT } from '../../../lib/i18n';
 import { FluidDrawer } from '../../../components/fluid/Drawer';
 import { toastSuccess } from '../../../components/ui';
 
-const { Text } = Typography;
+const caption = typeClass('caption');
 
 export default function AssetProjectModal({ visible, projects, assetIds, onClose, onDone }) {
     const t = useT();
@@ -65,10 +67,10 @@ export default function AssetProjectModal({ visible, projects, assetIds, onClose
             okText={unbind ? t('assets.unbindProject', null, '解除绑定') : t('assets.confirmBinding', null, '确认绑定')}
             confirmLoading={busy}
         >
-            <Space vertical align="start" spacing={10} style={{ width: '100%' }}>
-                <Text type="tertiary">
+            <div className="asset-library-project-form">
+                <span className={`${typeClass('subtitle')} asset-library-project-muted`}>
                     {t('assets.bindProjectCount', { count: ids.length }, `将更新 ${ids.length} 个资产`)}
-                </Text>
+                </span>
                 <div ref={projectField} style={{ width: '100%' }}>
                     <Select
                         value={projectId || undefined}
@@ -82,13 +84,17 @@ export default function AssetProjectModal({ visible, projects, assetIds, onClose
                         style={{ width: '100%' }}
                     />
                 </div>
-                <Space>
+                <div className="asset-library-project-toggle">
                     <Switch checked={unbind} onChange={setUnbind} size="small" />
-                    <Text size="small">{t('assets.unbindProject', null, '解除项目绑定')}</Text>
-                </Space>
-                <Text type="tertiary" size="small">{t('assets.bindProjectHint', null, '所选资产将统一更新为该项目归属。')}</Text>
-            </Space>
-            {error && <Banner type="danger" bordered closeIcon={null} description={error} className="asset-library-form-error" />}
+                    <span className={caption}>{t('assets.unbindProject', null, '解除项目绑定')}</span>
+                </div>
+                <span className={`${caption} asset-library-project-muted`}>{t('assets.bindProjectHint', null, '所选资产将统一更新为该项目归属。')}</span>
+            </div>
+            {error && (
+                <Banner status="error" contrast="high" role="alert" className="asset-library-form-error">
+                    <BannerTitle>{error}</BannerTitle>
+                </Banner>
+            )}
         </FluidDrawer>
     );
 }
