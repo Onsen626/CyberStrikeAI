@@ -1,9 +1,12 @@
 import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
-import { Pencil, RefreshCw, Trash2 } from 'lucide-react';
+import { Pencil, RefreshCw, Trash2, X } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
-import { useCallback, useEffect, useState } from 'react';
-import { Button, Form, Input, Select, Space, TextArea, Typography } from '@douyinfe/semi-ui';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Button, Form, Space, Typography } from '@douyinfe/semi-ui';
+import { Input } from '../../components/fluid/forms/TextFields';
+import { Select, SelectContent, SelectItem, SelectTrigger } from '../../components/fluid/vendor/base/select';
+import './catalog-filters.css';
 import { IconPlus, IconSearch } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
@@ -26,6 +29,7 @@ export default function KnowledgeManagementPage() {
     const { hasPermission } = useAuth();
     const canWrite = hasPermission('knowledge:write');
     const [category, setCategory] = useState('');
+    const categoryTrigger = useRef(null);
     const [keyword, setKeyword] = useState('');
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(20);
@@ -158,16 +162,30 @@ export default function KnowledgeManagementPage() {
                         onPageSizeChange: size => { setPageSize(size); setPage(1); }
                     }}
                     toolbar={(
-                        <Space>
-                            <Input prefix={<IconSearch />} value={keyword} onChange={value => { setKeyword(value); setPage(1); }} placeholder="搜索标题或内容" style={{ width: 220 }} />
-                            <Select
-                                value={category}
-                                onChange={value => { setCategory(value || ''); setPage(1); }}
-                                placeholder="全部分类"
-                                style={{ width: 180 }}
-                                showClear
-                                optionList={categoryOptions}
-                            />
+                        <Space wrap className="knowledge-catalog-filters">
+                            <div className="knowledge-catalog-search">
+                                <IconSearch aria-hidden="true" />
+                                <Input value={keyword} onChange={event => { setKeyword(event.target.value); setPage(1); }}
+                                    aria-label="搜索标题或内容" placeholder="搜索标题或内容" />
+                            </div>
+                            <div className="knowledge-catalog-category">
+                                <span className="cs-fluid-scope">
+                                    <Select value={category} onValueChange={value => { setCategory(value || ''); setPage(1); }}>
+                                        <SelectTrigger ref={categoryTrigger} aria-label="全部分类" placeholder="全部分类"
+                                            className={category ? 'knowledge-catalog-selected' : ''} />
+                                        <SelectContent className="knowledge-catalog-menu">
+                                            {categoryOptions.map(option => (
+                                                <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    {category && <FluidButton variant="ghost" size="icon-compact" aria-label="清除分类"
+                                        className="knowledge-catalog-clear"
+                                        onClick={() => { setCategory(''); setPage(1); categoryTrigger.current?.focus(); }}>
+                                        <X size={14} aria-hidden="true" />
+                                    </FluidButton>}
+                                </span>
+                            </div>
                             <Button onClick={() => setSearchOpen(true)}>检索测试</Button>
                         </Space>
                     )}
