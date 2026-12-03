@@ -59,18 +59,18 @@ test('local search waits 250 ms; clearing restores records without changing an e
     await page.clock.runFor(1);
     await expect(pager).toContainText('1/1');
     await expect(card.getByText('图书项目 13', { exact: true })).toBeVisible();
-    for (const query of ['BOOK-13', '图书项目 13']) {
+    // The exact delay was checked above. Let later queries run on real time,
+    // and require a distinct result so a stale row cannot satisfy the assertion.
+    await page.clock.resume();
+    for (const [query, item] of [['BOOK-12', '图书项目 12'], ['图书项目 13', '图书项目 13']]) {
         await search.fill(query);
-        await page.clock.runFor(250);
-        await expect(card.getByText('图书项目 13', { exact: true })).toBeVisible();
+        await expect(card.getByText(item, { exact: true })).toBeVisible();
         await expect(pager).toContainText('1/1');
     }
     await search.fill('missing');
-    await page.clock.runFor(250);
     await expect(pager).toHaveCount(0);
     await expect(card.getByText('无匹配项目', { exact: true })).toBeVisible();
     await search.fill('');
-    await page.clock.runFor(250);
     await expect(pager).toContainText('1/3');
     await expect(page).toHaveURL(/id=book-13&tab=facts/);
     expect(mockApi.calls('GET', '/api/projects')).toHaveLength(reads);
