@@ -1,3 +1,4 @@
+import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { RefreshCw } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
@@ -10,13 +11,14 @@ import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { FluidDrawer } from '../../components/fluid/Drawer';
-import { ErrorBanner, KeyValueList, MarkdownView, PageHeader, SectionCard, StatGrid, confirmAction, toastError, toastSuccess } from '../../components/ui';
+import { ErrorBanner, KeyValueList, MarkdownView, PageHeader, SectionCard, StatGrid, toastError, toastSuccess } from '../../components/ui';
 import { formatDateTime, formatNumber } from '../../lib/format';
 
 const { Text } = Typography;
 
 export default function KnowledgeManagementPage() {
     const t = useT();
+    const confirmAction = useFluidConfirmation();
     const { hasPermission } = useAuth();
     const canWrite = hasPermission('knowledge:write');
     const [category, setCategory] = useState('');
@@ -104,7 +106,8 @@ export default function KnowledgeManagementPage() {
                 <Space>
                     <Button size="small" theme="borderless" onClick={() => setDetail(record)}>查看</Button>
                     {canWrite && <Button size="small" theme="borderless" icon={<IconEdit />} onClick={() => setEditor({ item: record, form: {} })} />}
-                    {canWrite && <Button size="small" theme="borderless" type="danger" icon={<IconDelete />} onClick={() => remove(record)} />}
+                    {canWrite && <Button size="small" theme="borderless" type="danger" icon={<IconDelete />}
+                        aria-label={t('common.delete', null, '删除')} onClick={() => remove(record)} />}
                 </Space>
             )
         }

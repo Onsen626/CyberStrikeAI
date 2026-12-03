@@ -2,17 +2,20 @@
  * 共享展示组件：页面骨架、指标卡、表格、空状态、标签、Markdown 与 JSON 视图。
  * 业务页面统一使用这些组件，避免各页重复写样式。
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
-    Banner, Button, Collapsible, Descriptions, Empty, Modal, SideSheet, Skeleton, Space, Table, Toast, Typography
+    Button, Descriptions, Empty, Modal, SideSheet, Space, Table, Toast, Typography
 } from '@douyinfe/semi-ui';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
-import { IconChevronDown, IconChevronUp, IconCopy, IconInbox, IconRefresh } from '@douyinfe/semi-icons';
+import { IconInbox, IconRefresh } from '@douyinfe/semi-icons';
+import { ChevronDown, ChevronUp, Copy } from 'lucide-react';
 import { useT } from '../lib/i18n';
 import { SEVERITY_LABEL, SEVERITY_ORDER, severityColor, statusColor } from '../lib/format';
 import { errorMessage } from '../lib/http';
 import { Button as FluidButton } from './fluid/Button';
+import { Banner as FluidBanner, BannerAction, BannerActions, BannerTitle } from './fluid/vendor/banner';
+import { Skeleton as FluidSkeleton } from './fluid/vendor/skeleton';
 import { DisplayBadge } from './fluid/DisplayBadge';
 import { Card as FluidCard, CardContent, CardHeader } from './fluid/vendor/card';
 
@@ -79,11 +82,13 @@ export function StatCard({ label, value, valueTitle, detail, tone, severity, ico
                 <Text type="tertiary" className="cs-stat-label">{label}</Text>
                 {icon && <span className={`cs-stat-icon ${tone ? `tone-${tone}` : ''}`} aria-hidden="true">{icon}</span>}
             </span>
-            <Skeleton loading={loading} placeholder={<Skeleton.Title style={{ width: '60%', height: 36, margin: '8px 0' }} />}>
+            {loading ? <div className="cs-fluid-scope">
+                <FluidSkeleton className="cs-stat-skeleton" aria-hidden="true" />
+            </div> : (
                 <span className={`cs-stat-value ${tone ? `tone-${tone}` : ''}`} title={valueTitle}>
                     {value ?? '—'}
                 </span>
-            </Skeleton>
+            )}
             {detail && <span className="cs-stat-detail">{detail}</span>}
         </>
     );
@@ -127,7 +132,7 @@ export function DataTable({
                         <Button icon={<IconRefresh />} theme="borderless" onClick={onRefresh} loading={loading}>
                             {t('common.refresh', null, '刷新')}
                         </Button>
-                    )}
+                   )}
                 </div>
             )}
             <div className="cs-table-scroll">
@@ -150,16 +155,12 @@ export function ErrorBanner({ error, onRetry }) {
     const t = useT();
     if (!error) return null;
     return (
-        <Banner
-            type="danger"
-            bordered
-            closeIcon={null}
-            className="cs-error-banner"
-            description={<Space wrap>
-                <span>{errorMessage(error, t('common.loadFailed', null, '加载失败'))}</span>
-                {onRetry && <Button size="small" onClick={onRetry}>{t('common.refresh', null, '刷新')}</Button>}
-            </Space>}
-        />
+        <div className="cs-fluid-scope">
+            <FluidBanner status="error" contrast="high" className="cs-error-banner">
+                <BannerTitle>{errorMessage(error, t('common.loadFailed', null, '加载失败'))}</BannerTitle>
+                {onRetry && <BannerActions><BannerAction onClick={onRetry}>{t('common.refresh', null, '刷新')}</BannerAction></BannerActions>}
+            </FluidBanner>
+        </div>
     );
 }
 
@@ -189,10 +190,10 @@ export function StatusTag({ status, label, size = 'small' }) {
 export function CopyButton({ text, label, size = 'default', theme = 'borderless' }) {
     const t = useT();
     return (
-        <Button
-            size={size}
-            theme={theme}
-            icon={<IconCopy />}
+        <FluidButton
+            size={label ? (size === "small" ? "compact" : "default") : (size === "small" ? "icon-compact" : "icon")}
+            variant={theme === "solid" ? "primary" : theme === "light" ? "secondary" : "ghost"}
+            leadingIcon={Copy}
             aria-label={label || t('common.copy', null, '复制')}
             onClick={async () => {
                 try {
@@ -204,7 +205,7 @@ export function CopyButton({ text, label, size = 'default', theme = 'borderless'
             }}
         >
             {label}
-        </Button>
+        </FluidButton>
     );
 }
 
@@ -218,6 +219,7 @@ export function MarkdownView({ content, className = '' }) {
 
 export function JsonViewer({ value, collapsed = false, title }) {
     const [open, setOpen] = useState(!collapsed);
+    const bodyId = useId();
     const t = useT();
     const text = useMemo(() => {
         try {
@@ -230,16 +232,14 @@ export function JsonViewer({ value, collapsed = false, title }) {
         <div className="cs-json-viewer">
             <div className="cs-json-viewer-head">
                 <Text strong>{title || 'JSON'}</Text>
-                <Space spacing={4}>
+                <span className="cs-json-viewer-actions">
                     <CopyButton text={text} />
-                    <Button theme="borderless" size="small" icon={open ? <IconChevronUp /> : <IconChevronDown />}
-                        aria-expanded={open} aria-label={t(open ? 'common.collapse' : 'common.expand', null, open ? '收起' : '展开')}
+                    <FluidButton variant="ghost" size="icon-compact" leadingIcon={open ? ChevronUp : ChevronDown}
+                        aria-controls={bodyId} aria-expanded={open} aria-label={t(open ? 'common.collapse' : 'common.expand', null, open ? '收起' : '展开')}
                         onClick={() => setOpen(current => !current)} />
-                </Space>
+                </span>
             </div>
-            <Collapsible isOpen={open}>
-                <pre className="cs-json-viewer-body">{text}</pre>
-            </Collapsible>
+            <pre id={bodyId} className="cs-json-viewer-body" hidden={!open}>{text}</pre>
         </div>
     );
 }

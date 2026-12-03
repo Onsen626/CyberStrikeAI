@@ -1,0 +1,27 @@
+.cs-fluid-confirm-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--semi-z-modal, 1050);
+    background: var(--semi-color-overlay-bg);
+}
+.cs-fluid-confirm {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: calc(var(--semi-z-modal, 1050) + 1);
+    inline-size: min(400px, calc(100% - 32px));
+    max-block-size: calc(100% - 32px);
+    overflow: auto;
+    padding: 24px;
+    color: var(--foreground);
+    background-color: var(--cs-shell-elevated);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: var(--semi-shadow-elevated);
+}
+.cs-fluid-confirm-header, .cs-fluid-confirm-title { margin: 0; }
+.cs-fluid-confirm-title { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.cs-fluid-confirm-description { margin-block-start: 8px; color: var(--muted-foreground); overflow-wrap: anywhere; }
+.cs-fluid-confirm-error { color: var(--semi-color-danger); }
+.cs-fluid-confirm-footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-block-start: 20px; }

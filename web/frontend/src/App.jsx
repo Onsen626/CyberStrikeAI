@@ -6,6 +6,7 @@ import LoginPage from './layout/LoginPage';
 import { useAuth } from './lib/auth';
 import { useT } from './lib/i18n';
 import { findPage } from './lib/nav';
+import { FluidConfirmationProvider } from './components/fluid/Confirmation';
 import { PAGES } from './pages/registry';
 
 const { Title, Text } = Typography;
@@ -55,7 +56,9 @@ function PageHost() {
     }
     return (
         <Suspense fallback={<Loading />}>
-            <Component />
+            <FluidConfirmationProvider key={pageId}>
+                <Component />
+            </FluidConfirmationProvider>
         </Suspense>
     );
 }

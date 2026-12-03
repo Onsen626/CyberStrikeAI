@@ -1,3 +1,4 @@
+import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { FluidDrawer } from '../../components/fluid/Drawer';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
@@ -10,13 +11,14 @@ import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
-import { ErrorBanner, JsonViewer, KeyValueList, PageHeader, SectionCard, confirmAction, toastError, toastSuccess } from '../../components/ui';
+import { ErrorBanner, JsonViewer, KeyValueList, PageHeader, SectionCard, toastError, toastSuccess } from '../../components/ui';
 import { formatDateTime } from '../../lib/format';
 
 const { Text } = Typography;
 
 export default function KnowledgeRetrievalLogsPage() {
     const t = useT();
+    const confirmAction = useFluidConfirmation();
     const { hasPermission } = useAuth();
     const canDelete = hasPermission('knowledge:delete');
     const [conversationId, setConversationId] = useState('');
@@ -58,7 +60,8 @@ export default function KnowledgeRetrievalLogsPage() {
             title: '操作', width: 110, render: (_, record) => (
                 <Space>
                     <FluidButton variant="ghost" size="compact" onClick={() => setDetail(record)}>详情</FluidButton>
-                    {canDelete && <Button size="small" theme="borderless" type="danger" icon={<IconDelete />} onClick={() => remove(record)} />}
+                    {canDelete && <Button size="small" theme="borderless" type="danger" icon={<IconDelete />}
+                        aria-label={t('common.delete', null, '删除')} onClick={() => remove(record)} />}
                 </Space>
             )
         }

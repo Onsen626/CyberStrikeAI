@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Pagination, Spin } from '@douyinfe/semi-ui';
+import { Pagination } from '@douyinfe/semi-ui';
 import { RefreshCw } from 'lucide-react';
 import { useT } from '../../lib/i18n';
 import { Button } from './Button';
 import { Table, TableHeader, TableBody, TableRow, TableCell, TableHead, TableEmpty } from './vendor/table/table';
+import { Skeleton } from './vendor/skeleton';
 import './data-table.css';
 
 const interactive = 'button, a, input, select, textarea, label, [role="button"], [role="checkbox"], [role="link"], [contenteditable="true"]';
@@ -60,7 +61,7 @@ export function FluidDataTable({
                     )}
                 </div>
             )}
-            <Spin spinning={loading}>
+            <div className="cs-fluid-table-frame">
                 <div className="cs-table-scroll cs-fluid-scope">
                     <Table
                         aria-label={label}
@@ -92,6 +93,16 @@ export function FluidDataTable({
                             </TableRow>
                         </TableHeader>
                         <TableBody>
+                            {loading && rows.length === 0 && Array.from({ length: Math.min(3, pagination?.pageSize ?? 3) }, (_, index) => (
+                                <TableRow key={index} aria-hidden="true">
+                                    {rowSelection && <TableCell><Skeleton className="cs-table-skeleton-check" /></TableCell>}
+                                    {columns.map((column, columnIndex) => (
+                                        <TableCell key={column.key ?? column.dataIndex ?? columnIndex}>
+                                            <Skeleton className="cs-table-skeleton-text" />
+                                        </TableCell>
+                                    ))}
+                                </TableRow>
+                            ))}
                             {rows.map((record, index) => {
                                 const id = keyFor(record);
                                 const { onClick, ...rowProps } = onRow?.(record, index) || {};
@@ -134,7 +145,12 @@ export function FluidDataTable({
                         </TableBody>
                     </Table>
                 </div>
-            </Spin>
+                {loading && rows.length > 0 && (
+                    <div className="cs-fluid-scope cs-table-refresh-cover" aria-hidden="true">
+                        <Skeleton className="cs-table-refresh-progress" />
+                    </div>
+                )}
+            </div>
             {pagination !== false && (
                 <div className="cs-fluid-table-pagination">
                     {pagination.summary && <span aria-live="polite">{pagination.summary(total)}</span>}
@@ -145,6 +161,7 @@ export function FluidDataTable({
                         onPageChange={client ? setLocalPage : pagination.onPageChange}
                         onPageSizeChange={client ? setLocalPageSize : pagination.onPageSizeChange}
                         pageSizeOpts={pagination.pageSizeOpts || pageSizes}
+                        showQuickJumper={pagination.showQuickJumper}
                         showSizeChanger={pagination.showSizeChanger ?? true}
                         showTotal={pagination.showTotal ?? true}
                     />

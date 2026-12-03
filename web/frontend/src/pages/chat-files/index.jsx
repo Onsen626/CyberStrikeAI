@@ -1,3 +1,4 @@
+import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { FluidDrawer } from '../../components/fluid/Drawer';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 /**
@@ -11,7 +12,7 @@ import { useT } from '../../lib/i18n';
 import { useDebounced, useResource } from '../../components/hooks';
 import {
     PageHeader, SectionCard, ErrorBanner,
-    confirmAction, toastError, toastSuccess, toastWarning
+    toastError, toastSuccess, toastWarning
 } from '../../components/ui';
 import { formatBytes, formatDateTime } from '../../lib/format';
 import * as api from './api';
@@ -48,6 +49,7 @@ function baseName(relativePath) {
 
 export default function ChatFilesPage() {
     const t = useT();
+    const confirmAction = useFluidConfirmation();
     const { hasPermission } = useAuth();
     const canWrite = hasPermission('files:write');
     const canDelete = hasPermission('files:delete') || canWrite;

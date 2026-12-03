@@ -212,7 +212,10 @@ body[theme-mode="dark"] .semi-button-primary.semi-button-solid:not(.semi-button-
 .cs-table-wrap .semi-table-tbody > tr > td { font-size: 13px; border-bottom-color: var(--semi-color-border); }
 .cs-table-empty { padding: 40px 16px; color: var(--semi-color-text-3); }
 .cs-table-empty .semi-empty-image { padding: 14px; border-radius: 16px; background: var(--semi-color-fill-0); }
-.cs-error-banner { margin-bottom: 16px; border-radius: 8px; }
+.cs-error-banner { margin-bottom: 16px; --destructive: var(--semi-color-danger); }
+.cs-error-banner [data-slot="banner-title"] { overflow-wrap: anywhere; }
+.cs-stat-skeleton { width: 60%; height: 36px; margin: 8px 0; }
+@media (prefers-reduced-motion: reduce) { .cs-stat-skeleton { animation: none !important; } }
 
 :is(.cs-severity-tag, .cs-stat-card)[data-severity="info"] {
     --cs-severity-accent: #525c69;
@@ -302,6 +305,7 @@ body[theme-mode="dark"] :is(.cs-severity-tag, .cs-stat-card)[data-severity="crit
 .cs-markdown img { max-width: 100%; }
 .cs-json-viewer { border: 1px solid var(--semi-color-border); border-radius: 8px; overflow: hidden; }
 .cs-json-viewer-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--semi-color-fill-0); }
+.cs-json-viewer-actions { display: flex; align-items: center; gap: 4px; }
 .cs-json-viewer-body { margin: 0; padding: 16px; max-height: 420px; overflow: auto; font-size: 12px; line-height: 1.65; font-family: "SFMono-Regular", Consolas, monospace; }
 .cs-notification-panel { width: min(340px, calc(100vw - 48px)); max-height: 420px; display: flex; flex-direction: column; }
 .cs-notification-head {

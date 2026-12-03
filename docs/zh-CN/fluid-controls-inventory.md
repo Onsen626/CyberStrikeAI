@@ -37,9 +37,22 @@
 
 筛选栏使用 sharp-dark 参考项目的官方 Base UI 组件。仅弹出菜单加入原项目的样式范围，继续使用现有主题。Base UI 的日期组件未引入；安装依赖时把旧版 `date-fns-tz@1.3.8` 使用的 `date-fns` 固定到 `2.30.0`，避免旧版日期控件加载失败。页面现有查询、权限和操作回调均未修改。
 
+## 公共组件替换边界
+
+| 公共组件 | 当前实现 | 保留的交互与说明 |
+| --- | --- | --- |
+| 加载占位 | Fluid Skeleton | 指标卡保留原有占位尺寸；Fluid 表格在首次读取时显示占位，刷新期间保留原来的行和选择，加载时禁用选择，系统减少动态效果时停用占位动画。 |
+| 错误提示与重试 | Fluid Banner 和 BannerAction | 保留原来的错误文案和重试回调，错误继续向屏幕阅读器报告。 |
+| 复制与 JSON 详情 | Fluid Button | 复制的内容、成功与失败提示不变。JSON 可折叠、可展开、不可编辑。 |
+| 普通记录确认 | Fluid Dialog 外壳和 Button | 知识条目、检索日志、对话文件和项目记录可用。取消返回焦点；保存请求未完成时禁用确认；失败后保留弹窗和重试入口。 |
+| 只读工具统计表 | Fluid Table | 保留显示顺序和点击工具名筛选现有记录，只读取模拟数据验证。 |
+| 表格分页 | 保留 Semi Pagination | 现有 Fluid Table 没有等效的独立分页组件，保留大量页码的折叠菜单、切换每页条数时保留原记录的位置、按需跳页和每页条数切换。 |
+| 全局短消息与字段说明 | 保留 Toast 和 Descriptions | 保留短消息的显示时间和字段说明的排列；当前 Fluid 组件目录未提供等效独立组件。 |
+| 其余旧表格、抽屉与操作确认 | 保留旧适配层 | 带特殊选择、嵌套弹窗或操作控制的调用继续沿用现有组件；逐页核对时可单独记录显示层的迁移范围。 |
+
 ## 未纳入已完成迁移
 
-- 其他使用旧表格的页面还需分别核对，见下方清单。Fluid 表格的分页和加载提示沿用 Semi 组件；本批次的表头和行复选框使用原生控件。
+- 其他使用旧表格的页面还需分别核对，见下方清单。Fluid 表格的分页沿用 Semi 组件；本批次的表头和行复选框使用原生控件。
 - 移动导航、带操作权限的漏洞详情和其他未列出的抽屉仍保留旧组件。扫描、复测、工具执行与代理编排的操作入口保持原状；本批次没有替换表单字段。
 - 聊天内的人机审批卡片保留原实现，既有审批行为未修改。
 - 既有状态标签有部分由页面直接渲染，可能包含关闭按钮或业务条件。工作流操作、权限、聊天输入及阅读位置未修改。
@@ -54,6 +67,8 @@
 - 项目事实新增与只读漏洞详情：替换前 4/4 项基线检查通过。替换后开发服务器 10/10 项定向检查、生产包 88/88 项回归通过，包含 31 页首次访问。验证了审核说明校验、草稿重试、关联记录切换、模拟报告下载及 390 像素宽度下的显示。带操作权限的详情仅核对入口仍在，未触发操作。Node 4/4、Go 页面入口检查通过，两次构建输出逐一比对一致。
 
 - 资产库筛选栏：旧界面 2/2 项基线检查通过；替换后开发服务器 6/6 项、生产包 40/40 项通过，包含 31 页首次访问、桌面和窄屏布局、深色菜单、项目切换以及分页和选择重置。Node 4/4 项和 Go 页面入口检查通过，两次生产构建输出一致。其余表单、按钮及文件选择继续按上表核查。
+
+- 公共组件：替换前 7/7 项基线检查通过。替换后开发服务器 10/10 项、生产包 48/48 项通过，包含 31 页首次访问。检查覆盖错误重试、JSON 折叠与复制、确认弹窗取消后的焦点和失败后重试、表格加载和刷新状态、客户端与服务端分页。Node 4/4 项和 Go 页面入口检查通过，两次生产构建输出一致。
 
 #10 尚未达到全部适用控件已替换的条件；远端 CI 和人工验收待执行。
 
@@ -82,7 +97,7 @@
 | `c2-events` | `Button`、`Input`、`Select`、`SideSheet`、`Space`、`Tag`、`Typography.Text` | `DataTable`、`ErrorBanner`、`JsonViewer`、`PageHeader`、`SectionCard`、`StatGrid` | — | `button` | — |
 | `c2-profiles` | `Button`、`Form`、`Form.Input`、`Form.TextArea`、`Space`、`Tag`、`Typography.Text` | `DataTable`、`Drawer`、`ErrorBanner`、`JsonViewer`、`PageHeader`、`SectionCard`、`StatGrid` | — | `button` | — |
 | `chat-files` | `Button`、`Input`、`Select`、`Space`、`Spin`、`Tag`、`Typography.Text` | `CopyButton`、`ErrorBanner`、`PageHeader`、`SectionCard` | `FluidDataTable`、`FluidDrawer` | `button`、`input` | — |
-| `mcp-monitor` | `Banner`、`Button`、`Input`、`Modal`、`Select`、`SideSheet`、`Space`、`Spin`、`Tag`、`TextArea`、`Typography.Text` | `CopyButton`、`DataTable`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard`、`StatCard`、`StatGrid` | — | `button` | `ExecutionStatusTag` |
+| `mcp-monitor` | `Banner`、`Button`、`Input`、`Modal`、`Select`、`SideSheet`、`Space`、`Spin`、`Tag`、`TextArea`、`Typography.Text` | `CopyButton`、`DataTable`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard`、`StatCard`、`StatGrid` | `FluidDataTable` | `button` | `ExecutionStatusTag` |
 | `mcp-management` | `Banner`、`Button`、`Checkbox`、`Input`、`Select`、`Space`、`Switch`、`Tag`、`TextArea`、`Typography.Text` | `CopyButton`、`DataTable`、`Drawer`、`ErrorBanner`、`PageHeader`、`SectionCard`、`StatGrid` | — | — | — |
 | `knowledge-retrieval-logs` | `Button`、`Input`、`Space`、`Typography.Text` | `ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard` | `Button`、`DisplayBadge`、`FluidDataTable`、`FluidDrawer` | `button` | — |
 | `knowledge-management` | `Button`、`Form`、`Form.Input`、`Form.TextArea`、`Input`、`Select`、`Space`、`Typography.Text` | `ErrorBanner`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard`、`StatGrid` | `Button`、`DisplayBadge`、`FluidDataTable`、`FluidDrawer` | — | — |

@@ -1,0 +1,9 @@
+{
+  "starter": "https://www.fluidfunctionalism.com/r/starter/sharp-dark.json",
+  "license": "MIT (see LICENSE)",
+  "localChanges": "Relative imports use the workspace Fluid modules; BannerAction retains the existing Fluid Button asChild API; Skeleton uses the app hover tint as documented by Fluid.",
+  "sourceSha256": {
+    "banner.tsx": "8e45e735cdd3ed576afb0f7d6cb3b1b973ed626021c1899701cff980326988c0",
+    "skeleton.tsx": "4c2af7fa9c645358a0fb188779deab6f0b981733b62befc25e18aaebea1350dc"
+  }
+}

@@ -1,4 +1,5 @@
 /** 事实黑板：筛选、表格与增删改/废弃恢复入口。 */
+import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -10,7 +11,7 @@ import { useT } from '../../lib/i18n';
 import { useDebounced, useResource } from '../../components/hooks';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import {
-    ErrorBanner, SectionCard, confirmAction, toastError, toastSuccess
+    ErrorBanner, SectionCard, toastError, toastSuccess
 } from '../../components/ui';
 import { formatDateTime } from '../../lib/format';
 import {
@@ -28,6 +29,7 @@ export default function FactsPanel({
     projectId, canWrite, revision = 0, onAddFact, onEditFact, onViewFact, onMutated
 }) {
     const t = useT();
+    const confirmAction = useFluidConfirmation();
     const navigate = useNavigate();
     const [search, setSearch] = useState('');
     const debounced = useDebounced(search, 300);

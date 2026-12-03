@@ -1,7 +1,8 @@
 /** MCP 监控统计卡与工具调用排行。 */
 import { useMemo } from 'react';
 import { Tag } from '@douyinfe/semi-ui';
-import { SectionCard, StatGrid, DataTable } from '../../components/ui';
+import { SectionCard, StatGrid } from '../../components/ui';
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { useT } from '../../lib/i18n';
 import { formatDateTime, formatPercent } from '../../lib/format';
 import { formatDurationMs, formatPercentValue, successRate, toolDisplayName } from './utils';
@@ -126,7 +127,8 @@ export function ToolRankCard({ topTools, loading, onFilterTool, activeTool }) {
             title={t('mcpMonitor.toolStatsTitle', null, '工具统计')}
             description={t('mcpMonitor.toolStatsHint', null, '点击工具名筛选下方执行记录')}
         >
-            <DataTable
+            <FluidDataTable
+                label={t('mcpMonitor.toolStatsTitle', null, '工具统计')}
                 columns={columns}
                 dataSource={rows}
                 rowKey="key"

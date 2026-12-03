@@ -6,6 +6,7 @@ html[data-theme="dark"] .cs-fluid-data-table {
     --cs-table-rule: #525252;
 }
 .cs-fluid-data-table .cs-table-scroll {
+    isolation: isolate;
     display: block;
 }
 :where(.cs-fluid-data-table) :where(td, th) {
@@ -37,4 +38,32 @@ html[data-theme="dark"] .cs-fluid-data-table {
 }
 .cs-fluid-table-pagination ul {
     flex-wrap: wrap;
+}
+
+.cs-fluid-table-frame {
+    position: relative;
+}
+.cs-table-skeleton-text {
+    width: 70%;
+    max-width: 12rem;
+    height: 1em;
+}
+.cs-table-skeleton-check {
+    width: 16px;
+    height: 16px;
+}
+/* As with the previous loading cover, keep stale rows visible and intercept pointer actions. */
+.cs-fluid-data-table .cs-table-refresh-cover {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: color-mix(in srgb, var(--semi-color-bg-0) 30%, transparent);
+}
+.cs-table-refresh-progress {
+    height: 3px;
+    background-color: var(--semi-color-primary);
+}
+@media (prefers-reduced-motion: reduce) {
+    .cs-fluid-table-frame [data-slot="skeleton"] { animation: none; }
 }
