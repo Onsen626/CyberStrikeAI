@@ -20,3 +20,18 @@
 .settings-disk-reading progress::-webkit-progress-value { background: var(--storage-disk-fill); border-radius: 999px; }
 .settings-disk-reading progress::-moz-progress-bar { background: var(--storage-disk-fill); border-radius: 999px; }
 .settings-disk-reading > span { min-width: 45px; font-weight: 600; color: var(--semi-color-text-0); }
+
+.settings-storage-refresh.cs-fluid-control {
+    height: 32px;
+    padding-inline: 12px;
+    gap: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+}
+/* The original busy control ignores pointer clicks but keeps keyboard focus and activation. */
+.settings-storage-refresh[aria-busy="true"] { pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+    .settings-storage-refresh[aria-busy="true"] svg { animation: storage-refresh-turn 600ms linear infinite; }
+}
+@keyframes storage-refresh-turn { to { transform: rotate(1turn); } }
