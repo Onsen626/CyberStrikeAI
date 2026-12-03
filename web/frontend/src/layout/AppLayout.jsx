@@ -12,6 +12,7 @@ import { useTheme } from '../lib/theme';
 import { NAV_SECTIONS, NAV_TREE, findPage } from '../lib/nav';
 import { api } from '../lib/http';
 import { Drawer, toastError, toastSuccess } from '../components/ui';
+import { FluidDrawer } from '../components/fluid/Drawer';
 import { formatDateTime } from '../lib/format';
 import { useInterval } from '../components/hooks';
 
@@ -174,11 +175,13 @@ function NotificationsBell({ navigate }) {
     );
 }
 
-function UserMenu({ navigate }) {
+function UserMenu({ navigate, mobile }) {
     const { user, logout, refresh } = useAuth();
     const t = useT();
     const [passwordOpen, setPasswordOpen] = useState(false);
     const passwordFormId = useId();
+    const userMenuId = useId();
+    const PasswordDrawer = mobile ? Drawer : FluidDrawer;
     const [formApi, setFormApi] = useState(null);
     const [saving, setSaving] = useState(false);
 
@@ -224,12 +227,13 @@ function UserMenu({ navigate }) {
                         }
                 ]}
             >
-                <Button theme="borderless" type="tertiary" className="cs-user-trigger" aria-label={t('auth.userMenu', null, '用户菜单')}>
+                <Button theme="borderless" type="tertiary" className="cs-user-trigger" id={userMenuId} aria-label={t('auth.userMenu', null, '用户菜单')}>
                     <Avatar size="extra-small" color="blue">{(user?.display_name || user?.username || 'A').slice(0, 1).toUpperCase()}</Avatar>
                     <span className="cs-user-name">{user?.display_name || user?.username || 'admin'}</span>
                 </Button>
             </Dropdown>
-            <Drawer
+            <PasswordDrawer
+                {...(!mobile && { returnFocusId: userMenuId })}
                 title={t('auth.changePassword', null, '修改密码')}
                 visible={passwordOpen}
                 onCancel={() => setPasswordOpen(false)}
@@ -247,7 +251,7 @@ function UserMenu({ navigate }) {
                         { validator: (rule, value) => value === formApi?.getValue('newPassword'), message: t('auth.passwordMismatch', null, '两次输入不一致') }
                     ]} />
                 </Form>
-            </Drawer>
+            </PasswordDrawer>
         </>
     );
 }
@@ -377,7 +381,7 @@ export default function AppLayout() {
                         <NotificationsBell navigate={navigate} />
                         <LanguageMenu />
                         <ThemeMenu />
-                        <UserMenu navigate={navigate} />
+                        <UserMenu navigate={navigate} mobile={mobile} />
                     </Space>
                 </header>
                 <main className={`cs-content ${pageId === 'chat' ? 'cs-content-workspace' : ''}`} id="main-content">
