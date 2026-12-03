@@ -8,8 +8,9 @@ import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useDebounced, useResource } from '../../components/hooks';
 import {
-    ErrorBanner, PageHeader, SectionCard, confirmAction, toastError, toastSuccess, toastWarning
+    ErrorBanner, PageHeader, SectionCard, toastError, toastSuccess, toastWarning
 } from '../../components/ui';
+import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import AssetFilterBar, { emptyAssetFilters } from './components/AssetFilterBar';
 import AssetTable from './components/AssetTable';
 import AssetDetailDrawer from './components/AssetDetailDrawer';
@@ -68,6 +69,7 @@ export default function AssetLibraryPage() {
 
 function AssetLibraryWorkspace({ projectId, scope, projectResource, searchParams, setSearchParams }) {
     const t = useT();
+    const confirmAction = useFluidConfirmation();
     const { hasPermission } = useAuth();
     const canRead = hasPermission('asset:read');
     const canWrite = hasPermission('asset:write');
@@ -224,13 +226,9 @@ function AssetLibraryWorkspace({ projectId, scope, projectResource, searchParams
             }, `将永久删除所选的 ${ids.length} 个资产。`),
             okText: t('common.delete', null, '删除'),
             onOk: async () => {
-                try {
-                    const result = await api.post('/assets/batch-delete', { asset_ids: ids });
-                    toastSuccess(`已删除 ${Number(result?.deleted || ids.length)} 个资产`);
-                    await afterWrite();
-                } catch (deleteError) {
-                    toastError(deleteError, '批量删除失败');
-                }
+                const result = await api.post('/assets/batch-delete', { asset_ids: ids });
+                toastSuccess(`已删除 ${Number(result?.deleted || ids.length)} 个资产`);
+                await afterWrite();
             }
         });
     };
@@ -423,7 +421,7 @@ function AssetLibraryWorkspace({ projectId, scope, projectResource, searchParams
                         title: t('assets.deleteConfirm', null, '确定删除该资产吗？'),
                         content: asset.host || asset.domain || asset.ip,
                         okText: t('common.delete', null, '删除'),
-                        onOk: () => deleteAsset(asset).catch(deleteError => toastError(deleteError, t('assets.deleteFailed', null, '删除资产失败')))
+                        onOk: () => deleteAsset(asset)
                     });
                 }}
                 canWrite={canWrite}
