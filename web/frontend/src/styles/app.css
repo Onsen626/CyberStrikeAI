@@ -90,10 +90,18 @@ body[theme-mode="dark"] .semi-button-primary.semi-button-solid:not(.semi-button-
 .cs-sider { flex: 0 0 var(--cs-sider-width); width: var(--cs-sider-width); height: 100%; border-inline-end: 1px solid var(--semi-color-border); background: var(--cs-shell-surface); transition: width .18s ease, flex-basis .18s ease; overflow: hidden; }
 .cs-shell.is-collapsed .cs-sider { flex-basis: var(--cs-sider-collapsed); width: var(--cs-sider-collapsed); }
 .cs-sidebar-inner { height: 100%; display: flex; flex-direction: column; background: var(--cs-shell-surface); }
-.cs-brand.semi-button, .cs-brand.cs-fluid-control { flex: 0 0 76px; height: 76px; padding: 0 20px; justify-content: flex-start; border-radius: 0; }
-.cs-brand.semi-button:hover { background: transparent; }
-.cs-brand.cs-fluid-control { gap: 10px; }
-.cs-brand .semi-button-content { min-width: 0; gap: 10px; }
+.cs-brand.cs-fluid-control { flex: 0 0 76px; height: 76px; padding: 0 20px; justify-content: flex-start; border-radius: 0; gap: 10px; }
+/* Keep the complete logo and two-line brand centered, without text-only trimming. */
+.cs-mobile-nav .cs-brand > span:not([aria-hidden]) > span { text-box: normal; }
+.cs-mobile-brand-content {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+}
 .cs-brand .cs-brand-logo { flex-shrink: 0; }
 .cs-brand-copy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; gap: 3px; }
 .cs-brand-logo { width: 30px; height: 30px; object-fit: contain; border-radius: 8px; }
@@ -135,6 +143,8 @@ body[theme-mode="dark"] .semi-button-primary.semi-button-solid:not(.semi-button-
 .cs-main { flex: 1; min-width: 0; display: flex; flex-direction: column; height: 100%; }
 .cs-header { height: var(--cs-header-height); flex: 0 0 var(--cs-header-height); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 28px; border-bottom: 1px solid var(--semi-color-border); background: var(--cs-shell-surface); }
 .cs-header-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cs-mobile-nav-trigger.cs-fluid-control { width: 32px; height: 32px; color: var(--semi-color-primary); }
+.cs-mobile-nav-glyph { display: flex; }
 .cs-header-crumb { font-size: 12px; min-width: 0; }
 .cs-header-crumb ol { margin: 0; padding: 0; list-style: none; }
 .cs-header-crumb a { text-decoration: none; }

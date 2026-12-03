@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-    Button, Form, Nav, SideSheet, withField
+    Form, Nav, SideSheet, withField
 } from '@douyinfe/semi-ui';
 import { IconMenu } from '@douyinfe/semi-icons';
 import { ChevronLeft, ChevronRight, KeyRound, Languages, LogOut, Moon, RefreshCw, Sun } from 'lucide-react';
@@ -232,22 +232,26 @@ export default function AppLayout() {
 
     const compact = collapsed && !mobile;
     const version = !compact && session?.appVersion;
-    const BrandButton = mobile ? Button : FluidButton;
     const CollapseIcon = compact ? ChevronRight : ChevronLeft;
+    const brandContent = (
+        <>
+            <img src="/static/logo.png" alt="" className="cs-brand-logo" />
+            {!compact && (
+                <span className="cs-brand-copy">
+                    <span className="cs-brand-name">CyberStrike<span>AI</span></span>
+                    {version && <span id={versionId} className="cs-brand-version" dir="ltr"
+                        title={`${t('header.version', null, '当前版本')} ${version}`}>{version}</span>}
+                </span>
+            )}
+        </>
+    );
     const navNode = (
         <div className={`cs-sidebar-inner ${compact ? 'is-compact' : ''}`}>
-            <BrandButton className="cs-brand" {...(mobile ? { theme: 'borderless', type: 'tertiary' } : { variant: 'ghost' })}
+            <FluidButton className="cs-brand" variant="ghost"
                 onClick={() => navigate('/dashboard')}
                 aria-label="CyberStrikeAI" aria-describedby={version ? versionId : undefined}>
-                <img src="/static/logo.png" alt="" className="cs-brand-logo" />
-                {!compact && (
-                    <span className="cs-brand-copy">
-                        <span className="cs-brand-name">CyberStrike<span>AI</span></span>
-                        {version && <span id={versionId} className="cs-brand-version" dir="ltr"
-                            title={`${t('header.version', null, '当前版本')} ${version}`}>{version}</span>}
-                    </span>
-                )}
-            </BrandButton>
+                {mobile ? <span className="cs-mobile-brand-content">{brandContent}</span> : brandContent}
+            </FluidButton>
             {mobile ? <div className="cs-nav-scroll">
                 {NAV_SECTIONS.map(section => {
                     const items = navItems.filter(item => section.pages.includes(item.itemKey));
@@ -307,7 +311,10 @@ export default function AppLayout() {
                 <header className="cs-header">
                     <div className="cs-header-left">
                         {mobile && (
-                            <Button theme="borderless" icon={<IconMenu />} onClick={() => setDrawerOpen(true)} aria-label={t('common.expandPanel', null, '展开面板')} />
+                            <FluidButton variant="ghost" size="icon" className="cs-mobile-nav-trigger"
+                                onClick={() => setDrawerOpen(true)} aria-label={t('common.expandPanel', null, '展开面板')}>
+                                <span className="cs-mobile-nav-glyph"><IconMenu aria-hidden="true" /></span>
+                            </FluidButton>
                         )}
                         <div className="cs-fluid-scope">
                             <Breadcrumb className="cs-header-crumb" size="compact">
