@@ -17,7 +17,7 @@ const noRows = [];
  */
 export function FluidDataTable({
     columns, dataSource = noRows, rowKey = 'id', loading = false, pagination = false,
-    emptyText, onRefresh, toolbar, size = 'default', className = '', label,
+    emptyText, onRefresh, toolbar, size = 'default', className = '', label, role,
     rowSelection, onRow, scroll
 }) {
     const t = useT();
@@ -66,6 +66,7 @@ export function FluidDataTable({
                     <Table
                         aria-label={label}
                         aria-busy={loading}
+                        role={role}
                         size={size === 'small' ? 'compact' : 'default'}
                         selectedIndices={selectedIndices}
                         style={scroll?.x ? { minWidth: scroll.x, tableLayout: 'fixed' } : undefined}
@@ -149,7 +150,7 @@ export function FluidDataTable({
                     </div>
                 )}
             </div>
-            {pagination !== false && (
+            {pagination !== false && (!pagination.hideOnEmpty || total > 0) && (
                 <div className="cs-fluid-table-pagination">
                     {pagination.summary && <span aria-live="polite">{pagination.summary(total)}</span>}
                     <FluidPagination
@@ -163,6 +164,7 @@ export function FluidDataTable({
                         showQuickJumper={pagination.showQuickJumper}
                         showSizeChanger={pagination.showSizeChanger ?? true}
                         showTotal={pagination.showTotal ?? true}
+                        showRange={pagination.showRange}
                     />
                 </div>
             )}

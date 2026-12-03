@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { Button, Form, Select, Space, Switch, Tag, Typography } from '@douyinfe/semi-ui';
 import { IconDelete, IconEdit, IconPlus, IconRefresh } from '@douyinfe/semi-icons';
 import { FluidDrawer } from '../../components/fluid/Drawer';
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { SearchField } from '../../components/fluid/forms/SearchField';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
-import { DataTable, ErrorBanner, JsonViewer, KeyValueList, MarkdownView, PageHeader, SectionCard, confirmAction, toastError, toastSuccess, Drawer } from '../../components/ui';
+import { ErrorBanner, JsonViewer, KeyValueList, MarkdownView, PageHeader, SectionCard, confirmAction, toastError, toastSuccess, Drawer } from '../../components/ui';
+import './catalog-table.css';
 
 const { Text } = Typography;
 
@@ -107,12 +109,14 @@ export default function AgentsManagementPage() {
             {agents.data?.error && <ErrorBanner error={agents.data.error} />}
             <SectionCard title={`智能体（${rows.length}）`}>
                 <ErrorBanner error={agents.error} onRetry={() => agents.reload()} />
-                <DataTable
+                <FluidDataTable
+                    role="grid"
+                    className="agent-catalog-data"
                     columns={columns}
                     dataSource={rows}
                     rowKey="filename"
                     loading={agents.loading}
-                    pagination={{ pageSize: 20 }}
+                    pagination={{ client: true, pageSize: 20, showRange: true, hideOnEmpty: true }}
                     toolbar={<SearchField width={280} value={search} onChange={event => setSearch(event.currentTarget.value)}
                         aria-label="搜索名称或文件名" placeholder="搜索名称或文件名" />}
                 />

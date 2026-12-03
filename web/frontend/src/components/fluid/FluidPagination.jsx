@@ -80,9 +80,10 @@ function MorePages({ first, last, onChange }) {
 // For a page that manages its own reset, pass preserveFirstRecord={false}.
 export function FluidPagination({ currentPage = 1, pageSize = 10, total = 0,
     onPageChange, onPageSizeChange, preserveFirstRecord = true, pageSizeOpts = [10, 20, 50, 100],
-    showSizeChanger, showQuickJumper, showTotal }) {
+    showSizeChanger, showQuickJumper, showTotal, showRange }) {
     const { lang } = useI18n();
-    const locale = (locales[lang] || zhCN).Pagination;
+    const messages = locales[lang] || zhCN;
+    const locale = messages.Pagination;
     const [jump, setJump] = useState('');
     const activeButton = useRef(null);
     const focusPage = useRef(null);
@@ -104,7 +105,15 @@ export function FluidPagination({ currentPage = 1, pageSize = 10, total = 0,
     };
     const Previous = lang === 'ar-SA' ? ChevronRight : ChevronLeft;
     const Next = lang === 'ar-SA' ? ChevronLeft : ChevronRight;
-    return <div className="cs-fluid-scope"><div className="cs-pager">
+    const range = showRange && total > 0
+        ? messages.Table.pageText
+            .replace('${currentStart}', Math.min((currentPage - 1) * pageSize + 1, total))
+            .replace('${currentEnd}', Math.min(currentPage * pageSize, total))
+            .replace('${total}', total)
+        : null;
+    return <div className={range ? 'cs-fluid-scope cs-pager-with-range' : 'cs-fluid-scope'}>
+    {range && <span className="cs-pager-range" aria-live="polite">{range}</span>}
+    <div className="cs-pager">
         {showTotal && <span>{locale.total.replace('${total}', pages)}</span>}
         <Button size="icon-compact" variant="ghost" aria-label="Previous" disabled={currentPage <= 1}
             onClick={() => change(currentPage - 1)}><Previous /></Button>
