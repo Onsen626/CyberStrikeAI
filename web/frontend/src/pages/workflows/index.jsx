@@ -7,8 +7,9 @@ import { api, downloadFile } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth';
 import { useDebounced, useResource } from '../../components/hooks';
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import {
-    DataTable, ErrorBanner, PageHeader, SectionCard, StatGrid, confirmAction, toastError, toastSuccess
+    ErrorBanner, PageHeader, SectionCard, StatGrid, confirmAction, toastError, toastSuccess
 } from '../../components/ui';
 import { formatDateTime } from '../../lib/format';
 import WorkflowFormModal from './workflow-form';
@@ -147,7 +148,6 @@ export default function WorkflowsPage() {
         {
             title: t('projects.status', null, '状态'),
             dataIndex: 'enabled',
-            width: 150,
             render: (value, record) => (
                 <Space spacing={4} wrap>
                     <Tag size="small" color={value ? 'green' : 'grey'}>
@@ -162,19 +162,16 @@ export default function WorkflowsPage() {
         {
             title: '版本',
             dataIndex: 'version',
-            width: 80,
             render: value => <Text size="small">v{value ?? 0}</Text>
         },
         {
             title: t('projects.updated', null, '更新'),
             dataIndex: 'updated_at',
-            width: 165,
             render: value => <Text type="tertiary" size="small">{formatDateTime(value)}</Text>
         },
         {
             title: t('common.actions', null, '操作'),
             dataIndex: 'id',
-            width: 260,
             render: (value, record) => (
                 <Space spacing={2} wrap>
                     <Button size="small" theme="borderless" onClick={() => navigate(record.id, 'list')}>
@@ -255,12 +252,17 @@ export default function WorkflowsPage() {
                             <Text size="small">显示已禁用</Text>
                         </Space>
                     </div>
-                    <DataTable
+                    <FluidDataTable
+                        role="grid"
+                        className="workflow-catalog-table"
                         columns={columns}
                         dataSource={filtered}
                         rowKey="id"
                         loading={overview.loading}
-                        pagination={{ pageSize: 10 }}
+                        pagination={{
+                            client: true, pageSize: 10, showRange: true, hideOnEmpty: true,
+                            resetOnDataChange: true, resetPageSizeOnDataChange: true
+                        }}
                         emptyText={t('workflows.emptyList', null, '暂无工作流')}
                     />
                 </SectionCard>

@@ -16,6 +16,8 @@ const noRows = [];
  * a caller can opt into slicing an already loaded list with pagination.client.
  * Controlled callers may set pagination.preserveFirstRecord to retain the
  * previous first record's page when the page size changes.
+ * With resetOnDataChange, resetPageSizeOnDataChange also restores the initial
+ * page size for callers whose legacy tables reset both values.
  */
 export function FluidDataTable({
     columns, dataSource = noRows, rowKey = 'id', loading = false, pagination = false,
@@ -29,7 +31,10 @@ export function FluidDataTable({
     const sourceKey = client && pagination.resetOnDataChange ? dataSource : null;
     const [lastSourceKey, setLastSourceKey] = useState(sourceKey);
     const sourceChanged = sourceKey !== lastSourceKey;
-    if (sourceChanged) setLastSourceKey(sourceKey);
+    if (sourceChanged) {
+        setLastSourceKey(sourceKey);
+        if (pagination?.resetPageSizeOnDataChange) setLocalPageSize(pagination.pageSize ?? 10);
+    }
     const pageInRange = localPage <= Math.ceil(dataSource.length / localPageSize);
     const page = client ? (!sourceChanged && pageInRange ? localPage : 1) : pagination?.currentPage;
     // Some legacy catalogs return to the first page on a successful list refresh.

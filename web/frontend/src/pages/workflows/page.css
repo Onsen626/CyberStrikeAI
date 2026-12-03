@@ -11,6 +11,43 @@
 
 .workflow-tabs { margin-bottom: 12px; }
 
+.workflow-catalog-table {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.workflow-catalog-table .cs-table-scroll { container-type: inline-size; }
+.workflow-catalog-table :is(th, td) {
+    box-sizing: border-box;
+    overflow-wrap: break-word;
+    vertical-align: middle;
+    border-bottom-color: var(--semi-color-border);
+}
+.workflow-catalog-table thead th {
+    padding: 8px 16px;
+    background-color: var(--semi-color-bg-1);
+    color: var(--semi-color-text-2);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 20px;
+    border-bottom-width: 2px;
+}
+/* Keep the fixed columns from shrinking; the name column sizes from its content. */
+.workflow-catalog-table th:nth-child(2) { --catalog-column-width: 150px; }
+.workflow-catalog-table th:nth-child(3) { --catalog-column-width: 80px; }
+.workflow-catalog-table th:nth-child(4) { --catalog-column-width: 165px; }
+.workflow-catalog-table th:nth-child(5) { --catalog-column-width: 260px; }
+.workflow-catalog-table th:not(:first-child) {
+    width: var(--catalog-column-width);
+    min-width: var(--catalog-column-width);
+}
+.workflow-catalog-table tbody tr:not([data-slot="table-empty"]) > td {
+    padding: 16px;
+    color: var(--semi-color-text-0);
+    font-size: 13px;
+    line-height: 20px;
+}
+.workflow-catalog-table [data-slot="table-empty"] { --table-view-w: 100cqi; }
+.workflow-catalog-table .cs-fluid-table-pagination { min-height: 60px; padding-block-start: 0; }
+
 .workflow-runs-table :is(th, td) {
     box-sizing: border-box;
     padding-inline: 16px;
