@@ -15,5 +15,18 @@
     "23:59": 1439,
     "23:59:59": null
   },
-  "existingLimitation": "With the initially empty Semi end field, entering 2023-02-29 23:59:59 and pressing Enter then Tab applies the current clock time. Verified with a fixed browser clock; unchanged in this review."
+  "existingLimitation": "With the initially empty Semi end field, entering 2023-02-29 23:59:59 and pressing Enter then Tab applies the current clock time. Verified with a fixed browser clock; unchanged in this review.",
+  "compositionReview": {
+    "base": "8dfe92b0",
+    "calendarDocs": "https://www.fluidfunctionalism.com/docs/calendar",
+    "registry": "https://www.fluidfunctionalism.com/r/base/calendar.json",
+    "registrySha256": "2aee5bf60bdbe65f08f17be4fd32f84a168092e1c00e529418f4575fd0ef3c66",
+    "referenceCommit": "73ee7fb5610ff67ce542ec3211b1a29f7526ac23",
+    "components": [
+      "components/ui/input.tsx",
+      "components/ui/calendar.tsx"
+    ],
+    "evidence": "tests/audit-dates/README.md",
+    "decision": "Retain Semi: text entry and keyboard day selection preserve seconds in the composition probe, but its calendar has no hour, minute, or second choice lists."
+  }
 }

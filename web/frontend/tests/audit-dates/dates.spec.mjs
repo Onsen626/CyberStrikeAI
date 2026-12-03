@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 
 const path = '/static/app/tests/audit-dates/index.html';
@@ -109,4 +110,96 @@ test('documents current invalid-date behavior for an empty end field', async ({ 
     // Known Semi limitation: pressing Enter commits the clock time for this invalid date.
     expect(logs().at(-1).params).toEqual({ page: '1', page_size: '20', until: '2024-06-07T08:09:10.123Z' });
     expect(blocked).toEqual([]);
+});
+
+const calendarLabels = {
+    'zh-CN': ['日', '2024年6月'], 'en-US': ['Sun', 'June 2024'],
+    'ru-RU': ['Вс', 'июнь 2024'], 'ar-SA': ['أحد', 'يونيو 2024']
+};
+for (const lang of Object.keys(calendarLabels)) {
+    test(`date and time panels: ${lang}`, async ({ page }) => {
+        const labels = JSON.parse(await readFile(
+            new URL(`../../../static/i18n/${lang}.json`, import.meta.url))).settingsAudit;
+        await page.clock.setFixedTime(new Date('2024-06-07T08:09:10Z'));
+        await page.addInitScript(lang => localStorage.setItem('csai_lang', lang), lang);
+        const { queries, blocked } = await open(page);
+        await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar-SA' ? 'rtl' : 'ltr');
+        const input = page.getByPlaceholder(labels.filterSince, { exact: true });
+        await expect(page.getByPlaceholder(labels.filterUntil, { exact: true })).toHaveValue('');
+        await input.focus();
+        await input.press('Enter');
+        await expect(page.getByRole('grid')).toHaveCount(0);
+        await input.click();
+        const day = page.getByRole('gridcell').filter({ hasText: /^15$/ });
+        await expect(day).toBeVisible();
+        await expect(page.getByRole('grid').getByRole('columnheader').first()).toHaveText(calendarLabels[lang][0]);
+        await day.focus();
+        const beforeKeys = await input.inputValue();
+        await page.keyboard.press('ArrowRight');
+        await page.keyboard.press('Enter');
+        // Semi day cells allow focus but these keys do not select the 15th or 16th.
+        await expect(input).toHaveValue(beforeKeys);
+        await day.click();
+        await expect(input).toHaveValue(/^2024-06-15 /);
+        const switchTime = page.getByRole('button', { name: 'Switch to time panel' });
+        expect(await switchTime.evaluate(el => { el.focus(); return document.activeElement === el; })).toBe(false);
+        await switchTime.click();
+        const columns = page.getByRole('listbox');
+        await expect(columns).toHaveCount(3);
+        for (const [index, value] of ['03', '12', '34'].entries()) {
+            const option = columns.nth(index).getByRole('option', { name: value, exact: true });
+            await expect(option).toBeVisible();
+            // Check whether this option can receive keyboard focus without a pointer.
+            expect(await option.evaluate(el => { el.focus(); return document.activeElement === el; })).toBe(false);
+            await option.click();
+        }
+        await expect(input).toHaveValue('2024-06-15 03:12:34');
+        await enter(input, '2024-06-16 04:23:45');
+        await page.getByRole('button', { name: labels.filterBtn, exact: true }).click();
+        await expect.poll(() => queries.filter(r => r.path === '/api/audit/logs').at(-1)?.params.since)
+            .toBe('2024-06-15T20:23:45.000Z');
+        expect(blocked).toEqual([]);
+    });
+}
+
+test.describe('official Input + Calendar', () => {
+    test.skip(!process.env.FLUID_REFERENCE || !process.env.FLUID_CALENDAR_JSON, 'Requires local reference and pinned calendar registry');
+    let bundle;
+    test.beforeAll(async () => {
+        const { buildProbe } = await import('./composition-probe.mjs');
+        bundle = await buildProbe(process.env.FLUID_REFERENCE, process.env.FLUID_CALENDAR_JSON);
+    });
+    for (const lang of Object.keys(calendarLabels)) {
+        test(`keyboard calendar and time affordances: ${lang}`, async ({ page }) => {
+            const dir = lang === 'ar-SA' ? 'rtl' : 'ltr';
+            const origin = 'http://127.0.0.1:5211';
+            const blocked = [];
+            await page.route('**/*', route => {
+                const req = route.request();
+                if (req.method() === 'GET' && req.url() === origin + '/candidate')
+                    return route.fulfill({ contentType: 'text/html', body: `<!doctype html><html lang="${lang}" dir="${dir}"><meta charset="utf-8"><main id="root"></main><script src="/candidate.js"></script></html>` });
+                if (req.method() === 'GET' && req.url() === origin + '/candidate.js')
+                    return route.fulfill({ contentType: 'text/javascript', body: bundle });
+                blocked.push(req.url());
+                return route.abort();
+            });
+            await page.goto(origin + '/candidate');
+            const input = page.getByRole('textbox');
+            await input.fill('2024-06-15 23:59:58');
+            await expect(input).toHaveValue('2024-06-15 23:59:58');
+            const day = page.locator('[data-day="2024-06-15"] button');
+            await expect(page.locator('[data-slot="calendar-caption"]')).toHaveText(calendarLabels[lang][1]);
+            await day.focus();
+            await page.keyboard.press(dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight');
+            await page.keyboard.press('Enter');
+            await expect(input).toHaveValue('2024-06-16 23:59:58');
+            await expect(page.getByRole('listbox')).toHaveCount(0);
+            await expect(page.getByRole('button', { name: 'Switch to time panel' })).toHaveCount(0);
+            await input.focus();
+            await input.press('ControlOrMeta+a');
+            await input.press('Backspace');
+            await expect(input).toHaveValue('');
+            expect(blocked).toEqual([]);
+        });
+    }
 });
