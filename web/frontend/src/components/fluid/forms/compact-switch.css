@@ -31,3 +31,38 @@
 @media (prefers-reduced-motion: reduce) {
     .cs-record-switch-thumb { transition: none; }
 }
+
+/* Matches the default project switch, including its pressed and disabled states. */
+.cs-record-switch[data-size="default"] {
+    width: 40px;
+    height: 24px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+}
+.cs-record-switch[data-size="default"]:active { border-color: var(--semi-color-fill-2); }
+.cs-record-switch[data-size="default"] .cs-record-switch-thumb {
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+}
+.cs-record-switch[data-size="default"][aria-checked="true"] .cs-record-switch-thumb { inset-inline-start: 18px; }
+.cs-record-switch[data-size="default"]:active .cs-record-switch-thumb { width: 24px; }
+.cs-record-switch[data-size="default"][aria-checked="true"]:active .cs-record-switch-thumb { inset-inline-start: 12px; }
+.cs-record-switch[data-size="default"]:disabled {
+    cursor: not-allowed;
+    background: transparent;
+    border-color: var(--semi-color-border);
+}
+.cs-record-switch[data-size="default"]:disabled .cs-record-switch-thumb {
+    width: 18px;
+    box-shadow: none;
+    border: 1px solid var(--semi-color-border);
+}
+.cs-record-switch[data-size="default"]:disabled[aria-checked="true"] {
+    background: var(--semi-color-success-disabled);
+    border-color: transparent;
+}
+.cs-record-switch[data-size="default"]:disabled[aria-checked="true"] .cs-record-switch-thumb {
+    border: 0;
+    inset-inline-start: 18px;
+}

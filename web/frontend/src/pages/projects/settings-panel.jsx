@@ -1,9 +1,10 @@
 /** 项目设置：元数据、测试范围 JSON、归档/恢复与删除。 */
-import { useEffect, useState } from 'react';
-import { Button, Divider, Input, Select, Space, Switch, TextArea, Typography } from '@douyinfe/semi-ui';
+import { useEffect, useId, useState } from 'react';
+import { Button, Divider, Input, Select, Space, TextArea, Typography } from '@douyinfe/semi-ui';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { SectionCard, toastError, toastSuccess } from '../../components/ui';
+import { RecordSwitch } from '../../components/fluid/forms/CompactSwitch';
 import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { PROJECT_STATUS, errText } from './helpers';
 
@@ -17,6 +18,7 @@ const SCOPE_EXAMPLE = {
 
 export default function SettingsPanel({ project, canWrite, canDelete, onChanged, onDeleted }) {
     const t = useT();
+    const pinLabel = useId();
     const confirmAction = useFluidConfirmation();
     const [form, setForm] = useState({ name: '', description: '', scope_json: '', status: 'active', pinned: false });
     const [saving, setSaving] = useState(false);
@@ -152,8 +154,9 @@ export default function SettingsPanel({ project, canWrite, canDelete, onChanged,
                         style={{ width: '100%' }}
                     />
                     <div className="project-switch-row">
-                        <Switch checked={form.pinned} disabled={!canWrite} onChange={checked => update({ pinned: checked })} />
-                        <Text size="small">{t('projects.pinProject', null, '置顶项目（列表优先显示）')}</Text>
+                        <RecordSwitch size="default" checked={form.pinned} disabled={!canWrite} labelledBy={pinLabel}
+                            onCheckedChange={checked => update({ pinned: checked })} />
+                        <Text id={pinLabel} size="small">{t('projects.pinProject', null, '置顶项目（列表优先显示）')}</Text>
                     </div>
                 </div>
             </div>
