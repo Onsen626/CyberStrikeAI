@@ -12,9 +12,11 @@ function ConfirmationDialog({ request, close }) {
     const t = useT();
     const [pending, setPending] = useState(false);
     const [error, setError] = useState(null);
+    const cancelButton = useRef(null);
     // The document catalog keeps cancellation available and lets a failed action retry silently.
     const catalog = request.mode === 'document-catalog';
-    const locked = pending && !catalog;
+    const dismissible = catalog || request.dismissible;
+    const locked = pending && !dismissible;
     const confirm = async event => {
         if (pending) return;
         setPending(true);
@@ -36,15 +38,20 @@ function ConfirmationDialog({ request, close }) {
                 <DialogPrimitive.Content className="cs-fluid-confirm"
                     onEscapeKeyDown={event => { if (locked) event.preventDefault(); }}
                     onInteractOutside={event => { if (locked) event.preventDefault(); }}
+                    onOpenAutoFocus={event => {
+                        if (!request.dismissible || !cancelButton.current) return;
+                        event.preventDefault();
+                        cancelButton.current.focus({ preventScroll: true });
+                    }}
                     onCloseAutoFocus={event => {
                         if (!request.trigger?.isConnected) return;
                         event.preventDefault();
                         request.trigger.focus({ preventScroll: true });
                     }}
                     {...(!request.content && { 'aria-describedby': undefined })}>
-                    <DialogHeader className={catalog ? 'cs-fluid-confirm-header cs-fluid-confirm-catalog-header' : 'cs-fluid-confirm-header'}>
+                    <DialogHeader className={dismissible ? 'cs-fluid-confirm-header cs-fluid-confirm-dismissible-header' : 'cs-fluid-confirm-header'}>
                         <DialogPrimitive.Title className="cs-fluid-confirm-title">{request.title}</DialogPrimitive.Title>
-                        {catalog && <Button variant="ghost" size="icon-compact"
+                        {dismissible && <Button variant="ghost" size="icon-compact"
                             aria-label={t('common.close', null, '关闭')} onClick={close}><X aria-hidden="true" /></Button>}
                     </DialogHeader>
                     {request.content && <DialogPrimitive.Description asChild>
@@ -52,7 +59,7 @@ function ConfirmationDialog({ request, close }) {
                     </DialogPrimitive.Description>}
                     {error && <p className="cs-fluid-confirm-error" role="alert">{error}</p>}
                     <DialogFooter className="cs-fluid-confirm-footer">
-                        <Button variant="ghost" disabled={locked} onClick={close}>
+                        <Button ref={cancelButton} variant="ghost" disabled={locked} onClick={close}>
                             {request.cancelText || t('common.cancel', null, '取消')}
                         </Button>
                         <Button variant={request.danger === false ? 'primary' : 'destructive'}

@@ -25,11 +25,11 @@
 .cs-fluid-confirm-description { margin-block-start: 8px; color: var(--muted-foreground); overflow-wrap: anywhere; }
 .cs-fluid-confirm-error { color: var(--semi-color-danger); }
 .cs-fluid-confirm-footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-block-start: 20px; }
-.cs-fluid-confirm-catalog-header {
+.cs-fluid-confirm-dismissible-header {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
     align-items: flex-start;
     gap: 8px;
 }
-.cs-fluid-confirm-catalog-header button { flex-shrink: 0; }
+.cs-fluid-confirm-dismissible-header button { flex-shrink: 0; }

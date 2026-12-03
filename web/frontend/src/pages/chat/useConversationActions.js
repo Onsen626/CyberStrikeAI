@@ -1,7 +1,8 @@
 /** 会话级写操作：新建、重命名、置顶、删除、批量删除、删除某一轮。 */
 import { useCallback } from 'react';
 import { api } from '../../lib/http';
-import { confirmAction, toastError, toastSuccess, toastWarning } from '../../components/ui';
+import { useFluidConfirmation } from '../../components/fluid/Confirmation';
+import { toastError, toastSuccess, toastWarning } from '../../components/ui';
 
 export function useConversationActions({
     t,
@@ -13,6 +14,7 @@ export function useConversationActions({
     navigate,
     onSelectionCleared
 }) {
+    const confirmAction = useFluidConfirmation();
     const createConversation = useCallback(async () => {
         if (!canWrite) return;
         try {
@@ -79,9 +81,11 @@ export function useConversationActions({
         const id = conversationRef.current;
         if (!id || !message?.id) return;
         confirmAction({
+            dismissible: true,
             title: t('chat.deleteTurnTitle', null, '删除本轮'),
             content: t('chat.deleteTurnConfirm', null, '将删除该轮提问与全部回答，删除后不可恢复。'),
             okText: t('common.delete', null, '删除'),
+            cancelText: '取消',
             onOk: async () => {
                 try {
                     await api.post(`/conversations/${encodeURIComponent(id)}/delete-turn`, { messageId: message.id });
@@ -93,7 +97,7 @@ export function useConversationActions({
                 }
             }
         });
-    }, [conversationRef, reloadList, requestDetailReload, t]);
+    }, [confirmAction, conversationRef, reloadList, requestDetailReload, t]);
 
     return { createConversation, renameConversation, togglePin, deleteConversation, batchDelete, deleteTurn };
 }

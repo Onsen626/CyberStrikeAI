@@ -7,6 +7,7 @@ import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
 import { Button as FluidButton } from '../../components/fluid/Button';
+import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { OverflowText } from '../../components/fluid/OverflowText';
@@ -14,7 +15,7 @@ import { RefreshButton } from '../../components/fluid/RefreshButton';
 import { SearchField } from '../../components/fluid/forms/SearchField';
 import { typeClass } from '../../components/fluid/vendor/type-scale';
 import {
-    ErrorBanner, PageHeader, SectionCard, confirmAction, toastError, toastSuccess
+    ErrorBanner, PageHeader, SectionCard, toastError, toastSuccess
 } from '../../components/ui';
 import RoleEditorDrawer, { DEFAULT_ROLE_NAME, formatRoleIcon } from './role-editor-drawer';
 import './page.css';
@@ -41,6 +42,7 @@ function sortRoles(list) {
 
 export default function RolesManagementPage() {
     const t = useT();
+    const confirmAction = useFluidConfirmation();
     const { hasPermission } = useAuth();
     const canWrite = hasPermission('roles:write');
     const canDelete = hasPermission('roles:delete');
@@ -59,8 +61,11 @@ export default function RolesManagementPage() {
     }, [roles.data, search]);
 
     const remove = role => confirmAction({
+        dismissible: true,
         title: `删除角色「${role.name}」？`,
         content: '已绑定该角色的对话将失去对应提示词与工具配置。',
+        okText: '确定',
+        cancelText: '取消',
         onOk: async () => {
             try {
                 await api.del(`/roles/${encodeURIComponent(role.name)}`);
