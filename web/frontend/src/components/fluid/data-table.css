@@ -1,0 +1,26 @@
+/* The project keeps preflight disabled. Only Fluid table cells get the reset they need. */
+.cs-fluid-data-table {
+    --cs-table-rule: light-dark(#e5e5e5, #525252);
+}
+.cs-fluid-data-table .cs-table-scroll {
+    display: block;
+}
+:where(.cs-fluid-data-table) :where(td, th) {
+    border-style: solid;
+    border-width: 0 0 1px;
+    border-color: var(--cs-table-rule);
+}
+.cs-fluid-data-table th {
+    text-align: start;
+}
+.cs-fluid-table-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding-block-start: 12px;
+}
+.cs-fluid-table-pagination ul {
+    flex-wrap: wrap;
+}

@@ -5,7 +5,8 @@ import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
-import { DataTable, ErrorBanner, KeyValueList, MarkdownView, PageHeader, SectionCard, StatGrid, confirmAction, toastError, toastSuccess, Drawer } from '../../components/ui';
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
+import { ErrorBanner, KeyValueList, MarkdownView, PageHeader, SectionCard, StatGrid, confirmAction, toastError, toastSuccess, Drawer } from '../../components/ui';
 import { formatDateTime, formatNumber } from '../../lib/format';
 
 const { Text } = Typography;
@@ -128,7 +129,8 @@ export default function KnowledgeManagementPage() {
             />
             <SectionCard title="知识条目">
                 <ErrorBanner error={list.error} onRetry={() => list.reload()} />
-                <DataTable
+                <FluidDataTable
+                    label="知识条目"
                     columns={columns}
                     dataSource={items}
                     rowKey="id"
@@ -137,6 +139,7 @@ export default function KnowledgeManagementPage() {
                         currentPage: page,
                         pageSize,
                         total,
+                        summary: count => `${t('knowledge.totalItems', null, '总知识项')}：${formatNumber(count)}`,
                         onPageChange: setPage,
                         onPageSizeChange: size => { setPageSize(size); setPage(1); }
                     }}
