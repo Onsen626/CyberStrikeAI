@@ -117,7 +117,9 @@ Base UI 运行依赖的许可文本随生产包发布，路径为 `/static/app/l
 
 检索历史页面已移除直接使用的 Semi 控件。长检索文字可换行，语句和行内按钮均可打开详情，关闭后焦点返回原入口；会话编号仅在文字实际被截断时显示完整提示。见 `retrieval-history-display.spec.mjs`。
 
-检索历史刷新复用共享 `RefreshButton`。等待读取期间，按钮保持键盘焦点，Enter 和空格仍可刷新，鼠标点击不重复读取。每次读取继续使用原查询参数，行为见[浏览器测试](../../web/frontend/tests/retrieval-history-display.spec.mjs)。
+检索历史和技能统计共用 `RefreshButton` 的原有外观，保留 76 × 32 像素尺寸、浅深配色和焦点轮廓。等待读取期间，按钮保持键盘焦点，Enter 和空格仍可刷新，鼠标点击不重复读取。见[检索历史行为测试](../../web/frontend/tests/retrieval-history-display.spec.mjs)与[共享外观对照](../../web/frontend/tests/refresh-appearance.md)。
+
+`FluidDataTable` 的刷新入口复用同一组件。项目关联对话的浏览器用例验证了刷新期间保留原行和键盘焦点，Enter 和空格各发送一次读取，鼠标不重复读取；路由、查询参数和分页规则保持原状。见[项目关联对话测试](../../web/frontend/tests/project-conversation-display.spec.mjs)。
 
 普通项目目录的搜索和状态筛选采用 Fluid Input 和 Select。分页单独组合两个 Fluid 按钮与只读页码（例如 1/3）；首尾页禁用相应按钮，只有一页时仍显示 1/1。保留 250 毫秒的搜索延迟、每页十条、本地筛选及原有项目深链接。
 
@@ -466,7 +468,7 @@ API 参考目录的两个筛选框使用共享 SearchField 和 Fluid Select。�
 - [`components/fluid/Confirmation.jsx`](../../web/frontend/src/components/fluid/Confirmation.jsx) — Fluid：`Button`、`Dialog`、`DialogFooter`、`DialogHeader`；Radix UI：`DialogPrimitive.Content`、`DialogPrimitive.Description`、`DialogPrimitive.Overlay`、`DialogPrimitive.Portal`、`DialogPrimitive.Title`
 - [`components/fluid/DisplayBadge.jsx`](../../web/frontend/src/components/fluid/DisplayBadge.jsx) — Fluid：`Badge`
 - [`components/fluid/Drawer.jsx`](../../web/frontend/src/components/fluid/Drawer.jsx) — Fluid：`Button`、`Dialog`、`DialogFooter`、`DialogHeader`、`TooltipPortalContainer`；Radix UI：`DialogPrimitive.Content`、`DialogPrimitive.Overlay`、`DialogPrimitive.Portal`、`DialogPrimitive.Title`
-- [`components/fluid/FluidDataTable.jsx`](../../web/frontend/src/components/fluid/FluidDataTable.jsx) — Fluid：`Button`、`Checkbox`、`FluidPagination`、`Skeleton`、`Table`、`TableBody`、`TableCell`、`TableEmpty`、`TableHead`、`TableHeader`、`TableRow`
+- [`components/fluid/FluidDataTable.jsx`](../../web/frontend/src/components/fluid/FluidDataTable.jsx) — Fluid：`Checkbox`、`FluidPagination`、`RefreshButton`、`Skeleton`、`Table`、`TableBody`、`TableCell`、`TableEmpty`、`TableHead`、`TableHeader`、`TableRow`
 - [`components/fluid/FluidPagination.jsx`](../../web/frontend/src/components/fluid/FluidPagination.jsx) — Fluid：`Button`、`Select`、`SelectContent`、`SelectItem`、`SelectTrigger`；原生：`input`；Base UI：`Popover.Popup`、`Popover.Portal`、`Popover.Positioner`、`Popover.Root`、`Popover.Trigger`
 - [`components/fluid/FluidToast.jsx`](../../web/frontend/src/components/fluid/FluidToast.jsx) — Fluid：`Banner`、`BannerTitle`
 - [`components/fluid/OverflowText.jsx`](../../web/frontend/src/components/fluid/OverflowText.jsx) — Fluid：`Tooltip`

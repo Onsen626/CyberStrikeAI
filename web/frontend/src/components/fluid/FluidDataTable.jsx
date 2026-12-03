@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { RefreshCw } from 'lucide-react';
 import { useT } from '../../lib/i18n';
-import { Button } from './Button';
 import { FluidPagination } from './FluidPagination';
+import { RefreshButton } from './RefreshButton';
 import { Table, TableHeader, TableBody, TableRow, TableCell, TableHead, TableEmpty } from './vendor/table/table';
 import { Checkbox } from './vendor/base/checkbox';
 import { Skeleton } from './vendor/skeleton';
@@ -56,9 +55,9 @@ export function FluidDataTable({
                 <div className="cs-table-toolbar">
                     <div className="cs-table-toolbar-main">{toolbar}</div>
                     {onRefresh && (
-                        <Button variant="secondary" leadingIcon={RefreshCw} onClick={onRefresh} loading={loading}>
+                        <RefreshButton busy={loading} onClick={onRefresh}>
                             {t('common.refresh', null, '刷新')}
-                        </Button>
+                        </RefreshButton>
                     )}
                 </div>
             )}

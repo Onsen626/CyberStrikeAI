@@ -9,7 +9,7 @@
 | `deep-assessments` | 仅核对公共外壳 | 继承主题、页面标题及公共卡片 | 测评表单、图表和任务操作未取得等效替换证据。 |
 | `hitl` | 仅核对公共外壳 | 继承主题、页面标题及公共提示 | 审批筛选、抽屉、分页与处理流程保持原状。 |
 | `tool-guard` | 仅核对公共外壳 | 继承主题、公共卡片及错误提示 | 规则编辑与测试界面保持原状。 |
-| `projects` | 部分已验证 | [普通目录筛选](../../web/frontend/tests/project-list-library.spec.mjs)、[资料表单](../../web/frontend/tests/project-list-form-a11y.spec.mjs)、[详情概要](../../web/frontend/tests/project-summary-display.spec.mjs)、[设置名称和说明](../../web/frontend/tests/project-settings-text.spec.mjs)、[对话列表文字](../../web/frontend/tests/project-conversation-display.spec.mjs) | 项目详情仍有旧控件；保留工作流程及对话相关操作。 |
+| `projects` | 部分已验证 | [普通目录筛选](../../web/frontend/tests/project-list-library.spec.mjs)、[资料表单](../../web/frontend/tests/project-list-form-a11y.spec.mjs)、[详情概要](../../web/frontend/tests/project-summary-display.spec.mjs)、[设置名称和说明](../../web/frontend/tests/project-settings-text.spec.mjs)、[对话列表文字与表格刷新](../../web/frontend/tests/project-conversation-display.spec.mjs) | 项目详情仍有旧控件；保留工作流程及对话相关操作。 |
 | `asset-overview` | 部分已验证 | [统计周期](../../web/frontend/tests/asset-overview-period.spec.mjs)、[进度条](../../web/frontend/tests/asset-overview-progress.spec.mjs)、[提示及空数据](../../web/frontend/tests/asset-overview-feedback.spec.mjs)、[只读文字](../../web/frontend/tests/asset-overview-text.spec.mjs) | 信息收集入口和页面原有工具栏排列保持原状。 |
 | `asset-library` | 部分已验证 | [筛选](../../web/frontend/tests/fluid-asset-filters.spec.mjs)、[分类](../../web/frontend/tests/asset-editor-classification.spec.mjs)、[详情](../../web/frontend/tests/asset-detail-readonly.spec.mjs) | 运行环境及标签保留有已记录差异的旧控件；其他表单、文件选择和操作继续分别核对。 |
 | `info-collect` | 仅核对公共外壳 | 继承主题、页面标题及公共提示 | 搜索、查询、结果操作保持原样。 |

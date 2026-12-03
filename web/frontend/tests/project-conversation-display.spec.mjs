@@ -124,3 +124,42 @@ test.describe('empty read-only discussion list', () => {
         expect(mockApi.calls('GET', list).length).toBeGreaterThan(0);
     });
 });
+
+test.describe('read-only discussion refresh', () => {
+    test.use({ appPermissions: ['auth:self', 'project:read'] });
+    test('keeps table rows and keyboard focus while reading', async ({ page, mockApi }) => {
+        const { card, table } = await showPanel(page, mockApi, [rows[0]]);
+        const record = table.getByText(marker, { exact: true });
+        const refresh = card.getByRole('button', { name: label('common.refresh', '刷新'), exact: true });
+        await expect(record).toBeVisible();
+        const reads = () => mockApi.calls('GET', list);
+        const initial = reads().length;
+        let release;
+        const held = new Promise(resolve => { release = resolve; });
+        mockApi.respond('GET', list, async () => {
+            await held;
+            return { json: { conversations: [rows[0]] } };
+        });
+
+        try {
+            await refresh.click();
+            await expect.poll(() => reads().length).toBe(initial + 1);
+            await expect(table).toHaveAttribute('aria-busy', 'true');
+            await expect(record).toBeVisible();
+            await expect(refresh).toBeEnabled({ timeout: 1500 });
+            await expect(refresh).toBeFocused();
+            for (const [index, key] of ['Enter', 'Space'].entries()) {
+                await page.keyboard.press(key);
+                await expect.poll(() => reads().length).toBe(initial + 2 + index);
+            }
+            const box = await refresh.boundingBox();
+            await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+            expect(reads()).toHaveLength(initial + 3);
+        } finally {
+            release();
+        }
+
+        await expect(table).toHaveAttribute('aria-busy', 'false');
+        await expect(record).toBeVisible();
+    });
+});
