@@ -46,6 +46,7 @@ function collect(entry) {
             tags.push(left, right);
         }
         for (const [, bindings, specifier] of source.matchAll(/\bimport\s+([\w\s{},*$]+?)\s+from\s+['"]([^'"]+)['"]/g)) {
+            const pageLocal = specifier.startsWith('.') && resolve(dirname(file), specifier).startsWith(pagesRoot + sep);
             const imports = bindings.replace(/[{}]/g, '').split(',').map(value => value.trim()).filter(Boolean);
             const classified = specifier === '@douyinfe/semi-ui' ? semi
                 : /\/components\/(?:ui|graph-card)(?:\.jsx)?$/.test(specifier) ? shared
@@ -58,6 +59,9 @@ function collect(entry) {
                     feedback.add(original);
                 }
                 known.add(local);
+                if (pageLocal && /^[A-Z]/.test(local)) {
+                    for (const tag of tags) if (tag === local || tag.startsWith(local + '.')) custom.add(tag);
+                }
                 if (!classified) continue;
                 for (const tag of tags) {
                     if (tag === local || tag.startsWith(local + '.')) classified.add(original + tag.slice(local.length));

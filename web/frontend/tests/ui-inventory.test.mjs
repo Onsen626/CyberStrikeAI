@@ -26,18 +26,20 @@ test('inventory credits both implementations of a conditional drawer and separat
     copyFileSync(script, fixtureScript);
     writeFileSync(join(pages, 'registry.js'), "notes: lazy(() => import('./notes'))");
     writeFileSync(join(pages, 'notes.jsx'), `
+        import RecordFilter from './record-filter';
+        import { Details as RecordDetails, unusedHelper } from './local-panels';
         import { SideSheet as Legacy } from '@douyinfe/semi-ui';
         import { FluidDrawer } from '../components/fluid/Drawer';
         import { GraphNodeCard } from '../components/graph-card';
         import { toastSuccess, confirmAction } from '../components/ui';
         import { useFluidConfirmation } from '../components/fluid/Confirmation';
         const Panel = readOnly ? FluidDrawer : Legacy;
-        export const view = <Panel><GraphNodeCard /></Panel>;
+        export const view = <Panel><GraphNodeCard /><RecordFilter /><RecordDetails /></Panel>;
     `);
     const cells = run(fixtureScript).split('\n').find(s => s.startsWith('| \`notes\`')).split('|').map(s => s.trim());
     assert.equal(cells[2], '`SideSheet`');
     assert.equal(cells[3], '`GraphNodeCard`');
     assert.equal(cells[4], '`FluidDrawer`');
-    assert.equal(cells[6], '—');
+    assert.equal(cells[6], '`RecordDetails`、`RecordFilter`');
     assert.equal(cells[7], '`confirmAction`、`toastSuccess`、`useFluidConfirmation`');
 });
