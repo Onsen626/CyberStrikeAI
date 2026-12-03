@@ -1,11 +1,12 @@
 /** 批量编辑：PUT /assets/bulk，仅提交填写的字段，空白保持原值。 */
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Banner, Input, Select, Typography } from '@douyinfe/semi-ui';
+import { useEffect, useMemo, useState } from 'react';
+import { Banner, Input, Typography } from '@douyinfe/semi-ui';
 import { api, errorMessage } from '../../../lib/http';
 import { useT } from '../../../lib/i18n';
 import { FluidDrawer } from '../../../components/fluid/Drawer';
 import { toastSuccess } from '../../../components/ui';
 import { CRITICALITY_OPTIONS, ENVIRONMENT_OPTIONS, STATUS_OPTIONS } from './assetConstants';
+import { AssetChoice } from './AssetChoice';
 import { splitTags } from './assetTarget';
 
 const { Text } = Typography;
@@ -21,8 +22,6 @@ export default function AssetBulkEditModal({ visible, assetIds, onClose, onDone 
     const [values, setValues] = useState(EMPTY);
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
-    const fields = useRef(null);
-    const getPopupContainer = () => fields.current?.closest('.cs-fluid-drawer') || document.body;
 
     const ids = useMemo(() => (Array.isArray(assetIds) ? assetIds : []), [assetIds]);
 
@@ -76,29 +75,23 @@ export default function AssetBulkEditModal({ visible, assetIds, onClose, onDone 
             confirmLoading={busy}
         >
             <Text type="tertiary">将修改 {ids.length} 个资产；空白字段保持原值。</Text>
-            <div ref={fields} className="asset-library-form-grid asset-library-form-grid--bulk">
-                <Select
-                    value={values.status || undefined}
-                    placeholder={t('assets.status', null, '状态')}
-                    optionList={STATUS_OPTIONS}
-                    getPopupContainer={getPopupContainer}
-                    showClear
+            <div className="asset-library-form-grid asset-library-form-grid--bulk">
+                <AssetChoice inForm clearable
+                    value={values.status}
+                    label={t('assets.status', null, '状态')}
+                    options={STATUS_OPTIONS}
                     onChange={value => patch({ status: value || '' })}
                 />
-                <Select
-                    value={values.environment || undefined}
-                    placeholder={t('assets.environment', null, '环境')}
-                    optionList={ENVIRONMENT_OPTIONS}
-                    getPopupContainer={getPopupContainer}
-                    showClear
+                <AssetChoice inForm clearable
+                    value={values.environment}
+                    label={t('assets.environment', null, '环境')}
+                    options={ENVIRONMENT_OPTIONS}
                     onChange={value => patch({ environment: value || '' })}
                 />
-                <Select
-                    value={values.criticality || undefined}
-                    placeholder={t('assets.criticality', null, '重要性')}
-                    optionList={CRITICALITY_OPTIONS}
-                    getPopupContainer={getPopupContainer}
-                    showClear
+                <AssetChoice inForm clearable
+                    value={values.criticality}
+                    label={t('assets.criticality', null, '重要性')}
+                    options={CRITICALITY_OPTIONS}
                     onChange={value => patch({ criticality: value || '' })}
                 />
                 <Input

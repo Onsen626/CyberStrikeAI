@@ -5,7 +5,7 @@ import { Button } from '../../../components/fluid/Button';
 import { Input } from '../../../components/fluid/forms/TextFields';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '../../../components/fluid/vendor/base/accordion';
 import { Combobox, ComboboxInput, ComboboxContent, ComboboxList, ComboboxItem, ComboboxEmpty } from '../../../components/fluid/vendor/base/combobox';
-import { Select, SelectTrigger, SelectContent, SelectItem } from '../../../components/fluid/vendor/base/select';
+import { AssetChoice } from './AssetChoice';
 import { useT } from '../../../lib/i18n';
 import {
     CRITICALITY_OPTIONS, ENVIRONMENT_OPTIONS, PROTOCOL_OPTIONS, RISK_OPTIONS,
@@ -59,25 +59,6 @@ function TextFilter({ label, value, onChange, disabled, keyword, numeric }) {
     );
 }
 
-function Choice({ label, options, value, onChange, disabled, clearable }) {
-    const t = useT();
-    const trigger = useRef(null);
-    return (
-        <div className="asset-filter-field">
-            <Select value={value} disabled={disabled} onValueChange={onChange}>
-                <SelectTrigger ref={trigger} className={clearable && value ? "w-full min-w-0 pr-9" : "w-full min-w-0"} aria-label={label}
-                    placeholder={options.find(item => item.value === '')?.label || label} />
-                <SelectContent className="asset-filter-menu">
-                    {options.map(item => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}
-                </SelectContent>
-            </Select>
-            {clearable && value && <Button variant="ghost" className="asset-filter-clear" disabled={disabled}
-                aria-label={`${t('assets.clearSelection')}：${label}`}
-                onClick={() => { onChange(''); trigger.current?.focus(); }}><X size={14} /></Button>}
-        </div>
-    );
-}
-
 export default function AssetFilterBar({ scope, filters, onChange, onReset, disabled }) {
     const t = useT();
     const advancedCount = ['status', 'risk_level', 'environment', 'criticality', 'ip', 'domain', 'port', 'scan']
@@ -99,15 +80,15 @@ export default function AssetFilterBar({ scope, filters, onChange, onReset, disa
                     <AccordionTrigger>{t('assets.advancedFilters')}{advancedCount ? `（${advancedCount}）` : ''}</AccordionTrigger>
                     <AccordionContent>
                         <div className="asset-library-filter-grid">
-                            <Choice {...field('status')} clearable label={t('assets.allStatuses')} options={STATUS_OPTIONS} />
-                            <Choice {...field('risk_level')} clearable label={t('assets.allRisks')} options={RISK_OPTIONS} />
-                            <Choice {...field('environment')} clearable label={t('assets.allEnvironments')} options={ENVIRONMENT_OPTIONS} />
-                            <Choice {...field('criticality')} clearable label={t('assets.allCriticalities')} options={CRITICALITY_OPTIONS} />
+                            <AssetChoice {...field('status')} clearable label={t('assets.allStatuses')} options={STATUS_OPTIONS} />
+                            <AssetChoice {...field('risk_level')} clearable label={t('assets.allRisks')} options={RISK_OPTIONS} />
+                            <AssetChoice {...field('environment')} clearable label={t('assets.allEnvironments')} options={ENVIRONMENT_OPTIONS} />
+                            <AssetChoice {...field('criticality')} clearable label={t('assets.allCriticalities')} options={CRITICALITY_OPTIONS} />
                             <TextFilter {...field('ip')} label="IP" />
                             <TextFilter {...field('domain')} label={t('assets.domain')} />
                             <TextFilter {...field('port')} numeric label={t('assets.port')} />
-                            <Choice {...field('scan')} label={t('assets.scanState')} options={SCAN_STATE_OPTIONS} />
-                            <Choice {...field('sort')} label={t('assets.sort')} options={SORT_OPTIONS} />
+                            <AssetChoice {...field('scan')} label={t('assets.scanState')} options={SCAN_STATE_OPTIONS} />
+                            <AssetChoice {...field('sort')} label={t('assets.sort')} options={SORT_OPTIONS} />
                         </div>
                     </AccordionContent>
                 </AccordionItem>

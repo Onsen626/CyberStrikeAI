@@ -2,7 +2,7 @@
   "starter": "https://www.fluidfunctionalism.com/r/starter/sharp-dark.json",
   "flavor": "Base UI",
   "license": "See ../LICENSE",
-  "adaptations": "Relative imports reuse shared Fluid modules. Select and Combobox portals opt into the existing scoped styles. Combobox allows callers to localize its clear and open buttons. In combobox.tsx (ComboboxContent), Base UI Portal receives the existing drawer node via popup-portal-context.ts. tooltip.tsx reuses the context without changing TooltipPortalContainer or tooltip behavior. With no drawer host the Combobox Portal uses the upstream body default.",
+  "adaptations": "Relative imports reuse shared Fluid modules. Select and Combobox portals opt into the existing scoped styles. Combobox allows callers to localize its clear and open buttons. In combobox.tsx (ComboboxContent), Base UI Portal receives the existing drawer node via popup-portal-context.ts. tooltip.tsx reuses the context without changing TooltipPortalContainer or tooltip behavior. With no drawer host the Combobox Portal uses the upstream body default. SelectContent also uses the nearest drawer as its portal container; standalone selects keep the body default.",
   "originalSha256": {
     "components/ui/select": "882e135779374a547dccc6cb544885cab7cabc9507f0c96d142534bddc66e558",
     "lib/elevated": "1af5d74cdafa5259379abeb07d19949dfa9628ce20c14f10b664c66ee0985793",
@@ -16,6 +16,7 @@
     "components/ui/combobox": "96de454724f5b238f4e0220758525b7ed0b6f29fd098d9c85e01e0b966dd91b1"
   },
   "localSha256": {
-    "combobox.tsx": "96269adadcbac87f888c69767d786354d74c89ac36dbf964f4a34acc9e1d69c0"
+    "combobox.tsx": "96269adadcbac87f888c69767d786354d74c89ac36dbf964f4a34acc9e1d69c0",
+    "select.tsx": "0e253b9301903ab74432d977a9cc4bd401a39a1ccbeab7b461dddb3728b7c1bb"
   }
 }

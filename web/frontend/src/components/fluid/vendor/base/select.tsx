@@ -17,6 +17,7 @@ import {
 import { motion, AnimatePresence } from "motion/react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
+import { PopupPortalContainerContext } from "../../popup-portal-context";
 import type { IconComponent } from "../icon-context";
 import { cn } from "../utils";
 import { spring, exitFallbackMs } from "../table/springs";
@@ -354,6 +355,7 @@ interface SelectContentProps {
 const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(
   ({ className, children }, ref) => {
     const { open, value, actionsRef } = useSelectContext();
+    const portalContainer = useContext(PopupPortalContainerContext);
     const shape = usePopupShape();
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -462,7 +464,7 @@ const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(
     );
 
     return (
-      <SelectPrimitive.Portal className="cs-fluid-scope asset-filter-portal">
+      <SelectPrimitive.Portal className="cs-fluid-scope asset-filter-portal" container={portalContainer ?? undefined}>
         <SelectPrimitive.Positioner
           side="bottom"
           align="start"
