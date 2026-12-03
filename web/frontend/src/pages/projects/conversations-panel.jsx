@@ -1,3 +1,4 @@
+import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 /** 关联会话：打开会话、沉淀攻击链、解除项目绑定。 */
 import { useNavigate } from 'react-router-dom';
@@ -17,6 +18,7 @@ const { Text } = Typography;
 export default function ConversationsPanel({ projectId, canWrite, onChanged }) {
     const t = useT();
     const navigate = useNavigate();
+    const confirmUnbind = useFluidConfirmation();
     const { hasPermission } = useAuth();
     const canWriteChat = hasPermission('chat:write');
 
@@ -51,7 +53,7 @@ export default function ConversationsPanel({ projectId, canWrite, onChanged }) {
     };
 
     const unbind = (record) => {
-        confirmAction({
+        confirmUnbind({
             title: t('projects.unbind', null, '解绑'),
             content: t('projects.confirmUnbindConversation', null, '解除该对话与当前项目的绑定？'),
             okText: t('projects.unbind', null, '解绑'),
