@@ -92,6 +92,26 @@ for (const width of [1440, 390]) {
             await bind.press('Enter');
             await expect(combo).toHaveValue('');
             await expect(toggle).toHaveAttribute('aria-checked', 'false');
+
+            await expect(combo).toHaveAttribute('aria-expanded', 'false');
+            await combo.press('Enter');
+            await expect(menu).toBeVisible({ timeout: 2500 });
+            await expect(combo).toBeFocused();
+            await page.keyboard.type('诗歌');
+            await expect(combo).toHaveValue('诗歌');
+            await expect(menu.getByText(projects[0].name)).toHaveCount(0);
+            await expect(menu.getByText(projects[1].name)).toBeVisible();
+            await page.keyboard.press('ArrowDown');
+            await page.keyboard.press('Enter');
+            await expect(combo).toHaveValue(projects[1].name);
+            await expect(menu).toBeHidden();
+            await expect(combo).toBeFocused();
+            await cancel.press('Enter');
+            await expect(dialog).toBeHidden();
+            await expect(bind).toBeFocused();
+
+            await bind.press('Enter');
+            await expect(combo).toHaveValue('');
             // No project is set: exercise only local required-field feedback.
             await dialog.getByRole('button', { name: label('assets.confirmBinding'), exact: true }).press('Enter');
             await expect(dialog.getByText(label('assets.selectProjectRequired'), { exact: true })).toBeVisible();

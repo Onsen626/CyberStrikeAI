@@ -13,6 +13,18 @@ import { toastSuccess } from '../../../components/ui';
 
 const caption = typeClass('caption');
 
+function openProjectMenuOnEnter(event) {
+    const input = event.currentTarget;
+    if (event.key !== 'Enter' || input.getAttribute('aria-expanded') !== 'false' ||
+        event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+    // Use the combobox's existing open button; Base UI still handles Enter when the list is open.
+    const trigger = input.parentElement?.querySelector('button[aria-haspopup="listbox"]');
+    if (!trigger || trigger.disabled) return;
+    event.preventDefault();
+    trigger.click();
+}
+
 export default function AssetProjectModal({ visible, projects, assetIds, onClose, onDone }) {
     const t = useT();
     const [projectId, setProjectId] = useState('');
@@ -77,7 +89,8 @@ export default function AssetProjectModal({ visible, projects, assetIds, onClose
                 <div style={{ width: '100%' }}>
                     <Combobox items={projectOptions} value={projectId} disabled={unbind} onValueChange={value => setProjectId(value || '')}>
                         <ComboboxInput className="w-full min-w-0" placeholder={chooser} aria-label={chooser} clearable
-                            clearLabel={t('assets.clearSelection', null, '清除选择')} openLabel={t('common.expandPanel')} />
+                            clearLabel={t('assets.clearSelection', null, '清除选择')} openLabel={t('common.expandPanel')}
+                            onKeyDown={openProjectMenuOnEnter} />
                         <ComboboxContent className="asset-filter-menu">
                             <ComboboxEmpty>{t('common.noData', null, '暂无数据')}</ComboboxEmpty>
                             <ComboboxList>{item => <ComboboxItem key={item.value} value={item.value}>{item.label}</ComboboxItem>}</ComboboxList>
