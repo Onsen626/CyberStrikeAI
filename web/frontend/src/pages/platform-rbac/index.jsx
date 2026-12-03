@@ -8,9 +8,10 @@ import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
 import {
-    ErrorBanner, PageHeader, SectionCard, confirmAction, toastError, toastSuccess
+    ErrorBanner, PageHeader, SectionCard, toastError, toastSuccess
 } from '../../components/ui';
 
+import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { FluidDrawer } from '../../components/fluid/Drawer';
 import { useDrawerForm } from './useDrawerForm';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
@@ -57,6 +58,7 @@ function PermissionPicker({ value = [], options, onChange }) {
 }
 
 export default function PlatformRbacPage() {
+    const confirmAction = useFluidConfirmation();
     const t = useT();
     const { hasPermission } = useAuth();
     const canWrite = hasPermission('rbac:write');
