@@ -75,3 +75,23 @@ for (const write of [false, true]) test.describe(write ? 'writer' : 'reader', ()
         expect(mockApi.writes()).toEqual([]);
     });
 });
+
+test.describe('names of icon-only record actions', () => {
+    test.use({ appPermissions: ['rbac:read', 'rbac:write'] });
+    test('each list announces the delete action in the selected language', async ({ page, mockApi }) => {
+        const main = await catalog(page, mockApi);
+        for (const [choice, label] of [[null, '删除'], ['English', 'Delete'], ['Русский', 'Удалить'], ['العربية', 'حذف']]) {
+            if (choice) {
+                const language = await page.locator('html').getAttribute('lang');
+                await page.getByRole('banner').getByRole('button', { name: language, exact: true }).click();
+                await page.getByRole('menuitemradio', { name: choice, exact: true }).click();
+            }
+            for (const name of lists) {
+                await main.getByRole('tab', { name: new RegExp('^' + name) }).click();
+                const row = main.getByRole('table', { name, exact: true }).locator('tbody tr').first();
+                await expect(row.getByRole('button').last()).toHaveAccessibleName(label, { timeout: 1800 });
+            }
+        }
+        expect(mockApi.writes()).toEqual([]);
+    });
+});

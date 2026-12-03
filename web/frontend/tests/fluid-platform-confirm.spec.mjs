@@ -81,7 +81,7 @@ for (const width of [390, 1440]) for (const writable of [false, true]) {
                     await expect(edit).toHaveCSS('height', '24px');
                     await closeDrawer(edit, tab === '角色权限' ? '编辑角色' : '编辑用户');
                 }
-                const trigger = record.getByRole('button', { name: 'delete', exact: true });
+                const trigger = record.getByRole('button', { name: '删除', exact: true });
                 await expect(trigger).toHaveCSS('width', '24px');
                 await expect(trigger).toHaveCSS('height', '24px');
                 await expect(trigger.locator('svg')).toHaveCSS('width', '16px');
