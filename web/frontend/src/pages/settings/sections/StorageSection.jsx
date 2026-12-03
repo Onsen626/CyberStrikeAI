@@ -6,7 +6,6 @@ import { FluidDataTable } from '../../../components/fluid/FluidDataTable';
  * PUT /config（storage 段）保存保留策略。
  */
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
-import { Button } from '../../../components/fluid/Button';
 import { Banner, BannerTitle } from '../../../components/fluid/vendor/banner';
 import { Input } from '../../../components/fluid/forms/TextFields';
 import { RecordSwitch } from '../../../components/fluid/forms/CompactSwitch';
@@ -20,6 +19,7 @@ import {
 } from '../../../components/ui';
 import { formatBytes, formatDateTime, formatNumber } from '../../../lib/format';
 import { LoadingBlock, PermissionBanner } from './common';
+import { StorageActionButton } from './StorageActionButton';
 
 import './storage-disk.css';
 import './storage-policy.css';
@@ -323,19 +323,17 @@ export default function StorageSection() {
                         <RefreshButton className="settings-storage-refresh" busy={busy === 'status'} onClick={refreshStatus}>
                             {t('settingsStorage.refresh', null, '重新扫描')}
                         </RefreshButton>
-                        <Button
+                        <StorageActionButton
                             variant="secondary"
-                            className="settings-storage-action"
-                            loading={busy === 'preview'}
+                            busy={busy === 'preview'}
                             disabled={!canClean}
                             onClick={() => runCleanup(true)}
                         >
                             {t('settingsStorage.preview', null, '预览可清理项')}
-                        </Button>
-                        <Button
+                        </StorageActionButton>
+                        <StorageActionButton
                             variant="destructive"
-                            className="settings-storage-action"
-                            loading={busy === 'clean'}
+                            busy={busy === 'clean'}
                             disabled={!canClean}
                             onClick={() => confirmAction({
                                 title: t('settingsStorage.cleanNow', null, '立即清理'),
@@ -349,7 +347,7 @@ export default function StorageSection() {
                             })}
                         >
                             {t('settingsStorage.cleanNow', null, '立即清理')}
-                        </Button>
+                        </StorageActionButton>
                     </div>
                 )}
             >
@@ -360,15 +358,14 @@ export default function StorageSection() {
             <SectionCard
                 title={t('settingsStorage.policyTitle', null, '自动清理策略')}
                 extra={(
-                    <Button
+                    <StorageActionButton
                         variant="primary"
-                        className="settings-storage-action"
-                        loading={busy === 'policy'}
+                        busy={busy === 'policy'}
                         disabled={!canSavePolicy || !policy}
                         onClick={savePolicy}
                     >
                         {t('settingsStorage.save', null, '保存策略')}
-                    </Button>
+                    </StorageActionButton>
                 )}
             >
                 <div className="settings-policy-grid">
