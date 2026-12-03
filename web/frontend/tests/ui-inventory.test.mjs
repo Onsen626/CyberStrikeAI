@@ -25,7 +25,7 @@ test('inventory credits both implementations of a conditional drawer and separat
     const fixtureScript = join(dir, 'scripts/ui-inventory.mjs');
     copyFileSync(script, fixtureScript);
     writeFileSync(join(pages, 'registry.js'), "notes: lazy(() => import('./notes'))");
-    writeFileSync(join(pages, 'record-filter.jsx'), 'export default () => <input />;');
+    writeFileSync(join(pages, 'record-filter.jsx'), "import { Input as Filter, Select } from '@douyinfe/semi-ui';\nexport default () => <Filter />;");
     writeFileSync(join(pages, 'local-panels.js'), 'export const unusedHelper = 1;');
     writeFileSync(join(pages, 'notes.jsx'), `
         import RecordFilter from './record-filter';
@@ -38,13 +38,25 @@ test('inventory credits both implementations of a conditional drawer and separat
         const Panel = readOnly ? FluidDrawer : Legacy;
         export const view = <Panel><GraphNodeCard /><RecordFilter /><RecordDetails /></Panel>;
     `);
-    const cells = run(fixtureScript).split('\n').find(s => s.startsWith('| \`notes\`')).split('|').map(s => s.trim());
-    assert.equal(cells[2], '`SideSheet`');
+    const report = run(fixtureScript);
+    const cells = report.split('\n').find(s => s.startsWith('| \`notes\`')).split('|').map(s => s.trim());
+    assert.equal(cells[2], '`Input`、`SideSheet`');
     assert.equal(cells[3], '`GraphNodeCard`');
     assert.equal(cells[4], '`FluidDrawer`');
     assert.match(cells[8], /\(\.\.\/\.\.\/web\/frontend\/src\/pages\/notes\.jsx\)/);
     assert.match(cells[8], /\(\.\.\/\.\.\/web\/frontend\/src\/pages\/record-filter\.jsx\)/);
     assert.doesNotMatch(cells[8], /local-panels/);
     assert.equal(cells[6], '`RecordDetails`、`RecordFilter`');
+    const entries = report.split('\n').filter(line => line.startsWith('- [`record-filter.jsx`]'));
+    assert.equal(entries.length, 1);
+    assert.match(entries[0], /Semi：`Input`$/);
     assert.equal(cells[7], '`confirmAction`、`toastSuccess`、`useFluidConfirmation`');
+});
+
+test('the source index locates controls in their actual modules', () => {
+    const report = run(script);
+    const sourceLine = report.split('\n').find(line => line.startsWith('- [`knowledge-management/KnowledgeBodyField.jsx`]'));
+    assert.ok(sourceLine, 'the textarea should have a file-specific entry');
+    assert.match(sourceLine, /Fluid：`Textarea`/);
+    assert.doesNotMatch(sourceLine, /FluidDataTable|FormInput/, 'controls from the parent page must not leak into the field');
 });
