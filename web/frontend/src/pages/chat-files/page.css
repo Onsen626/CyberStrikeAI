@@ -137,3 +137,15 @@
     text-overflow: ellipsis;
 }
 .chat-files-title-tip { max-width: min(32rem, calc(100vw - 16px)); overflow-wrap: anywhere; }
+
+/* Preview names follow the native filename's line breaks and hit area. */
+.chat-files-name.cs-fluid-control {
+    display: inline-block;
+    height: auto;
+    padding: 0;
+    white-space: normal;
+    font: 400 13.3333px Arial, sans-serif;
+    color: var(--semi-color-link);
+}
+.chat-files-name.cs-fluid-control > span:not([aria-hidden]),
+.chat-files-name.cs-fluid-control > span > span { display: inline; }

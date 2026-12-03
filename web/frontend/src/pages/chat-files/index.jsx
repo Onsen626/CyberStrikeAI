@@ -1,4 +1,5 @@
 import { useFluidConfirmation } from '../../components/fluid/Confirmation';
+import { Button as FluidButton } from '../../components/fluid/Button';
 import { FluidDrawer } from '../../components/fluid/Drawer';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
@@ -211,9 +212,9 @@ export default function ChatFilesPage() {
             title: t('chatFilesPage.colName', null, '文件名'),
             dataIndex: 'name',
             render: (name, item) => (
-                <button type="button" className="chat-files-name" onClick={() => setPreview(item)} title={item.relativePath}>
+                <FluidButton variant="ghost" className="chat-files-name" onClick={() => setPreview(item)} title={item.relativePath}>
                     {name || baseName(item.relativePath)}
-                </button>
+                </FluidButton>
             )
         },
         {
@@ -267,9 +268,9 @@ export default function ChatFilesPage() {
                     {name}/
                 </button>
             ) : (
-                <button type="button" className="chat-files-name" onClick={() => setPreview(item)} title={item.relativePath}>
+                <FluidButton variant="ghost" className="chat-files-name" onClick={() => setPreview(item)} title={item.relativePath}>
                     {name}
-                </button>
+                </FluidButton>
             ))
         },
         { title: t('chatFilesPage.colSize', null, '大小'), dataIndex: 'size', width: 110, render: value => (value === undefined ? '—' : formatBytes(value)) },
