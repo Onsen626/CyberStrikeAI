@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
-    Button, Checkbox, Form, Input, Space, Tabs, Typography
+    Checkbox, Form, Input, Tabs, Typography
 } from '@douyinfe/semi-ui';
 import { IconDelete, IconEdit, IconPlus, IconRefresh } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
@@ -168,7 +168,7 @@ export default function PlatformRbacPage() {
             <PageHeader
                 title={t('auth.rbacTitle', null, '平台权限')}
                 description="平台账号、角色与资源授权；角色决定接口权限键，资源授权决定可见数据范围。"
-                extra={<Button icon={<IconRefresh />} onClick={() => { roles.reload(); users.reload(); assignments.reload(); metadata.reload(); }}>刷新</Button>}
+                extra={<FluidButton variant="secondary" className="rbac-page-refresh" onClick={() => { roles.reload(); users.reload(); assignments.reload(); metadata.reload(); }}><span className="rbac-action-label"><IconRefresh />刷新</span></FluidButton>}
             />
             <Tabs type="line" activeKey={tab} onChange={setTab}>
                 <Tabs.TabPane itemKey="roles" tab={`角色权限（${roleRows.length}）`}>
@@ -179,16 +179,16 @@ export default function PlatformRbacPage() {
                         <FluidDataTable
                             label="角色权限"
                             columns={[
-                                { title: '角色', dataIndex: 'name', render: (value, record) => <Space vertical spacing={0} align="start"><strong className="rbac-record-name">{value}</strong><span className="rbac-record-description">{record.description || '—'}</span></Space> },
+                                { title: '角色', dataIndex: 'name', render: (value, record) => <span className="rbac-record-caption"><strong className="rbac-record-name">{value}</strong><span className="rbac-record-description">{record.description || '—'}</span></span> },
                                 { title: '数据范围', dataIndex: 'scope', width: 130, render: value => (value ? <DisplayBadge className="rbac-record-badge">{value}</DisplayBadge> : '—') },
                                 { title: '权限数', dataIndex: 'permissions', width: 100, render: value => (Array.isArray(value) ? value.length : 0) },
                                 { title: '系统内置', dataIndex: 'is_system', width: 100, render: value => (value ? <DisplayBadge className="rbac-record-badge" tone="blue">是</DisplayBadge> : '否') },
                                 {
                                     title: '操作', width: 160, render: (_, record) => (
-                                        <Space>
+                                        <span className="rbac-record-actions">
                                             {canWrite && !record.is_system && <FluidButton variant="ghost" size="compact" className="rbac-record-edit" onClick={() => setRoleEditor({ role: record, permissions: record.permissions || [], form: {} })}><span className="rbac-action-label"><IconEdit />编辑</span></FluidButton>}
                                             {canWrite && !record.is_system && <FluidButton variant="ghost" size="icon-compact" className="rbac-record-delete" onClick={() => removeRole(record)}><IconDelete /></FluidButton>}
-                                        </Space>
+                                        </span>
                                     )
                                 }
                             ]}
@@ -205,15 +205,15 @@ export default function PlatformRbacPage() {
                         <FluidDataTable
                             label="平台用户"
                             columns={[
-                                { title: '用户名', dataIndex: 'username', render: (value, record) => <Space vertical spacing={0} align="start"><strong className="rbac-record-name">{value}</strong><span className="rbac-record-description">{record.display_name || '—'}</span></Space> },
-                                { title: '角色', dataIndex: 'roles', width: 260, render: value => (Array.isArray(value) && value.length ? <Space wrap spacing={4}>{value.map(role => <DisplayBadge className="rbac-record-badge" key={role}>{roleNames.get(role) || role}</DisplayBadge>)}</Space> : '—') },
+                                { title: '用户名', dataIndex: 'username', render: (value, record) => <span className="rbac-record-caption"><strong className="rbac-record-name">{value}</strong><span className="rbac-record-description">{record.display_name || '—'}</span></span> },
+                                { title: '角色', dataIndex: 'roles', width: 260, render: value => (Array.isArray(value) && value.length ? <span className="rbac-record-groups">{value.map(role => <DisplayBadge className="rbac-record-badge" key={role}>{roleNames.get(role) || role}</DisplayBadge>)}</span> : '—') },
                                 { title: '状态', dataIndex: 'enabled', width: 100, render: value => (value === false ? <DisplayBadge className="rbac-record-badge" tone="gray">停用</DisplayBadge> : <DisplayBadge className="rbac-record-badge" tone="green">启用</DisplayBadge>) },
                                 {
                                     title: '操作', width: 160, render: (_, record) => (
-                                        <Space>
+                                        <span className="rbac-record-actions">
                                             {canWrite && <FluidButton variant="ghost" size="compact" className="rbac-record-edit" onClick={() => setUserEditor({ user: record, form: {} })}><span className="rbac-action-label"><IconEdit />编辑</span></FluidButton>}
                                             {canWrite && <FluidButton variant="ghost" size="icon-compact" className="rbac-record-delete" onClick={() => removeUser(record)}><IconDelete /></FluidButton>}
-                                        </Space>
+                                        </span>
                                     )
                                 }
                             ]}
