@@ -206,47 +206,23 @@
     font-size: 14px;
     font-weight: 600;
 }
-.settings-update-steps {
-    width: 100%;
+.cs-record-timeline.settings-update-steps {
+    --cs-record-timeline-marker: var(--semi-color-tertiary-light-active);
     margin: 16px 0 0;
     max-height: 360px;
     overflow: auto;
     padding: 8px 4px 8px 8px;
-    list-style: none;
-    color: var(--semi-color-text-0);
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-size: var(--fs-subtitle, 14px);
-    line-height: var(--lh-subtitle, 20px);
 }
-.settings-update-steps > li {
-    position: relative;
-    margin: 0;
-    padding: 0 0 24px;
-    padding-inline-start: 25px;
+.settings-update-steps .cs-record-timeline-content {
     overflow-wrap: anywhere;
+    word-break: normal;
 }
-.settings-update-steps > li > strong { font-weight: 600; }
+.settings-update-steps strong { font-weight: 600; }
 .settings-update-steps > li :is(span, time) {
     color: var(--semi-color-text-2);
     font-size: var(--fs-caption, 12px);
     line-height: var(--lh-caption, 16px);
-}
-.settings-update-steps > li::before {
-    content: "";
-    position: absolute;
-    inset-block-start: 5px;
-    inset-inline-start: 0;
-    width: 9px;
-    height: 9px;
-    border-radius: var(--semi-border-radius-circle);
-    background: var(--semi-color-tertiary-light-active);
-}
-.settings-update-steps > li:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    inset-block: 20px 0;
-    inset-inline-start: 4px;
-    border-inline-start: 1px solid var(--semi-color-text-3);
 }
 
 .settings-audit-filters {

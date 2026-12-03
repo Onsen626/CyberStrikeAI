@@ -1,12 +1,13 @@
 /**
  * 更新源配置、远端版本检查和更新进度。
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Banner, Button, Input, Space, Typography } from '@douyinfe/semi-ui';
 import { DisplayBadge } from '../../../components/fluid/DisplayBadge';
 import { Banner as FluidBanner } from '../../../components/fluid/vendor/banner';
 import { typeClass } from '../../../components/fluid/vendor/type-scale';
 import { RefreshButton } from '../../../components/fluid/RefreshButton';
+import { RecordTimeline } from '../../../components/fluid/RecordTimeline';
 import { IconDownload } from '@douyinfe/semi-icons';
 import { api, errorMessage } from '../../../lib/http';
 import { useAuth } from '../../../lib/auth';
@@ -63,6 +64,7 @@ function updateBlocker(t, status) {
 
 export default function UpdateSection() {
     const t = useT();
+    const historyTitleId = useId();
     const { hasPermission } = useAuth();
     const canRead = hasPermission('update:read');
     const canManage = hasPermission('update:apply');
@@ -362,7 +364,7 @@ export default function UpdateSection() {
             </SectionCard>
 
             <SectionCard
-                title={t('update.jobTitle', null, '更新任务进度')}
+                title={<span id={historyTitleId}>{t('update.jobTitle', null, '更新任务进度')}</span>}
                 extra={job ? <UpdateStatusBadge tone={jobStateColor(job.state)}>{jobStateLabel(t, job.state)}</UpdateStatusBadge> : null}
             >
                 {restarting && <Hint>{t('update.restartRequestedToast')}</Hint>}
@@ -383,15 +385,16 @@ export default function UpdateSection() {
                             ]}
                         />
                         {Array.isArray(job.steps) && job.steps.length > 0 && (
-                            <ol className="settings-update-steps" role="list" aria-label={t('update.jobTitle', null, '更新任务进度')}>
-                                {job.steps.map((step, index) => (
-                                    <li key={`${step.phase}-${index}`}>
+                            <RecordTimeline className="settings-update-steps" labelledBy={historyTitleId} items={job.steps.map((step, index) => ({
+                                id: `${step.phase}-${index}`,
+                                content: (
+                                    <>
                                         <strong>{t('updateUi.phases.' + step.phase, null, step.phase)}</strong>
                                         <div><span>{truncate(step.message || '', 160)}</span></div>
                                         {step.at && <time dateTime={step.at}>{formatDateTime(step.at)}</time>}
-                                    </li>
-                                ))}
-                            </ol>
+                                    </>
+                                )
+                            }))} />
                         )}
                         {job.result && (
                             <KeyValueList

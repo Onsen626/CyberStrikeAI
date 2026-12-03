@@ -149,3 +149,17 @@ for (const [name, value] of [['without a record', null], ['without steps', { ...
         expectReadOnly(mockApi);
     });
 }
+
+test('the update history list takes its accessible name from the visible card title', async ({ page, mockApi }) => {
+    mockApi.respond('GET', path, { json: { status, job } });
+    const main = await visit(page, 'settings?section=update');
+    const titleText = label('update.jobTitle');
+    const list = main.getByRole('list', { name: titleText, exact: true });
+    await expect(list).toBeVisible();
+    await expect(list).toHaveAttribute('aria-labelledby', /\S/);
+    const labelId = await list.getAttribute('aria-labelledby');
+    const title = main.getByText(titleText, { exact: true });
+    await expect(title).toBeVisible();
+    await expect(title).toHaveAttribute('id', labelId);
+    expectReadOnly(mockApi);
+});
