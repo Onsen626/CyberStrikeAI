@@ -15,7 +15,7 @@ import { useI18n, LANGUAGES, useT } from '../lib/i18n';
 import { useTheme } from '../lib/theme';
 import { NAV_SECTIONS, NAV_TREE, findPage } from '../lib/nav';
 import { api } from '../lib/http';
-import { Drawer, toastError, toastSuccess } from '../components/ui';
+import { toastError, toastSuccess } from '../components/ui';
 import { FormFields, FormInput, Input as FluidInput } from '../components/fluid/forms/TextFields';
 import { FluidDrawer } from '../components/fluid/Drawer';
 import { NotificationsBell } from './NotificationsBell';
@@ -122,7 +122,6 @@ function UserMenu({ navigate, mobile }) {
     const passwordFormId = useId();
     const userMenuId = useId();
     const initial = (user?.display_name || user?.username || 'A').slice(0, 1).toUpperCase();
-    const PasswordDrawer = mobile ? Drawer : FluidDrawer;
     const PasswordFields = mobile ? Fragment : FormFields;
     const PasswordInput = mobile ? MobilePasswordInput : FormInput;
     const [formApi, setFormApi] = useState(null);
@@ -164,12 +163,12 @@ function UserMenu({ navigate, mobile }) {
                         onSelect={async () => { await logout(); navigate('/dashboard'); }} />
                 </DropdownContent>
             </DropdownMenu>
-            <PasswordDrawer
-                {...(!mobile && { returnFocusId: userMenuId })}
+            <FluidDrawer
+                returnFocusId={userMenuId}
                 title={t('auth.changePassword', null, '修改密码')}
                 visible={passwordOpen}
                 onCancel={() => setPasswordOpen(false)}
-                className="cs-shell-drawer"
+                className={mobile ? "cs-shell-drawer cs-mobile-account-drawer" : "cs-shell-drawer"}
                 formId={passwordFormId}
                 okText={t('common.save', null, '保存')}
                 confirmLoading={saving}
@@ -185,7 +184,7 @@ function UserMenu({ navigate, mobile }) {
                         ]} />
                     </PasswordFields>
                 </Form>
-            </PasswordDrawer>
+            </FluidDrawer>
         </>
     );
 }

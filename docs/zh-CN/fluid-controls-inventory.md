@@ -79,7 +79,7 @@
 | 公共标题区 | Fluid 标题与正文样式 | 保留操作排列、显示文字和测试入口；标题为一级标题，长文字能换行并留在标题区域内。 |
 | 共享表格复选框 | Fluid Base UI Checkbox | 保留局部选中、仅选当前页、隐藏或禁用规则及选择与打开详情互不干扰。 |
 | 公共表格与抽屉 | Fluid 适配已用于部分页面，旧适配仍存在 | 平台权限页的角色、用户和资源授权表格已采用 `FluidDataTable`，每页仍默认显示 20 条。其他使用点继续核对行点击、排序、选择、分页、嵌套弹窗、外部表单、遮罩和焦点；需要操作控制的页面保留既有操作路径。 |
-| 账户密码表单 | 桌面和手机密码字段采用 Fluid Input | 保留必填与长度校验、两次密码一致性、提交期间禁用、失败后的草稿与重试。手机使用原有抽屉、字段标签和校验，三个密码输入框保留各自的自动填充设置。 |
+| 账户密码表单 | 桌面和手机密码字段采用 Fluid Input | 保留必填与长度校验、两次密码一致性、提交期间禁用、失败后的草稿与重试。桌面和手机共用 FluidDrawer。手机使用原有字段标签和校验，保留三个输入框的位置及自动填充设置。取消或按 Escape 后，焦点返回账户菜单按钮。见[手机账户表单测试](../../web/frontend/tests/mobile-account-fields.spec.mjs)。 |
 | 各页面直接调用的复选框、表单类控件及其他控件 | 待核对共享能力与页面调用 | 31 页首次访问与交互测试分别记录；需要逐项区分已迁移、待验证和有实际缺口。 |
 
 ### 普通记录仍使用的旧公共组件
@@ -435,7 +435,7 @@ API 参考目录的两个筛选框使用共享 SearchField 和 Fluid Select。�
 - [`components/fluid/nav/DesktopNavigation.jsx`](../../web/frontend/src/components/fluid/nav/DesktopNavigation.jsx) — Fluid：`Accordion`、`AccordionContent`、`AccordionItem`、`AccordionTrigger`、`Button`、`DropdownContent`、`DropdownMenu`、`DropdownTrigger`、`FluidHoverHighlight`、`MenuItem`、`Tooltip`
 - [`components/graph-card.jsx`](../../web/frontend/src/components/graph-card.jsx) — 原生：`button`
 - [`components/ui.jsx`](../../web/frontend/src/components/ui.jsx) — Semi：`Button`、`Empty`、`SideSheet`、`Table`；Fluid：`Banner`、`BannerAction`、`BannerActions`、`BannerTitle`、`Button`、`Card`、`CardContent`、`CardDescription`、`CardHeader`、`DisplayBadge`、`Skeleton`
-- [`layout/AppLayout.jsx`](../../web/frontend/src/layout/AppLayout.jsx) — Semi：`Form`、`Nav`、`SideSheet`；共享：`Drawer`；Fluid：`Breadcrumb`、`BreadcrumbItem`、`BreadcrumbLink`、`BreadcrumbList`、`BreadcrumbPage`、`Button`、`DesktopNavigation`、`DropdownContent`、`DropdownLabel`、`DropdownMenu`、`DropdownSeparator`、`DropdownTrigger`、`FluidDrawer`、`FormFields`、`FormInput`、`Input`、`MenuItem`；提示与确认函数：`toastError`、`toastSuccess`；Base UI：`DirectionProvider`
+- [`layout/AppLayout.jsx`](../../web/frontend/src/layout/AppLayout.jsx) — Semi：`Form`、`Nav`、`SideSheet`；Fluid：`Breadcrumb`、`BreadcrumbItem`、`BreadcrumbLink`、`BreadcrumbList`、`BreadcrumbPage`、`Button`、`DesktopNavigation`、`DropdownContent`、`DropdownLabel`、`DropdownMenu`、`DropdownSeparator`、`DropdownTrigger`、`FluidDrawer`、`FormFields`、`FormInput`、`Input`、`MenuItem`；提示与确认函数：`toastError`、`toastSuccess`；Base UI：`DirectionProvider`
 - [`layout/LoginPage.jsx`](../../web/frontend/src/layout/LoginPage.jsx) — Semi：`Form`；Fluid：`Banner`、`BannerTitle`、`Button`、`Card`、`Input`
 - [`layout/NotificationsBell.jsx`](../../web/frontend/src/layout/NotificationsBell.jsx) — Fluid：`Button`、`DisplayBadge`；原生：`button`；提示与确认函数：`toastError`；Base UI：`Popover.Popup`、`Popover.Portal`、`Popover.Positioner`、`Popover.Root`、`Popover.Title`、`Popover.Trigger`
 - [`main.jsx`](../../web/frontend/src/main.jsx) — Semi：`ConfigProvider`；Fluid：`FluidToastHost`

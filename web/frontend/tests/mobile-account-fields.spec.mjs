@@ -50,12 +50,12 @@ for (const theme of ['light', 'dark']) {
         await open();
         const dialog = page.getByRole('dialog', { name: change, exact: true });
         await expect(dialog).toBeVisible();
-        await expect(dialog).toHaveClass(/semi-sidesheet-inner/);
+        await expect(dialog).toHaveClass(/cs-fluid-drawer/, { timeout: 1000 });
         const names = fields.map(([title], i) => label(title, ['当前密码', '新密码', '确认新密码'][i]));
         const inputs = names.map(name => dialog.getByLabel(name, { exact: true }));
         const geometry = await Promise.all(inputs.map(input => input.evaluate(el => {
             const r = el.getBoundingClientRect();
-            const origin = el.closest('.semi-sidesheet-inner').getBoundingClientRect();
+            const origin = el.closest('[role="dialog"]').getBoundingClientRect();
             return [r.x - origin.x, r.y - origin.y, r.width, r.height].map(n => Math.round(n));
         })));
         console.log('mobile layout', theme, JSON.stringify(geometry));
@@ -74,6 +74,11 @@ for (const theme of ['light', 'dark']) {
         await page.keyboard.press('Tab');
         await expect(inputs[2]).toBeFocused();
         const save = dialog.getByRole('button', { name: label('common.save', '保存'), exact: true });
+        const footerButtons = dialog.locator('.cs-fluid-drawer-footer').getByRole('button');
+        expect(await footerButtons.evaluateAll(nodes => nodes.map(el => {
+            const r = el.getBoundingClientRect();
+            return [r.x, r.y, r.width, r.height].map(Math.round);
+        }))).toEqual([[254, 796, 52, 32], [314, 796, 52, 32]]);
         await save.press('Enter');
         await expect(dialog.getByText(label('auth.required', '必填'), { exact: true })).toHaveCount(2);
         await expect(dialog.getByText(label('auth.passwordMin', '至少 8 位'), { exact: true })).toBeVisible();
@@ -85,14 +90,12 @@ for (const theme of ['light', 'dark']) {
         const slots = await Promise.all(inputs.map(input => input.getAttribute('data-slot')));
         await dialog.getByRole('button', { name: label('common.cancel', '取消'), exact: true }).press('Enter');
         await expect(dialog).toBeHidden();
-        const afterClose = await page.evaluate(() => document.activeElement?.tagName);
-        console.log('focus after close:', theme, afterClose);
-        expect(afterClose).toBe('BODY');
+        await expect(trigger).toBeFocused({ timeout: 1500 });
         await open();
         for (const input of inputs) await expect(input).toHaveValue('');
         await page.keyboard.press('Escape');
         await expect(dialog).toBeHidden();
-        expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('BODY');
+        await expect(trigger).toBeFocused({ timeout: 1500 });
         expect(mockApi.requests.every(r => r.method === 'GET')).toBe(true);
         expect(mockApi.requests.some(r => r.path === '/api/auth/change-password')).toBe(false);
         expect.soft(slots).toEqual(['input', 'input', 'input']);

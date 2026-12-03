@@ -137,7 +137,14 @@ body[theme-mode="dark"] .semi-button-primary.semi-button-solid:not(.semi-button-
 .is-compact .cs-nav-footer .cs-nav-collapse { justify-content: center; padding-inline: 0; }
 .cs-mobile-nav .semi-sidesheet-body { overflow: hidden; }
 .cs-shell-popover { background-color: var(--cs-shell-elevated); border-radius: var(--semi-border-radius-medium); }
-.cs-shell-drawer .semi-sidesheet-inner,
+.cs-mobile-account-drawer .cs-fluid-drawer-header {
+    height: 68px;
+    padding-block: 24px 20px;
+    border-block-end: 0;
+}
+.cs-mobile-account-drawer .cs-fluid-drawer-header button { width: 24px; height: 24px; }
+.cs-mobile-account-drawer .cs-fluid-drawer-body { padding-block-start: 0; }
+.cs-mobile-account-drawer .cs-fluid-drawer-footer button { height: 32px; padding-inline: 13px; }
 .cs-mobile-nav .semi-sidesheet-inner { background-color: var(--cs-shell-surface); }
 
 .cs-main { flex: 1; min-width: 0; display: flex; flex-direction: column; height: 100%; }
