@@ -39,6 +39,20 @@
 }
 .asset-overview-card { margin-bottom: 0; }
 
+.asset-overview-text {
+    color: var(--semi-color-text-0);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: var(--fs-caption, 12px);
+    line-height: var(--lh-caption, 16px);
+    font-weight: 400;
+}
+.asset-overview-text-muted { color: var(--semi-color-text-2); }
+.asset-overview-text-emphasis {
+    font-size: var(--fs-subtitle, 14px);
+    line-height: var(--lh-subtitle, 20px);
+}
+.asset-overview-text-emphasis > strong { font-weight: 600; }
+
 .asset-overview-bars { display: flex; flex-direction: column; gap: 10px; }
 .asset-overview-bar-row {
     display: grid;
