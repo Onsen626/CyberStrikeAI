@@ -10,11 +10,28 @@
 .settings-tabs .semi-tabs-bar-top { margin-bottom: 16px; }
 .settings-tabs .semi-tabs-bar-top .semi-tabs-tab { font-size: 13px; }
 
-.settings-loading-block { padding: 18px 4px; }
+.settings-permission-banner {
+    --warning: var(--semi-color-warning);
+    border: 1px solid var(--warning);
+    background-color: var(--semi-color-warning-light-default);
+    box-sizing: border-box;
+    padding: 12px;
+}
+.settings-permission-banner [data-slot="banner-title"] { margin: 0; }
+
+.settings-loading-block { display: grid; gap: 10px; padding: 18px 4px; }
+.settings-loading-block .settings-loading-line {
+    height: 16px;
+    border-radius: var(--semi-border-radius-small);
+    background: var(--semi-color-fill-0);
+    animation: none; /* The original paragraph placeholder stays still. */
+}
+.settings-loading-line:last-child:not(:first-child) { width: 60%; }
 .settings-token-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
 .settings-token-conversation { width: 280px; max-width: 100%; }
 
 .settings-hint {
+    font-family: var(--cs-font-sans);
     display: inline-block;
     font-size: 12px;
     line-height: 1.6;
