@@ -1,7 +1,9 @@
 /** 项目详情：概览统计、标签页与事实弹窗/详情侧栏的统一入口。 */
 import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Space, Tabs, Tag, Typography } from '@douyinfe/semi-ui';
+import { Button, Space, Tabs } from '@douyinfe/semi-ui';
+import { DisplayBadge } from '../../components/fluid/DisplayBadge';
+import { typeClass } from '../../components/fluid/vendor/type-scale';
 import { IconRefresh } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
@@ -18,7 +20,14 @@ import FactDetailSheet from './fact-detail';
 import AssetEditorModal from '../asset-library/components/AssetEditorModal';
 import { errorProp } from './helpers';
 
-const { Title, Text, Paragraph } = Typography;
+const caption = `project-detail-meta ${typeClass('caption')}`;
+
+function ProjectSummaryBadge({ tone, children }) {
+    return <DisplayBadge className="project-detail-badge" tone={tone} style={{
+        color: `rgb(var(--semi-${tone}-8))`,
+        backgroundColor: `rgba(var(--semi-${tone}-5), 0.15)`
+    }}>{children}</DisplayBadge>;
+}
 
 export default function ProjectDetail({ projectId, tab, refreshToken = 0, onTabChange, onChanged, onDeleted }) {
     const t = useT();
@@ -71,24 +80,26 @@ export default function ProjectDetail({ projectId, tab, refreshToken = 0, onTabC
                 <ErrorBanner error={errorProp(project.error)} onRetry={project.reload} />
                 <SectionCard className="project-detail-head">
                     <div className="project-detail-head-main">
-                        <div className="project-detail-title-row">
-                            <Title heading={4} className="project-detail-title">
-                                {current?.name || t('projects.projectNotFound', null, '项目不存在')}
-                            </Title>
-                            {current?.pinned ? <Tag size="small" color="blue">{t('projects.pinned', null, '置顶')}</Tag> : null}
-                            <Tag size="small" color={(current?.status || 'active') === 'archived' ? 'grey' : 'green'}>
-                                {(current?.status || 'active') === 'archived'
-                                    ? t('projects.statusArchived', null, '已归档')
-                                    : t('projects.statusActive', null, '进行中')}
-                            </Tag>
+                        <div className="cs-fluid-scope">
+                            <div className="project-detail-title-row">
+                                <h4 className="project-detail-title">
+                                    {current?.name || t('projects.projectNotFound', null, '项目不存在')}
+                                </h4>
+                                {current?.pinned ? <ProjectSummaryBadge tone="blue">{t('projects.pinned', null, '置顶')}</ProjectSummaryBadge> : null}
+                                <ProjectSummaryBadge tone={(current?.status || 'active') === 'archived' ? 'grey' : 'green'}>
+                                    {(current?.status || 'active') === 'archived'
+                                        ? t('projects.statusArchived', null, '已归档')
+                                        : t('projects.statusActive', null, '进行中')}
+                                </ProjectSummaryBadge>
+                            </div>
+                            {current?.description
+                                ? <p className={`project-detail-desc ${typeClass('body')}`}>{current.description}</p>
+                                : <span className={caption}>{t('projects.noProjectDescription', null, '暂无项目描述')}</span>}
+                            <span className={caption}>
+                                {t('projects.updatedPrefix', { time: formatDateTime(current?.updated_at) }, `更新于 ${formatDateTime(current?.updated_at)}`)}
+                                {' · '}ID: <code>{projectId}</code>
+                            </span>
                         </div>
-                        {current?.description
-                            ? <Paragraph className="project-detail-desc">{current.description}</Paragraph>
-                            : <Text type="tertiary" size="small">{t('projects.noProjectDescription', null, '暂无项目描述')}</Text>}
-                        <Text type="tertiary" size="small">
-                            {t('projects.updatedPrefix', { time: formatDateTime(current?.updated_at) }, `更新于 ${formatDateTime(current?.updated_at)}`)}
-                            {' · '}ID: <code>{projectId}</code>
-                        </Text>
                     </div>
                     <Space wrap>
                         {current && hasPermission('asset:write') && (

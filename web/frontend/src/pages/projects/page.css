@@ -97,7 +97,25 @@
 }
 .project-detail-head-main { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .project-detail-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.project-detail-title { margin: 0 !important; }
+.project-detail-head-main {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.project-detail-title {
+    margin: 0;
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 600;
+    color: var(--semi-color-text-0);
+}
+.project-detail-head-main .project-detail-meta { color: var(--semi-color-text-2); }
+.project-detail-head-main .project-detail-badge {
+    box-sizing: border-box;
+    height: 20px;
+    font-size: 12px;
+    line-height: 16px;
+    padding: 2px 8px;
+    border-radius: var(--semi-border-radius-small);
+}
 .project-detail-desc {
     margin: 0 !important;
     font-size: 13px;
