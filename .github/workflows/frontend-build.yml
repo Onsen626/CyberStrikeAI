@@ -1,6 +1,7 @@
 name: Frontend build
 
 on:
+  workflow_dispatch:
   push:
     paths: ['web/frontend/**', 'web/static/app/**', 'web/static/i18n/**', 'internal/app/app.go', 'internal/app/spa_test.go', '.github/workflows/frontend-build.yml']
   pull_request:
@@ -20,7 +21,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - name: Build React + Semi Design bundle
+      - name: Build React frontend bundle
         run: |
           npm ci --prefix web/frontend
           npm run --prefix web/frontend build
