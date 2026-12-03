@@ -97,6 +97,8 @@
 
 平台角色、用户及资源授权表单采用 Fluid Drawer，表单菜单在所属抽屉内显示。三个宽度的隔离对照覆盖菜单点击、草稿、键盘、取消与焦点；详见[抽屉验证范围](../../web/frontend/tests/rbac-drawer-display/README.md)。
 
+知识列表的查看、编辑和删除采用 Fluid Button，保留行内尺寸、键盘顺序及只读权限。设置分区共用 Fluid 权限提示和加载占位；加载状态向读屏软件播报一次，装饰行不参与播报。
+
 ## 本地验证口径
 
 - 知识列表的编辑与删除图标：读屏名称随中文、英文、俄语和阿拉伯语切换。原有删除名称正确，本次补充编辑名称。名称和公共反馈的定向用例在开发环境与生产包各通过 5 项。
@@ -167,5 +169,5 @@
 | `agents-management` | `Button`、`Form`、`Form.Input`、`Form.Select`、`Form.TextArea`、`Input`、`Space`、`Tag`、`Typography.Text` | `DataTable`、`Drawer`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard` | — | — | — | `confirmAction`、`toastError`、`toastSuccess` |
 | `roles-management` | `Banner`、`Button`、`Checkbox`、`Empty`、`Input`、`Pagination`、`Radio`、`RadioGroup`、`Select`、`Space`、`Spin`、`Switch`、`Tag`、`TextArea`、`Typography.Text` | `DataTable`、`Drawer`、`ErrorBanner`、`PageHeader`、`SectionCard` | — | — | — | `confirmAction`、`toastError`、`toastSuccess` |
 | `platform-rbac` | `Button`、`Checkbox`、`Form`、`Form.Input`、`Form.Select`、`Form.Slot`、`Form.Switch`、`Form.TextArea`、`Input`、`Select`、`Space`、`Tabs`、`Tabs.TabPane`、`Tag`、`Typography.Text` | `ErrorBanner`、`PageHeader`、`SectionCard` | `FluidDataTable`、`FluidDrawer` | — | `PermissionPicker` | `confirmAction`、`toastError`、`toastSuccess` |
-| `settings` | `Banner`、`Button`、`Collapse`、`Collapse.Panel`、`DatePicker`、`Input`、`Progress`、`Radio`、`RadioGroup`、`Select`、`SideSheet`、`Skeleton`、`Skeleton.Paragraph`、`Space`、`Switch`、`Tabs`、`Tabs.TabPane`、`Tag`、`TextArea`、`Timeline`、`Timeline.Item`、`Tooltip`、`Typography.Paragraph`、`Typography.Text` | `CopyButton`、`DataTable`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard`、`StatGrid` | `FluidDataTable`、`FluidDrawer` | `form` | `AuditDetail`、`ProbeOutput`、`ResultTag`、`SchemaBody` | `confirmAction`、`toastError`、`toastSuccess`、`toastWarning` |
+| `settings` | `Banner`、`Button`、`Collapse`、`Collapse.Panel`、`DatePicker`、`Input`、`Progress`、`Radio`、`RadioGroup`、`Select`、`SideSheet`、`Space`、`Switch`、`Tabs`、`Tabs.TabPane`、`Tag`、`TextArea`、`Timeline`、`Timeline.Item`、`Tooltip`、`Typography.Paragraph`、`Typography.Text` | `CopyButton`、`DataTable`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard`、`StatGrid` | `Banner`、`BannerTitle`、`FluidDataTable`、`FluidDrawer`、`Skeleton` | `form` | `AuditDetail`、`ProbeOutput`、`ResultTag`、`SchemaBody` | `confirmAction`、`toastError`、`toastSuccess`、`toastWarning` |
 | `api-docs` | `Button`、`Divider`、`Input`、`Select`、`Space`、`Tabs`、`Tabs.TabPane`、`Tag`、`TextArea`、`Typography.Paragraph`、`Typography.Text` | `JsonViewer`、`PageHeader`、`SectionCard` | `Button` | `button` | `TryPanel` | `toastError` |
