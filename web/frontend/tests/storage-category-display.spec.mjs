@@ -31,6 +31,11 @@ for (const [theme, width] of [['light', 1280], ['dark', 390]]) {
             const cell = (row, i) => row.getByRole('cell').nth(i);
             await expect(table.getByRole('columnheader')).toHaveText(['类别','目录','项目数','占用','可回收','保留天数','启用']);
             await expect(cell(book, 1)).toHaveText(root);
+            const storageReads = () => mockApi.requests.filter(r => r.path.startsWith('/api/storage/'));
+            const initial = storageReads().map(r => r.path).sort();
+            // Development StrictMode mounts effects twice; neither hover nor focus should fetch again.
+            const dev = await page.evaluate(() => Boolean(document.querySelector('script[src*="/@vite/client"]')));
+            expect(initial).toEqual(dev ? [meta, meta, status, status] : [meta, status]);
             for (const i of [1, 2, 3, 4]) await expect(cell(map, i)).toHaveText('—');
             await expect(cell(notes, 1)).toHaveText('—');
             await expect(cell(notes, 4)).toContainText('0 项');
@@ -56,7 +61,14 @@ for (const [theme, width] of [['light', 1280], ['dark', 390]]) {
             await cell(map, 1).getByText('—').hover();
             await expect(page.getByText('/fictional/library/maps', {exact:true})).toBeVisible();
             const path = cell(book, 1).getByText(root, {exact: true});
-            await expect(path).toHaveCSS('-webkit-line-clamp', '2');
+            // The full wrapped directory remains readable in the table before hovering.
+            const endFits = await path.evaluate(el => {
+                const range = document.createRange();
+                range.selectNodeContents(el);
+                const lines = range.getClientRects();
+                return lines[lines.length - 1].bottom <= el.getBoundingClientRect().bottom + 1;
+            });
+            expect(endFits).toBe(true);
             await path.hover();
             const copies = page.getByText(root, {exact:true});
             await expect(copies).toHaveCount(2);
@@ -72,8 +84,8 @@ for (const [theme, width] of [['light', 1280], ['dark', 390]]) {
             await expect(copies).toHaveCount(2);
             await page.keyboard.press('Escape');
             await expect(copies).toHaveCount(1);
-            const reads = mockApi.requests.filter(r => r.path.startsWith('/api/storage/'));
-            expect(reads.map(r => r.path).sort()).toEqual([meta, status]);
+            const reads = storageReads();
+            expect(reads.map(r => r.path).sort()).toEqual(initial);
             expect(reads.every(r => r.query === '')).toBe(true);
         });
     });

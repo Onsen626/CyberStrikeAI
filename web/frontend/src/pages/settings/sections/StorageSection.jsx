@@ -33,9 +33,9 @@ function CategoryLines({ title, detail, align = 'flex-start', ...props }) {
     );
 }
 
-function CategoryTip({ text, children }) {
+function CategoryTip({ text, children, side }) {
     if (!text) return children;
-    return <Tooltip content={<span style={{ display: 'block', maxWidth: 'min(280px, calc(100vw - 40px))', overflowWrap: 'anywhere' }}>{text}</span>}>
+    return <Tooltip side={side} content={<span style={{ display: 'block', maxWidth: side === 'right' ? 'min(280px, 44vw)' : 'min(280px, calc(100vw - 40px))', overflowWrap: 'anywhere' }}>{text}</span>}>
         {children}
     </Tooltip>;
 }
@@ -197,9 +197,8 @@ export default function StorageSection() {
             title: t('settingsStorage.colRoot', null, '目录'),
             dataIndex: 'key',
             render: (_, row) => (
-                <CategoryTip text={row.stat.root}>
-                    <span className="settings-mono" tabIndex={row.stat.root ? 0 : undefined} style={{ display: '-webkit-box', minWidth: '7rem', overflow: 'hidden',
-                        WebkitBoxOrient: 'vertical', WebkitLineClamp: 2 }}>{row.stat.missing ? '—' : (row.stat.root || '—')}</span>
+                <CategoryTip text={row.stat.root} side="right">
+                    <span className="settings-mono" style={{ display: 'block' }} tabIndex={row.stat.root ? 0 : undefined}>{row.stat.missing ? '—' : (row.stat.root || '—')}</span>
                 </CategoryTip>
             )
         },
