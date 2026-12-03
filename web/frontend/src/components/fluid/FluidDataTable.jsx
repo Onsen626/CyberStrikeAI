@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Checkbox, Pagination, Spin } from '@douyinfe/semi-ui';
 import { RefreshCw } from 'lucide-react';
 import { useT } from '../../lib/i18n';
@@ -10,8 +11,8 @@ const pageSizes = [10, 20, 50, 100];
 const noRows = [];
 
 /**
- * Fluid renders the rows; the caller owns the selection and the server page.
- * This adapter does not handle sorting, client pagination, or legacy table passthrough.
+ * Fluid renders the rows in caller-provided order. Server pagination stays controlled;
+ * a caller can opt into slicing an already loaded list with pagination.client.
  */
 export function FluidDataTable({
     columns, dataSource = noRows, rowKey = 'id', loading = false, pagination = false,
@@ -19,10 +20,18 @@ export function FluidDataTable({
     rowSelection, onRow
 }) {
     const t = useT();
+    const [localPage, setLocalPage] = useState(1);
+    const [localPageSize, setLocalPageSize] = useState(() => pagination?.pageSize ?? 10);
+    const client = pagination !== false && pagination.client === true;
+    const page = client ? (localPage <= Math.ceil(dataSource.length / localPageSize) ? localPage : 1) : pagination?.currentPage;
+    // Match the legacy pager when a refreshed list no longer includes this page.
+    if (client && page !== localPage) setLocalPage(page);
+    const rows = client ? dataSource.slice((page - 1) * localPageSize, page * localPageSize) : dataSource;
+    const total = client ? dataSource.length : pagination?.total;
     const selected = new Set(rowSelection?.selectedRowKeys || []);
     const keyFor = record => (typeof rowKey === 'function' ? rowKey(record) : record[rowKey]);
     const selectedIndices = rowSelection
-        ? dataSource.flatMap((record, index) => selected.has(keyFor(record)) ? [index] : [])
+        ? rows.flatMap((record, index) => selected.has(keyFor(record)) ? [index] : [])
         : noRows;
     return (
         <div className={`cs-table-wrap cs-fluid-data-table ${className}`}>
@@ -43,14 +52,14 @@ export function FluidDataTable({
                             <TableRow>
                                 {rowSelection && <TableHead scope="col">{t('common.select', null, '选择')}</TableHead>}
                                 {columns.map((column, index) => (
-                                    <TableHead key={column.key ?? column.dataIndex ?? index} scope="col" style={{ width: column.width }}>
+                                    <TableHead key={column.key ?? column.dataIndex ?? index} scope="col" style={{ width: column.width, textAlign: column.align }}>
                                         {column.title}
                                     </TableHead>
                                 ))}
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {dataSource.map((record, index) => {
+                            {rows.map((record, index) => {
                                 const id = keyFor(record);
                                 const { onClick, ...rowProps } = onRow?.(record, index) || {};
                                 return (
@@ -80,7 +89,7 @@ export function FluidDataTable({
                                         {columns.map((column, columnIndex) => {
                                             const value = record[column.dataIndex];
                                             return (
-                                                <TableCell key={column.key ?? column.dataIndex ?? columnIndex}>
+                                                <TableCell key={column.key ?? column.dataIndex ?? columnIndex} style={{ textAlign: column.align }}>
                                                     {column.render ? column.render(value, record, index) : value}
                                                 </TableCell>
                                             );
@@ -98,13 +107,13 @@ export function FluidDataTable({
             </Spin>
             {pagination !== false && (
                 <div className="cs-fluid-table-pagination">
-                    {pagination.summary && <span aria-live="polite">{pagination.summary(pagination.total)}</span>}
+                    {pagination.summary && <span aria-live="polite">{pagination.summary(total)}</span>}
                     <Pagination
-                        currentPage={pagination.currentPage}
-                        pageSize={pagination.pageSize}
-                        total={pagination.total}
-                        onPageChange={pagination.onPageChange}
-                        onPageSizeChange={pagination.onPageSizeChange}
+                        currentPage={page}
+                        pageSize={client ? localPageSize : pagination.pageSize}
+                        total={total}
+                        onPageChange={client ? setLocalPage : pagination.onPageChange}
+                        onPageSizeChange={client ? setLocalPageSize : pagination.onPageSizeChange}
                         pageSizeOpts={pagination.pageSizeOpts || pageSizes}
                         showSizeChanger={pagination.showSizeChanger ?? true}
                         showTotal={pagination.showTotal ?? true}

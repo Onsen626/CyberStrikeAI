@@ -1,3 +1,4 @@
+import { FluidDataTable } from '../../../components/fluid/FluidDataTable';
 /**
  * 存储清理：GET /storage/status、GET /storage/meta、POST /storage/cleanup（预览/执行）、
  * PUT /config（storage 段）保存保留策略。
@@ -12,7 +13,7 @@ import { useAuth } from '../../../lib/auth';
 import { useT } from '../../../lib/i18n';
 import { useResource } from '../../../components/hooks';
 import {
-    DataTable, ErrorBanner, KeyValueList, SectionCard, confirmAction, toastError, toastSuccess
+    ErrorBanner, KeyValueList, SectionCard, confirmAction, toastError, toastSuccess
 } from '../../../components/ui';
 import { formatBytes, formatDateTime, formatNumber } from '../../../lib/format';
 import { Hint, LoadingBlock, Mono, PermissionBanner } from './common';
@@ -364,7 +365,7 @@ export default function StorageSection() {
             </SectionCard>
 
             <SectionCard title={t('settingsStorage.categoriesTitle', null, '分类占用与保留策略')}>
-                <DataTable
+                <FluidDataTable label={t('settingsStorage.categoriesTitle', null, '分类占用与保留策略')}
                     columns={columns}
                     dataSource={categoryRows}
                     rowKey="key"

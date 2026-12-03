@@ -6,11 +6,13 @@ import { Dialog, DialogFooter, DialogHeader } from './vendor/dialog-shell';
 import { useT } from '../../lib/i18n';
 import './drawer.css';
 
+const tabbableSelector = 'a[href], button, input, select, textarea, iframe, [tabindex], [contenteditable="true"]';
+
 // Opt-in desktop adapter. Callers needing unverified legacy props still use ui.jsx's Drawer.
 export function FluidDrawer({
     title, visible, onCancel, width = 560, footer, children, className = '',
     closeOnEsc = true, mask = true, maskClosable = true, onOk, formId,
-    okText, cancelText, confirmLoading, returnFocusId
+    okText, cancelText, confirmLoading, returnFocusId, closable = true, cancelButtonProps
 }) {
     const t = useT();
     const contentRef = useRef(null);
@@ -31,7 +33,7 @@ export function FluidDrawer({
 
     const actions = footer === undefined && (onOk || formId) ? (
         <>
-            {onCancel && <Button variant="ghost" onClick={cancel}>{cancelText || t('common.cancel', null, '取消')}</Button>}
+            {onCancel && <Button variant="ghost" disabled={cancelButtonProps?.disabled} onClick={cancel}>{cancelText || t('common.cancel', null, '取消')}</Button>}
             <Button
                 variant="primary"
                 loading={loading}
@@ -55,6 +57,16 @@ export function FluidDrawer({
                     style={{ inlineSize: width }}
                     aria-modal={mask || undefined}
                     aria-describedby={undefined}
+                    onKeyDown={event => {
+                        // The existing drawer starts on the panel itself; Shift+Tab starts at its last control.
+                        if (!mask || event.key !== 'Tab' || !event.shiftKey || event.target !== event.currentTarget) return;
+                        const controls = [...event.currentTarget.querySelectorAll(tabbableSelector)]
+                            .filter(node => node.tabIndex >= 0 && !node.matches(':disabled') && node.getClientRects().length);
+                        if (controls.length) {
+                            event.preventDefault();
+                            controls.at(-1).focus();
+                        }
+                    }}
                     onEscapeKeyDown={event => { if (!closeOnEsc || !onCancel) event.preventDefault(); }}
                     onInteractOutside={event => { if (!mask || !maskClosable || loading || !onCancel) event.preventDefault(); }}
                     onOpenAutoFocus={event => {
@@ -75,7 +87,7 @@ export function FluidDrawer({
                     <div className="cs-fluid-scope">
                         <DialogHeader className="cs-fluid-drawer-header">
                             <DialogPrimitive.Title className="cs-fluid-drawer-title">{title}</DialogPrimitive.Title>
-                            {onCancel && (
+                            {onCancel && closable && (
                                 <Button variant="ghost" size="icon-compact" leadingIcon={X} onClick={cancel}
                                     aria-label={t('common.close', null, '关闭')} />
                             )}

@@ -14,8 +14,10 @@ test('token usage: summary values render with daily rows and update to zero afte
     } }));
     const main = await visit(page, 'settings?section=token-usage');
     const grid = main.locator('.cs-stat-grid');
-    const daily = main.locator('.cs-section-card').filter({ hasText: label('tokenUsageUI.trendTitle', '每日用量') });
-    await expect(daily.getByRole('gridcell', { name: '2026-11-01', exact: true })).toBeVisible();
+    const daily = main.getByRole('table', { name: label('tokenUsageUI.trendTitle', '每日用量'), exact: true });
+    await expect(daily.getByRole('cell', { name: '2026-11-01', exact: true })).toBeVisible();
+    await expect(daily.getByRole('columnheader', { name: label('dashboard.usageTotal', '总令牌数'), exact: true })).toHaveCSS('text-align', 'right');
+    await expect(daily.getByRole('cell', { name: '1,200', exact: true })).toHaveCSS('text-align', 'right');
     await expect(grid.locator('.cs-stat-value')).toHaveText(['1,200', '800', '400', '600', '100', '50', '4', '75.0%']);
     await expect(grid.locator('.semi-skeleton-title')).toHaveCount(0);
     await page.screenshot({ path: testInfo.outputPath('token-usage-populated.png'), fullPage: true });
@@ -66,7 +68,7 @@ test.describe('token usage with conversation access only', () => {
         )).toBe(true);
         await page.getByRole('option', { name: new RegExp(CONVERSATION.title) }).click();
         await expect(main.locator('.cs-stat-grid .cs-stat-value').first()).toHaveText('5,432');
-        await expect(main.getByRole('gridcell', { name: 'fixture-model', exact: true })).toHaveCount(2);
+        await expect(main.getByRole('cell', { name: 'fixture-model', exact: true })).toHaveCount(2);
         expect(new URLSearchParams(mockApi.calls('GET', path)[0].query).get('days')).toBe('365');
         expect(mockApi.calls('GET', '/api/usage/tokens')).toHaveLength(0);
     });

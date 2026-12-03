@@ -1,3 +1,5 @@
+import { FluidDrawer } from '../../components/fluid/Drawer';
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 /**
  * 对话附件管理：列表/分页/搜索、文件夹浏览、上传、建目录、预览、下载、导出与删除。
  */
@@ -8,7 +10,7 @@ import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useDebounced, useResource } from '../../components/hooks';
 import {
-    Drawer, PageHeader, SectionCard, DataTable, ErrorBanner,
+    PageHeader, SectionCard, ErrorBanner,
     confirmAction, toastError, toastSuccess, toastWarning
 } from '../../components/ui';
 import { formatBytes, formatDateTime } from '../../lib/format';
@@ -381,7 +383,9 @@ export default function ChatFilesPage() {
                     .replace('{{end}}', String(rows.length))
                     .replace('{{total}}', String(mode === 'browse' ? rows.length : total))}</Text>}
             >
-                <DataTable
+                <FluidDataTable label={mode === 'browse'
+                    ? t('chatFilesPage.browseRoot', null, '文件')
+                    : t('chatFilesPage.listTitle', null, '附件列表')}
                     columns={mode === 'browse' ? browseColumns : fileColumns}
                     dataSource={rows}
                     rowKey={item => item.rowKey || item.relativePath}
@@ -402,7 +406,7 @@ export default function ChatFilesPage() {
 
             <PreviewDrawer item={preview} onClose={() => setPreview(null)} />
 
-            <Drawer
+            <FluidDrawer
                 visible={Boolean(mkdir)}
                 title={t('chatFilesPage.newFolderTitle', null, '新建文件夹')}
                 width={420}
@@ -418,7 +422,7 @@ export default function ChatFilesPage() {
                     placeholder={t('chatFilesPage.newFolderNamePlaceholder', null, '仅名称，不含 /')}
                     style={{ marginTop: 8 }}
                 />
-            </Drawer>
+            </FluidDrawer>
         </div>
     );
 }

@@ -1,3 +1,4 @@
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 /** 关联会话：打开会话、沉淀攻击链、解除项目绑定。 */
 import { useNavigate } from 'react-router-dom';
 import { Button, Space, Tag, Typography } from '@douyinfe/semi-ui';
@@ -6,7 +7,7 @@ import { useT } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth';
 import { useResource } from '../../components/hooks';
 import {
-    DataTable, ErrorBanner, SectionCard, confirmAction, toastError, toastSuccess
+    ErrorBanner, SectionCard, confirmAction, toastError, toastSuccess
 } from '../../components/ui';
 import { formatDateTime } from '../../lib/format';
 import { errorProp, errText } from './helpers';
@@ -139,12 +140,12 @@ export default function ConversationsPanel({ projectId, canWrite, onChanged }) {
             extra={<Tag size="small" color="blue" type="light">{rows.length}</Tag>}
         >
             <ErrorBanner error={errorProp(conversations.error)} onRetry={conversations.reload} />
-            <DataTable
+            <FluidDataTable label={t('projects.tabConversations', null, '关联对话')}
                 columns={columns}
                 dataSource={rows}
                 rowKey="id"
                 loading={conversations.loading}
-                pagination={{ pageSize: 10 }}
+                pagination={{ client: true, pageSize: 10 }}
                 emptyText={t('projects.noBoundConversations', null, '暂无绑定对话；在对话页选择本项目即可关联')}
                 onRefresh={() => conversations.reload()}
             />

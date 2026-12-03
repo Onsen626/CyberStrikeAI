@@ -1,8 +1,9 @@
+import { FluidDrawer } from '../../components/fluid/Drawer';
 import { useEffect, useId, useState } from 'react';
 import { Form, Typography } from '@douyinfe/semi-ui';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
-import { Drawer, ErrorBanner, toastSuccess } from '../../components/ui';
+import { ErrorBanner, toastSuccess } from '../../components/ui';
 
 const { Text } = Typography;
 const MAX_NAME = 120;
@@ -36,7 +37,7 @@ export default function ProjectFormModal({ visible, project, onCancel, onSaved }
     };
 
     return (
-        <Drawer
+        <FluidDrawer
             visible={visible}
             width={560}
             closable={!saving}
@@ -65,6 +66,6 @@ export default function ProjectFormModal({ visible, project, onCancel, onSaved }
                     extraText={t('projects.descriptionLengthHint', null, '仅供团队成员查阅，Agent 不会读取；需让 Agent 知晓的内容请写入事实黑板')} />
                 <ErrorBanner error={error} />
             </Form>
-        </Drawer>
+        </FluidDrawer>
     );
 }

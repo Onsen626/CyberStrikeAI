@@ -1,3 +1,4 @@
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 /** 项目管理：项目列表（含仪表盘统计）、项目详情、深链接 ?id=。 */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -8,7 +9,7 @@ import { useT } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth';
 import { useDebounced, useResource } from '../../components/hooks';
 import {
-    DataTable, ErrorBanner, PageHeader, SectionCard, StatGrid, confirmAction, toastError, toastSuccess
+    ErrorBanner, PageHeader, SectionCard, StatGrid, confirmAction, toastError, toastSuccess
 } from '../../components/ui';
 import { formatDateTime } from '../../lib/format';
 import ProjectFormModal from './project-form';
@@ -247,7 +248,7 @@ export default function ProjectsPage() {
                             ]}
                         />
                     </div>
-                    <DataTable
+                    <FluidDataTable label={t('projects.projectList', null, '项目列表')}
                         columns={columns}
                         dataSource={pageProjects}
                         rowKey="id"

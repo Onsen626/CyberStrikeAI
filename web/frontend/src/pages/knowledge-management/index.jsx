@@ -10,7 +10,7 @@ import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { FluidDrawer } from '../../components/fluid/Drawer';
-import { ErrorBanner, KeyValueList, MarkdownView, PageHeader, SectionCard, StatGrid, confirmAction, toastError, toastSuccess, Drawer } from '../../components/ui';
+import { ErrorBanner, KeyValueList, MarkdownView, PageHeader, SectionCard, StatGrid, confirmAction, toastError, toastSuccess } from '../../components/ui';
 import { formatDateTime, formatNumber } from '../../lib/format';
 
 const { Text } = Typography;
@@ -49,7 +49,9 @@ export default function KnowledgeManagementPage() {
     }, [list, stats, indexStatus]);
 
     const save = async () => {
-        const values = await editor.form.validate();
+        // Semi renders field-specific errors before rejecting invalid form values.
+        const values = await editor.form.validate().catch(() => null);
+        if (!values) return;
         setSaving(true);
         try {
             const payload = { category: values.category.trim(), title: values.title.trim(), content: values.content };
@@ -164,7 +166,7 @@ export default function KnowledgeManagementPage() {
                 />
             </SectionCard>
 
-            <Drawer
+            <FluidDrawer
                 title={editor?.item ? '编辑知识项' : '新增知识项'}
                 visible={Boolean(editor)}
                 key={editor?.item?.id || 'new'}
@@ -181,7 +183,7 @@ export default function KnowledgeManagementPage() {
                     <Form.Input field="title" label="标题" rules={[{ required: true, message: '请输入标题' }]} />
                     <Form.TextArea field="content" label="内容（Markdown）" rules={[{ required: true, message: '请输入内容' }]} autosize={{ minRows: 10, maxRows: 24 }} />
                 </Form>
-            </Drawer>
+            </FluidDrawer>
 
             <FluidDrawer footer={null} title={detail?.title || '知识项'} visible={Boolean(detail)} onCancel={() => setDetail(null)} width={640}>
                 {detail && (
@@ -197,7 +199,7 @@ export default function KnowledgeManagementPage() {
                 )}
             </FluidDrawer>
 
-            <Drawer title="知识检索测试" visible={searchOpen} onCancel={() => { setSearchOpen(false); setSearchResult(null); }} footer={null} width={720}>
+            <FluidDrawer title="知识检索测试" visible={searchOpen} onCancel={() => { setSearchOpen(false); setSearchResult(null); }} footer={null} width={720}>
                 <Form onSubmit={({ query }) => runSearch(query)}>
                     <Form.Input field="query" label="检索语句" rules={[{ required: true, message: '请输入检索语句' }]} />
                     <Button htmlType="submit" theme="solid" type="primary">检索</Button>
@@ -219,7 +221,7 @@ export default function KnowledgeManagementPage() {
                         {(searchResult.results || []).length === 0 && <Text type="tertiary">没有命中结果</Text>}
                     </div>
                 )}
-            </Drawer>
+            </FluidDrawer>
         </div>
     );
 }

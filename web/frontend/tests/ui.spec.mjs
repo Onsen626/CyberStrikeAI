@@ -793,7 +793,7 @@ test('chat: create a project from the composer and select it for the current dra
     await projectSelect.click();
     await expect(page.getByRole('option', { name: PROJECT.name })).toBeVisible();
     await createOption.click();
-    await expect(dialog).toHaveClass(/semi-sidesheet-inner/);
+    await expect(dialog).toHaveClass(/cs-fluid-drawer/);
     await button(dialog, label('common.cancel', '取消')).click();
     await expect(projectSelect).toBeVisible();
     expect(mockApi.writes()).toEqual([]);
@@ -1573,14 +1573,17 @@ test('deep assessment: create and select a new project without losing the draft'
     expect(mockApi.calls('GET', '/api/assets/collections')).toEqual([]);
     await createProject.click();
     await expect(projectDrawer).toBeVisible();
-    await expect(saveAssessment).toBeDisabled();
+    // The front dialog also hides the draft from the accessibility tree.
+    const draftDialog = page.getByRole('dialog', { name: label('deepAssessments.create', '新建测评'), includeHidden: true });
+    await expect(draftDialog.getByRole('button', { name: /保存草稿$/, includeHidden: true })).toBeDisabled();
+    await expect(saveAssessment).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expect(projectDrawer).not.toBeVisible();
     await expect(createProject).toBeFocused();
 
     await createProject.click();
     await expect(projectDrawer).toBeVisible();
-    await page.locator('.semi-sidesheet-mask').last().click({ position: { x: 32, y: 300 } });
+    await page.locator('.cs-fluid-drawer-backdrop').click({ position: { x: 32, y: 300 } });
     await expect(projectDrawer).not.toBeVisible();
     await expect(createProject).toBeFocused();
     await expect(saveAssessment).toBeEnabled();
@@ -1754,11 +1757,11 @@ for (const width of [1440, 1024, 390]) {
         await readsCompleted(mockApi, PAGE_READS.projects);
         const list = main.locator('.project-list-card');
         const pager = list.locator('.project-list-pagination');
-        await expect(list.locator('.semi-table-tbody > tr')).toHaveCount(1);
+        await expect(list.getByRole('table', { name: '项目列表', exact: true }).locator('tbody > tr')).toHaveCount(1);
         await expect(pager).toContainText('1/1');
         await expect(pager.getByRole('button', { name: 'Previous', exact: true })).toBeDisabled();
         await expect(pager.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
-        await expect(list.locator('.semi-table-pagination-info, .semi-page-total, .semi-page-switch')).toHaveCount(0);
+        await expect(list.locator('.cs-fluid-table-pagination, .semi-page-total, .semi-page-switch')).toHaveCount(0);
         await assertNoOverflow(page);
 
         const listBox = await list.boundingBox();
@@ -1777,7 +1780,7 @@ for (const width of [1440, 1024, 390]) {
             expect(detailBox.y).toBeGreaterThanOrEqual(listBox.y + listBox.height);
         }
 
-        const tableBody = list.locator('.semi-table-body');
+        const tableBody = list.locator('.cs-table-scroll');
         const scrollLeft = await tableBody.evaluate(element => {
             element.scrollLeft = element.scrollWidth;
             return element.scrollLeft;
@@ -1820,7 +1823,7 @@ test('project: compact pagination supports selection, filtering and a shrinking 
     const main = await visit(page, 'projects');
     const list = main.locator('.project-list-card');
     const pager = list.locator('.project-list-pagination');
-    const rows = list.locator('.semi-table-tbody > tr');
+    const rows = list.getByRole('table', { name: '项目列表', exact: true }).locator('tbody > tr');
     const next = pager.getByRole('button', { name: 'Next', exact: true });
     const previous = pager.getByRole('button', { name: 'Previous', exact: true });
     await expect(rows).toHaveCount(10);
@@ -1945,13 +1948,14 @@ test('project: dashboard jump, fact detail opens/closes and create validates the
     const openProject = button(main, label('projects.newProjectCta', '+ 新建项目'));
     await openProject.click();
     const dialog = page.getByRole('dialog');
-    const create = button(dialog.locator('.semi-sidesheet-footer'), label('projects.createProject', '创建项目'));
+    const editorBackdrop = page.locator('.cs-fluid-drawer-backdrop');
+    const create = button(dialog.locator('.cs-fluid-drawer-footer'), label('projects.createProject', '创建项目'));
     await expect(dialog).toBeFocused();
     await page.keyboard.press('Shift+Tab');
     await expect(create).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(dialog.locator('button.semi-sidesheet-close')).toBeFocused();
-    await backdrop.click(outside);
+    await expect(dialog.getByRole('button', { name: '关闭', exact: true })).toBeFocused();
+    await editorBackdrop.click(outside);
     await expect(dialog).toHaveCount(0);
     await expect(openProject).toBeFocused();
     await openProject.click();
@@ -1967,7 +1971,7 @@ test('project: dashboard jump, fact detail opens/closes and create validates the
     await create.click();
     try {
         await expect(create).toBeDisabled();
-        await backdrop.click(outside);
+        await editorBackdrop.click(outside);
         await expect(dialog).toBeVisible();
     } finally {
         finishSave({ status: 503, json: { error: '示例保存失败，可重试' } });

@@ -1,3 +1,4 @@
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { RefreshCw } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
 /** 资产概览：统计卡、协议分布、扫描覆盖、最近资产。 */
@@ -11,7 +12,7 @@ import { formatNumber, relativeTime } from '../../lib/format';
 import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
 import {
-    DataTable, ErrorBanner, PageHeader, SectionCard, StatGrid
+    ErrorBanner, PageHeader, SectionCard, StatGrid
 } from '../../components/ui';
 import { ProtocolTag, RiskTag, TooltipText } from '../asset-library/components/AssetBits';
 import { assetTargetLabel } from '../asset-library/components/assetTarget';
@@ -277,7 +278,7 @@ export default function AssetOverviewPage() {
                 )}
             >
                 <ErrorBanner error={recentRes.error} onRetry={() => recentRes.reload()} />
-                <DataTable
+                <FluidDataTable label={t('assets.recentAssets', null, '最近资产')}
                     columns={columns}
                     dataSource={recentAssets}
                     loading={recentRes.loading}

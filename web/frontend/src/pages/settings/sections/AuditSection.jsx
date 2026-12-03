@@ -1,3 +1,4 @@
+import { FluidDataTable } from '../../../components/fluid/FluidDataTable';
 /**
  * 审计日志：GET /audit/logs（分页/筛选）、GET /audit/logs/:id、GET /audit/logs/export、
  * GET /audit/summary、GET /audit/meta。表格 + 详情 SideSheet + JSON/CSV 导出。
@@ -12,7 +13,7 @@ import { useAuth } from '../../../lib/auth';
 import { useT } from '../../../lib/i18n';
 import { useResource } from '../../../components/hooks';
 import {
-    DataTable, ErrorBanner, JsonViewer, KeyValueList, SectionCard, StatGrid, toastError, toastSuccess
+    ErrorBanner, JsonViewer, KeyValueList, SectionCard, StatGrid, toastError, toastSuccess
 } from '../../../components/ui';
 import { formatDateTime, formatNumber, truncate } from '../../../lib/format';
 import { LoadingBlock, Mono, PermissionBanner } from './common';
@@ -311,7 +312,7 @@ export default function AuditSection() {
                     </Button>
                 </div>
                 <ErrorBanner error={logs.error} onRetry={logs.reload} />
-                <DataTable
+                <FluidDataTable label={t('settingsAudit.title', null, '日志审计')}
                     columns={columns}
                     dataSource={Array.isArray(logs.data?.logs) ? logs.data.logs : []}
                     rowKey="id"

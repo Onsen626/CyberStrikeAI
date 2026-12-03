@@ -1,3 +1,4 @@
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { RefreshCw } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { Button, Space, Typography } from '@douyinfe/semi-ui';
@@ -7,7 +8,7 @@ import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
 import {
-    DataTable, ErrorBanner, PageHeader, SectionCard, StatGrid, confirmAction, toastError, toastSuccess
+    ErrorBanner, PageHeader, SectionCard, StatGrid, confirmAction, toastError, toastSuccess
 } from '../../components/ui';
 import { formatNumber, formatPercent } from '../../lib/format';
 
@@ -83,7 +84,7 @@ export default function SkillsMonitorPage() {
             />
             <SectionCard title="按技能统计">
                 <ErrorBanner error={stats.error} onRetry={() => stats.reload()} />
-                <DataTable columns={columns} dataSource={rows} rowKey="skill_name" loading={stats.loading} pagination={{ pageSize: 20 }} />
+                <FluidDataTable label="按技能统计" columns={columns} dataSource={rows} rowKey="skill_name" loading={stats.loading} pagination={{ client: true, pageSize: 20 }} />
             </SectionCard>
         </div>
     );

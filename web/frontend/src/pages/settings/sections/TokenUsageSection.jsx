@@ -1,3 +1,4 @@
+import { FluidDataTable } from '../../../components/fluid/FluidDataTable';
 import { useCallback, useId, useMemo, useState } from 'react';
 import { Button, Input, Select, Space, Tag, Typography } from '@douyinfe/semi-ui';
 import { IconRefresh } from '@douyinfe/semi-icons';
@@ -6,7 +7,7 @@ import { useAuth } from '../../../lib/auth';
 import { useT } from '../../../lib/i18n';
 import { useDebounced, useResource } from '../../../components/hooks';
 import {
-    DataTable, ErrorBanner, SectionCard, StatGrid
+    ErrorBanner, SectionCard, StatGrid
 } from '../../../components/ui';
 import { formatDateTime, formatNumber, truncate } from '../../../lib/format';
 import { LoadingBlock, PermissionBanner } from './common';
@@ -203,7 +204,7 @@ export default function TokenUsageSection() {
             {data && (
                 <>
                     <SectionCard title={t('tokenUsageUI.trendTitle', null, '每日用量')}>
-                        <DataTable
+                        <FluidDataTable label={t('tokenUsageUI.trendTitle', null, '每日用量')}
                             columns={breakdownColumns(t, t('tokenUsageUI.colDay', null, '日期'))}
                             dataSource={byDay}
                             rowKey="key"
@@ -214,7 +215,7 @@ export default function TokenUsageSection() {
                     </SectionCard>
 
                     <SectionCard title={t('tokenUsageUI.modelTitle', null, '按模型')}>
-                        <DataTable
+                        <FluidDataTable label={t('tokenUsageUI.modelTitle', null, '按模型')}
                             columns={breakdownColumns(t, t('tokenUsageUI.colModel', null, '模型'))}
                             dataSource={byModel}
                             rowKey="key"
@@ -225,7 +226,7 @@ export default function TokenUsageSection() {
                     </SectionCard>
 
                     <SectionCard title={t('tokenUsageUI.recentTitle', null, '最近记录')}>
-                        <DataTable
+                        <FluidDataTable label={t('tokenUsageUI.recentTitle', null, '最近记录')}
                             columns={[
                                 {
                                     title: t('tokenUsageUI.colTime', null, '时间'),
@@ -251,7 +252,7 @@ export default function TokenUsageSection() {
                             dataSource={recent}
                             rowKey="id"
                             loading={usage.loading}
-                            pagination={{ pageSize: 10, showSizeChanger: false }}
+                            pagination={{ client: true, pageSize: 10, showSizeChanger: false }}
                             emptyText={t('common.noData', null, '暂无数据')}
                         />
                     </SectionCard>

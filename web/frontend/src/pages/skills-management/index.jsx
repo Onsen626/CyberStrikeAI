@@ -1,3 +1,5 @@
+import { FluidDrawer } from '../../components/fluid/Drawer';
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { useEffect, useId, useState } from 'react';
 import { Plus, RefreshCw } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
@@ -8,7 +10,7 @@ import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useDebounced, useResource } from '../../components/hooks';
-import { DataTable, ErrorBanner, KeyValueList, MarkdownView, PageHeader, SectionCard, confirmAction, toastError, toastSuccess, Drawer } from '../../components/ui';
+import { ErrorBanner, KeyValueList, MarkdownView, PageHeader, SectionCard, confirmAction, toastError, toastSuccess } from '../../components/ui';
 import { formatBytes, formatDateTime } from '../../lib/format';
 
 import './page.css';
@@ -102,7 +104,7 @@ export default function SkillsManagementPage() {
             />
             <SectionCard title={`技能（${total}）`}>
                 <ErrorBanner error={skills.error} onRetry={() => skills.reload()} />
-                <DataTable
+                <FluidDataTable label="技能列表"
                     columns={columns}
                     dataSource={rows}
                     rowKey={record => record.id || record.name}
@@ -118,7 +120,7 @@ export default function SkillsManagementPage() {
                 />
             </SectionCard>
 
-            <Drawer title="新建技能" visible={editorOpen} onCancel={() => setEditorOpen(false)} formId={editorFormId} confirmLoading={saving} width={720}>
+            <FluidDrawer title="新建技能" visible={editorOpen} onCancel={() => setEditorOpen(false)} formId={editorFormId} confirmLoading={saving} width={720}>
                 {editorOpen && (
                     <Form id={editorFormId} onSubmit={save}>
                         <FormFields>
@@ -128,7 +130,7 @@ export default function SkillsManagementPage() {
                         </FormFields>
                     </Form>
                 )}
-            </Drawer>
+            </FluidDrawer>
 
             <SkillDetail skill={detail} onClose={() => setDetail(null)} canWrite={canWrite} />
         </div>
@@ -180,7 +182,7 @@ function SkillDetail({ skill, onClose, canWrite }) {
     const fileList = files.map(item => (typeof item === 'string' ? item : item.path || item.name));
 
     return (
-        <Drawer title={skill?.name || '技能详情'} visible={Boolean(skill)} onCancel={onClose} width={860}>
+        <FluidDrawer title={skill?.name || '技能详情'} visible={Boolean(skill)} onCancel={onClose} width={860}>
             {skill && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     <KeyValueList items={[
@@ -229,6 +231,6 @@ function SkillDetail({ skill, onClose, canWrite }) {
                     </div>
                 </div>
             )}
-        </Drawer>
+        </FluidDrawer>
     );
 }
