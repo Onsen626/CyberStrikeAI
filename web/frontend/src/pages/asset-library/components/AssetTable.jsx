@@ -3,6 +3,7 @@ import { Button, Space, Typography } from '@douyinfe/semi-ui';
 import { formatDateTime } from '../../../lib/format';
 import { useT } from '../../../lib/i18n';
 import { FluidDataTable } from '../../../components/fluid/FluidDataTable';
+import { toastError } from '../../../components/ui';
 import { useFluidConfirmation } from '../../../components/fluid/Confirmation';
 import { AssetStatusTag, ProtocolTag, RiskTag, TooltipText } from './AssetBits';
 import { assetTargetLabel } from './assetTarget';
@@ -21,7 +22,7 @@ export default function AssetTable({
             title: t('assets.deleteConfirm', null, '确定删除该资产吗？'),
             content: assetTargetLabel(record),
             okText: t('common.delete', null, '删除'),
-            onOk: () => onDelete(record)
+            onOk: () => Promise.resolve(onDelete(record)).catch(error => toastError(error, t('assets.deleteFailed', null, '删除资产失败')))
         });
     };
 

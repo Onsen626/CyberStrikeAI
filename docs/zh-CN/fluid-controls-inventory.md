@@ -25,6 +25,8 @@
 - 项目事实新增在 `projects/fact-form.jsx` 使用 Fluid Drawer，与编辑共用抽屉。保留键名和摘要必填、标记为已确认时需要审核说明、失败后保留草稿及同一请求重试。分类与置信度菜单仍可操作。
 - 无编辑和删除权限时，漏洞详情在 `vulnerabilities/DetailDrawer.jsx` 使用 Fluid Drawer。保留概览、证据、关联记录、报告下载、刷新与遮罩关闭；按 Escape 仍保持打开。带操作权限的详情继续使用原有抽屉，维持原有的嵌套弹窗。
 
+资产列表、详情与批量删除使用 Fluid 确认弹窗。保留原有错误提示：删除失败后关闭确认弹窗、显示错误消息，选择范围保持原样，可从原入口重试。
+
 ## 资产库控件明细
 
 | 入口或位置 | 组件和文件 | 已验证的行为或待核查内容 |
@@ -88,7 +90,7 @@
 | --- | --- | --- |
 | 表格 | `roles-management/index.jsx` | 角色列表的分页和行内操作；与角色运行有关的操作保留原状。 |
 | 编辑抽屉 | `roles-management/role-editor-drawer.jsx`、`platform-rbac/index.jsx`（角色和用户两个入口）、`platform-rbac/ResourceGrant.jsx` | 表单草稿、菜单和关闭后的焦点；权限判断保持原样。 |
-| 确认弹窗：资料 | `asset-library/components/AssetTable.jsx`、`asset-library/index.jsx`、`vulnerabilities/index.jsx`、`projects/conversations-panel.jsx`、`projects/fact-graph.jsx`、`chat/useConversationActions.js` | 身份与权限、取消、批量选择范围、删除或解绑失败后的反馈；保留与执行操作耦合的旧入口。 |
+| 确认弹窗：资料 | `vulnerabilities/index.jsx`、`projects/conversations-panel.jsx`、`projects/fact-graph.jsx`、`chat/useConversationActions.js` | 身份与权限、取消、批量选择范围、删除或解绑失败后的反馈；保留与执行操作耦合的旧入口。 |
 | 确认弹窗：管理 | `roles-management/index.jsx`、`skills-management/index.jsx`、`platform-rbac/index.jsx` | 按调用位置核对，保留权限及原有提交条件。 |
 
 ## 本地验证口径
@@ -139,7 +141,7 @@
 | `tool-guard` | `Banner`、`Button`、`Collapse`、`Collapse.Panel`、`Input`、`Space`、`Switch`、`Tag`、`TextArea`、`Typography.Text` | `ErrorBanner`、`PageHeader`、`SectionCard` | — | — | — | `confirmAction`、`toastError`、`toastSuccess` |
 | `projects` | `Banner`、`Button`、`Checkbox`、`Divider`、`Empty`、`Form`、`Form.Input`、`Form.InputNumber`、`Form.Select`、`Form.TagInput`、`Form.TextArea`、`Input`、`Pagination`、`Popconfirm`、`Select`、`Space`、`Spin`、`Switch`、`Tabs`、`Tag`、`TextArea`、`Typography.Paragraph`、`Typography.Text`、`Typography.Title` | `ErrorBanner`、`GraphNodeCard`、`GraphNodeIcon`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard`、`StatGrid` | `FluidDataTable`、`FluidDrawer` | `button` | `ConfidenceTag`、`GraphSearch` | `confirmAction`、`toastError`、`toastSuccess`、`toastWarning`、`useFluidConfirmation` |
 | `asset-overview` | `Banner`、`Button`、`Empty`、`Progress`、`RadioGroup`、`Space`、`Tooltip`、`Typography.Text` | `ErrorBanner`、`PageHeader`、`SectionCard`、`StatGrid` | `Button`、`DisplayBadge`、`FluidDataTable` | — | `AssetBadge` | — |
-| `asset-library` | `Banner`、`Button`、`Divider`、`Form`、`Form.Input`、`Form.InputNumber`、`Form.Select`、`Form.TagInput`、`Form.TextArea`、`Input`、`Radio`、`RadioGroup`、`Select`、`Space`、`Switch`、`TextArea`、`Tooltip`、`Typography.Text` | `CopyButton`、`ErrorBanner`、`KeyValueList`、`PageHeader`、`SectionCard` | `Accordion`、`AccordionContent`、`AccordionItem`、`AccordionTrigger`、`Button`、`Combobox`、`ComboboxContent`、`ComboboxEmpty`、`ComboboxInput`、`ComboboxItem`、`ComboboxList`、`DisplayBadge`、`FluidDataTable`、`FluidDrawer`、`Input`、`Select`、`SelectContent`、`SelectItem`、`SelectTrigger` | `input` | `AssetBadge`、`AssetLibraryWorkspace`、`Choice`、`SearchChoice`、`TextFilter` | `confirmAction`、`toastError`、`toastSuccess`、`toastWarning` |
+| `asset-library` | `Banner`、`Button`、`Divider`、`Form`、`Form.Input`、`Form.InputNumber`、`Form.Select`、`Form.TagInput`、`Form.TextArea`、`Input`、`Radio`、`RadioGroup`、`Select`、`Space`、`Switch`、`TextArea`、`Tooltip`、`Typography.Text` | `CopyButton`、`ErrorBanner`、`KeyValueList`、`PageHeader`、`SectionCard` | `Accordion`、`AccordionContent`、`AccordionItem`、`AccordionTrigger`、`Button`、`Combobox`、`ComboboxContent`、`ComboboxEmpty`、`ComboboxInput`、`ComboboxItem`、`ComboboxList`、`DisplayBadge`、`FluidDataTable`、`FluidDrawer`、`Input`、`Select`、`SelectContent`、`SelectItem`、`SelectTrigger` | `input` | `AssetBadge`、`AssetLibraryWorkspace`、`Choice`、`SearchChoice`、`TextFilter` | `toastError`、`toastSuccess`、`toastWarning`、`useFluidConfirmation` |
 | `info-collect` | `Banner`、`Button`、`Empty`、`Input`、`InputNumber`、`Pagination`、`Select`、`SideSheet`、`Space`、`Spin`、`Switch`、`TextArea`、`Tooltip`、`Typography.Text` | `DataTable`、`Drawer`、`ErrorBanner`、`JsonViewer`、`KeyValueList`、`PageHeader`、`SectionCard` | `DisplayBadge` | `a` | `AssetBadge` | `toastError`、`toastSuccess`、`toastWarning` |
 | `vulnerabilities` | `Button`、`Collapse`、`Collapse.Panel`、`Form`、`Form.Input`、`Form.Select`、`Form.TextArea`、`Input`、`Radio`、`RadioGroup`、`Select`、`SideSheet`、`Space`、`Spin`、`Tabs`、`Tabs.TabPane`、`Tag`、`Timeline`、`Timeline.Item`、`Tree`、`Typography.Paragraph`、`Typography.Text` | `CopyButton`、`Drawer`、`ErrorBanner`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard`、`SeverityTag`、`StatGrid`、`StatusTag` | `FluidDataTable`、`FluidDrawer` | — | `Narrative`、`RelatedFacts`、`Section`、`SourceCell`、`TitleLayout` | `confirmAction`、`toastError`、`toastSuccess`、`toastWarning` |
 | `tasks` | `Button`、`Checkbox`、`Input`、`Progress`、`Select`、`SideSheet`、`Space`、`Tabs`、`Tag`、`TextArea`、`Typography.Text` | `DataTable`、`Drawer`、`ErrorBanner`、`KeyValueList`、`MarkdownView`、`PageHeader`、`SectionCard`、`StatGrid` | — | `button` | `TaskStatusTag` | `confirmAction`、`toastError`、`toastSuccess` |

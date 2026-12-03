@@ -39,7 +39,9 @@ for (const from of ['row', 'detail']) {
         mockApi.fail('DELETE', path, '图书记录删除失败');
         await trigger.press('Enter');
         await button(dialog, del).click();
-        await expect(dialog.getByRole('alert')).toHaveText('图书记录删除失败');
+        await expect(page.getByRole('alert').filter({ hasText: '图书记录删除失败' })).toBeVisible();
+        await expect(dialog).toBeHidden({ timeout: 1500 });
+        await trigger.press('Enter');
         mockApi.respond('DELETE', path, { json: {} });
         await button(dialog, del).click();
         await expect(dialog).toBeHidden();
@@ -70,7 +72,9 @@ for (const all of [false, true]) {
         const path = '/api/assets/batch-delete';
         mockApi.fail('POST', path, '书单更新失败');
         await button(dialog, del).click();
-        await expect(dialog.getByRole('alert')).toHaveText('书单更新失败');
+        await expect(page.getByRole('alert').filter({ hasText: '书单更新失败' })).toBeVisible();
+        await expect(dialog).toBeHidden({ timeout: 1500 });
+        await trigger.press('Enter');
         let release;
         const wait = new Promise(resolve => { release = resolve; });
         mockApi.respond('POST', path, async () => { await wait; return { json: { deleted: ids.length } }; });

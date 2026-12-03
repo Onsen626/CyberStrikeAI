@@ -226,9 +226,13 @@ function AssetLibraryWorkspace({ projectId, scope, projectResource, searchParams
             }, `将永久删除所选的 ${ids.length} 个资产。`),
             okText: t('common.delete', null, '删除'),
             onOk: async () => {
-                const result = await api.post('/assets/batch-delete', { asset_ids: ids });
-                toastSuccess(`已删除 ${Number(result?.deleted || ids.length)} 个资产`);
-                await afterWrite();
+                try {
+                    const result = await api.post('/assets/batch-delete', { asset_ids: ids });
+                    toastSuccess(`已删除 ${Number(result?.deleted || ids.length)} 个资产`);
+                    await afterWrite();
+                } catch (deleteError) {
+                    toastError(deleteError, '批量删除失败');
+                }
             }
         });
     };
@@ -421,7 +425,7 @@ function AssetLibraryWorkspace({ projectId, scope, projectResource, searchParams
                         title: t('assets.deleteConfirm', null, '确定删除该资产吗？'),
                         content: asset.host || asset.domain || asset.ip,
                         okText: t('common.delete', null, '删除'),
-                        onOk: () => deleteAsset(asset)
+                        onOk: () => deleteAsset(asset).catch(deleteError => toastError(deleteError, t('assets.deleteFailed', null, '删除资产失败')))
                     });
                 }}
                 canWrite={canWrite}
