@@ -1,7 +1,6 @@
 # 前端设计系统
 
-主应用前端已统一迁移到 [Semi Design](https://semi.design/zh-CN/)（React 19 + Vite），
-不再维护手写 HTML/CSS/JS 的组件体系。
+主应用采用 React 19 与 Vite，正按 [ARCH-002](zh-CN/fork-architecture-review.html#arch-002) 将可覆盖的控件迁移到官方 Fluid 组件。仍有使用方的 Semi 组件保留现有主题与行为。
 
 ## 结构
 
@@ -12,7 +11,7 @@
 
 ## 颜色与主题
 
-品牌主色 `#3266e3`（暗色 `#81a7ff`），通过覆盖 `--semi-color-primary` 等变量接入 Semi 主题，
+新强调色以 `#6B97FF` 为设计起点。各主题的实际值以样式和浏览器回归测试为准，通过覆盖 `--semi-color-primary` 等变量接入 Semi 主题，
 暗色由 `body[theme-mode="dark"]` 驱动，偏好保存在 `localStorage['cyberstrike-theme']`（system/light/dark）。
 
 ## 组件约定
@@ -32,3 +31,7 @@ go test ./internal/app -run TestSPA -count=1
 
 `internal/app/spa_test.go` 会检查 `web/static/app/index.html` 引用的哈希资源是否存在，
 防止构建产物缺失或未提交。页面开发契约见 `web/frontend/CONTRACT.md`。
+
+## 字体资源（#5）
+
+界面英文与数字使用 Inter Variable，技术文本使用 Geist Mono，中文沿用系统字体。Latin 可变字体采用 Fontsource 的 `@fontsource-variable/inter@5.3.0` 和 `@fontsource-variable/geist-mono@5.3.0` 原始 WOFF2。两份 OFL-1.1 许可随部署包的 `licenses/` 目录发布。Vite 为字体生成带内容哈希的 URL，无需运行时下载。

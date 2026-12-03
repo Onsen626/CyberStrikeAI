@@ -1,9 +1,13 @@
-# 前端契约（React 19 + Semi Design）
+# 前端契约（React 19，Fluid 迁移期间）
 
 所有页面都在 `web/frontend/src/pages/<页面 id>/` 下实现，入口固定为 `index.jsx`，默认导出页面组件。
 页面 id 与路由 `#/<页面 id>` 一一对应，清单见 `src/pages/registry.js` 与 `src/lib/nav.js`。
 
-## 唯一允许的公共依赖
+## 组件选型
+
+适用的 Fluid 官方组件（含组件组合）必须使用。项目公共接口保持等效，未通过行为验证的控件保留原实现并登记。主题偏好仍由现有 ThemeProvider 管理；使用本地字体及图标资源。见[架构决策 ARCH-002](../../docs/zh-CN/fork-architecture-review.html#arch-002)。
+
+### 仍在使用的 Semi 组件
 
 ```js
 import { Button, Card, Table, Form, Modal, Select, Input, Tabs, Tag, Space, Typography,
@@ -18,7 +22,7 @@ import { IconPlus, IconRefresh, IconSearch, IconDelete, IconEdit } from '@douyin
 图形：`cytoscape`（仅 deep-assessments / projects 需要）。终端：`@xterm/xterm` + `@xterm/addon-fit`。
 Markdown：统一用 `MarkdownView`，不要自己引 marked/dompurify。
 
-不要新增 npm 依赖，不要直接 `fetch`，不要写 `window.xxx` 全局，不要操作 DOM 查询（`document.getElementById`）。
+新增组件依赖按架构记录核对来源、版本和许可。不要直接 `fetch`，不要写 `window.xxx` 全局，不要操作 DOM 查询（`document.getElementById`）。
 
 ## 公共模块
 
@@ -61,10 +65,10 @@ import {
 1. 首屏加载真实数据（GET），有 loading / 空态 / 错误态（`ErrorBanner` + `onRetry`）。
 2. 主操作可用：列表 + 详情抽屉 + 新建/编辑表单 + 删除确认 + 刷新；写操作按钮用 `hasPermission('x:write')` 控制禁用或隐藏。
 3. 深链接：按 id 定位的页面从 `useSearchParams()` 读取（如 `#/vulnerabilities?id=xxx`），操作后写回 URL。
-4. 不改 `src/pages/registry.js`、`src/lib/*`、`src/components/*`、`src/layout/*`、`src/styles/app.css`。
+4. 普通页面任务不改 `src/pages/registry.js`、`src/lib/*`、`src/components/*`、`src/layout/*`、`src/styles/app.css`。
 5. 页面目录内可以任意拆分文件，单文件建议 < 500 行。
 
-## 自检（不要跑整站构建，避免与其他页面互相干扰）
+## 单页静态自检（整站交付另做生产构建和浏览器回归）
 
 ```sh
 cd web/frontend

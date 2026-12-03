@@ -13,6 +13,7 @@ import { AuthProvider } from './lib/auth';
 import { I18nProvider, useI18n } from './lib/i18n';
 import { ThemeProvider } from './lib/theme';
 import './styles/app.css';
+import './styles/fonts.css';
 
 const SEMI_LOCALES = { 'zh-CN': zhCN, 'en-US': enUS, 'ru-RU': ruRU, 'ar-SA': arSA };
 
