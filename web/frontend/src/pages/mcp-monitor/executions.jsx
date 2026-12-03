@@ -2,7 +2,9 @@
 import { Button, Select, Space, Tag } from '@douyinfe/semi-ui';
 import { X } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
+import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { SearchField } from '../../components/fluid/forms/SearchField';
+import { typeClass } from '../../components/fluid/vendor/type-scale';
 import { DataTable, ErrorBanner } from '../../components/ui';
 import { useT } from '../../lib/i18n';
 import { formatDateTime } from '../../lib/format';
@@ -45,7 +47,17 @@ export default function ExecutionTable({
             title: t('mcpMonitor.columnStatus', null, '状态'),
             dataIndex: 'status',
             width: 110,
-            render: value => <ExecutionStatusTag status={value} />
+            render: value => {
+                const text = statusLabel(t, value);
+                const tone = statusTagColor(value);
+                return (
+                    <DisplayBadge tone={tone} className={`mcp-monitor-list-badge ${typeClass('caption')}`}
+                        aria-label={typeof text === 'string' ? `Tag: ${text}` : ''}
+                        style={{ color: `rgb(var(--semi-${tone}-8))`, backgroundColor: `rgba(var(--semi-${tone}-5), 0.15)` }}>
+                        {text}
+                    </DisplayBadge>
+                );
+            }
         },
         {
             title: t('mcpMonitor.columnStartTime', null, '开始时间'),

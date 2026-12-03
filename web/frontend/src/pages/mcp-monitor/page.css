@@ -134,6 +134,13 @@
 .mcp-monitor-tool-link.mcp-monitor-link-active { font-weight: 600; }
 .mcp-monitor-danger { color: var(--semi-color-danger); }
 .mcp-monitor-cell-tool { font-family: "SFMono-Regular", Consolas, monospace; font-size: 12.5px; word-break: break-all; }
+span.mcp-monitor-list-badge {
+    border-radius: var(--semi-border-radius-small);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    user-select: none;
+    vertical-align: bottom;
+}
+.mcp-monitor-list-badge > span { text-box-trim: none; }
 .mcp-monitor-mono { font-family: "SFMono-Regular", Consolas, monospace; font-size: 12px; word-break: break-all; }
 .mcp-monitor-selected { font-size: 12px; color: var(--semi-color-text-2); }
 
