@@ -56,3 +56,10 @@
     text-align: end;
 }
 .project-settings-description-count[data-exceeded="true"] { color: var(--semi-color-danger); }
+
+.project-settings-separator[data-slot="field-separator"] {
+    --border: var(--semi-color-border);
+    height: 1px;
+    margin: 12px 0;
+}
+.project-settings-separator[data-slot="field-separator"] > [aria-hidden] { top: 0; }

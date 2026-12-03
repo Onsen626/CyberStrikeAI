@@ -1,11 +1,12 @@
 /** 项目设置：元数据、测试范围 JSON、归档/恢复与删除。 */
 import { useEffect, useId, useState } from 'react';
-import { Button, Divider, Select, Space, TextArea, Typography } from '@douyinfe/semi-ui';
+import { Button, Select, Space, TextArea, Typography } from '@douyinfe/semi-ui';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { SectionCard, toastError, toastSuccess } from '../../components/ui';
 import { RecordSwitch } from '../../components/fluid/forms/CompactSwitch';
 import { Input, Textarea } from '../../components/fluid/forms/TextFields';
+import { FieldSeparator } from '../../components/fluid/vendor/field';
 import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { PROJECT_STATUS, errText } from './helpers';
 import './settings-text-fields.css';
@@ -152,8 +153,9 @@ export default function SettingsPanel({ project, canWrite, canDelete, onChanged,
                     <Text type="tertiary" size="small">{t('projects.saveChangesHint', null, '修改后请点击保存以同步到服务器')}</Text>
                 </div>
                 <div className="project-form-field">
-                    <Text strong size="small">{t('projects.status', null, '状态')}</Text>
+                    <Text id={`${textId}-status-label`} strong size="small">{t('projects.status', null, '状态')}</Text>
                     <Select
+                        aria-labelledby={`${textId}-status-label`}
                         value={form.status}
                         disabled={!canWrite}
                         optionList={PROJECT_STATUS}
@@ -211,7 +213,9 @@ export default function SettingsPanel({ project, canWrite, canDelete, onChanged,
                 </Text>
             </div>
 
-            <Divider margin="12px" />
+            <div className="cs-fluid-scope">
+                <FieldSeparator className="project-settings-separator" role="separator" />
+            </div>
             <div className="project-danger-zone">
                 <div>
                     <Text strong>{t('projects.dangerZoneTitle', null, '危险操作')}</Text>
