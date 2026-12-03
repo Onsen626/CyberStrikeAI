@@ -1,0 +1,14 @@
+.settings-appearance-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+.settings-appearance-row.settings-appearance-status { gap: 8px; }
+.settings-appearance-select {
+    inline-size: 220px;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+}
+.settings-appearance-select .text-left { text-align: start; }
+.settings-appearance-options { background-color: var(--semi-color-bg-2); box-shadow: var(--semi-shadow-elevated); }
