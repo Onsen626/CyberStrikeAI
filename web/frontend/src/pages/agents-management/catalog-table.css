@@ -16,3 +16,35 @@
 .agent-catalog-data tbody td { padding-block: 16px; }
 .agent-catalog-data :is(th, td):nth-child(2) { min-inline-size: 110px; }
 .agent-catalog-data :is(th, td):nth-child(4) { min-inline-size: 180px; }
+
+span.agent-catalog-badge,
+.agent-catalog-filename,
+.agent-catalog-description {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+span.agent-catalog-badge {
+    max-width: none;
+    border-radius: var(--semi-border-radius-small);
+    vertical-align: bottom;
+    user-select: none;
+}
+
+.agent-catalog-filename,
+.agent-catalog-description {
+    color: var(--semi-color-text-2);
+}
+
+.agent-catalog-description {
+    display: inline-block;
+    vertical-align: top;
+    max-width: 460px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.agent-catalog-description-tooltip {
+    max-width: min(240px, calc(100vw - 16px));
+    overflow-wrap: anywhere;
+}

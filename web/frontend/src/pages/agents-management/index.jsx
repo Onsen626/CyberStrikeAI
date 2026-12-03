@@ -1,10 +1,13 @@
 import { useState } from 'react';
-import { Button, Form, Select, Space, Switch, Tag, Typography } from '@douyinfe/semi-ui';
+import { Button, Form, Select, Space, Switch, Typography } from '@douyinfe/semi-ui';
 import { IconDelete, IconEdit, IconPlus } from '@douyinfe/semi-icons';
+import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { FluidDrawer } from '../../components/fluid/Drawer';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
+import { OverflowText } from '../../components/fluid/OverflowText';
 import { RefreshButton } from '../../components/fluid/RefreshButton';
 import { SearchField } from '../../components/fluid/forms/SearchField';
+import { typeClass } from '../../components/fluid/vendor/type-scale';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
@@ -13,6 +16,16 @@ import { ErrorBanner, JsonViewer, KeyValueList, MarkdownView, PageHeader, Sectio
 import './catalog-table.css';
 
 const { Text } = Typography;
+
+function AgentCatalogBadge({ tone = 'gray', children }) {
+    const palette = tone === 'purple' ? 'purple' : 'grey';
+    return (
+        <DisplayBadge tone={tone} className={`agent-catalog-badge ${typeClass('caption')}`}
+            style={{ color: `rgb(var(--semi-${palette}-8))`, backgroundColor: `rgba(var(--semi-${palette}-5), 0.15)` }}>
+            {children}
+        </DisplayBadge>
+    );
+}
 
 export default function AgentsManagementPage() {
     const t = useT();
@@ -76,14 +89,21 @@ export default function AgentsManagementPage() {
                 <Space vertical spacing={0} align="start">
                     <Space>
                         <Text strong>{value || record.id}</Text>
-                        {record.is_orchestrator && <Tag size="small" color="purple">编排器</Tag>}
+                        {record.is_orchestrator && <AgentCatalogBadge tone="purple">编排器</AgentCatalogBadge>}
                     </Space>
-                    <Text type="tertiary">{record.filename}</Text>
+                    <span className={`agent-catalog-filename ${typeClass('subtitle')}`}>{record.filename}</span>
                 </Space>
             )
         },
-        { title: '类型', dataIndex: 'kind', width: 110, render: value => <Tag size="small">{value || 'sub'}</Tag> },
-        { title: '描述', dataIndex: 'description', render: value => <Text type="tertiary" ellipsis={{ showTooltip: true }} style={{ maxWidth: 460 }}>{value || '—'}</Text> },
+        { title: '类型', dataIndex: 'kind', width: 110, render: value => <AgentCatalogBadge>{value || 'sub'}</AgentCatalogBadge> },
+        {
+            title: '描述', dataIndex: 'description', render: value => (
+                <OverflowText className={`agent-catalog-description ${typeClass('subtitle')}`}
+                    tooltipClassName="agent-catalog-description-tooltip" focusableWhenClipped>
+                    {value || '—'}
+                </OverflowText>
+            )
+        },
         {
             title: '操作', width: 180, render: (_, record) => (
                 <Space>
