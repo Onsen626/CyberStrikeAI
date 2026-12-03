@@ -17,7 +17,7 @@ const catalogRoles = [
 const allowedReads = ['/api/auth/validate', '/api/notifications/summary', '/api/roles'];
 test.use({ appPermissions: ['auth:self', 'roles:read'] });
 
-async function open(page, mockApi, width, { colorScheme = 'light', roles = catalogRoles } = {}) {
+async function open(page, mockApi, width, { colorScheme = 'light', roles = catalogRoles, actions = false } = {}) {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ colorScheme });
     await page.route('**/api/**', route => {
@@ -33,15 +33,15 @@ async function open(page, mockApi, width, { colorScheme = 'light', roles = catal
     const rows = table.locator('tbody tr');
     await expect(rows).toHaveCount(20);
     await expect(main.getByRole('heading', { name: label('roles.title', '角色管理') })).toBeVisible();
-    await expect(table.getByRole('columnheader')).toHaveText(['角色', '工具', '工作流']);
-    await expect(main.getByRole('button', { name: /新建角色|编辑|删除/ })).toHaveCount(0);
+    await expect(table.getByRole('columnheader')).toHaveText(actions ? ['角色', '工具', '工作流', '操作'] : ['角色', '工具', '工作流']);
+    if (!actions) await expect(main.getByRole('button', { name: /新建角色|编辑|删除/ })).toHaveCount(0);
 
     const search = main.getByPlaceholder('搜索角色名称');
     const toolbar = main.locator('.cs-table-toolbar');
     const rolesReads = () => mockApi.calls('GET', '/api/roles').length;
     const initialReads = rolesReads();
     expect(initialReads).toBeGreaterThan(0);
-    return { main, rows, search, toolbar, rolesReads, initialReads };
+    return { main, table, rows, search, toolbar, rolesReads, initialReads };
 }
 
 const longDescription = '仅供馆员查看地方志与古籍的馆藏目录，纸本资料在阅览室登记后查阅。'.repeat(5);
@@ -153,6 +153,82 @@ test.afterEach(async ({ page, mockApi }) => {
     expect(mockApi.requests.every(r => r.method === 'GET' && allowedReads.includes(r.path))).toBe(true);
 });
 
+async function tableLayout(scope) {
+    return scope.evaluate(el => {
+        const table = el.querySelector('table');
+        let scroll = table.parentElement;
+        while (scroll !== el && !/^(auto|scroll)$/.test(getComputedStyle(scroll).overflowX)) scroll = scroll.parentElement;
+        const firstHead = table.tHead.rows[0].cells[0];
+        const firstRow = table.tBodies[0].rows[0];
+        const style = node => {
+            const s = getComputedStyle(node);
+            return [s.fontSize, s.fontWeight, s.paddingTop, s.paddingLeft, s.backgroundColor];
+        };
+        return { role: table.getAttribute('role'), viewWidth: el.clientWidth, tableWidth: table.offsetWidth,
+            headerWidths: Array.from(table.tHead.rows[0].cells, cell => cell.offsetWidth),
+            headerHeight: table.tHead.offsetHeight, rowHeight: firstRow.offsetHeight,
+            horizontalOverflow: scroll.scrollWidth - scroll.clientWidth,
+            header: style(firstHead), body: style(firstRow.cells[0]) };
+    });
+}
+
+test('390: a long role description and its workflow column are reachable in the table scroller', async ({ page, mockApi }) => {
+    const { main, table, rows, rolesReads, initialReads } = await open(page, mockApi, 390, { roles: displayRoles });
+    const grid = main.getByRole('grid');
+    await expect(grid.getByRole('columnheader')).toHaveText(['角色', '工具', '工作流']);
+    const cells = rows.filter({ has: page.getByText(roleName(3), { exact: true }) }).getByRole('gridcell');
+    await expect(cells).toHaveCount(3);
+    await expect(cells.nth(0)).toContainText(longDescription);
+    await expect(cells.nth(1)).toHaveText('全部工具');
+    await expect(cells.nth(2)).toHaveText('—');
+
+    const scope = main.locator('.cs-table-scroll');
+    const layout = await tableLayout(scope);
+    console.log('Catalog long layout', JSON.stringify(layout));
+    expect(layout.headerWidths).toEqual([530, 260, 180]);
+    expect(layout.tableWidth).toBeGreaterThan(layout.viewWidth);
+    const scroll = table.locator('xpath=ancestor::*[self::div][contains(concat(" ", normalize-space(@class), " "), " semi-table-body ") or contains(concat(" ", normalize-space(@class), " "), " cs-table-scroll ")][1]');
+    const before = await scroll.evaluate(el => ({
+        width: el.clientWidth, content: el.scrollWidth, pageWidth: document.documentElement.scrollWidth,
+        overflow: getComputedStyle(el).overflowX
+    }));
+    expect(before.overflow).toMatch(/^(auto|scroll)$/);
+    expect(before.content).toBeGreaterThan(before.width);
+    expect(before.pageWidth).toBe(390);
+    const lastHeader = grid.getByRole('columnheader', { name: '工作流' });
+    const box = await scroll.boundingBox();
+    expect((await lastHeader.boundingBox()).x).toBeGreaterThan(box.x + box.width);
+    await scroll.hover({ position: { x: 100, y: 30 } });
+    await page.mouse.wheel(before.content, 0);
+    await expect.poll(() => scroll.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+    const last = await lastHeader.boundingBox();
+    expect(last.x + last.width).toBeLessThanOrEqual(box.x + box.width + 1);
+    expect(rolesReads()).toBe(initialReads);
+});
+
+test.describe('visible action column with simulated permissions', () => {
+    test.use({ appPermissions: ['auth:self', 'roles:read', 'roles:write', 'roles:delete'] });
+    test('keeps the default restriction and action order without activating controls', async ({ page, mockApi }) => {
+        const { main, rows } = await open(page, mockApi, 390, { actions: true });
+        const grid = main.getByRole('grid');
+        await expect(grid.getByRole('columnheader')).toHaveText(['角色', '工具', '工作流', '操作']);
+        const defaultActions = rows.first().getByRole('gridcell').last();
+        await expect(defaultActions.getByRole('button')).toHaveCount(1);
+        await expect(defaultActions.getByRole('button', { name: /编辑$/ })).toBeVisible();
+        const ordinary = rows.nth(1).getByRole('gridcell');
+        await expect(ordinary.nth(0)).toContainText(roleName(1));
+        await expect(ordinary.nth(1)).toHaveText('全部工具');
+        await expect(ordinary.nth(2)).toHaveText('—');
+        const actions = ordinary.nth(3).getByRole('button');
+        await expect(actions.nth(0)).toHaveAccessibleName(/编辑$/);
+        await expect(actions.nth(1)).toHaveAccessibleName('删除 ' + roleName(1));
+        await expect(actions).toHaveCount(2);
+        const layout = await tableLayout(main.locator('.cs-table-scroll'));
+        console.log('Catalog action layout', JSON.stringify(layout));
+        expect(layout.headerWidths).toEqual([182, 260, 180, 150]);
+    });
+});
+
 for (const width of [1440, 390]) {
     test(width + ': default role, 20 per page and read-only catalog', async ({ page, mockApi }) => {
         const { main, rows, rolesReads, initialReads } = await open(page, mockApi, width);
@@ -163,18 +239,15 @@ for (const width of [1440, 390]) {
         await expect(rows.last().getByText(roleName(19), { exact: true })).toBeVisible();
 
         const scope = main.locator('.cs-table-scroll');
-        const layout = await scope.evaluate(el => {
-            const table = el.querySelector('table');
-            let scroll = table.parentElement;
-            while (scroll !== el && scroll.scrollWidth <= scroll.clientWidth) scroll = scroll.parentElement;
-            return { role: table.getAttribute('role'), viewWidth: el.clientWidth, scrollWidth: el.scrollWidth, tableWidth: table.offsetWidth,
-                headerWidths: Array.from(table.tHead.rows[0].cells, cell => cell.offsetWidth),
-                headerHeight: table.tHead.offsetHeight, rowHeight: table.tBodies[0].rows[0].offsetHeight,
-                horizontalOverflow: scroll.scrollWidth - scroll.clientWidth };
-        });
+        const layout = await tableLayout(scope);
         console.log('Catalog table', width, JSON.stringify(layout));
         expect.soft(layout.role).toBe('grid');
         expect.soft(layout.headerWidths.slice(1)).toEqual([260, 180]);
+        expect.soft(layout.headerWidths[0]).toBe(width === 390 ? 182 : layout.viewWidth - 440);
+        expect.soft(layout.headerHeight).toBe(38);
+        expect.soft(layout.rowHeight).toBe(73);
+        expect.soft(layout.header.slice(0, 4)).toEqual(['12px', '600', '8px', '16px']);
+        expect.soft(layout.body.slice(0, 4)).toEqual(['13px', '400', '16px', '16px']);
         expect.soft(layout.horizontalOverflow > 0).toBe(width === 390);
 
         await expect.soft(main.getByText('显示第 1 条-第 20 条，共 23 条', { exact: true })).toBeVisible({ timeout: 1000 });

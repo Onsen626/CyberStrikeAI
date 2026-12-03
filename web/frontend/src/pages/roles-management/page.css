@@ -24,6 +24,40 @@
     visibility: visible;
 }
 
+.roles-catalog-table {
+    --cs-table-rule: var(--semi-color-border);
+    --roles-catalog-tools-width: 260px;
+    --roles-catalog-workflow-width: 180px;
+    --roles-catalog-actions-width: 150px;
+}
+
+.roles-catalog-table table {
+    /* Public scroll.x sets the horizontal minimum; the name column still sizes from its content. */
+    table-layout: auto !important;
+}
+
+.roles-catalog-table thead th {
+    padding: 8px 16px;
+    background-color: var(--semi-color-bg-1);
+    color: var(--semi-color-text-2);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 21px;
+}
+
+.roles-catalog-table thead th:nth-child(2) { min-width: var(--roles-catalog-tools-width); }
+.roles-catalog-table thead th:nth-child(3) { min-width: var(--roles-catalog-workflow-width); }
+.roles-catalog-table thead th:nth-child(4) { min-width: var(--roles-catalog-actions-width); }
+
+.roles-catalog-table tbody tr:not([data-slot="table-empty"]) > td {
+    padding: 16px;
+    color: var(--semi-color-text-0);
+    font-size: 13px;
+    line-height: 20px;
+    overflow-wrap: break-word;
+    vertical-align: middle;
+}
+
 .cs-role-name-cell {
     display: flex;
     align-items: flex-start;

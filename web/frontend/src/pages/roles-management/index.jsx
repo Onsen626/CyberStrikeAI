@@ -8,11 +8,12 @@ import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { OverflowText } from '../../components/fluid/OverflowText';
 import { SearchField } from '../../components/fluid/forms/SearchField';
 import { typeClass } from '../../components/fluid/vendor/type-scale';
 import {
-    DataTable, ErrorBanner, PageHeader, SectionCard, confirmAction, toastError, toastSuccess
+    ErrorBanner, PageHeader, SectionCard, confirmAction, toastError, toastSuccess
 } from '../../components/ui';
 import RoleEditorDrawer, { DEFAULT_ROLE_NAME, formatRoleIcon } from './role-editor-drawer';
 import './page.css';
@@ -96,7 +97,7 @@ export default function RolesManagementPage() {
             }
         },
         {
-            title: '工具', dataIndex: 'tools', width: 260,
+            title: '工具', dataIndex: 'tools', width: 'var(--roles-catalog-tools-width)',
             render: (value, record) => {
                 if (record.name === DEFAULT_ROLE_NAME) {
                     return <Text type="tertiary">全部工具</Text>;
@@ -112,7 +113,7 @@ export default function RolesManagementPage() {
             }
         },
         {
-            title: '工作流', dataIndex: 'workflow_id', width: 180,
+            title: '工作流', dataIndex: 'workflow_id', width: 'var(--roles-catalog-workflow-width)',
             render: (value, record) => (value ? (
                 <Space spacing={4} wrap>
                     <Text>{value}</Text>
@@ -124,7 +125,7 @@ export default function RolesManagementPage() {
 
     if (canWrite || canDelete) {
         columns.push({
-            title: '操作', width: 150, render: (_, record) => (
+            title: '操作', width: 'var(--roles-catalog-actions-width)', render: (_, record) => (
                 <Space>
                     {canWrite && (
                         <Button
@@ -174,12 +175,15 @@ export default function RolesManagementPage() {
             />
             <SectionCard title={`角色（${rows.length}）`}>
                 <ErrorBanner error={roles.error} onRetry={() => roles.reload()} />
-                <DataTable
+                <FluidDataTable
+                    className="roles-catalog-table"
+                    role="grid"
+                    scroll={{ x: 'min-content' }}
                     columns={columns}
                     dataSource={rows}
                     rowKey="name"
                     loading={roles.loading}
-                    pagination={{ pageSize: 20 }}
+                    pagination={{ client: true, pageSize: 20, showRange: true, hideOnEmpty: true }}
                     toolbar={
                         <div className="roles-catalog-search">
                             <SearchField
