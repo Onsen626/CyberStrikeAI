@@ -54,7 +54,25 @@
     padding: 0 8px 12px;
     overscroll-behavior: contain;
 }
-.chat-conv-list .semi-list-items { display: flex; flex-direction: column; gap: 4px; }
+.chat-conv-rows,
+.chat-conv-empty-summary {
+    font: 14px/20px "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+.chat-conv-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.chat-conv-empty-summary {
+    padding: 12px 0;
+    color: var(--semi-color-text-2);
+    text-align: center;
+}
 
 .chat-sidebar-pager {
     display: flex;

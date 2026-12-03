@@ -1,6 +1,6 @@
 /** 系统设置各分区的共用小件：权限提示、加载骨架、只读键值行。 */
 import { Banner, BannerTitle } from '../../../components/fluid/vendor/banner';
-import { Skeleton } from '../../../components/fluid/vendor/skeleton';
+import { SkeletonParagraph } from '../../../components/fluid/SkeletonParagraph';
 import { useT } from '../../../lib/i18n';
 
 export function PermissionBanner({ permission, label }) {
@@ -20,14 +20,7 @@ export function PermissionBanner({ permission, label }) {
 }
 
 export function LoadingBlock({ rows = 4 }) {
-    const t = useT();
-    return (
-        <div className="settings-loading-block" role="status" aria-label={t('common.loading', null, '加载中…')}>
-            {Array.from({ length: rows }, (_, index) => (
-                <Skeleton key={index} className="settings-loading-line" aria-hidden="true" />
-            ))}
-        </div>
-    );
+    return <SkeletonParagraph rows={rows} className="settings-loading-block" />;
 }
 
 export function Hint({ children }) {

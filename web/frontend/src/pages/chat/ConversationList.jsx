@@ -1,13 +1,14 @@
 /** 左侧会话列表：搜索、项目过滤、分页、新建/重命名/置顶/删除/批量删除。 */
 import { useEffect, useId, useMemo, useState } from 'react';
 import {
-    Button, Empty, Input, List, Select, Skeleton, Tooltip, Typography
+    Button, Empty, Input, Select, Tooltip, Typography
 } from '@douyinfe/semi-ui';
 import { IconChevronDown, IconEdit, IconFolder, IconPlus, IconRefresh, IconSearch, IconStar } from '@douyinfe/semi-icons';
 import { Trash2 } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { CompactPagination } from '../../components/fluid/CompactPagination';
 import { ConfirmationPopover } from '../../components/fluid/ConfirmationPopover';
+import { SkeletonParagraph } from '../../components/fluid/SkeletonParagraph';
 import { Checkbox } from '../../components/fluid/vendor/base/checkbox';
 import { ErrorBanner } from '../../components/ui';
 import { useT } from '../../lib/i18n';
@@ -23,7 +24,7 @@ function ConversationRow({
     const checkboxId = useId();
     const title = String(item.title || t('chat.untitled', null, '未命名对话'));
     return (
-        <div className={`chat-conv-item ${active ? 'is-active' : ''}`}>
+        <li className={`chat-conv-item ${active ? 'is-active' : ''}`}>
             {batchMode && (
                 <label className="chat-conv-check" htmlFor={checkboxId}>
                     <span className="cs-fluid-scope">
@@ -92,7 +93,7 @@ function ConversationRow({
                     )}
                 </>
             )}
-        </div>
+        </li>
     );
 }
 
@@ -148,39 +149,42 @@ export default function ConversationList({
 
     const groupContents = (
         <>
-            {loading && !list.length && <Skeleton placeholder={<Skeleton.Paragraph rows={6} />} loading />}
+            {loading && !list.length && <SkeletonParagraph rows={6} />}
             {!loading && !error && !list.length && (
-                <Empty
-                    title={t('chat.noHistoryConversations', null, '暂无历史对话')}
-                    description={null}
-                    className="chat-sidebar-empty"
-                />
-            )}
-            <List
-                dataSource={list}
-                split={false}
-                renderItem={item => (
-                    <ConversationRow
-                        key={item.id}
-                        item={item}
-                        active={item.id === selectedId}
-                        editing={editingId === item.id}
-                        editingTitle={editingTitle}
-                        onStartEdit={startEdit}
-                        onEditingTitle={setEditingTitle}
-                        onCommitEdit={commitEdit}
-                        onCancelEdit={() => setEditingId('')}
-                        onSelect={onSelect}
-                        onPin={onPin}
-                        onDelete={onDelete}
-                        canWrite={canWrite}
-                        canDelete={canDelete}
-                        batchMode={batchMode}
-                        selected={selectedIds.includes(item.id)}
-                        onToggleSelect={toggleSelect}
+                <>
+                    <Empty
+                        title={t('chat.noHistoryConversations', null, '暂无历史对话')}
+                        description={null}
+                        className="chat-sidebar-empty"
                     />
-                )}
-            />
+                    <div className="chat-conv-empty-summary">{t('common.noData', null, '暂无数据')}</div>
+                </>
+            )}
+            {list.length > 0 && (
+                <ul className="chat-conv-rows" role="list" aria-label={groups.find(group => group.id === expandedGroup)?.title}>
+                    {list.map(item => (
+                        <ConversationRow
+                            key={item.id}
+                            item={item}
+                            active={item.id === selectedId}
+                            editing={editingId === item.id}
+                            editingTitle={editingTitle}
+                            onStartEdit={startEdit}
+                            onEditingTitle={setEditingTitle}
+                            onCommitEdit={commitEdit}
+                            onCancelEdit={() => setEditingId('')}
+                            onSelect={onSelect}
+                            onPin={onPin}
+                            onDelete={onDelete}
+                            canWrite={canWrite}
+                            canDelete={canDelete}
+                            batchMode={batchMode}
+                            selected={selectedIds.includes(item.id)}
+                            onToggleSelect={toggleSelect}
+                        />
+                    ))}
+                </ul>
+            )}
         </>
     );
 

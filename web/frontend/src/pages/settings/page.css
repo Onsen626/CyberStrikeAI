@@ -115,14 +115,7 @@
 }
 .settings-permission-banner [data-slot="banner-title"] { margin: 0; }
 
-.settings-loading-block { display: grid; gap: 10px; padding: 18px 4px; }
-.settings-loading-block .settings-loading-line {
-    height: 16px;
-    border-radius: var(--semi-border-radius-small);
-    background: var(--semi-color-fill-0);
-    animation: none; /* The original paragraph placeholder stays still. */
-}
-.settings-loading-line:last-child:not(:first-child) { width: 60%; }
+.settings-loading-block { padding: 18px 4px; }
 .settings-token-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
 .settings-token-conversation { width: 280px; max-width: 100%; }
 
