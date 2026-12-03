@@ -965,7 +965,13 @@ test.describe('chat: batch selection', () => {
             await expect(selectPage).toBeInViewport({ ratio: 1 });
             const sizes = await bar.evaluate(element => ({ width: element.clientWidth, scroll: element.scrollWidth }));
             expect(sizes.scroll).toBeLessThanOrEqual(sizes.width);
-            await screenshot(page, testInfo, `chat-batch-selection-${width}`);
+            // Capture the tested viewport without the resize used by a full-page capture.
+            await testInfo.attach(`chat-batch-selection-${width}`, {
+                body: await page.screenshot({ animations: 'disabled' }),
+                contentType: 'image/png'
+            });
+            await expect(selectPage).toBeChecked();
+            await expect(deleteButton).toBeEnabled();
             expect(mockApi.writes()).toEqual([]);
 
             await deleteButton.click();

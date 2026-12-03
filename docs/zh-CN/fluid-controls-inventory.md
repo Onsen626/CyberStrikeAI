@@ -109,6 +109,8 @@
 
 会话行内的重命名和置顶按钮复用 Fluid Button 与 Tooltip。保留 24 × 24 像素尺寸、原有键盘顺序、悬停提示及其无障碍描述，以及每次置顶或取消置顶只提交一次的行为。图标使用 Lucide。见[行内按钮对照](../../web/frontend/tests/chat-sidebar-row-actions.spec.mjs)。
 
+侧栏新建、批量管理、取消和批量删除复用 Fluid Button，保留浅色、深色的文字颜色和原有尺寸。新建按钮的可访问名称只包含可见文字；批量管理按钮报告展开状态，并关联选择区域。权限、只选择当前页以及取消后清除选择的规则保持原样。见[侧栏按钮对照](../../web/frontend/tests/chat-sidebar-toolbar.spec.mjs)。
+
 会话列表复用 Fluid Checkbox 和 `CompactPagination`。全选仅作用于当前页，部分选中报告半选；换页继续使用原 20 条读取和选择重置规则。长列表也为底部分页保留 32 像素操作高度。见[会话选择与紧凑分页对照](../../web/frontend/tests/chat-sidebar-selection-pager.md)。
 
 项目事实列表的「废弃」复用 `ConfirmationPopover`。保留 52 × 24 像素按钮、只读禁用、失败提示、列表刷新以及隐藏已废弃记录的规则。两处行内确认均保留浮动位置，页面源码中已无直接引用 Semi `Popconfirm` 的位置。见[项目事实行内确认对照](../../web/frontend/tests/project-fact-confirmation.md)。
@@ -425,7 +427,7 @@ API 参考目录的两个筛选框使用共享 SearchField 和 Fluid Select。�
 - [`chat/ChatHeader.jsx`](../../web/frontend/src/pages/chat/ChatHeader.jsx) — Semi：`Button`、`Space`、`Tag`、`Typography.Text`、`Typography.Title`
 - [`chat/ChatSettings.jsx`](../../web/frontend/src/pages/chat/ChatSettings.jsx) — Semi：`Button`、`Dropdown`、`RadioGroup`、`Select`、`SideSheet`、`Slider`、`Spin`、`TextArea`、`Typography.Text`；共享：`ErrorBanner`；提示与确认函数：`toastError`
 - [`chat/Composer.jsx`](../../web/frontend/src/pages/chat/Composer.jsx) — Semi：`Banner`、`Button`、`Popover`、`Select`、`Tag`、`TextArea`、`Tooltip`、`Typography.Text`；原生：`input`
-- [`chat/ConversationList.jsx`](../../web/frontend/src/pages/chat/ConversationList.jsx) — Semi：`Button`、`Empty`、`Typography.Text`；共享：`ErrorBanner`；Fluid：`Button`、`Checkbox`、`CompactPagination`、`ConfirmationPopover`、`Input`、`RefreshButton`、`SearchField`、`Select`、`SelectContent`、`SelectItem`、`SelectTrigger`、`SkeletonParagraph`、`Tooltip`；原生：`button`、`form`
+- [`chat/ConversationList.jsx`](../../web/frontend/src/pages/chat/ConversationList.jsx) — Semi：`Empty`、`Typography.Text`；共享：`ErrorBanner`；Fluid：`Button`、`Checkbox`、`CompactPagination`、`ConfirmationPopover`、`Input`、`RefreshButton`、`SearchField`、`Select`、`SelectContent`、`SelectItem`、`SelectTrigger`、`SkeletonParagraph`、`Tooltip`；原生：`button`、`form`
 - [`chat/HitlCard.jsx`](../../web/frontend/src/pages/chat/HitlCard.jsx) — Semi：`Button`、`Card`、`Collapse`、`Collapse.Panel`、`Input`、`Space`、`Tag`、`Typography.Text`
 - [`chat/HitlDock.jsx`](../../web/frontend/src/pages/chat/HitlDock.jsx) — Semi：`Button`、`Typography.Text`
 - [`chat/MessageList.jsx`](../../web/frontend/src/pages/chat/MessageList.jsx) — Semi：`Avatar`、`Button`、`Empty`、`Tag`、`Tooltip`、`Typography.Paragraph`、`Typography.Text`；共享：`CopyButton`、`ErrorBanner`；Fluid：`InlineLoading`

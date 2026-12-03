@@ -1,8 +1,8 @@
 /** 左侧会话列表：搜索、项目过滤、分页、新建/重命名/置顶/删除/批量删除。 */
 import { useEffect, useId, useMemo, useState } from 'react';
-import { Button, Empty, Typography } from '@douyinfe/semi-ui';
-import { IconChevronDown, IconFolder, IconPlus, IconStar } from '@douyinfe/semi-icons';
-import { PencilLine, Star, Trash2 } from 'lucide-react';
+import { Empty, Typography } from '@douyinfe/semi-ui';
+import { IconChevronDown, IconFolder, IconStar } from '@douyinfe/semi-icons';
+import { PencilLine, Plus, Star, Trash2 } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { CompactPagination } from '../../components/fluid/CompactPagination';
 import { ConfirmationPopover } from '../../components/fluid/ConfirmationPopover';
@@ -119,7 +119,9 @@ export default function ConversationList({
     const list = items;
     const groupContentId = useId();
     const selectPageId = useId();
+    const batchBarId = useId();
     const selectPageLabel = t('chat.selectPage', null, '全选本页');
+    const createLabel = t('chat.newChat', null, '新建对话');
     const refreshLabel = t('chat.refreshConversationList', null, '刷新会话列表');
     const [editingId, setEditingId] = useState('');
     const [editingTitle, setEditingTitle] = useState('');
@@ -204,9 +206,9 @@ export default function ConversationList({
         <div className="chat-sidebar-inner">
             <div className="chat-sidebar-head">
                 <Text strong className="chat-sidebar-title">{t('chat.conversations', null, '会话')}</Text>
-                <Button icon={<IconPlus />} theme="borderless" className="chat-new-chat" onClick={onCreate} disabled={!canWrite}>
-                    {t('chat.newChat', null, '新建对话')}
-                </Button>
+                <FluidButton variant="ghost" className="chat-sidebar-action chat-new-chat" onClick={onCreate} disabled={!canWrite}>
+                    <span className="chat-new-chat-label"><Plus size={16} aria-hidden="true" />{createLabel}</span>
+                </FluidButton>
             </div>
             <div className="chat-sidebar-filters">
                 <SearchField
@@ -236,16 +238,19 @@ export default function ConversationList({
                 <Text type="tertiary" size="small">{t('chat.recentConversations', null, '最近对话')} · {groups.reduce((total, group) => total + group.total, 0)}</Text>
                 <div className="chat-sidebar-tools-actions">
                     {canDelete && list.length > 0 && (
-                        <Button
-                            size="small"
-                            theme={batchMode ? 'solid' : 'borderless'}
+                        <FluidButton
+                            size="compact"
+                            variant={batchMode ? 'primary' : 'ghost'}
+                            className="chat-sidebar-action chat-batch-toggle"
+                            aria-expanded={batchMode}
+                            aria-controls={batchMode ? batchBarId : undefined}
                             onClick={() => {
                                 setBatchMode(!batchMode);
                                 setSelectedIds([]);
                             }}
                         >
                             {batchMode ? t('common.cancel', null, '取消') : t('chat.batchManage', null, '批量管理')}
-                        </Button>
+                        </FluidButton>
                     )}
                     <RefreshButton
                         variant="ghost"
@@ -258,7 +263,7 @@ export default function ConversationList({
                 </div>
             </div>
             {batchMode && (
-                <div className="chat-batch-bar">
+                <div className="chat-batch-bar" id={batchBarId}>
                     <label className="chat-batch-select-all" htmlFor={selectPageId}>
                         <span className="cs-fluid-scope">
                             <Checkbox id={selectPageId} aria-label={selectPageLabel} checked={allSelected}
@@ -268,9 +273,10 @@ export default function ConversationList({
                         <span>{selectPageLabel}</span>
                     </label>
                     <Text size="small">{t('chat.selectedCount', null, '已选')} {selectedIds.length}</Text>
-                    <Button
-                        size="small"
-                        type="danger"
+                    <FluidButton
+                        size="compact"
+                        variant="secondary"
+                        className="chat-sidebar-action chat-batch-delete"
                         disabled={!selectedIds.length}
                         onClick={async () => {
                             await onBatchDelete(selectedIds);
@@ -279,7 +285,7 @@ export default function ConversationList({
                         }}
                     >
                         {t('chat.batchDelete', null, '批量删除')}
-                    </Button>
+                    </FluidButton>
                 </div>
             )}
             <div className="chat-conv-list">
