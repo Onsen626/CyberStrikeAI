@@ -1,10 +1,10 @@
 import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
-import { RefreshCw } from 'lucide-react';
+import { Pencil, RefreshCw, Trash2 } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { useCallback, useEffect, useState } from 'react';
 import { Button, Form, Input, Select, Space, TextArea, Typography } from '@douyinfe/semi-ui';
-import { IconDelete, IconEdit, IconPlus, IconSearch } from '@douyinfe/semi-icons';
+import { IconPlus, IconSearch } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
@@ -15,6 +15,10 @@ import { ErrorBanner, KeyValueList, MarkdownView, PageHeader, SectionCard, StatG
 import { formatDateTime, formatNumber } from '../../lib/format';
 
 const { Text } = Typography;
+
+// Keep the existing action cell footprint on desktop and horizontally scrolled tables.
+const rowIconSize = { width: 24, height: 24 };
+const rowViewSize = { minWidth: 52, height: 24 };
 
 export default function KnowledgeManagementPage() {
     const t = useT();
@@ -104,11 +108,11 @@ export default function KnowledgeManagementPage() {
         {
             title: '操作', width: 150, render: (_, record) => (
                 <Space>
-                    <Button size="small" theme="borderless" onClick={() => setDetail(record)}>查看</Button>
-                    {canWrite && <Button size="small" theme="borderless" icon={<IconEdit />}
-                        aria-label={t('common.edit', null, '编辑')} onClick={() => setEditor({ item: record, form: {} })} />}
-                    {canWrite && <Button size="small" theme="borderless" type="danger" icon={<IconDelete />}
-                        aria-label={t('common.delete', null, '删除')} onClick={() => remove(record)} />}
+                    <FluidButton variant="ghost" size="compact" style={rowViewSize} onClick={() => setDetail(record)}>查看</FluidButton>
+                    {canWrite && <FluidButton variant="ghost" size="icon-compact" style={rowIconSize}
+                        aria-label={t('common.edit', null, '编辑')} onClick={() => setEditor({ item: record, form: {} })}><Pencil aria-hidden="true" /></FluidButton>}
+                    {canWrite && <FluidButton variant="destructive" size="icon-compact" style={rowIconSize}
+                        aria-label={t('common.delete', null, '删除')} onClick={() => remove(record)}><Trash2 aria-hidden="true" /></FluidButton>}
                 </Space>
             )
         }
