@@ -24,14 +24,14 @@
 | `c2-events` | 仅核对公共外壳 | 继承主题、公共卡片和只读键值 | 事件页专用筛选和抽屉未取得等效验证证据。 |
 | `c2-profiles` | 仅核对公共外壳 | 继承主题、公共卡片和反馈 | 配置表单与操作控件保持原状。 |
 | `chat-files` | 已验证普通控件 | [筛选](../../web/frontend/tests/chat-files-filters.spec.mjs)、[文件名及预览](../../web/frontend/tests/chat-files-preview-name.spec.mjs)、[页头按钮](../../web/frontend/tests/chat-files-header-buttons.spec.mjs)、[文件夹导航](../../web/frontend/tests/chat-files-row-navigation.spec.mjs)、[新建文件夹草稿](../../web/frontend/tests/chat-files-folder-field.spec.mjs) | 文件输入保留原生；未执行真实上传、下载或新建文件夹。 |
-| `mcp-monitor` | 仅核对公共外壳 | 继承主题、公共卡片及文档展示 | 执行详情、筛选及管理操作保持原状。 |
+| `mcp-monitor` | 部分已验证 | [页头刷新对照](../../web/frontend/tests/mcp-monitor-header-refresh.md) | 刷新候选与原按钮在减少动画和读屏名称上有差异，保留原实现。执行详情、筛选及管理操作保持原状。 |
 | `mcp-management` | 仅核对公共外壳 | 继承主题、公共卡片和反馈 | 接入启停、工具表格及权限操作保持原状。 |
 | `knowledge-retrieval-logs` | 已验证普通控件 | [筛选与行操作](../../web/frontend/tests/retrieval-history-controls.spec.mjs)、[详情、截断提示和刷新键盘操作](../../web/frontend/tests/retrieval-history-display.spec.mjs) | 自动检查包含等待期间按键刷新、鼠标防止重复点击及取消后焦点恢复；两种主题的人工验收待填写。 |
 | `knowledge-management` | 部分已验证 | [目录筛选](../../web/frontend/tests/knowledge-catalog-filters.spec.mjs)、[正文及自适应高度](../../web/frontend/tests/knowledge-entry-body.spec.mjs) | 检索测试和索引操作保持原状。 |
-| `skills-monitor` | 部分已验证 | [统计表排序、分页](../../web/frontend/tests/fluid-remaining-tables.spec.mjs)、[名称、计数及空值](../../web/frontend/tests/skill-stats-text.spec.mjs) | 清空统计的操作和原有工具栏排列保持原状。 |
+| `skills-monitor` | 部分已验证 | [统计表排序、分页](../../web/frontend/tests/fluid-remaining-tables.spec.mjs)、[名称、计数及空值](../../web/frontend/tests/skill-stats-text.spec.mjs)、[页头刷新](../../web/frontend/tests/skill-stats-refresh.md) | 清空统计的操作和原有工具栏排列保持原状。 |
 | `skills-management` | 部分已验证 | [资料表单](../../web/frontend/tests/fluid-skills.spec.mjs)、[只读目录与删除确认](../../web/frontend/tests/skill-document-row-actions.spec.mjs) | 保留原字段校验绑定；两种主题的人工验收待填写。 |
 | `agents-management` | 仅核对公共外壳 | 继承主题、公共卡片与文档展示 | 本页面专用管理表格与编辑器尚未取得等效替换证据。 |
-| `roles-management` | 仅核对公共外壳 | 继承主题、公共卡片和反馈 | 角色筛选、表单及分页仍待逐控件核对。 |
+| `roles-management` | 部分已验证 | [角色搜索与表格对照](../../web/frontend/tests/roles-catalog-display.md) | 搜索采用 Fluid；原表格保留记录区间、空结果分页和窄屏滚动。角色表单仍待核对。 |
 | `platform-rbac` | 部分已验证 | [列表页签](../../web/frontend/tests/rbac-list-tabs.spec.mjs)、[抽屉](../../web/frontend/tests/rbac-drawer-display/README.md)、[账户资料](../../web/frontend/tests/rbac-user-text.spec.mjs) | 只覆盖列表、普通字段和取消等路径；角色分配、密码和授权表单中仍有旧控件。 |
 | `settings` | 部分已验证 | [页签](../../web/frontend/tests/settings-tab-navigation.spec.mjs)、[外观](../../web/frontend/tests/fluid-appearance.spec.mjs)、[审计提示](../../web/frontend/tests/audit-disabled-notice.spec.mjs)、[安装状态](../../web/frontend/tests/update-status-badges.spec.mjs) | 审计日期保留原组件；设置中的操作和专用表单仍需逐项核对，人工验收待填写。 |
 | `api-docs` | 部分已验证 | [只读目录](../../web/frontend/tests/api-docs-catalog.spec.mjs)、[只读详情标签页](../../web/frontend/tests/api-readonly-tabs.spec.mjs) | 在线调试区域及请求执行保持原样。 |
