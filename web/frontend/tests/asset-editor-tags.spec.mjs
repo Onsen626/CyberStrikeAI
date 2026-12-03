@@ -137,3 +137,89 @@ test('caps the collection at 30 and keeps the chips within the narrow field', as
     for (const tag of seed) await expect(chip(tag)).toHaveCount(1);
     await cancel();
 });
+
+test('Enter during a Chromium composition and after committing it', async ({ page, mockApi }) => {
+    const { input, chip, cancel } = await open(page, mockApi, 1440, []);
+    await input.focus();
+    const events = [];
+    await page.exposeFunction('recordCatalogComposition', event => events.push(event));
+    await input.evaluate(el => el.addEventListener('keydown', event => window.recordCatalogComposition({
+        key: event.key, keyCode: event.keyCode, isComposing: event.isComposing
+    }), { once: true }));
+    const browserInput = await page.context().newCDPSession(page);
+    try {
+        await browserInput.send('Input.imeSetComposition', { text: 'difangzhi', selectionStart: 9, selectionEnd: 9 });
+        await expect(input).toHaveValue('difangzhi');
+        await page.keyboard.press('Enter');
+        await expect.poll(() => events).toEqual([{ key: 'Enter', keyCode: 13, isComposing: true }]);
+        // Chromium sends keyCode 13 for this sequence. The original field adds the preedit text.
+        await expect(chip('difangzhi')).toHaveCount(1);
+        await expect(input).toHaveValue('');
+        await expect(input).toBeFocused();
+        await browserInput.send('Input.insertText', { text: '地方志' });
+        await expect(input).toHaveValue('地方志');
+        await page.keyboard.press('Enter');
+        await expect(chip('地方志')).toHaveCount(1);
+        await expect(chip('difangzhi')).toHaveCount(1);
+        await expect(input).toHaveValue('');
+    } finally {
+        await browserInput.detach();
+    }
+    await cancel();
+});
+
+test('composition completion truncates an overlong segment and discards subsequent segments', async ({ page, mockApi }) => {
+    const { input, chip, cancel } = await open(page, mockApi, 1440, []);
+    await input.focus();
+    const cap = '书'.repeat(64);
+    const pending = cap + '册,，地方志';
+    const browserInput = await page.context().newCDPSession(page);
+    try {
+        await browserInput.send('Input.imeSetComposition', {
+            text: pending, selectionStart: pending.length, selectionEnd: pending.length
+        });
+        await expect(input).toHaveValue(pending);
+        await browserInput.send('Input.insertText', { text: pending });
+        await expect(input).toHaveValue(cap);
+        await page.keyboard.press('Enter');
+        await expect(chip(cap)).toHaveCount(1);
+        await expect(chip('地方志')).toHaveCount(0);
+    } finally {
+        await browserInput.detach();
+    }
+    await cancel();
+});
+
+test('Enter and Space do not remove a focused original chip', async ({ page, mockApi }) => {
+    const { input, chip, cancel } = await open(page, mockApi, 390, ['地方志', '藏书目录']);
+    await input.focus();
+    await page.keyboard.press('Shift+Tab');
+    await expect(chip('藏书目录')).toBeFocused();
+    for (const [key, name] of [['Enter', '藏书目录'], ['Space', '地方志']]) {
+        const tag = chip(name);
+        await tag.focus();
+        await page.keyboard.press(key);
+        await expect.soft(tag).toBeFocused({ timeout: 1000 });
+    }
+    await cancel();
+});
+
+test('chip keyboard deletion and focus match the existing tab order', async ({ page, mockApi }) => {
+    const { input, dialog, chip, cancel } = await open(page, mockApi, 390, ['原始馆藏', '地方志', '藏书目录']);
+    await input.focus();
+    await page.keyboard.press('Shift+Tab');
+    await expect(chip('藏书目录')).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(chip('地方志')).toBeFocused();
+    await page.keyboard.press('Delete');
+    await expect(chip('地方志')).toHaveCount(0);
+    await expect(dialog).toBeFocused();
+    await chip('原始馆藏').focus();
+    await page.keyboard.press('Backspace');
+    await expect(chip('原始馆藏')).toHaveCount(0);
+    await expect(dialog).toBeFocused();
+    await input.press('Backspace');
+    await expect(chip('藏书目录')).toHaveCount(0);
+    await expect(input).toBeFocused();
+    await cancel();
+});
