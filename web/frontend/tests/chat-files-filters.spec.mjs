@@ -31,6 +31,8 @@ const params = mock => Object.fromEntries(new URLSearchParams(mock.calls('GET', 
 const first = { page: '1', pageSize: '20' };
 
 test('page reset, immediate identifiers, delayed filename and clearing', async ({ page, mockApi }) => {
+    // Install before loading React so the scheduler and the test share a clock.
+    await page.clock.install({ time: new Date('2026-12-04T10:00:00Z') });
     const { main, id, project, name } = await open(page, mockApi);
     await main.getByRole('button', { name: 'Page 2', exact: true }).click();
     await expect.poll(() => params(mockApi)).toEqual({ ...first, page: '2' });
@@ -41,8 +43,7 @@ test('page reset, immediate identifiers, delayed filename and clearing', async (
     const filter = { ...first, conversation: 'book-club', project: 'poetry' };
     await expect.poll(() => params(mockApi)).toEqual(filter);
 
-    await page.clock.install();
-    await page.clock.pauseAt(new Date(Date.now() + 1000));
+    await page.clock.pauseAt(new Date('2026-12-04T10:05:00Z'));
     const reads = mockApi.calls('GET', path).length;
     await name.fill('x');
     await page.clock.runFor(200);
@@ -52,8 +53,8 @@ test('page reset, immediate identifiers, delayed filename and clearing', async (
     await page.clock.runFor(1);
     await expect.poll(() => params(mockApi)).toEqual({ ...filter, search: '目录' });
     expect(mockApi.calls('GET', path)).toHaveLength(reads + 1);
+    await page.clock.resume();
     await name.clear();
-    await page.clock.runFor(300);
     await expect.poll(() => params(mockApi)).toEqual(filter);
     await project.clear();
     await id.clear();
