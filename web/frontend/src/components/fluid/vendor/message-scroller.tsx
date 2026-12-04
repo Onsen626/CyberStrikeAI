@@ -334,7 +334,11 @@ const MessageScroller = forwardRef<HTMLDivElement, MessageScrollerProps>(
             // The reader takes over: a glide in flight stops where it is.
             onWheel={interrupt}
             onTouchStart={interrupt}
-            onPointerDown={interrupt}
+            onPointerDown={() => {
+              // stop() can synchronously deliver a final frame under the pressed pointer.
+              if (glideRef.current) followRef.current = false;
+              interrupt();
+            }}
             // Only keys that scroll: a modifier or Tab leaves the glide alone.
             onKeyDown={(event) => {
               if (SCROLL_KEYS.has(event.key)) interrupt();

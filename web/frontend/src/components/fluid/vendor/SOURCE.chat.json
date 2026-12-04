@@ -68,7 +68,7 @@
     "omit.ts",
     "utils.ts"
   ],
-  "localChanges": "Relative imports and existing icon map; PDF documents use the document icon without remote workers. Scoped palette, existing attachment records, independent submit and stop guards. Queued drafts are restored by explicit selection; no automatic execution. tokens registry contains CSS variables only; mapped to existing scoped palette. Streaming drafts retain Stop alongside Queue. Queue actions and suggestions have localized accessible labels. Collapsed overflow cards are inert; a keyboard-accessible disclosure and Escape restore access and focus without changing drag reordering.",
+  "localChanges": "Relative imports and existing icon map; PDF documents use the document icon without remote workers. Scoped palette, existing attachment records, independent submit and stop guards. Queued drafts are restored by explicit selection; no automatic execution. tokens registry contains CSS variables only; mapped to existing scoped palette. Streaming drafts retain Stop alongside Queue. Queue actions and suggestions have localized accessible labels. Collapsed overflow cards are inert; a keyboard-accessible disclosure and Escape restore access and focus without changing drag reordering. A pointer press during the message list glide suppresses the final scroll update from stop().",
   "version": "0.1.0",
   "sourceFileUrls": {
     "queued-stack.tsx": "https://github.com/mickadesign/fluid-functionalism/blob/033f95e71ea0e03ddb926b8116b8ab2c39fc7882/registry/blocks/queued-stack.tsx"
@@ -77,7 +77,7 @@
     "file-thumbnail.tsx": "d2dd6321d826bffa2c6580055e375bee191a5fac30f31268d6f1ac1c4abe7bd2",
     "fluid-hover-highlight.tsx": "c56cd805e20d8504eb73e9d6398f0a5e1843936195adbda7f0d8ed52c90b769e",
     "input-message.tsx": "fcc40c680c20cc2bcea11f0573756c5e0f0aadfcc6bc429ced8c7eef8471389e",
-    "message-scroller.tsx": "d9963fd079035033abb8f6d64519726fb36610022b691fe55a2c380bd4fba326",
+    "message-scroller.tsx": "f6cbba8064fa12d96cadf1ff4da8b9abff5aed799e74557bd4ff2f4607be58b7",
     "queued-stack.tsx": "ec635cebea251b1569d3097f582c469acdede5b5333c82abe647b1561b975b23",
     "springs.ts": "b5d1c7c55ba4b865ac1156effc9ae41e95e4fdd08b42cefcda2854e93b817057",
     "use-fluid-hover.ts": "28b6afe675fff485fd4137320fbc11474d708a434b548270bdfb71efc7a7baa9"

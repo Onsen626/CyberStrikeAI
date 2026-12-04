@@ -1,5 +1,8 @@
 import { test, expect, ready, CONVERSATION, label } from './fixtures.mjs';
 
+// Exercise actual pointer clicks while the message list uses its normal motion.
+test.use({ reducedMotion: 'no-preference' });
+
 const calls = [
     { eventType: 'tool_call', data: { toolName: 'execute', toolCallId: 'pi-call', agentName: 'main', arguments: { command: 'fixture command' } } },
     { eventType: 'tool_call', data: { toolName: 'read_file', argumentsObj: null, arguments: '{"path":"fixture.txt"}' } },
@@ -12,13 +15,17 @@ async function expectToolCalls(row) {
     await expect(tools).toHaveCount(2);
     const execute = tools.filter({ hasText: 'execute (1/2)' });
     await expect(execute).toContainText('完成');
-    await execute.locator('.semi-collapse-header').click();
+    const executeHeader = execute.getByRole('button', { name: /execute/ });
+    await executeHeader.click();
+    await expect(executeHeader).toHaveAttribute('aria-expanded', 'true');
     await expect(execute.locator('pre').nth(0)).toHaveText(/"command": "fixture command"/);
     await expect(execute.locator('pre').nth(1)).toHaveText('fixture output');
 
     const read = tools.filter({ hasText: 'read_file (2/2)' });
     await expect(read).toContainText('失败');
-    await read.locator('.semi-collapse-header').click();
+    const readHeader = read.getByRole('button', { name: /read_file/ });
+    await readHeader.click();
+    await expect(readHeader).toHaveAttribute('aria-expanded', 'true');
     await expect(read.locator('pre').nth(0)).toHaveText(/"path": "fixture.txt"/);
     await expect(read.locator('pre').nth(1)).toHaveText(/"content":\s*"fixture file"/);
 }
