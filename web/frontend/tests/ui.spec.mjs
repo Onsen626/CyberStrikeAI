@@ -1159,10 +1159,7 @@ test('chat: fake Enter send consumes finite SSE and reconciles stored history', 
     expect(mockApi.writes().map(({ method, path, body }) => ({ method, path, body }))).toEqual([
         { method: 'POST', path: '/api/agent/stream', body: { message, conversationId: '' } }
     ]);
-    await main.locator('.chat-events-strip .semi-collapse-header').click();
-    await expect(main.locator('.chat-events-strip pre')).toContainText('"type":"response"');
-    await expect(main.locator('.chat-events-strip pre')).not.toContainText('response_delta');
-    await expect(main.locator('.chat-events-strip pre')).toContainText('"type":"done"');
+    await expect(main.getByText(/本轮原始事件|Raw events/i)).toHaveCount(0);
     await page.reload();
     await ready(page);
     await expect(main.locator('.chat-msg-assistant').getByText(STREAM_REPLY, { exact: true })).toBeVisible();
