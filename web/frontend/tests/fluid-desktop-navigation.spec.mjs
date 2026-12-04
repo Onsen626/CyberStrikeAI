@@ -9,8 +9,8 @@ test('tasks is a first-level item and related pages keep their direct links', as
     await expect(side).toHaveCSS('width', '224px');
     const nav = side.getByRole('navigation');
     expect(await nav.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
-    const workspace = nav.getByRole('region', { name: '工作台', exact: true });
-    const item = workspace.getByRole('button', { name: label("nav.deepAssessments"), exact: true });
+    await expect(nav.getByRole('region')).toHaveCount(0);
+    const item = nav.getByRole('button', { name: label("nav.deepAssessments"), exact: true });
     await expect(item.locator('svg')).toHaveCount(1, { timeout: 1500 });
     expect(await item.getAttribute('aria-expanded')).toBeNull();
     for (const name of [overview, asset, library, label('nav.infoCollect')]) {
@@ -19,7 +19,7 @@ test('tasks is a first-level item and related pages keep their direct links', as
     await item.press('Enter');
     await expect(page).toHaveURL(/#\/deep-assessments$/);
     await expect(item).toHaveAttribute('aria-current', 'page');
-    await expect(item).toHaveCSS('box-shadow', /0px 0px 0px 1px.*0px 4px 16px 0px/);
+    await expect(item).toHaveCSS('box-shadow', 'none');
     const info = await visit(page, 'info-collect');
     await expect(info.getByRole('heading', { name: label('nav.infoCollect'), exact: true })).toBeVisible();
 });
@@ -34,7 +34,7 @@ test('64px rail remembers its width; hover previews without stealing focus and k
     const toggle = side.getByRole('button', { name: label('nav.expand', '展开菜单') });
     const group = side.getByRole('button', { name: mcp, exact: true });
     await toggle.focus();
-    await expect(group).toHaveCSS('box-shadow', /0px 0px 0px 1px.*0px 4px 16px 0px/);
+    await expect(group).toHaveCSS('box-shadow', 'none');
     await group.hover();
     const menu = page.getByRole('menu', { name: mcp, exact: true });
     await expect(menu).toBeVisible({ timeout: 3000 });

@@ -150,7 +150,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
             : [[324, 369.56], [324, 195.19], [324, 75.19], [324, 75.19], [182, 137], [32, 32], [186, 19.19]]);
         expect(findingMetrics[3].lines).toBe(desktop ? 2 : 5);
         expect(factMetrics[4].lines).toBe(desktop ? 4 : 7);
-        const labelColor = desktop ? 'rgb(105, 65, 198)' : 'rgb(196, 167, 255)';
+        const labelColor = desktop ? 'rgb(102, 1, 229)' : 'rgb(167, 101, 247)';
         const bodyColor = desktop ? 'rgb(24, 23, 27)' : 'rgb(255, 255, 255)';
         const metaColor = desktop ? 'rgb(89, 86, 96)' : 'rgb(161, 161, 170)';
         for (const button of [findingMetrics[3], factMetrics[5]]) {
@@ -179,7 +179,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
             await page.keyboard.press('Shift+Tab');
             await expect(button).toBeFocused();
             await expect.poll(async () => (await button.evaluate(measure)).outline).toEqual([
-                'solid', '2px', 'rgb(150, 74, 243)', '3px'
+                'solid', '2px', theme === 'dark' ? 'rgb(167, 101, 247)' : 'rgb(102, 1, 229)', '3px'
             ]);
             console.log('record focus', width, kind, JSON.stringify(await button.evaluate(measure)));
             for (const key of ['Enter', 'Space']) {

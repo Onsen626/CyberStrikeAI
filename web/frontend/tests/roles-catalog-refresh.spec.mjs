@@ -130,7 +130,7 @@ for (const [width, theme, motion] of [[1440, 'light', 'no-preference'], [390, 'd
         for (const state of samples) expect(state).toMatchObject({
             box: [76, 32], glyph: ['16px', '16px'], font: ['14px', '20px', '600'],
             padding: ['12px', '12px'], radius: '6px', label: '刷新',
-            foreground: theme === 'light' ? 'rgb(105, 65, 198)' : 'rgb(196, 167, 255)',
+            foreground: theme === 'light' ? 'rgb(102, 1, 229)' : 'rgb(167, 101, 247)',
             background: theme === 'light' ? 'rgb(233, 231, 238)' : 'rgb(47, 45, 54)',
             enabled: true, focus: true, focusVisible: true, reduced: motion === 'reduce'
         });

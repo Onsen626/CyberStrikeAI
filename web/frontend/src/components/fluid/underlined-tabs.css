@@ -1,7 +1,6 @@
 .cs-underlined-tabs[role="tablist"] {
     /* Use the page's existing underline and focus outline instead of the pills. */
     --active: transparent;
-    --focus-ring: var(--penny-bright);
     flex-wrap: wrap;
     gap: 0 24px;
     max-width: 100%;

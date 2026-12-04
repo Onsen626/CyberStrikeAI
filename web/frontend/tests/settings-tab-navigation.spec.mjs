@@ -170,7 +170,7 @@ test.describe('call interception in settings', () => {
             for (const name of [label('nav.security'), guard]) {
                 await expect(nav.getByRole('button', { name, exact: true })).toHaveCount(0);
             }
-            const hitl = nav.getByRole('region', { name: '工作台', exact: true })
+            const hitl = nav
                 .getByRole('button', { name: label('nav.hitl'), exact: true });
             expect(await hitl.getAttribute('aria-expanded')).toBeNull();
             await hitl.click();

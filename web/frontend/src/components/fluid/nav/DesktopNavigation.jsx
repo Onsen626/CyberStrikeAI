@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { FluidHoverHighlight } from '../vendor/table/fluid-hover-highlight';
-import { NAV_SECTIONS } from '../../../lib/nav';
+import { SIDEBAR_PAGES } from '../../../lib/nav';
 import { Button } from '../Button';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '../vendor/base/accordion';
 import { DropdownContent, DropdownMenu, DropdownTrigger } from '../vendor/base/dropdown';
@@ -80,21 +80,13 @@ export function DesktopNavigation({ id, navItems, compact, mobile = false, pageI
     return <nav id={id} className={`cs-nav-scroll dn-navigation${mobile ? ' dn-mobile' : ''}`} aria-label={t('nav.navigation', null, '导航')}
         onPointerMove={trackHover} onPointerLeave={clearHover} onScroll={clearHover} onClickCapture={clearHover} onKeyDownCapture={clearHover}>
         <FluidHoverHighlight rect={rect} session={0} className="dn-highlight" />
-        {NAV_SECTIONS.map(section => {
-            const items = navItems.filter(item => section.pages.includes(item.itemKey));
-            if (!items.length) return null;
-            const label = t(section.i18n, null, section.fallback);
-            return <section key={section.id} aria-label={label} className="cs-nav-section">
-                {!compact && <div className="cs-nav-section-label">{label}</div>}
-                <div className="dn-items"><div className="cs-fluid-scope">
-                    {items.map(item => {
-                        const props = { item, pageId, onSelect, mobile };
-                        if (!item.items) return <PageButton key={item.itemKey} {...props} compact={compact} />;
-                        if (compact) return <RailGroup key={item.itemKey} {...props} />;
-                        return <ExpandedGroup key={item.itemKey} {...props} {...{ openKeys, setOpenKeys }} />;
-                    })}
-                </div></div>
-            </section>;
-        })}
+        <div className="dn-items"><div className="cs-fluid-scope">
+            {navItems.filter(item => SIDEBAR_PAGES.includes(item.itemKey)).map(item => {
+                const props = { item, pageId, onSelect, mobile };
+                if (!item.items) return <PageButton key={item.itemKey} {...props} compact={compact} />;
+                if (compact) return <RailGroup key={item.itemKey} {...props} />;
+                return <ExpandedGroup key={item.itemKey} {...props} {...{ openKeys, setOpenKeys }} />;
+            })}
+        </div></div>
     </nav>;
 }

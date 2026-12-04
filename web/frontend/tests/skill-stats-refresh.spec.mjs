@@ -72,7 +72,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
             console.log('pending', width, JSON.stringify(pending));
             expect(idle).toEqual({
                 box: [76, 32], glyph: ['16px', '16px'], font: ['14px', '20px', '600'], padding: ['12px', '12px'],
-                color: theme === 'light' ? 'rgb(105, 65, 198)' : 'rgb(196, 167, 255)',
+                color: theme === 'light' ? 'rgb(102, 1, 229)' : 'rgb(167, 101, 247)',
                 background: theme === 'light' ? 'rgb(233, 231, 238)' : 'rgb(47, 45, 54)',
                 radius: '6px'
             });

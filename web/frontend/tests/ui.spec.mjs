@@ -259,21 +259,16 @@ for (const [key, fallback, target] of [
     });
 }
 
-test('navigation: three named groups, direct page selection and collapse persistence', async ({ page }) => {
+test('navigation: one unlabelled list, direct page selection and collapse persistence', async ({ page }) => {
     await visit(page, 'asset-library');
     const sidebar = page.locator('.cs-sider');
     const wordmark = sidebar.locator('img.is-wordmark');
     await expect(wordmark).toBeVisible();
-    await expect(sidebar.locator('.cs-nav-section')).toHaveCount(3);
-    await expect(sidebar.getByRole('navigation')).toHaveCount(1);
-    for (const [key, fallback] of [
-        ['groupWorkspace', '工作台'], ['groupOperations', '安全作业'],
-        ['groupCapabilities', '能力中心']
-    ]) {
-        const section = sidebar.getByRole('region', { name: label(`nav.${key}`, fallback), exact: true });
-        await expect(section).toBeVisible();
-        await expect(section.getByRole('button').first()).toBeVisible();
-    }
+    const nav = sidebar.getByRole('navigation');
+    await expect(nav.getByRole('region')).toHaveCount(0);
+    const icon = nav.getByRole('button', { name: 'Chat', exact: true }).locator('svg');
+    expect((await wordmark.boundingBox()).x).toBe(24);
+    expect((await icon.boundingBox()).x).toBe((await wordmark.boundingBox()).x);
     for (const key of ['nav.assets', 'nav.assetLibrary', 'nav.infoCollect']) {
         await expect(sidebar.getByRole('button', { name: label(key), exact: true })).toHaveCount(0);
     }
@@ -287,6 +282,11 @@ test('navigation: three named groups, direct page selection and collapse persist
     await button(sidebar, label('nav.collapse', '收起菜单')).click();
     await expect(page.locator('.cs-shell')).toHaveClass(/is-collapsed/);
     await expect(wordmark).toBeHidden();
+    const mark = sidebar.locator('img.is-mark');
+    await expect.poll(async () => {
+        const box = await mark.boundingBox(), rail = await sidebar.boundingBox();
+        return Math.abs(box.x + box.width / 2 - rail.x - rail.width / 2);
+    }).toBeLessThanOrEqual(1);
     await expect.poll(async () => (await sidebar.boundingBox()).width).toBeLessThan(wide.width);
     await page.reload();
     await ready(page);
@@ -1488,7 +1488,7 @@ test('deep assessment: focused text fields use a complete border without a secon
     const name = drawer.getByRole('textbox', { name: label('deepAssessments.name', '测评名称'), exact: true });
     const objective = drawer.getByRole('textbox', { name: /目标/ });
     const concurrency = drawer.getByRole('spinbutton', { name: label('deepAssessments.concurrency', '并行步骤') });
-    const focusBorder = 'rgb(150, 74, 243)';
+    const focusBorder = 'rgb(102, 1, 229)';
 
     await name.click();
     await expect(name).toBeFocused();

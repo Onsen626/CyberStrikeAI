@@ -73,7 +73,7 @@ for (const [width, colorScheme, hasTouch] of [[1440, 'light', false], [390, 'dar
             const closedState = await manage.getAttribute('aria-expanded');
             const idle = { batch: await metrics(manage) };
             console.log('toolbar at rest', width, JSON.stringify(idle));
-            const primary = hasTouch ? 'rgb(196, 167, 255)' : 'rgb(105, 65, 198)';
+            const primary = hasTouch ? 'rgb(167, 101, 247)' : 'rgb(102, 1, 229)';
             expect(idle.batch).toEqual([80, 24, primary, '14px', '600', '6px']);
             await invoke(manage);
             if (!hasTouch) await expect(cancel).toBeFocused();

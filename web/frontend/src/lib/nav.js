@@ -83,11 +83,7 @@ export const NAV_TREE = [
 ];
 
 // Sidebar sections select visible entries; NAV_TREE still supplies route metadata and titles.
-export const NAV_SECTIONS = [
-    { id: 'workspace', i18n: 'nav.groupWorkspace', fallback: '工作台', pages: ['chat', 'deep-assessments', 'hitl'] },
-    { id: 'operations', i18n: 'nav.groupOperations', fallback: '安全作业', pages: ['vulnerabilities', 'workflows'] },
-    { id: 'capabilities', i18n: 'nav.groupCapabilities', fallback: '能力中心', pages: ['mcp'] },
-];
+export const SIDEBAR_PAGES = ['chat', 'deep-assessments', 'hitl', 'vulnerabilities', 'workflows', 'mcp'];
 
 /** 扁平页签列表，用于标题解析和导航高亮。 */
 export const NAV_PAGES = NAV_TREE.flatMap(item => (item.children ? item.children.map(child => ({ ...child, parent: item.id })) : [item]));
@@ -99,13 +95,11 @@ export function findPage(id) {
 export function firstNavigationPage(hasPermission, hasAnyPermission) {
     const allowed = item => (!item.permission || hasPermission(item.permission))
         && (!item.anyPermission || hasAnyPermission(item.anyPermission));
-    for (const section of NAV_SECTIONS) {
-        for (const id of section.pages) {
-            const item = findPage(id);
-            if (!allowed(item)) continue;
-            const first = item.children ? item.children.find(allowed) : item;
-            if (first) return first.id;
-        }
+    for (const id of SIDEBAR_PAGES) {
+        const item = findPage(id);
+        if (!allowed(item)) continue;
+        const first = item.children ? item.children.find(allowed) : item;
+        if (first) return first.id;
     }
     return hasPermission('config:read') ? 'settings' : null;
 }

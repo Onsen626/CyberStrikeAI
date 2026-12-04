@@ -9,7 +9,7 @@ import { Tooltip } from '../components/fluid/vendor/base/tooltip';
 import { Menu, PanelLeftOpen, Settings, KeyRound, Languages, LogOut, Moon, RefreshCw, Sun } from 'lucide-react';
 import { Button as FluidButton } from '../components/fluid/Button';
 import { DropdownContent, DropdownLabel, DropdownMenu, DropdownSeparator, DropdownTrigger } from '../components/fluid/vendor/base/dropdown';
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage } from '../components/fluid/vendor/base/breadcrumb';
+import { Breadcrumb, BreadcrumbItem,  BreadcrumbList, BreadcrumbPage } from '../components/fluid/vendor/base/breadcrumb';
 import { MenuItem } from '../components/fluid/vendor/base/menu-item';
 import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { useAuth } from '../lib/auth';
@@ -295,9 +295,6 @@ export default function AppLayout() {
                         <div className="cs-fluid-scope">
                             <Breadcrumb className="cs-header-crumb" size="compact">
                                 <BreadcrumbList>
-                                    <BreadcrumbItem>
-                                        <BreadcrumbLink href="#/">{t('nav.groupWorkspace', null, '工作台')}</BreadcrumbLink>
-                                    </BreadcrumbItem>
                                     {parentTitle && <BreadcrumbItem>
                                         <BreadcrumbPage role={undefined} aria-disabled={undefined} aria-current={undefined}>
                                             {parentTitle}

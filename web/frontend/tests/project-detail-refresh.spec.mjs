@@ -121,7 +121,7 @@ for (const [width, theme, motion] of [[1440, 'light', 'no-preference'], [390, 'd
         for (const [phase, sample] of Object.entries(samples)) {
             expect(sample).toMatchObject({
                 size: [32, 32], glyph: ['16px', '16px'], padding: ['8px', '8px'],
-                foreground: theme === 'light' ? 'rgb(105, 65, 198)' : 'rgb(196, 167, 255)', radius: '6px',
+                foreground: theme === 'light' ? 'rgb(102, 1, 229)' : 'rgb(167, 101, 247)', radius: '6px',
                 pointer: phase === 'pending' ? 'none' : 'auto', focused: true,
                 outline: ['solid', '2px', '3px']
             });

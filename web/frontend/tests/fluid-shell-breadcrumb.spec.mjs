@@ -1,14 +1,11 @@
 import { expect, label, test, visit } from './fixtures.mjs';
 
-test('desktop public breadcrumb exposes a real workspace link and announces the current page', async ({ page, mockApi }) => {
+test('desktop public breadcrumb omits the old section and announces the current page', async ({ page, mockApi }) => {
     await visit(page, 'asset-library');
     const trail = page.getByRole('banner').getByRole('navigation');
     const workspace = trail.getByRole('link', { name: label('nav.groupWorkspace', '工作台'), exact: true });
-    await expect(workspace).toHaveAttribute('href', '#/');
+    await expect(workspace).toHaveCount(0);
     await expect(trail.locator('[aria-current="page"]')).toHaveText(label('nav.assetLibrary'));
-    await workspace.focus();
-    await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(/#\/chat$/);
     expect(mockApi.writes()).toEqual([]);
 });
 

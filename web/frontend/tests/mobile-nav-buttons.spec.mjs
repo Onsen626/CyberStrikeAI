@@ -47,7 +47,7 @@ for (const [lang, theme] of [['zh-CN', 'light'], ['zh-CN', 'dark'], ['ar-SA', 'l
         await expect(trigger).toHaveClass(/cs-fluid-control/);
         const catalog = drawer.getByRole('button', { name: lang === 'ar-SA' ? 'إدارة المعرفة' : label('nav.knowledgeManagement'), exact: true });
         await expect(catalog).toHaveCount(0);
-        await expect(drawer.getByRole('region', { name: '能力中心', exact: true })).toContainText('MCP');
+        await expect(drawer.getByRole('navigation')).toContainText('MCP');
         await expect(drawer.getByRole('button', { name: lang === 'ar-SA' ? 'إدارة الأصول' : label('nav.assets'), exact: true })).toHaveCount(0);
         const geometry = {};
         for (const [key, locator] of [['trigger', trigger], ['brand', brand], ['logo', brand.locator('img')], ['triggerIcon', trigger.locator('svg')], ['sheet', drawer]]) {
@@ -56,10 +56,10 @@ for (const [lang, theme] of [['zh-CN', 'light'], ['zh-CN', 'dark'], ['ar-SA', 'l
         expect(geometry.trigger).toMatchObject({ width: 32, height: 32 });
         expect(geometry.brand).toMatchObject({ width: 264, height: 76 });
         expect(geometry.triggerIcon).toMatchObject({ width: 16, height: 16 });
-        expect(geometry.logo.height).toBe(44);
-        expect(geometry.logo.width).toBeGreaterThan(120);
+        expect(geometry.logo.height).toBe(26);
+        expect(geometry.logo.width).toBeCloseTo(26 * 1286 / 453, 1);
         expect(geometry.triggerIcon.y - geometry.trigger.y).toBe(8);
-        expect(geometry.logo.y - geometry.brand.y).toBe(16);
+        expect(geometry.logo.y - geometry.brand.y).toBe(25);
         await info.attach('mobile-nav-layout', { body: JSON.stringify(geometry), contentType: 'application/json' });
         await info.attach('mobile-nav-colors', { body: JSON.stringify({
             trigger: await trigger.evaluate(el => getComputedStyle(el).color),

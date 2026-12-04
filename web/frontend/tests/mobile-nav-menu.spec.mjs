@@ -26,7 +26,7 @@ for (const [language, theme, extras] of [['zh-CN', 'light', []], ['ar-SA', 'dark
                     return key === 'csai_lang' ? 'ar-SA' : read.call(this, key);
                 };
             });
-            await page.setViewportSize({ width: 390, height: 400 });
+            await page.setViewportSize({ width: 390, height: 270 });
             await page.emulateMedia({ colorScheme: theme });
             await page.route('**/api/**', route => {
                 const request = route.request(), path = new URL(request.url()).pathname;
@@ -49,11 +49,10 @@ for (const [language, theme, extras] of [['zh-CN', 'light', []], ['ar-SA', 'dark
             await trigger.press('Enter');
             await expect(drawer).toBeVisible();
             await expect(drawer).toHaveCSS('width', '264px');
-            const groups = ['groupWorkspace', 'groupOperations', 'groupCapabilities'].map(nav);
             const scroll = drawer.locator('.cs-nav-scroll');
-            const sections = scroll.locator(':scope > section');
-            await expect(sections).toHaveCount(3);
-            for (const [i, name] of groups.entries()) await expect(sections.nth(i)).toHaveAccessibleName(name);
+            const sections = scroll.locator(':scope > .dn-items');
+            await expect(sections).toHaveCount(1);
+            await expect(scroll.getByRole('region')).toHaveCount(0);
             await group.press('Enter');
             const visibleNames = await sections.evaluateAll(nodes => nodes.map(section =>
                 [...section.querySelectorAll('[role="menuitem"], [role="button"], button')].filter(node => node.getClientRects().length).map(node =>
@@ -61,9 +60,7 @@ for (const [language, theme, extras] of [['zh-CN', 'light', []], ['ar-SA', 'dark
                 )
             ));
             const names = [
-                ['chat', 'deepAssessments'],
-                ['vulnerabilities', 'workflows'],
-                ['mcp', 'mcpManagement']
+                ['chat', 'deepAssessments', 'vulnerabilities', 'workflows', 'mcp', 'mcpManagement']
             ];
             expect(visibleNames).toEqual(names.map(group => group.map(key => ({
                 mcp: 'MCP'
@@ -79,17 +76,17 @@ for (const [language, theme, extras] of [['zh-CN', 'light', []], ['ar-SA', 'dark
             const rtl = language === 'ar-SA';
             for (const [i, element] of [entry(nav('chat')), group, management].entries()) {
                 const text = element.locator('.semi-navigation-item-text, .dn-label-text').filter({ visible: true }).first();
-                expect(await bounds(element, 'section')).toEqual([12, [38,38,85,124][i], 240, 36]);
-                const [x, y, width, height] = await bounds(text, 'section');
+                const [rowX,rowY,rowW,rowH] = await bounds(element, '.dn-items');
+                expect([rowX,rowW,rowH]).toEqual([12,240,36]);
+                const [x, y, width, height] = await bounds(text, '.dn-items');
                 expect([rtl ? 264 - x - width : x, y, height]).toEqual([
-                    (rtl ? [66,66,64,64] : [54,54,52,52])[i], [46,46,93,132][i], 20
+                    (rtl ? [66,66,64,64] : [54,54,52,52])[i], rowY + 8, 20
                 ]);
             }
-            expect(await sections.evaluateAll(nodes => nodes.map(node => Math.round(node.getBoundingClientRect().height))))
-                .toEqual([113, 113, 121]);
+
             const canScroll = () => scroll.evaluate(el => el.scrollHeight > el.clientHeight);
             expect(await canScroll()).toBe(true);
-            await scroll.hover({ position: { x: 110, y: 150 } });
+            await scroll.hover({ position: { x: 110, y: 45 } });
             await page.mouse.wheel(0, 1500);
             await expect.poll(() => scroll.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
             await expect(sections.last()).toBeInViewport();
