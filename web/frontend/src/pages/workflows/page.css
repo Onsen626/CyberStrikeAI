@@ -1,5 +1,9 @@
 /* 工作流页私有样式：仅布局与间距，颜色全部取 Semi 变量。 */
 
+.workflow-page .cs-underlined-tabs [role="tab"][aria-selected="true"] {
+    border-bottom-color: var(--cs-text);
+}
+
 .workflow-toolbar {
     display: flex;
     flex-wrap: wrap;
