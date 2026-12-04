@@ -293,6 +293,17 @@ export function Drawer({
 
     useEffect(() => {
         if (!visible) return;
+        // An open Select can consume Escape before it bubbles to window.
+        // Only handle a key originating at this drawer's own expanded control.
+        const closeFromMenu = event => {
+            if (event.key !== 'Escape' || event.defaultPrevented || !closeOnEsc || !onCancel) return;
+            const target = event.target;
+            if (!(target instanceof Element) || !dialogRef.current ||
+                target.closest('[role="dialog"]') !== dialogRef.current ||
+                !target.closest('[role="combobox"][aria-expanded="true"]')) return;
+            event.preventDefault();
+            onCancel(event);
+        };
         const handleKeyDown = event => {
             const dialog = dialogRef.current;
             const active = document.activeElement;
@@ -312,8 +323,12 @@ export function Drawer({
                 (event.shiftKey ? last : first)?.focus();
             }
         };
+        window.addEventListener('keydown', closeFromMenu, true);
         window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
+        return () => {
+            window.removeEventListener('keydown', closeFromMenu, true);
+            window.removeEventListener('keydown', handleKeyDown);
+        };
     }, [closeOnEsc, mask, onCancel, visible]);
 
     const handleOk = event => {
