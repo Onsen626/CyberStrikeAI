@@ -816,6 +816,7 @@
     "conversationPreviewConversation": "محادثة",
     "editQueuedDraft": "تعديل المسودة في قائمة الانتظار: {{draft}}",
     "removeQueuedDraft": "إزالة المسودة من قائمة الانتظار: {{draft}}",
+    "expandQueuedDrafts": "توسيع قائمة المسودات",
     "collapseQueuedDrafts": "طي قائمة المسودات",
     "queuedDraftCount": "المسودات في قائمة الانتظار: {{count}}",
     "suggestedPrompts": "اقتراحات للرسائل",

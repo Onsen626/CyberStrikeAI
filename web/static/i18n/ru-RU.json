@@ -828,6 +828,7 @@
     "conversationPreviewConversation": "Диалог",
     "editQueuedDraft": "Изменить черновик: {{draft}}",
     "removeQueuedDraft": "Удалить черновик: {{draft}}",
+    "expandQueuedDrafts": "Развернуть очередь черновиков",
     "collapseQueuedDrafts": "Свернуть очередь черновиков",
     "queuedDraftCount": "Черновиков в очереди: {{count}}",
     "suggestedPrompts": "Предлагаемые запросы",

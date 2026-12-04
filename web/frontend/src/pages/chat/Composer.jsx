@@ -165,6 +165,7 @@ export default function Composer({
                             labels={{
                                 edit: draft => t('chat.editQueuedDraft', { draft }),
                                 remove: draft => t('chat.removeQueuedDraft', { draft }),
+                                expand: t('chat.expandQueuedDrafts'),
                                 collapse: t('chat.collapseQueuedDrafts'),
                                 count: count => t('chat.queuedDraftCount', { count })
                             }}
