@@ -20,3 +20,8 @@
     background-color: var(--semi-color-bg-2);
     box-shadow: var(--semi-shadow-elevated);
 }
+
+.knowledge-query-form [data-slot="field-group"] { padding-block: 12px; }
+.knowledge-query-form [data-slot="field"] { gap: 4px; }
+.knowledge-query-form [data-slot="field-label"] { line-height: 20px; }
+.knowledge-query-form .cs-fluid-text-field { box-sizing: border-box; height: 32px; width: 100%; }

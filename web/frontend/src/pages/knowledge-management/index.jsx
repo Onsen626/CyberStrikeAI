@@ -190,7 +190,7 @@ export default function KnowledgeManagementPage() {
                                     </FluidButton>}
                                 </span>
                             </div>
-                            <Button onClick={() => setSearchOpen(true)}>检索测试</Button>
+                            <FluidButton variant="secondary" style={{ width: 80, height: 32 }} onClick={() => setSearchOpen(true)}>检索测试</FluidButton>
                         </Space>
                     )}
                 />
@@ -232,9 +232,11 @@ export default function KnowledgeManagementPage() {
             </FluidDrawer>
 
             <FluidDrawer title="知识检索测试" visible={searchOpen} onCancel={() => { setSearchOpen(false); setSearchResult(null); }} footer={null} width={720}>
-                <Form onSubmit={({ query }) => runSearch(query)}>
-                    <Form.Input field="query" label="检索语句" rules={[{ required: true, message: '请输入检索语句' }]} />
-                    <Button htmlType="submit" theme="solid" type="primary">检索</Button>
+                <Form className="knowledge-query-form" onSubmit={({ query }) => runSearch(query)}>
+                    <FormFields>
+                        <FormInput field="query" label="检索语句" rules={[{ required: true, message: '请输入检索语句' }]} />
+                    </FormFields>
+                    <FluidButton type="submit" variant="primary" style={{ width: 52, height: 32 }}>检索</FluidButton>
                 </Form>
                 {searchResult && (
                     <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
