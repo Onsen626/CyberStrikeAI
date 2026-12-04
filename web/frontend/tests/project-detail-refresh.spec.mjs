@@ -30,6 +30,7 @@ async function open(page, mockApi) {
     const card = main.locator('.project-detail-head');
     await expect(card.getByRole('heading', { name: initialTitle, exact: true })).toBeVisible();
     await expect(card.getByRole('button')).toHaveCount(2);
+    await expect(card.getByRole('button', { name: label('assets.projectAssets'), exact: true })).toHaveCount(0);
     await expect(card.getByRole('button', { name: label('projects.addFactCta') })).toBeDisabled();
     return { main, card };
 }
