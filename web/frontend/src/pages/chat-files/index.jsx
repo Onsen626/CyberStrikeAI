@@ -1,22 +1,29 @@
+import { useFluidConfirmation } from '../../components/fluid/Confirmation';
+import { Button as FluidButton } from '../../components/fluid/Button';
+import { FluidDrawer } from '../../components/fluid/Drawer';
+import { DisplayBadge } from '../../components/fluid/DisplayBadge';
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 /**
  * 对话附件管理：列表/分页/搜索、文件夹浏览、上传、建目录、预览、下载、导出与删除。
  */
 import { useMemo, useRef, useState } from 'react';
-import { Button, Input, Select, Space, Tag, Typography } from '@douyinfe/semi-ui';
-import { IconPlus, IconRefresh, IconSearch, IconUpload } from '@douyinfe/semi-icons';
+import { LoaderCircle, Plus, Search, Upload } from 'lucide-react';
+import { RefreshButton } from '../../components/fluid/RefreshButton';
+import { Input as FluidInput } from '../../components/fluid/forms/TextFields';
+import { Select, SelectTrigger, SelectContent, SelectItem } from '../../components/fluid/vendor/base/select';
+import { OverflowText } from '../../components/fluid/OverflowText';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useDebounced, useResource } from '../../components/hooks';
 import {
-    Drawer, PageHeader, SectionCard, DataTable, ErrorBanner,
-    confirmAction, toastError, toastSuccess, toastWarning
+    PageHeader, SectionCard, ErrorBanner,
+    toastError, toastSuccess, toastWarning
 } from '../../components/ui';
 import { formatBytes, formatDateTime } from '../../lib/format';
 import * as api from './api';
 import PreviewDrawer from './PreviewDrawer';
 import './page.css';
 
-const { Text } = Typography;
 
 const SOURCE_OPTIONS = [
     { value: 'all', label: '全部' },
@@ -33,6 +40,24 @@ const SOURCE_LABEL = {
     conversation_artifact: '会话产物'
 };
 
+const filterInputStyle = { width: 200, height: 32, boxSizing: 'border-box' };
+
+function FilterMenu({ id, label, options, value, width, onChange }) {
+    return (
+        <div className="chat-files-field">
+            <label className="chat-files-field-label" htmlFor={id}>{label}</label>
+            <div className="cs-fluid-scope">
+                <Select value={value} onValueChange={onChange}>
+                    <SelectTrigger id={id} aria-label={label} style={{ width, height: 32, boxSizing: 'border-box' }} />
+                    <SelectContent className="chat-files-filter-menu">
+                        {options.map(option => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
+                    </SelectContent>
+                </Select>
+            </div>
+        </div>
+    );
+}
+
 function dirOf(relativePath) {
     const parts = String(relativePath || '').split('/');
     parts.pop();
@@ -46,6 +71,7 @@ function baseName(relativePath) {
 
 export default function ChatFilesPage() {
     const t = useT();
+    const confirmAction = useFluidConfirmation();
     const { hasPermission } = useAuth();
     const canWrite = hasPermission('files:write');
     const canDelete = hasPermission('files:delete') || canWrite;
@@ -180,27 +206,38 @@ export default function ChatFilesPage() {
         }
     };
 
+    const fileActions = item => (
+        <span className="chat-files-row-actions">
+            <FluidButton size="compact" variant="ghost" onClick={() => setPreview(item)}>{t('chatFilesPage.preview', null, '预览')}</FluidButton>
+            <FluidButton size="compact" variant="ghost" onClick={() => copyPath(item)}>{t('chatFilesPage.copyPath', null, '复制路径')}</FluidButton>
+            <FluidButton size="compact" variant="ghost" onClick={() => download(item)}>{t('chatFilesPage.download', null, '下载')}</FluidButton>
+            <FluidButton size="compact" variant="ghost" className="chat-files-row-danger" disabled={!canDelete} onClick={() => remove(item)}>
+                {t('chatFilesPage.delete', null, '删除')}
+            </FluidButton>
+        </span>
+    );
+
     const fileColumns = [
         {
             title: t('chatFilesPage.colName', null, '文件名'),
             dataIndex: 'name',
             render: (name, item) => (
-                <button type="button" className="chat-files-name" onClick={() => setPreview(item)} title={item.relativePath}>
+                <FluidButton variant="ghost" className="chat-files-name" onClick={() => setPreview(item)} title={item.relativePath}>
                     {name || baseName(item.relativePath)}
-                </button>
+                </FluidButton>
             )
         },
         {
             title: t('chatFilesPage.sourceFilter', null, '来源'),
             dataIndex: 'source',
             width: 110,
-            render: value => <Tag size="small">{(SOURCE_LABEL[value] || value || '对话附件')}</Tag>
+            render: value => <DisplayBadge className="chat-files-source-badge">{SOURCE_LABEL[value] || value || '对话附件'}</DisplayBadge>
         },
         {
             title: t('chatFilesPage.colConversation', null, '会话'),
             dataIndex: 'conversationTitle',
             width: 180,
-            render: (value, item) => <Text type="tertiary" size="small" ellipsis={{ showTooltip: true }}>{value || item.conversationId || '—'}</Text>
+            render: (value, item) => <OverflowText className="chat-files-caption chat-files-conversation-title" tooltipClassName="chat-files-title-tip" hoverable={false}>{value || item.conversationId || '—'}</OverflowText>
         },
         {
             title: t('chatFilesPage.colSubPath', null, '路径'),
@@ -219,16 +256,7 @@ export default function ChatFilesPage() {
             title: t('chatFilesPage.colActions', null, '操作'),
             dataIndex: 'actions',
             width: 260,
-            render: (_, item) => (
-                <Space spacing={4} wrap>
-                    <Button size="small" theme="borderless" onClick={() => setPreview(item)}>{t('chatFilesPage.preview', null, '预览')}</Button>
-                    <Button size="small" theme="borderless" onClick={() => copyPath(item)}>{t('chatFilesPage.copyPath', null, '复制路径')}</Button>
-                    <Button size="small" theme="borderless" onClick={() => download(item)}>{t('chatFilesPage.download', null, '下载')}</Button>
-                    <Button size="small" theme="borderless" type="danger" disabled={!canDelete} onClick={() => remove(item)}>
-                        {t('chatFilesPage.delete', null, '删除')}
-                    </Button>
-                </Space>
-            )
+            render: (_, item) => fileActions(item)
         }
     ];
 
@@ -237,13 +265,13 @@ export default function ChatFilesPage() {
             title: t('chatFilesPage.colName', null, '文件名'),
             dataIndex: 'name',
             render: (name, item) => (item.isDir ? (
-                <button type="button" className="chat-files-name is-dir" onClick={() => setCurrentDir(item.path)}>
+                <FluidButton variant="ghost" className="chat-files-name is-dir" onClick={() => setCurrentDir(item.path)}>
                     {name}/
-                </button>
+                </FluidButton>
             ) : (
-                <button type="button" className="chat-files-name" onClick={() => setPreview(item)} title={item.relativePath}>
+                <FluidButton variant="ghost" className="chat-files-name" onClick={() => setPreview(item)} title={item.relativePath}>
                     {name}
-                </button>
+                </FluidButton>
             ))
         },
         { title: t('chatFilesPage.colSize', null, '大小'), dataIndex: 'size', width: 110, render: value => (value === undefined ? '—' : formatBytes(value)) },
@@ -258,19 +286,10 @@ export default function ChatFilesPage() {
             dataIndex: 'actions',
             width: 240,
             render: (_, item) => (item.isDir ? (
-                <Space spacing={4}>
-                    <Button size="small" theme="borderless" onClick={() => setCurrentDir(item.path)}>{t('chatFilesPage.enterFolder', null, '进入')}</Button>
-                </Space>
-            ) : (
-                <Space spacing={4} wrap>
-                    <Button size="small" theme="borderless" onClick={() => setPreview(item)}>{t('chatFilesPage.preview', null, '预览')}</Button>
-                    <Button size="small" theme="borderless" onClick={() => copyPath(item)}>{t('chatFilesPage.copyPath', null, '复制路径')}</Button>
-                    <Button size="small" theme="borderless" onClick={() => download(item)}>{t('chatFilesPage.download', null, '下载')}</Button>
-                    <Button size="small" theme="borderless" type="danger" disabled={!canDelete} onClick={() => remove(item)}>
-                        {t('chatFilesPage.delete', null, '删除')}
-                    </Button>
-                </Space>
-            ))
+                <span className="chat-files-row-actions">
+                    <FluidButton size="compact" variant="ghost" onClick={() => setCurrentDir(item.path)}>{t('chatFilesPage.enterFolder', null, '进入')}</FluidButton>
+                </span>
+            ) : fileActions(item))
         }
     ];
 
@@ -292,14 +311,19 @@ export default function ChatFilesPage() {
                 title={t('chatFilesPage.title', null, '文件管理')}
                 description={t('chatFilesPage.intro', null, '管理在对话中上传的文件，可复制路径供 AI 引用')}
                 extra={[
-                    <Button key="export" onClick={exportCurrent}>{t('chatFilesPage.export', null, '导出当前结果')}</Button>,
-                    <Button key="mkdir" icon={<IconPlus />} disabled={!canWrite} onClick={() => setMkdir({ name: '' })}>
+                    <FluidButton key="export" className="chat-files-standard-action" variant="secondary" onClick={exportCurrent}>{t('chatFilesPage.export', null, '导出当前结果')}</FluidButton>,
+                    <FluidButton key="mkdir" variant="secondary" leadingIcon={Plus}
+                        style={{ height: 32, paddingInline: 12, gap: 8, fontSize: 14 }} disabled={!canWrite} onClick={() => setMkdir({ name: '' })}>
                         {t('chatFilesPage.newFolderButton', null, '新建文件夹')}
-                    </Button>,
-                    <Button key="upload" theme="solid" type="primary" icon={<IconUpload />} loading={uploading} disabled={!canWrite} onClick={pickFiles}>
+                    </FluidButton>,
+                    <FluidButton key="upload" className="chat-files-standard-action chat-files-icon-action" variant="primary"
+                        leadingIcon={uploading && canWrite ? LoaderCircle : Upload} aria-busy={uploading || undefined}
+                        disabled={!canWrite} onClick={pickFiles}>
                         {t('chatFilesPage.upload', null, '上传文件')}
-                    </Button>,
-                    <Button key="refresh" icon={<IconRefresh />} onClick={reload} loading={loading}>{t('common.refresh', null, '刷新')}</Button>
+                    </FluidButton>,
+                    <RefreshButton key="refresh" className="chat-files-standard-action" busy={loading} onClick={reload}>
+                        {t('common.refresh', null, '刷新')}
+                    </RefreshButton>
                 ]}
             />
 
@@ -310,54 +334,47 @@ export default function ChatFilesPage() {
             <SectionCard title={t('chatFilesPage.filterTitle', null, '筛选')}>
                 <div className="chat-files-fields">
                     <div className="chat-files-field">
-                        <span className="chat-files-field-label">{t('chatFilesPage.conversationFilter', null, '会话 ID')}</span>
-                        <Input
+                        <label className="chat-files-field-label" htmlFor="chat-files-conversation">{t('chatFilesPage.conversationFilter', null, '会话 ID')}</label>
+                        <FluidInput id="chat-files-conversation"
                             value={conversation}
-                            onChange={value => { setConversation(value); setPage(1); }}
+                            onChange={event => { setConversation(event.currentTarget.value); setPage(1); }}
                             placeholder={t('chatFilesPage.conversationPlaceholder', null, '留空表示全部')}
-                            style={{ width: 200 }}
+                            style={filterInputStyle}
                         />
                     </div>
                     <div className="chat-files-field">
-                        <span className="chat-files-field-label">{t('chatFilesPage.projectFilter', null, '项目 ID')}</span>
-                        <Input
+                        <label className="chat-files-field-label" htmlFor="chat-files-project">{t('chatFilesPage.projectFilter', null, '项目 ID')}</label>
+                        <FluidInput id="chat-files-project"
                             value={project}
-                            onChange={value => { setProject(value); setPage(1); }}
+                            onChange={event => { setProject(event.currentTarget.value); setPage(1); }}
                             placeholder={t('chatFilesPage.projectPlaceholder', null, '留空表示全部')}
-                            style={{ width: 200 }}
+                            style={filterInputStyle}
                         />
                     </div>
                     <div className="chat-files-field">
-                        <span className="chat-files-field-label">{t('chatFilesPage.searchName', null, '文件名')}</span>
-                        <Input
-                            value={keyword}
-                            onChange={value => { setKeyword(value); setPage(1); }}
-                            prefix={<IconSearch />}
-                            placeholder={t('chatFilesPage.searchNamePlaceholder', null, '筛选文件名')}
-                            style={{ width: 200 }}
-                        />
+                        <label className="chat-files-field-label" htmlFor="chat-files-keyword">{t('chatFilesPage.searchName', null, '文件名')}</label>
+                        <span style={{ position: 'relative', display: 'inline-flex' }}>
+                            <FluidInput id="chat-files-keyword"
+                                value={keyword}
+                                onChange={event => { setKeyword(event.currentTarget.value); setPage(1); }}
+                                placeholder={t('chatFilesPage.searchNamePlaceholder', null, '筛选文件名')}
+                                style={{ ...filterInputStyle, paddingInlineStart: 32 }}
+                            />
+                            <Search size={16} aria-hidden="true" style={{ position: 'absolute', insetInlineStart: 8, top: 8, pointerEvents: 'none', color: 'var(--semi-color-text-2)' }} />
+                        </span>
                     </div>
-                    <div className="chat-files-field">
-                        <span className="chat-files-field-label">{t('chatFilesPage.sourceFilter', null, '来源')}</span>
-                        <Select
-                            value={source}
-                            onChange={value => { setSource(value || 'all'); setPage(1); }}
-                            optionList={SOURCE_OPTIONS}
-                            style={{ width: 160 }}
-                        />
-                    </div>
-                    <div className="chat-files-field">
-                        <span className="chat-files-field-label">{t('chatFilesPage.groupBy', null, '分组方式')}</span>
-                        <Select
-                            value={mode}
-                            onChange={value => { setMode(value || 'list'); setPage(1); setCurrentDir(''); }}
-                            optionList={[
-                                { value: 'list', label: t('chatFilesPage.groupNone', null, '不分组（平铺）') },
-                                { value: 'browse', label: t('chatFilesPage.groupByFolder', null, '按文件夹（路径浏览）') }
-                            ]}
-                            style={{ width: 200 }}
-                        />
-                    </div>
+                    <FilterMenu id="chat-files-source" label={t('chatFilesPage.sourceFilter', null, '来源')}
+                        value={source} options={SOURCE_OPTIONS} width={160}
+                        onChange={value => { setSource(value || 'all'); setPage(1); }}
+                    />
+                    <FilterMenu id="chat-files-mode" label={t('chatFilesPage.groupBy', null, '分组方式')}
+                        value={mode} width={200}
+                        onChange={value => { setMode(value || 'list'); setPage(1); setCurrentDir(''); }}
+                        options={[
+                            { value: 'list', label: t('chatFilesPage.groupNone', null, '不分组（平铺）') },
+                            { value: 'browse', label: t('chatFilesPage.groupByFolder', null, '按文件夹（路径浏览）') }
+                        ]}
+                    />
                 </div>
             </SectionCard>
 
@@ -366,7 +383,7 @@ export default function ChatFilesPage() {
                     {breadcrumb.map((segment, index) => (
                         <span key={segment.path || 'root'} className="chat-files-breadcrumb-item">
                             {index > 0 && <span className="chat-files-breadcrumb-sep">/</span>}
-                            <button type="button" onClick={() => setCurrentDir(segment.path)}>{segment.label}</button>
+                            <FluidButton variant="ghost" onClick={() => setCurrentDir(segment.path)}>{segment.label}</FluidButton>
                         </span>
                     ))}
                 </nav>
@@ -376,12 +393,14 @@ export default function ChatFilesPage() {
                 title={mode === 'browse'
                     ? t('chatFilesPage.browseRoot', null, '文件')
                     : t('chatFilesPage.listTitle', null, '附件列表')}
-                extra={<Text type="tertiary" size="small">{t('chatFilesPage.paginationInfo', null, '显示 {{start}}-{{end}} / {{total}} 个文件')
+                extra={<span className="chat-files-list-count">{t('chatFilesPage.paginationInfo', null, '显示 {{start}}-{{end}} / {{total}} 个文件')
                     .replace('{{start}}', rows.length ? '1' : '0')
                     .replace('{{end}}', String(rows.length))
-                    .replace('{{total}}', String(mode === 'browse' ? rows.length : total))}</Text>}
+                    .replace('{{total}}', String(mode === 'browse' ? rows.length : total))}</span>}
             >
-                <DataTable
+                <FluidDataTable label={mode === 'browse'
+                    ? t('chatFilesPage.browseRoot', null, '文件')
+                    : t('chatFilesPage.listTitle', null, '附件列表')}
                     columns={mode === 'browse' ? browseColumns : fileColumns}
                     dataSource={rows}
                     rowKey={item => item.rowKey || item.relativePath}
@@ -402,23 +421,23 @@ export default function ChatFilesPage() {
 
             <PreviewDrawer item={preview} onClose={() => setPreview(null)} />
 
-            <Drawer
+            <FluidDrawer
                 visible={Boolean(mkdir)}
                 title={t('chatFilesPage.newFolderTitle', null, '新建文件夹')}
                 width={420}
                 onCancel={() => setMkdir(null)}
                 onOk={submitMkdir}
             >
-                <Text type="tertiary" size="small">
+                <span className="chat-files-caption">
                     {t('chatFilesPage.newFolderLocation', null, '位置')}：{mode === 'browse' && currentDir ? currentDir : '/'}
-                </Text>
-                <Input
+                </span>
+                <FluidInput
                     value={mkdir?.name || ''}
-                    onChange={value => setMkdir({ name: value })}
+                    onChange={event => setMkdir({ name: event.currentTarget.value })}
                     placeholder={t('chatFilesPage.newFolderNamePlaceholder', null, '仅名称，不含 /')}
-                    style={{ marginTop: 8 }}
+                    style={{ display: 'block', width: '100%', boxSizing: 'border-box', height: 32, marginTop: 8 }}
                 />
-            </Drawer>
+            </FluidDrawer>
         </div>
     );
 }

@@ -1,27 +1,29 @@
 /** 资产库表格：7 列以内，长字段截断，行内查看/编辑/删除。 */
-import { Button, Space, Typography } from '@douyinfe/semi-ui';
+import { Button } from '../../../components/fluid/Button';
+import { typeClass } from '../../../components/fluid/vendor/type-scale';
 import { formatDateTime } from '../../../lib/format';
 import { useT } from '../../../lib/i18n';
-import { DataTable, confirmAction, toastError } from '../../../components/ui';
-import { AssetStatusTag, ProtocolTag, RiskTag, TooltipText } from './AssetBits';
+import { FluidDataTable } from '../../../components/fluid/FluidDataTable';
+import { toastError } from '../../../components/ui';
+import { useFluidConfirmation } from '../../../components/fluid/Confirmation';
+import { ProtocolTag, RiskTag, TooltipText } from './AssetBits';
 import { assetTargetLabel } from './assetTarget';
 
-const { Text } = Typography;
+const caption = `asset-library-table-caption ${typeClass('caption')}`;
 
 export default function AssetTable({
     assets, loading, total, page, pageSize, onPageChange, onPageSizeChange,
     selectedRowKeys, onSelectionChange, onView, onEdit, onDelete, onRefresh, canWrite, canDelete
 }) {
     const t = useT();
+    const confirmAction = useFluidConfirmation();
 
     const handleDelete = record => {
         confirmAction({
             title: t('assets.deleteConfirm', null, '确定删除该资产吗？'),
             content: assetTargetLabel(record),
             okText: t('common.delete', null, '删除'),
-            onOk: () => {
-                Promise.resolve(onDelete(record)).catch(error => toastError(error, t('assets.deleteFailed', null, '删除资产失败')));
-            }
+            onOk: () => Promise.resolve(onDelete(record)).catch(error => toastError(error, t('assets.deleteFailed', null, '删除资产失败')))
         });
     };
 
@@ -33,9 +35,9 @@ export default function AssetTable({
             render: (_, record) => (
                 <div className="asset-library-target">
                     <TooltipText text={assetTargetLabel(record)} max={38} />
-                    <Text type="tertiary" size="small">
+                    <span className={`${caption} asset-library-table-muted`}>
                         {[record.ip, record.domain].filter(Boolean).join(' · ') || '—'}
-                    </Text>
+                    </span>
                 </div>
             )
         },
@@ -62,51 +64,54 @@ export default function AssetTable({
             dataIndex: 'risk_level',
             width: 150,
             render: (_, record) => (
-                <Space spacing={6}>
+                <span className="asset-library-table-risk">
                     <RiskTag asset={record} />
-                    <Text type="tertiary" size="small">{Number(record.vulnerability_count || 0)}</Text>
-                </Space>
+                    <span className={`${caption} asset-library-table-muted`}>{Number(record.vulnerability_count || 0)}</span>
+                </span>
             )
         },
         {
             title: t('assets.lastSeen', null, '最近发现'),
             dataIndex: 'last_seen_at',
             width: 170,
-            render: value => <Text size="small">{formatDateTime(value)}</Text>
+            render: value => <span className={caption}>{formatDateTime(value)}</span>
         },
         {
             title: t('common.actions', null, '操作'),
             dataIndex: 'id',
             width: 190,
             render: (_, record) => (
-                <Space spacing={4}>
-                    <Button theme="borderless" size="small" onClick={() => onView(record)}>
+                <span className="asset-library-table-actions">
+                    <Button variant="ghost" size="compact" onClick={() => onView(record)}>
                         {t('common.view', null, '查看')}
                     </Button>
                     {canWrite && (
-                        <Button theme="borderless" size="small" onClick={() => onEdit(record)}>
+                        <Button variant="ghost" size="compact" onClick={() => onEdit(record)}>
                             {t('common.edit', null, '编辑')}
                         </Button>
                     )}
                     {canDelete && (
-                        <Button theme="borderless" type="danger" size="small" onClick={() => handleDelete(record)}>
+                        <Button variant="ghost" size="compact" className="asset-library-table-danger" onClick={() => handleDelete(record)}>
                             {t('common.delete', null, '删除')}
                         </Button>
                     )}
-                </Space>
+                </span>
             )
         }
     ];
 
     return (
-        <DataTable
+        <FluidDataTable
+            label={t('nav.assetLibrary', null, '资产库')}
             columns={columns}
             dataSource={assets}
             loading={loading}
             rowKey="id"
             onRefresh={onRefresh}
+            scroll={{ x: 1248 }}
             rowSelection={{
                 selectedRowKeys,
+                getLabel: assetTargetLabel,
                 onChange: (keys, rows) => onSelectionChange(keys, rows)
             }}
             pagination={{

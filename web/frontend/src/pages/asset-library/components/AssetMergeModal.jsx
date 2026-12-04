@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Banner, Radio, RadioGroup, Space, Typography } from '@douyinfe/semi-ui';
 import { api, errorMessage } from '../../../lib/http';
 import { useT } from '../../../lib/i18n';
-import { Drawer, toastSuccess } from '../../../components/ui';
+import { FluidDrawer } from '../../../components/fluid/Drawer';
+import { toastSuccess } from '../../../components/ui';
 import { assetTargetLabel } from './assetTarget';
 
 const { Text } = Typography;
@@ -43,14 +44,14 @@ export default function AssetMergeModal({ visible, assets, onClose, onDone }) {
     };
 
     return (
-        <Drawer
+        <FluidDrawer
             visible={visible}
             title={t('assets.mergeDuplicates', null, '合并重复资产')}
             width={560}
             onCancel={onClose}
             onOk={submit}
             okText={t('assets.merge', null, '合并')}
-            okButtonProps={{ disabled: list.length < 2 }}
+            okDisabled={list.length < 2}
             confirmLoading={busy}
         >
             {list.length < 2 ? (
@@ -78,6 +79,6 @@ export default function AssetMergeModal({ visible, assets, onClose, onDone }) {
                 </Space>
             )}
             {error && <Banner type="danger" bordered closeIcon={null} description={error} className="asset-library-form-error" />}
-        </Drawer>
+        </FluidDrawer>
     );
 }

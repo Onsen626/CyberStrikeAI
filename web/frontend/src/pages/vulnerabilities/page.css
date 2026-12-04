@@ -2,7 +2,7 @@
 
 .vulnerability-page { min-width: 0; }
 
-.vulnerability-page > .cs-stat-grid > .cs-stat-card.semi-button {
+.vulnerability-page > .cs-stat-grid > .cs-stat-card.is-clickable {
     --vulnerability-stat-accent: var(--cs-severity-accent, var(--semi-color-text-0));
     --vulnerability-stat-fade-direction: to right;
     border-inline-start: 4px solid var(--vulnerability-stat-accent);
@@ -17,13 +17,13 @@
     --vulnerability-stat-fade-direction: to left;
 }
 
-.vulnerability-page > .cs-stat-grid > .cs-stat-card.semi-button[aria-pressed="true"] {
+.vulnerability-page > .cs-stat-grid > .cs-stat-card.is-clickable:has(.cs-stat-action[aria-pressed="true"]) {
     border-color: color-mix(in srgb, var(--vulnerability-stat-accent) 48%, var(--semi-color-border));
     border-inline-start-color: var(--vulnerability-stat-accent);
     background-color: color-mix(in srgb, var(--vulnerability-stat-accent) 9%, var(--semi-color-bg-1));
 }
 
-.vulnerability-list-card .semi-card-header {
+.vulnerability-list-card .cs-card-header {
     flex-wrap: wrap;
     gap: 10px;
 }

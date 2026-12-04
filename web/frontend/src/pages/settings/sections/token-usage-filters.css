@@ -1,0 +1,8 @@
+.usage-project-field { position: relative; width: 180px; max-width: 100%; }
+.usage-project-field input { box-sizing: border-box; height: 32px; padding-inline-end: 30px; }
+.usage-project-field .usage-project-clear {
+    position: absolute; inset-inline-end: 3px; top: 3px;
+    width: 26px; height: 26px; padding: 0; visibility: hidden;
+}
+.usage-project-field:hover .usage-project-clear,
+.usage-project-field:focus-within .usage-project-clear { visibility: visible; }

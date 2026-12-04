@@ -1,7 +1,7 @@
 /** 对话工作台：会话列表、消息区、流式发送、审批和执行计划。 */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Button, Collapse, Progress, SideSheet, Typography } from '@douyinfe/semi-ui';
+import { Button, Collapse, Typography } from '@douyinfe/semi-ui';
 
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
@@ -9,6 +9,8 @@ import { useT } from '../../lib/i18n';
 import { consumeRetestAutosend, peekRetestAutosend } from '../../lib/retest';
 import { useDebounced, useInterval, useLocalStorage, useResource } from '../../components/hooks';
 import { toastError, toastSuccess, toastWarning } from '../../components/ui';
+import { ProgressTrack } from '../../components/fluid/ProgressTrack';
+import { FluidDrawer } from '../../components/fluid/Drawer';
 import ProjectFormModal from '../projects/project-form';
 import ChatHeader from './ChatHeader';
 import ChatSettings from './ChatSettings';
@@ -640,6 +642,7 @@ export default function Page() {
                     hitlCount={hitlPending.length}
                     conversationId={conversationId}
                     narrow={narrow}
+                    sidebarOpen={sidebarOpen}
                     onToggleSidebar={() => setSidebarOpen(true)}
                     onRefresh={() => {
                         reloadConversations.current?.();
@@ -662,10 +665,10 @@ export default function Page() {
                     {plan.running && plan.total > 0 && (
                         <div className="chat-plan-strip">
                             <Text size="small">{t('chat.planTasks', null, '执行计划')}</Text>
-                            <Progress
-                                percent={Math.round((Number(plan.completed || 0) / Math.max(1, Number(plan.total))) * 100)}
-                                showInfo={false}
-                                size="small"
+                            <ProgressTrack
+                                value={Math.round((Number(plan.completed || 0) / Math.max(1, Number(plan.total))) * 100)}
+                                label={t('chat.planTasks', null, '执行计划')}
+                                valueText={t('chat.planSummary', { total: plan.total, done: plan.completed ?? 0 }, `共 ${plan.total} 项，已完成 ${plan.completed ?? 0} 项`)}
                                 className="chat-plan-strip-bar"
                             />
                             <Text size="small" type="tertiary">
@@ -751,16 +754,19 @@ export default function Page() {
                     onDraftHitlChange={setDraftHitl}
                 />
             )}
-            <SideSheet
+            <FluidDrawer
                 visible={narrow && sidebarOpen}
-                placement="left"
+                placement="start"
                 width={300}
+                preservePageFocus
+                animate
+                closeOnEsc={false}
                 onCancel={() => setSidebarOpen(false)}
                 title={t('chat.conversations', null, '会话列表')}
-                bodyStyle={{ padding: 0 }}
+                className="cs-chat-history-drawer"
             >
                 {sidebar}
-            </SideSheet>
+            </FluidDrawer>
             <PlanTasksSheet
                 visible={planOpen}
                 onClose={() => setPlanOpen(false)}

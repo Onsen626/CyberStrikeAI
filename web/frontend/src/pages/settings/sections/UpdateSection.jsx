@@ -1,9 +1,14 @@
 /**
  * 更新源配置、远端版本检查和更新进度。
  */
-import { useEffect, useState } from 'react';
-import { Banner, Button, Input, Space, Tag, Timeline, Typography } from '@douyinfe/semi-ui';
-import { IconDownload, IconRefresh } from '@douyinfe/semi-icons';
+import { useEffect, useId, useState } from 'react';
+import { Banner, Button, Input, Space, Typography } from '@douyinfe/semi-ui';
+import { DisplayBadge } from '../../../components/fluid/DisplayBadge';
+import { Banner as FluidBanner } from '../../../components/fluid/vendor/banner';
+import { typeClass } from '../../../components/fluid/vendor/type-scale';
+import { RefreshButton } from '../../../components/fluid/RefreshButton';
+import { RecordTimeline } from '../../../components/fluid/RecordTimeline';
+import { IconDownload } from '@douyinfe/semi-icons';
 import { api, errorMessage } from '../../../lib/http';
 import { useAuth } from '../../../lib/auth';
 import { useT } from '../../../lib/i18n';
@@ -11,6 +16,8 @@ import { useResource } from '../../../components/hooks';
 import { ErrorBanner, KeyValueList, SectionCard, toastSuccess, toastWarning } from '../../../components/ui';
 import { formatDateTime, formatNumber, truncate } from '../../../lib/format';
 import { Hint, LoadingBlock, Mono, PermissionBanner } from './common';
+import './update-status-badges.css';
+import './update-readonly-feedback.css';
 
 const { Text } = Typography;
 
@@ -19,10 +26,17 @@ function shortCommit(commit) {
     return value ? value.slice(0, 12) : '—';
 }
 
+function UpdateStatusBadge({ tone, children }) {
+    return <DisplayBadge tone={tone} className="settings-update-badge" style={{
+        color: `rgb(var(--semi-${tone}-8))`,
+        backgroundColor: `rgba(var(--semi-${tone}-5), 0.15)`
+    }}>{children}</DisplayBadge>;
+}
+
 function yesNo(t, value) {
     return value
-        ? <Tag size="small" color="green">{t('common.yes', null, '是')}</Tag>
-        : <Tag size="small" color="grey">{t('common.no', null, '否')}</Tag>;
+        ? <UpdateStatusBadge tone="green">{t('common.yes', null, '是')}</UpdateStatusBadge>
+        : <UpdateStatusBadge tone="grey">{t('common.no', null, '否')}</UpdateStatusBadge>;
 }
 
 function jobStateLabel(t, state) {
@@ -50,6 +64,7 @@ function updateBlocker(t, status) {
 
 export default function UpdateSection() {
     const t = useT();
+    const historyTitleId = useId();
     const { hasPermission } = useAuth();
     const canRead = hasPermission('update:read');
     const canManage = hasPermission('update:apply');
@@ -215,9 +230,9 @@ export default function UpdateSection() {
         {
             label: t('update.restartPending', null, '需重启激活'),
             value: needsRestart
-                ? <Space spacing={4}><Tag size="small" color="amber">{t('common.yes', null, '是')}</Tag>
+                ? <Space spacing={4}><UpdateStatusBadge tone="amber">{t('common.yes', null, '是')}</UpdateStatusBadge>
                     {binaryBuiltAt && <Text type="tertiary" size="small">{formatDateTime(binaryBuiltAt)}</Text>}</Space>
-                : <Tag size="small" color="green">{t('common.no', null, '否')}</Tag>
+                : <UpdateStatusBadge tone="green">{t('common.no', null, '否')}</UpdateStatusBadge>
         },
         { label: t('updateUi.localChanges', null, '本机改动文件数'), value: formatNumber((snapshot.localChanges || []).length) },
         { label: t('updateUi.blockingChanges', null, '阻止更新的文件数'), value: formatNumber((snapshot.blockingChanges || []).length) }
@@ -233,9 +248,9 @@ export default function UpdateSection() {
                 description={t('updateUi.pageHint')}
                 extra={(
                     <Space>
-                        <Button icon={<IconRefresh />} onClick={() => reloadStatus()} loading={consoleRes.loading} disabled={savingSource || busy}>
+                        <RefreshButton className="settings-update-refresh" onClick={() => reloadStatus()} busy={consoleRes.loading} disabled={savingSource || busy}>
                             {t('common.refresh', null, '刷新')}
-                        </Button>
+                        </RefreshButton>
                         <Button
                             theme="solid"
                             type="primary"
@@ -298,7 +313,7 @@ export default function UpdateSection() {
             <SectionCard title={t('update.remoteTitle', null, '远端版本')}>
                 <ErrorBanner error={actionError} onRetry={canManage && !sourceBusy && !sourceChanged ? update : undefined} />
                 {!checkResult && !actionError && (
-                    <Text type="tertiary">{t('updateUi.versionUnchecked', null, '尚未检查远端版本。')}</Text>
+                    <span className={`settings-update-notice ${typeClass('subtitle')}`}>{t('updateUi.versionUnchecked', null, '尚未检查远端版本。')}</span>
                 )}
                 {checkResult && (
                     <>
@@ -312,17 +327,17 @@ export default function UpdateSection() {
                         ) : (
                             <Space wrap spacing={8}>
                                 {checkResult.installed && (
-                                    <Tag size="small" color={checkResult.updateAvailable || checkResult.buildPending || needsRestart ? 'amber' : 'green'}>
+                                    <UpdateStatusBadge tone={checkResult.updateAvailable || checkResult.buildPending || needsRestart ? 'amber' : 'green'}>
                                         {checkResult.updateAvailable ? t('update.behindCount', { n: checkResult.behind })
                                             : checkResult.buildPending ? t('updateUi.buildPending')
                                             : needsRestart ? t('update.restartNeeded')
                                             : t(checkResult.ahead > 0 ? 'updateUi.noNewerVersion' : 'updateUi.currentVersion')}
-                                    </Tag>
+                                    </UpdateStatusBadge>
                                 )}
                                 {checkResult.ahead > 0 && (
-                                    <Tag size="small" color="blue">{t('update.aheadCount', { n: checkResult.ahead }, `领先 ${checkResult.ahead} 个提交`)}</Tag>
+                                    <UpdateStatusBadge tone="blue">{t('update.aheadCount', { n: checkResult.ahead }, `领先 ${checkResult.ahead} 个提交`)}</UpdateStatusBadge>
                                 )}
-                                {checkResult.diverged && <Tag size="small" color="red">{t('updateUi.diverged', null, '本机与远端提交历史已分叉')}</Tag>}
+                                {checkResult.diverged && <UpdateStatusBadge tone="red">{t('updateUi.diverged', null, '本机与远端提交历史已分叉')}</UpdateStatusBadge>}
                                 <Text type="tertiary">
                                     {t('update.remoteHead', null, '远端 HEAD')}：<Mono>{shortCommit(checkResult.remoteCommit)}</Mono>
                                     {checkResult.targetBranch ? `（${checkResult.targetBranch}）` : ''}
@@ -349,13 +364,13 @@ export default function UpdateSection() {
             </SectionCard>
 
             <SectionCard
-                title={t('update.jobTitle', null, '更新任务进度')}
-                extra={job ? <Tag size="small" color={jobStateColor(job.state)}>{jobStateLabel(t, job.state)}</Tag> : null}
+                title={<span id={historyTitleId}>{t('update.jobTitle', null, '更新任务进度')}</span>}
+                extra={job ? <UpdateStatusBadge tone={jobStateColor(job.state)}>{jobStateLabel(t, job.state)}</UpdateStatusBadge> : null}
             >
                 {restarting && <Hint>{t('update.restartRequestedToast')}</Hint>}
                 {needsRestart && !busy && <Hint>{t('update.needsRestartToast')}</Hint>}
                 {snapshot.buildPending && !busy && <Hint>{t('updateUi.resumeBuild')}</Hint>}
-                {!job && <Text type="tertiary">{t('update.noJob', null, '暂无更新任务记录。')}</Text>}
+                {!job && <span className={`settings-update-notice ${typeClass('subtitle')}`}>{t('update.noJob', null, '暂无更新任务记录。')}</span>}
                 {job && (
                     <>
                         <KeyValueList
@@ -370,15 +385,16 @@ export default function UpdateSection() {
                             ]}
                         />
                         {Array.isArray(job.steps) && job.steps.length > 0 && (
-                            <Timeline className="settings-update-steps">
-                                {job.steps.map((step, index) => (
-                                    <Timeline.Item key={`${step.phase}-${index}`}>
-                                        <Text strong>{t('updateUi.phases.' + step.phase, null, step.phase)}</Text>
-                                        <div><Text type="tertiary" size="small">{truncate(step.message || '', 160)}</Text></div>
-                                        <Text type="tertiary" size="small">{step.at ? formatDateTime(step.at) : ''}</Text>
-                                    </Timeline.Item>
-                                ))}
-                            </Timeline>
+                            <RecordTimeline className="settings-update-steps" labelledBy={historyTitleId} items={job.steps.map((step, index) => ({
+                                id: `${step.phase}-${index}`,
+                                content: (
+                                    <>
+                                        <strong>{t('updateUi.phases.' + step.phase, null, step.phase)}</strong>
+                                        <div><span>{truncate(step.message || '', 160)}</span></div>
+                                        {step.at && <time dateTime={step.at}>{formatDateTime(step.at)}</time>}
+                                    </>
+                                )
+                            }))} />
                         )}
                         {job.result && (
                             <KeyValueList
@@ -394,12 +410,10 @@ export default function UpdateSection() {
                             />
                         )}
                         {job.failure && (
-                            <Banner
-                                type="danger"
-                                bordered
-                                closeIcon={null}
-                                description={(
-                                    <div>
+                            <div className="cs-fluid-scope">
+                                <FluidBanner status="error" contrast="high" className="settings-update-failure"
+                                    style={{ backgroundImage: 'none' }}>
+                                    <div className={`settings-update-failure-copy ${typeClass('subtitle')}`}>
                                         <div>{job.failure.message || job.failure.reason}</div>
                                         {(job.failure.items || []).length > 0 && (
                                             <ul>
@@ -407,8 +421,8 @@ export default function UpdateSection() {
                                             </ul>
                                         )}
                                     </div>
-                                )}
-                            />
+                                </FluidBanner>
+                            </div>
                         )}
                     </>
                 )}

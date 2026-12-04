@@ -2,7 +2,9 @@
 import { useEffect, useState } from 'react';
 import { Form, Spin, Typography } from '@douyinfe/semi-ui';
 import { api, errorMessage } from '../../lib/http';
-import { Drawer, toastError } from '../../components/ui';
+import { FluidDrawer } from '../../components/fluid/Drawer';
+import { DrawerFormSelect } from '../../components/fluid/forms/DrawerSelect';
+import { toastError } from '../../components/ui';
 import { severityOptions, statusOptions } from './shared';
 
 const { Text } = Typography;
@@ -123,7 +125,7 @@ export default function EditModal({ visible, vulnId, t, projectOptions, onClose,
     };
 
     return (
-        <Drawer
+        <FluidDrawer
             title={editing
                 ? t('vulnerability.editVuln', null, '编辑漏洞')
                 : t('vulnerability.addVuln', null, '添加漏洞')}
@@ -158,7 +160,7 @@ export default function EditModal({ visible, vulnId, t, projectOptions, onClose,
                             />
                         </div>
                         <div className="vulnerability-field">
-                            <Form.Select
+                            <DrawerFormSelect
                                 field="severity"
                                 label={t('vulnerabilityModal.severity', null, '严重程度')}
                                 placeholder={t('vulnerabilityModal.pleaseSelect', null, '请选择')}
@@ -168,7 +170,7 @@ export default function EditModal({ visible, vulnId, t, projectOptions, onClose,
                             />
                         </div>
                         <div className="vulnerability-field">
-                            <Form.Select
+                            <DrawerFormSelect
                                 field="status"
                                 label={t('vulnerabilityModal.status', null, '状态')}
                                 style={{ width: '100%' }}
@@ -190,7 +192,7 @@ export default function EditModal({ visible, vulnId, t, projectOptions, onClose,
                             />
                         </div>
                         <div className="vulnerability-field">
-                            <Form.Select
+                            <DrawerFormSelect
                                 field="project_id"
                                 label={t('vulnerabilityModal.project', null, '所属项目')}
                                 placeholder={t('vulnerabilityModal.projectNone', null, '（未绑定）')}
@@ -280,6 +282,6 @@ export default function EditModal({ visible, vulnId, t, projectOptions, onClose,
                     </div>
                 </Form>
             )}
-        </Drawer>
+        </FluidDrawer>
     );
 }

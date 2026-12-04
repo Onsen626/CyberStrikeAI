@@ -1,0 +1,17 @@
+.cs-fluid-section-separator.cs-fluid-scope {
+    display: block;
+    position: relative;
+    box-sizing: border-box;
+    flex: none;
+    inline-size: 100%;
+    block-size: 1px;
+    margin: 12px 0;
+}
+
+.cs-fluid-section-separator[data-compact] { margin-block: 1px; }
+
+.cs-fluid-section-separator > [aria-hidden] {
+    position: absolute;
+    inset: 0;
+    background-color: var(--semi-color-border);
+}

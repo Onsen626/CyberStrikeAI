@@ -1,0 +1,9 @@
+{
+  "origin": "https://github.com/mickadesign/fluid-functionalism",
+  "commit": "6c7bfa596c272fdbacf49bb9bda64d6c5b22ad2f",
+  "registry": "https://www.fluidfunctionalism.com/r/card.json",
+  "license": "MIT (see adjacent LICENSE)",
+  "originalFile": "registry/default/card.tsx",
+  "originalSha256": "91b87c46af325d87703b1cf25b703f63b9acc9cfd4ece5112cf62f40e2ce8540",
+  "localChanges": "Relative import paths only. Reuses existing Fluid hover dependencies."
+}

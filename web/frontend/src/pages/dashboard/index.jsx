@@ -1,10 +1,15 @@
 import { useMemo } from 'react';
+import { RefreshCw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { Banner, Button, Empty, List, Progress, Space, Tag, Typography } from '@douyinfe/semi-ui';
+import { Banner, Button, Space, Tag, Typography } from '@douyinfe/semi-ui';
 import {
     IconArrowRight, IconBolt, IconCheckCircleStroked, IconCheckList,
-    IconComment, IconRefresh, IconShield, IconTerminal
+    IconComment, IconShield, IconTerminal
 } from '@douyinfe/semi-icons';
+import { Button as FluidButton } from '../../components/fluid/Button';
+import { LoadingOverlay, LoadingStatus } from '../../components/fluid/InlineLoading';
+import { ProgressTrack } from '../../components/fluid/ProgressTrack';
+import { typeClass } from '../../components/fluid/vendor/type-scale';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useInterval, useResource } from '../../components/hooks';
@@ -74,39 +79,28 @@ function countList(value, ...keys) {
     return getList(value, ...keys)?.length ?? null;
 }
 
-function DashboardEmpty({ loading, unavailable, title, description }) {
-    return (
-        <Empty
-            className="dashboard-empty"
-            title={loading ? '正在加载数据' : unavailable ? '数据暂不可用' : title}
-            description={loading ? '正在读取最新记录，请稍候。' : unavailable ? '未能取得数据，请稍后刷新重试。' : description}
-        />
-    );
-}
-
 function RecentVulnerabilities({ data, loading, onOpen }) {
     const list = getList(data, 'vulnerabilities');
     return (
-        <List
-            className="dashboard-list dashboard-feed"
+        <DashboardSummaryFeed
+            items={list || []}
             loading={loading}
-            dataSource={list || []}
-            emptyContent={<DashboardEmpty loading={loading} unavailable={list === null} title="暂无漏洞记录" description="测评发现的漏洞会汇集到这里，便于跟进与复核。" />}
+            unavailable={list === null}
+            emptyTitle="暂无漏洞记录"
+            emptyDescription="测评发现的漏洞会汇集到这里，便于跟进与复核。"
+            listClassName="dashboard-record-feed"
             renderItem={item => (
-                <List.Item
-                    key={item.id}
-                    main={(
-                        <div className="dashboard-record">
-                            <Button theme="borderless" className="dashboard-record-link" onClick={() => onOpen(item.id)}>
-                                {item.title || item.name || '未命名漏洞'}
-                            </Button>
-                            <Text type="tertiary" size="small" className="dashboard-meta">
-                                {item.host || item.target || '—'} · {formatDateTime(item.created_at)}
-                            </Text>
-                        </div>
-                    )}
-                    extra={<SeverityTag severity={item.severity} />}
-                />
+                <li key={item.id}>
+                    <div className="dashboard-record">
+                        <FluidButton variant="ghost" className="dashboard-record-link" onClick={() => onOpen(item.id)}>
+                            {item.title || item.name || '未命名漏洞'}
+                        </FluidButton>
+                        <span className={`dashboard-meta ${typeClass('caption')}`}>
+                            {item.host || item.target || '—'} · {formatDateTime(item.created_at)}
+                        </span>
+                    </div>
+                    <div className="dashboard-record-extra"><SeverityTag severity={item.severity} /></div>
+                </li>
             )}
         />
     );
@@ -115,32 +109,40 @@ function RecentVulnerabilities({ data, loading, onOpen }) {
 function RecentFacts({ summary, loading, onOpen }) {
     const facts = getList(summary, 'recent_facts', 'facts');
     return (
-        <List
-            className="dashboard-list dashboard-feed dashboard-facts"
-            split={false}
+        <DashboardSummaryFeed
+            items={facts || []}
             loading={loading}
-            dataSource={facts || []}
-            emptyContent={<DashboardEmpty loading={loading} unavailable={facts === null} title="暂无近期事实" description="项目沉淀的事实与证据将在这里展示。" />}
+            unavailable={facts === null}
+            emptyTitle="暂无近期事实"
+            emptyDescription="项目沉淀的事实与证据将在这里展示。"
+            listClassName="dashboard-record-feed dashboard-facts"
             renderItem={(fact, index) => (
-                <List.Item
-                    key={fact.id || fact.key || fact.fact_key || index}
-                    main={(
-                        <div className="dashboard-record">
-                            <Text strong className="dashboard-fact-title">{fact.title || fact.summary || fact.key || fact.fact_key || fact.subject || '事实'}</Text>
-                            <Text type="tertiary" size="small" className="dashboard-meta">
-                                {fact.project_name || fact.projectName || fact.value || '—'}
-                            </Text>
-                        </div>
-                    )}
-                    extra={(
+                <li key={fact.id || fact.key || fact.fact_key || index}>
+                    <div className="dashboard-record">
+                        <span className={`dashboard-fact-title ${typeClass('subtitle')}`}>
+                            <strong>{fact.title || fact.summary || fact.key || fact.fact_key || fact.subject || '事实'}</strong>
+                        </span>
+                        <span className={`dashboard-meta ${typeClass('caption')}`}>
+                            {fact.project_name || fact.projectName || fact.value || '—'}
+                        </span>
+                    </div>
+                    <div className="dashboard-record-extra">
                         <Space spacing={8}>
                             {fact.status && <Tag size="small">{fact.status}</Tag>}
                             {fact.project_id && (
-                                <Button theme="borderless" icon={<IconArrowRight />} aria-label="查看所属项目" onClick={() => onOpen(fact.project_id)} />
+                                <FluidButton
+                                    variant="ghost"
+                                    size="icon"
+                                    className="dashboard-fact-project"
+                                    aria-label="查看所属项目"
+                                    onClick={() => onOpen(fact.project_id)}
+                                >
+                                    <IconArrowRight aria-hidden="true" />
+                                </FluidButton>
                             )}
                         </Space>
-                    )}
-                />
+                    </div>
+                </li>
             )}
         />
     );
@@ -241,13 +243,14 @@ export default function DashboardPage() {
     const lastUpdated = data?.loadedAt ? formatDateTime(data.loadedAt) : '—';
     const openProject = id => navigate(`/projects?id=${encodeURIComponent(id)}`);
 
-    return (
+    return (<>
+        <LoadingStatus loading={loading} />
         <div className="dashboard-page" aria-busy={loading}>
             <PageHeader
                 title={t('dashboard.title', null, '仪表盘')}
                 description={`最近刷新 ${lastUpdated} · 每 60 秒自动刷新`}
                 extra={<>
-                    <Button icon={<IconRefresh />} onClick={() => reload()} loading={loading}>{t('common.refresh', null, '刷新')}</Button>
+                    <FluidButton variant="secondary" leadingIcon={RefreshCw} onClick={() => reload()} loading={loading}>{t('common.refresh', null, '刷新')}</FluidButton>
                     <Button theme="solid" icon={<IconComment />} onClick={() => navigate('/chat')}>进入对话</Button>
                 </>}
             />
@@ -319,25 +322,49 @@ export default function DashboardPage() {
                         bodyClassName="dashboard-capability-body"
                         title={t('dashboard.capability', null, '能力与运行态')}
                     >
-                        <List
-                            className="dashboard-capabilities"
-                            split={false}
-                            dataSource={capability}
-                            renderItem={item => (
-                                <List.Item key={item.id}>
-                                    <Button block theme="borderless" type="tertiary" className="dashboard-capability" onClick={() => navigate(item.page)}>
-                                        <span>{item.label}</span>
-                                        <span className="dashboard-capability-value">{loading ? '…' : displayCount(item.value)}</span>
-                                    </Button>
-                                </List.Item>
-                            )}
-                        />
+                        <ul role="list" className="dashboard-summary-list dashboard-capabilities">
+                            {capability.map(item => (
+                                <li key={item.id}>
+                                    <FluidButton variant="ghost" className="dashboard-capability" onClick={() => navigate(item.page)}>
+                                        <span className="dashboard-capability-content">
+                                            <span>{item.label}</span>
+                                            <span className="dashboard-capability-value">{loading ? '…' : displayCount(item.value)}</span>
+                                        </span>
+                                    </FluidButton>
+                                </li>
+                            ))}
+                        </ul>
                     </SectionCard>
                 </div>
             </div>
             <SectionCard className="dashboard-facts-card" title={t('dashboard.recentFacts', null, '近期事实')}>
                 <RecentFacts summary={data?.projectSummary} loading={loading} onOpen={openProject} />
             </SectionCard>
+        </div>
+    </>);
+}
+
+function DashboardSummaryFeed({ items, loading, unavailable, emptyTitle, emptyDescription, listClassName = '', renderItem }) {
+    return (
+        <div className="cs-fluid-scope dashboard-summary-feed">
+            <LoadingOverlay loading={loading}>
+                {items.length > 0 ? (
+                    <ul role="list" className={`dashboard-summary-list ${listClassName}`}>
+                        {items.map(renderItem)}
+                    </ul>
+                ) : (
+                    <div className="dashboard-summary-empty">
+                        <div>
+                            <h6 className={typeClass('subtitle')}>
+                                {loading ? '正在加载数据' : unavailable ? '数据暂不可用' : emptyTitle}
+                            </h6>
+                            <p className={typeClass('caption')}>
+                                {loading ? '正在读取最新记录，请稍候。' : unavailable ? '未能取得数据，请稍后刷新重试。' : emptyDescription}
+                            </p>
+                        </div>
+                    </div>
+                )}
+            </LoadingOverlay>
         </div>
     );
 }
@@ -350,24 +377,26 @@ function TopTools({ data, loading }) {
     })) || [];
     const max = Math.max(...items.map(tool => tool.count ?? 0), 1);
     return (
-        <List
-            className="dashboard-list"
+        <DashboardSummaryFeed
+            items={items}
             loading={loading}
-            dataSource={items}
-            emptyContent={<DashboardEmpty loading={loading} unavailable={tools === null} title="暂无工具调用" description="执行任务后，可在这里查看使用最多的工具。" />}
+            unavailable={tools === null}
+            emptyTitle="暂无工具调用"
+            emptyDescription="执行任务后，可在这里查看使用最多的工具。"
             renderItem={(tool, index) => (
-                <List.Item key={`${tool.name}-${index}`} className="dashboard-tool-row">
-                    <Text type="tertiary" size="small" className="dashboard-tool-rank">{index + 1}</Text>
+                <li key={`${tool.name}-${index}`} className="dashboard-tool-row">
+                    <span className={`dashboard-tool-rank ${typeClass('caption')}`}>{index + 1}</span>
                     <div className="dashboard-record">
                         <div className="dashboard-tool-heading">
-                            <Text className="dashboard-tool-name" title={tool.name}>{tool.name}</Text>
-                            <Text type="secondary" size="small" className="dashboard-count">{displayCount(tool.count)} 次</Text>
+                            <span className={`dashboard-tool-name ${typeClass('subtitle')}`} title={tool.name}>{tool.name}</span>
+                            <span className={`dashboard-count ${typeClass('caption')}`}>{displayCount(tool.count)} 次</span>
                         </div>
                         {tool.count !== null && (
-                            <Progress percent={Math.round((tool.count / max) * 100)} showInfo={false} size="small" stroke="var(--semi-color-primary)" aria-label={`${tool.name}调用次数`} aria-valuetext={`${displayCount(tool.count)} 次`} />
+                            <ProgressTrack value={Math.round((tool.count / max) * 100)} fill="var(--semi-color-primary)"
+                                label={`${tool.name}调用次数`} valueText={`${displayCount(tool.count)} 次`} />
                         )}
                     </div>
-                </List.Item>
+                </li>
             )}
         />
     );
@@ -375,6 +404,7 @@ function TopTools({ data, loading }) {
 
 function ProjectSummary({ summary, loading, onOpen }) {
     const projects = getList(summary, 'projects');
+    const recent = projects?.slice(0, 6) || [];
     const facts = getList(summary, 'recent_facts', 'facts');
     const totalsSource = summary?.totals || summary;
     const totals = [
@@ -392,30 +422,22 @@ function ProjectSummary({ summary, loading, onOpen }) {
                     </div>
                 ))}
             </dl>
-            <List
-                className="dashboard-list dashboard-feed"
+            <DashboardSummaryFeed
+                items={recent}
                 loading={loading}
-                dataSource={projects?.slice(0, 6) || []}
-                emptyContent={(
-                    <DashboardEmpty
-                        loading={loading}
-                        unavailable={!summary}
-                        title={projects === null ? '在项目中继续工作' : '暂无项目'}
-                        description={projects === null ? '当前摘要提供项目与事实统计，完整列表请查看全部项目。' : '创建项目后，在这里跟进项目进展。'}
-                    />
-                )}
+                unavailable={!summary}
+                emptyTitle={projects === null ? '在项目中继续工作' : '暂无项目'}
+                emptyDescription={projects === null ? '当前摘要提供项目与事实统计，完整列表请查看全部项目。' : '创建项目后，在这里跟进项目进展。'}
+                listClassName="dashboard-recent-projects"
                 renderItem={project => (
-                    <List.Item
-                        key={project.id}
-                        main={(
-                            <div className="dashboard-record">
-                                <Button theme="borderless" className="dashboard-record-link" onClick={() => onOpen(project.id)}>{project.name || '未命名项目'}</Button>
-                                <Text type="tertiary" size="small" className="dashboard-meta">
-                                    {project.status || '—'} · {formatDateTime(project.updated_at)}
-                                </Text>
-                            </div>
-                        )}
-                    />
+                    <li key={project.id} className="dashboard-record">
+                        <FluidButton variant="ghost" className="dashboard-record-link" onClick={() => onOpen(project.id)}>
+                            {project.name || '未命名项目'}
+                        </FluidButton>
+                        <span className={`dashboard-meta ${typeClass('caption')}`}>
+                            {project.status || '—'} · {formatDateTime(project.updated_at)}
+                        </span>
+                    </li>
                 )}
             />
         </div>

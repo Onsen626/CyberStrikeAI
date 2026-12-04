@@ -5,6 +5,10 @@ const frontend = fileURLToPath(new URL('.', import.meta.url));
 
 export default defineConfig({
     testDir: fileURLToPath(new URL('./tests', import.meta.url)),
+    // Titles cover parameterized cases; explicit tags cover unnamed phone scenarios.
+    grepInvert: process.env.FRONTEND_CI_SCOPE === 'desktop-zh-en'
+        ? /@mobile|@other-locale|\b(?:mobile|phone|narrow|320(?:px)?|360(?:px)?|390(?:px)?|ar-SA|ru-RU|RTL)\b/i
+        : undefined,
     testMatch: '*.spec.mjs',
     outputDir: fileURLToPath(new URL('./test-results', import.meta.url)),
     fullyParallel: false,

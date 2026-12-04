@@ -1,11 +1,17 @@
 /** 审批日志：GET /hitl/logs、GET /hitl/logs/:id、DELETE /hitl/logs（批量/清空）。 */
 import { useCallback, useMemo, useState } from 'react';
 import {
-    Button, Input, Select, SideSheet, Space, Spin, Tag, Typography
+    Button, Select, Space, Tag, Typography
 } from '@douyinfe/semi-ui';
-import { IconRefresh } from '@douyinfe/semi-icons';
+import { IconClear, IconRefresh } from '@douyinfe/semi-icons';
+import { DisplayBadge } from '../../components/fluid/DisplayBadge';
+import { FluidDrawer } from '../../components/fluid/Drawer';
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
+import { SearchField } from '../../components/fluid/forms/SearchField';
+import { InlineLoading } from '../../components/fluid/InlineLoading';
+import { typeClass } from '../../components/fluid/vendor/type-scale';
 import {
-    CopyButton, DataTable, ErrorBanner, JsonViewer, KeyValueList, confirmAction, toastError, toastSuccess
+    CopyButton, ErrorBanner, JsonViewer, KeyValueList, confirmAction, toastError, toastSuccess
 } from '../../components/ui';
 import { useDebounced, useResource } from '../../components/hooks';
 import { api } from '../../lib/http';
@@ -29,7 +35,11 @@ function LogDetail({ logId, onClose }) {
     const engineLabel = [data?.auditBackend, data?.auditModel].filter(Boolean).join(' · ');
 
     return (
-        <SideSheet
+        <FluidDrawer
+            className="cs-fluid-drawer-record"
+            preservePageFocus
+            animate
+            closeOnEsc={false}
             visible={Boolean(logId)}
             onCancel={onClose}
             width={720}
@@ -37,7 +47,7 @@ function LogDetail({ logId, onClose }) {
             footer={<Button onClick={onClose}>{t('common.close', null, '关闭')}</Button>}
         >
             <ErrorBanner error={error} onRetry={reload} />
-            {loading && !data && <div className="hitl-panel-loading"><Spin /></div>}
+            {loading && !data && <InlineLoading className="hitl-panel-loading" />}
             {data && (
                 <div className="hitl-log-detail">
                     <KeyValueList
@@ -77,7 +87,7 @@ function LogDetail({ logId, onClose }) {
                     <JsonViewer title={t('hitl.fieldPayload', null, '载荷')} value={payload} collapsed />
                 </div>
             )}
-        </SideSheet>
+        </FluidDrawer>
     );
 }
 
@@ -86,6 +96,7 @@ export default function LogsPanel({ canWrite, detailId, onOpenDetail, onCloseDet
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(20);
     const [searchInput, setSearchInput] = useState('');
+    const changeSearch = value => { setSearchInput(value); setPage(1); };
     const q = useDebounced(searchInput, 350);
     const [decision, setDecision] = useState('all');
     const [decidedBy, setDecidedBy] = useState('all');
@@ -166,7 +177,17 @@ export default function LogsPanel({ canWrite, detailId, onOpenDetail, onCloseDet
             title: t('hitl.colDecision', null, '决策'),
             dataIndex: 'decision',
             width: 100,
-            render: value => <Tag size="small" color={decisionColor(value)}>{decisionLabel(value)}</Tag>
+            render: value => {
+                const tone = decisionColor(value);
+                const label = decisionLabel(value);
+                return (
+                    <DisplayBadge tone={tone} className={`hitl-log-decision-badge ${typeClass('caption')}`}
+                        aria-label={`Tag: ${label}`}
+                        style={{ color: `rgb(var(--semi-${tone}-8))`, backgroundColor: `rgba(var(--semi-${tone}-5), 0.15)` }}>
+                        {label}
+                    </DisplayBadge>
+                );
+            }
         },
         {
             title: t('hitl.colDecidedBy', null, '审批方'),
@@ -213,6 +234,9 @@ export default function LogsPanel({ canWrite, detailId, onOpenDetail, onCloseDet
         showSizeChanger: true,
         pageSizeOpts: [20, 50, 100],
         showTotal: true,
+        showRange: true,
+        hideOnEmpty: true,
+        preserveFirstRecord: true,
         onPageChange: next => setPage(next),
         onPageSizeChange: size => { setPageSize(size); setPage(1); }
     };
@@ -225,7 +249,9 @@ export default function LogsPanel({ canWrite, detailId, onOpenDetail, onCloseDet
                 </p>
             )}
             <ErrorBanner error={list.error} onRetry={reload} />
-            <DataTable
+            <FluidDataTable
+                className="hitl-log-table"
+                role="grid"
                 columns={columns}
                 dataSource={items}
                 rowKey="id"
@@ -240,13 +266,29 @@ export default function LogsPanel({ canWrite, detailId, onOpenDetail, onCloseDet
                 }}
                 toolbar={(
                     <Space spacing={8} wrap>
-                        <Input
-                            showClear
-                            style={{ width: 220 }}
-                            value={searchInput}
-                            placeholder={t('hitl.searchPlaceholder', null, '搜索工具、会话或载荷…')}
-                            onChange={value => { setSearchInput(value); setPage(1); }}
-                        />
+                        <div className="hitl-log-search">
+                            <SearchField
+                                value={searchInput}
+                                placeholder={t('hitl.searchPlaceholder', null, '搜索工具、会话或载荷…')}
+                                onChange={event => changeSearch(event.currentTarget.value)}
+                            />
+                            {searchInput && (
+                                <button
+                                    type="button"
+                                    tabIndex={-1}
+                                    className="hitl-log-search-clear"
+                                    aria-label={t('common.clearSearch', null, '清除搜索')}
+                                    onMouseDown={event => {
+                                        // Match the original clear control's timing and release input focus.
+                                        event.stopPropagation();
+                                        changeSearch('');
+                                    }}
+                                    onClick={() => changeSearch('')}
+                                >
+                                    <IconClear aria-hidden="true" />
+                                </button>
+                            )}
+                        </div>
                         <Select
                             value={decision}
                             style={{ width: 120 }}

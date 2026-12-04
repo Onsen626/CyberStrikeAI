@@ -1,0 +1,10 @@
+.cs-skeleton-paragraph { display: grid; gap: 10px; }
+
+.cs-skeleton-paragraph > [data-slot="skeleton"] {
+    height: 16px;
+    border-radius: var(--semi-border-radius-small);
+    background: var(--semi-color-fill-0);
+    animation: none;
+}
+
+.cs-skeleton-paragraph > :last-child:not(:first-child) { width: 60%; }

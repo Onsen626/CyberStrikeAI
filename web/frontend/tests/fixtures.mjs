@@ -1,4 +1,5 @@
 import { test as base, expect } from '@playwright/test';
+import { includeLocale } from './ci-scope.mjs';
 import { readFileSync } from 'node:fs';
 
 export { expect };
@@ -19,7 +20,7 @@ export const UI_PERMISSIONS = [
     'assessments:write', 'project:write', 'vulnerability:write'
 ];
 
-const translations = new Map(['zh-CN', 'en-US'].map(lang => [
+const translations = new Map(['zh-CN', 'en-US', 'ar-SA', 'ru-RU'].map(lang => [
     lang, JSON.parse(readFileSync(new URL(`../../static/i18n/${lang}.json`, import.meta.url), 'utf8'))
 ]));
 // Use the real dictionaries, not stubbed translations that hide localization changes.
@@ -29,6 +30,11 @@ export function label(key, fallback) {
         if (typeof value === 'string') return value;
     }
     return fallback;
+}
+
+export function paginationLabel(key, pageNumber) {
+    const text = label('pagination.' + key);
+    return pageNumber === undefined ? text : text.replace('{{page}}', String(pageNumber));
 }
 
 export const STAMP = '2026-11-01T08:00:00Z';
@@ -85,7 +91,7 @@ export function conversationListFixture(items, url) {
     return response;
 }
 
-function makeReads(session) {
+export function makeReads(session) {
     const vulnerabilities = [
         VULNERABILITY,
         { ...VULNERABILITY, id: 'fixture-vulnerability-high', title: '示例响应头问题', severity: 'high' },
@@ -264,7 +270,7 @@ class MockApi {
             entry.status = response.status ?? 200;
             return;
         }
-        const language = /^\/static\/i18n\/(zh-CN|en-US)\.json$/.exec(url.pathname)?.[1];
+        const language = /^\/static\/i18n\/(zh-CN|en-US|ar-SA|ru-RU)\.json$/.exec(url.pathname)?.[1];
         if (method === 'GET' && language) return route.fulfill({ json: translations.get(language) });
         // Only local Vite modules/documents and static visual assets may reach the dev server.
         // fetch/XHR outside the explicitly mocked endpoints is never passed through.

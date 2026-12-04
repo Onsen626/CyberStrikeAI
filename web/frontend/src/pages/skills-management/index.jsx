@@ -1,17 +1,27 @@
-import { useEffect, useState } from 'react';
-import { Button, Form, Input, List, Space, Tag, TextArea, Typography } from '@douyinfe/semi-ui';
-import { IconDelete, IconPlus, IconRefresh, IconSearch } from '@douyinfe/semi-icons';
+import { FluidDrawer } from '../../components/fluid/Drawer';
+import { SearchField } from '../../components/fluid/forms/SearchField';
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
+import { OverflowText } from '../../components/fluid/OverflowText';
+import { typeClass } from '../../components/fluid/vendor/type-scale';
+import { useEffect, useId, useState } from 'react';
+import { Plus, Trash2 } from 'lucide-react';
+import { Button as FluidButton } from '../../components/fluid/Button';
+import { RefreshButton } from '../../components/fluid/RefreshButton';
+import { useFluidConfirmation } from '../../components/fluid/Confirmation';
+import { FormFields, FormInput, FormTextarea, Textarea } from '../../components/fluid/forms/TextFields';
+import { Form } from '@douyinfe/semi-ui';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useDebounced, useResource } from '../../components/hooks';
-import { DataTable, ErrorBanner, KeyValueList, MarkdownView, PageHeader, SectionCard, confirmAction, toastError, toastSuccess, Drawer } from '../../components/ui';
+import { ErrorBanner, KeyValueList, MarkdownView, PageHeader, SectionCard, toastError, toastSuccess } from '../../components/ui';
 import { formatBytes, formatDateTime } from '../../lib/format';
 
-const { Text } = Typography;
+import './page.css';
 
 export default function SkillsManagementPage() {
     const t = useT();
+    const confirmAction = useFluidConfirmation();
     const { hasPermission } = useAuth();
     const canWrite = hasPermission('skills:write');
     const canDelete = hasPermission('skills:delete');
@@ -20,7 +30,8 @@ export default function SkillsManagementPage() {
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(20);
     const [detail, setDetail] = useState(null);
-    const [editor, setEditor] = useState(null);
+    const [editorOpen, setEditorOpen] = useState(false);
+    const editorFormId = useId();
     const [saving, setSaving] = useState(false);
 
     const skills = useResource(
@@ -30,8 +41,8 @@ export default function SkillsManagementPage() {
     const rows = Array.isArray(skills.data?.skills) ? skills.data.skills : [];
     const total = Number(skills.data?.total || 0);
 
-    const save = async () => {
-        const values = await editor.form.validate();
+    const save = async values => {
+        if (saving) return;
         setSaving(true);
         try {
             await api.post('/skills', {
@@ -40,7 +51,7 @@ export default function SkillsManagementPage() {
                 content: values.content
             });
             toastSuccess('技能已创建');
-            setEditor(null);
+            setEditorOpen(false);
             skills.reload();
         } catch (error) {
             toastError(error, '创建技能失败');
@@ -50,6 +61,9 @@ export default function SkillsManagementPage() {
     };
 
     const remove = row => confirmAction({
+        mode: 'document-catalog',
+        okText: '确定',
+        cancelText: '取消',
         title: `删除技能「${row.name}」？`,
         content: '该技能目录及其全部文件会被移除。',
         onOk: async () => {
@@ -62,10 +76,11 @@ export default function SkillsManagementPage() {
     const columns = [
         {
             title: '技能', dataIndex: 'name', render: (value, record) => (
-                <Space vertical spacing={0} align="start">
-                    <Text strong>{value || record.id}</Text>
-                    <Text type="tertiary" ellipsis={{ showTooltip: true }} style={{ maxWidth: 420 }}>{record.description}</Text>
-                </Space>
+                <div className="cs-skill-summary">
+                    <strong className={`cs-skill-label ${typeClass('subtitle')}`}>{value || record.id}</strong>
+                    {record.description && <OverflowText className={`cs-skill-muted cs-skill-summary-description ${typeClass('subtitle')}`}
+                        tooltipClassName="cs-skill-summary-tooltip">{record.description}</OverflowText>}
+                </div>
             )
         },
         { title: '版本', dataIndex: 'version', width: 100, render: value => value || '—' },
@@ -74,10 +89,13 @@ export default function SkillsManagementPage() {
         { title: '更新时间', dataIndex: 'mod_time', width: 170, render: value => (value ? formatDateTime(value) : '—') },
         {
             title: '操作', width: 140, render: (_, record) => (
-                <Space>
-                    <Button size="small" theme="borderless" onClick={() => setDetail(record)}>详情</Button>
-                    {canDelete && <Button size="small" theme="borderless" type="danger" icon={<IconDelete />} onClick={() => remove(record)} />}
-                </Space>
+                <div className="cs-skill-actions">
+                    <FluidButton size="compact" variant="ghost" style={{ minWidth: 52, height: 24 }} onClick={() => setDetail(record)}>详情</FluidButton>
+                    {canDelete && <FluidButton size="icon-compact" variant="destructive" style={{ width: 24, height: 24 }}
+                        aria-label={t('common.delete', null, '删除')} onClick={() => remove(record)}>
+                        <Trash2 aria-hidden="true" />
+                    </FluidButton>}
+                </div>
             )
         }
     ];
@@ -88,15 +106,15 @@ export default function SkillsManagementPage() {
                 title={t('skills.managementTitle', null, '技能管理')}
                 description="技能以目录形式存放在技能根目录，SKILL.md 描述触发条件与用法。"
                 extra={(
-                    <Space>
-                        <Button icon={<IconRefresh />} onClick={() => skills.reload()} loading={skills.loading}>刷新</Button>
-                        {canWrite && <Button theme="solid" type="primary" icon={<IconPlus />} onClick={() => setEditor({ form: {} })}>新建技能</Button>}
-                    </Space>
+                    <div className="cs-skill-actions">
+                        <RefreshButton busy={skills.loading} onClick={() => skills.reload()}>刷新</RefreshButton>
+                        {canWrite && <FluidButton leadingIcon={Plus} onClick={() => setEditorOpen(true)}>新建技能</FluidButton>}
+                    </div>
                 )}
             />
             <SectionCard title={`技能（${total}）`}>
                 <ErrorBanner error={skills.error} onRetry={() => skills.reload()} />
-                <DataTable
+                <FluidDataTable label="技能列表"
                     columns={columns}
                     dataSource={rows}
                     rowKey={record => record.id || record.name}
@@ -108,17 +126,21 @@ export default function SkillsManagementPage() {
                         onPageChange: setPage,
                         onPageSizeChange: size => { setPageSize(size); setPage(1); }
                     }}
-                    toolbar={<Input prefix={<IconSearch />} value={search} onChange={value => { setSearch(value); setPage(1); }} placeholder="搜索技能名称或描述" style={{ width: 280 }} />}
+                    toolbar={<SearchField width={280} value={search} onChange={event => { setSearch(event.currentTarget.value); setPage(1); }} placeholder="搜索技能名称或描述" />}
                 />
             </SectionCard>
 
-            <Drawer title="新建技能" visible={Boolean(editor)} key="new-skill" onCancel={() => setEditor(null)} onOk={save} confirmLoading={saving} width={720}>
-                <Form getFormApi={form => setEditor(current => (current ? { ...current, form } : current))}>
-                    <Form.Input field="name" label="目录名" placeholder="小写字母、数字、连字符" rules={[{ required: true, message: '请输入目录名' }, { pattern: /^[a-z0-9-]+$/, message: '只允许小写字母、数字与连字符' }]} />
-                    <Form.Input field="description" label="描述" rules={[{ required: true, message: '请输入描述' }]} />
-                    <Form.TextArea field="content" label="SKILL.md 正文" rules={[{ required: true, message: '请输入正文' }]} autosize={{ minRows: 10, maxRows: 24 }} />
-                </Form>
-            </Drawer>
+            <FluidDrawer title="新建技能" visible={editorOpen} onCancel={() => setEditorOpen(false)} formId={editorFormId} confirmLoading={saving} width={720}>
+                {editorOpen && (
+                    <Form id={editorFormId} onSubmit={save}>
+                        <FormFields>
+                            <FormInput field="name" required label="目录名" placeholder="小写字母、数字、连字符" rules={[{ required: true, message: '请输入目录名' }, { pattern: /^[a-z0-9-]+$/, message: '只允许小写字母、数字与连字符' }]} />
+                            <FormInput field="description" required label="描述" rules={[{ required: true, message: '请输入描述' }]} />
+                            <FormTextarea field="content" required label="SKILL.md 正文" rules={[{ required: true, message: '请输入正文' }]} minRows={10} maxRows={24} />
+                        </FormFields>
+                    </Form>
+                )}
+            </FluidDrawer>
 
             <SkillDetail skill={detail} onClose={() => setDetail(null)} canWrite={canWrite} />
         </div>
@@ -170,7 +192,7 @@ function SkillDetail({ skill, onClose, canWrite }) {
     const fileList = files.map(item => (typeof item === 'string' ? item : item.path || item.name));
 
     return (
-        <Drawer title={skill?.name || '技能详情'} visible={Boolean(skill)} onCancel={onClose} width={860}>
+        <FluidDrawer title={skill?.name || '技能详情'} visible={Boolean(skill)} onCancel={onClose} width={860}>
             {skill && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     <KeyValueList items={[
@@ -181,34 +203,44 @@ function SkillDetail({ skill, onClose, canWrite }) {
                         { label: '触发词', value: Array.isArray(skill.triggers) ? skill.triggers.join('、') : '—' },
                         { label: '标签', value: Array.isArray(skill.tags) ? skill.tags.join('、') : '—' }
                     ]} />
-                    <Text type="tertiary">{skill.description}</Text>
+                    <span className={`cs-skill-muted ${typeClass('subtitle')}`}>{skill.description}</span>
                     <div style={{ display: 'grid', gridTemplateColumns: '220px minmax(0, 1fr)', gap: 12 }}>
-                        <div style={{ border: '1px solid var(--semi-color-border)', borderRadius: 8, maxHeight: 420, overflow: 'auto' }}>
-                            <List
-                                dataSource={fileList}
-                                renderItem={item => (
-                                    <List.Item
-                                        main={<Text size="small" ellipsis={{ showTooltip: true }}>{item}</Text>}
-                                        onClick={() => openFile(item)}
-                                        style={{ cursor: 'pointer', background: item === activeFile ? 'var(--semi-color-primary-light-default)' : undefined }}
-                                    />
-                                )}
-                                emptyContent="暂无文件"
-                            />
+                        <div className="cs-skill-files">
+                            {fileList.length ? (
+                                <ul className="cs-skill-file-list" role="list">
+                                    {fileList.map(item => (
+                                        <li key={item}>
+                                            <span className="cs-skill-file-action">
+                                                <FluidButton
+                                                    size="compact"
+                                                    variant="ghost"
+                                                    aria-pressed={item === activeFile}
+                                                    onClick={() => openFile(item)}
+                                                    className="cs-skill-file-button"
+                                                    title={item}
+                                                    active={item === activeFile}
+                                                >
+                                                    <span className="cs-skill-file-label">{item}</span>
+                                                </FluidButton>
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            ) : <div className={`cs-skill-file-empty ${typeClass('subtitle')}`}>暂无文件</div>}
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                            <Space>
-                                <Text strong>{activeFile || '选择左侧文件查看内容'}</Text>
-                                {canWrite && activeFile && <Button size="small" loading={saving} onClick={saveFile}>保存</Button>}
-                            </Space>
+                            <div className="cs-skill-actions">
+                                <strong className={`cs-skill-label ${typeClass('subtitle')}`}>{activeFile || '选择左侧文件查看内容'}</strong>
+                                {canWrite && activeFile && <FluidButton size="compact" loading={saving} onClick={saveFile}>保存</FluidButton>}
+                            </div>
                             {activeFile
-                                ? <TextArea value={content} onChange={setContent} autosize={{ minRows: 20, maxRows: 30 }} disabled={!canWrite} />
+                                ? <Textarea aria-label={activeFile} value={content} onChange={event => setContent(event.currentTarget.value)} minRows={20} maxRows={30} disabled={!canWrite} />
                                 : <MarkdownView content={skill.description || '—'} />}
-                            {loading && <Text type="tertiary">读取中…</Text>}
+                            {loading && <span className={`cs-skill-muted ${typeClass('subtitle')}`}>读取中…</span>}
                         </div>
                     </div>
                 </div>
             )}
-        </Drawer>
+        </FluidDrawer>
     );
 }

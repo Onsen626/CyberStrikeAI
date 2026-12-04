@@ -4,7 +4,7 @@
  */
 import { useMemo } from 'react';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
-import { Tabs } from '@douyinfe/semi-ui';
+import { SettingsTabs } from './SettingsTabs';
 import { PageHeader } from '../../components/ui';
 import { useT } from '../../lib/i18n';
 import BasicSection from './sections/BasicSection';
@@ -41,37 +41,15 @@ export default function SettingsPage() {
                 title={t('settings.title', null, '系统设置')}
                 description={t('settings.pageDesc', null, '配置、模型探测、Token 用量、存储清理、审计日志与界面偏好；每个分区独立加载，单区失败不影响其他分区。')}
             />
-            <Tabs
-                type="line"
-                tabPosition={mobile ? 'top' : 'left'}
-                collapsible={mobile}
-                lazyRender
-                activeKey={activeKey}
-                onChange={change}
-                className="settings-tabs"
-            >
-                <Tabs.TabPane itemKey="basic" tab={t('settings.nav.basic', null, '基础配置')}>
-                    <BasicSection />
-                </Tabs.TabPane>
-                <Tabs.TabPane itemKey="models" tab={t('settings.nav.models', null, '模型与工具')}>
-                    <ModelsSection />
-                </Tabs.TabPane>
-                <Tabs.TabPane itemKey="token-usage" tab={t('settings.nav.tokenUsage', null, 'Token 用量')}>
-                    <TokenUsageSection />
-                </Tabs.TabPane>
-                <Tabs.TabPane itemKey="storage" tab={t('settings.nav.storage', null, '存储清理')}>
-                    <StorageSection />
-                </Tabs.TabPane>
-                <Tabs.TabPane itemKey="update" tab={t('settings.nav.update', null, '更新状态')}>
-                    <UpdateSection />
-                </Tabs.TabPane>
-                <Tabs.TabPane itemKey="audit" tab={t('settings.nav.audit', null, '审计日志')}>
-                    <AuditSection />
-                </Tabs.TabPane>
-                <Tabs.TabPane itemKey="appearance" tab={t('settings.nav.appearance', null, '外观')}>
-                    <AppearanceSection />
-                </Tabs.TabPane>
-            </Tabs>
+            <SettingsTabs mobile={mobile} activeKey={activeKey} onChange={change} sections={[
+                { key: 'basic', label: t('settings.nav.basic', null, '基础配置'), Component: BasicSection },
+                { key: 'models', label: t('settings.nav.models', null, '模型与工具'), Component: ModelsSection },
+                { key: 'token-usage', label: t('settings.nav.tokenUsage', null, 'Token 用量'), Component: TokenUsageSection },
+                { key: 'storage', label: t('settings.nav.storage', null, '存储清理'), Component: StorageSection },
+                { key: 'update', label: t('settings.nav.update', null, '更新状态'), Component: UpdateSection },
+                { key: 'audit', label: t('settings.nav.audit', null, '审计日志'), Component: AuditSection },
+                { key: 'appearance', label: t('settings.nav.appearance', null, '外观'), Component: AppearanceSection }
+            ]} />
         </div>
     );
 }

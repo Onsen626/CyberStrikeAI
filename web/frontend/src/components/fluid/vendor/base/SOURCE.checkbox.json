@@ -1,0 +1,11 @@
+{
+  "registry": "https://www.fluidfunctionalism.com/r/base/checkbox.json",
+  "registrySha256": "07be31eeb88d9fdc649b9183e969c0772d6ed13602de40f59253e22cf72ce498",
+  "registryFile": "registry/base/checkbox.tsx",
+  "referenceProjectFile": "cyberstrikeai-fluid/components/ui/checkbox.tsx",
+  "referenceProjectCommit": "73ee7fb5610ff67ce542ec3211b1a29f7526ac23",
+  "originalFileSha256": "3f6f91e8627ade91d6f9bc6d140ed0eaea26861e212753381dd21a5e17be7403",
+  "localFileSha256": "20eae630022ce8c6889275139c0ea73cb5824dcd87c8a145762eb09a71488dc4",
+  "localChanges": "The four @/lib/ imports use relative paths to the existing Fluid modules.",
+  "license": "MIT (see ../LICENSE)"
+}

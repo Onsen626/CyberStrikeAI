@@ -14,8 +14,10 @@ test('token usage: summary values render with daily rows and update to zero afte
     } }));
     const main = await visit(page, 'settings?section=token-usage');
     const grid = main.locator('.cs-stat-grid');
-    const daily = main.locator('.cs-section-card').filter({ hasText: label('tokenUsageUI.trendTitle', '每日用量') });
-    await expect(daily.getByRole('gridcell', { name: '2026-11-01', exact: true })).toBeVisible();
+    const daily = main.getByRole('table', { name: label('tokenUsageUI.trendTitle', '每日用量'), exact: true });
+    await expect(daily.getByRole('cell', { name: '2026-11-01', exact: true })).toBeVisible();
+    await expect(daily.getByRole('columnheader', { name: label('dashboard.usageTotal', '总令牌数'), exact: true })).toHaveCSS('text-align', 'right');
+    await expect(daily.getByRole('cell', { name: '1,200', exact: true })).toHaveCSS('text-align', 'right');
     await expect(grid.locator('.cs-stat-value')).toHaveText(['1,200', '800', '400', '600', '100', '50', '4', '75.0%']);
     await expect(grid.locator('.semi-skeleton-title')).toHaveCount(0);
     await page.screenshot({ path: testInfo.outputPath('token-usage-populated.png'), fullPage: true });
@@ -37,11 +39,11 @@ test('token usage: explicit dashboard loading still resolves and links to visibl
     });
     await page.goto('/static/app/#/dashboard');
     const metric = page.getByRole('button', { name: label('dashboard.tokenUsage', 'Token 用量（7 天）'), exact: true });
-    await expect(metric.locator('.semi-skeleton-title')).toBeVisible();
+    await expect(metric.locator('[data-slot="skeleton"]')).toBeVisible();
     await expect(metric.locator('.cs-stat-value')).toHaveCount(0);
     releaseUsage();
     await expect(metric.locator('.cs-stat-value')).toHaveText('1,200');
-    await expect(metric.locator('.semi-skeleton-title')).toHaveCount(0);
+    await expect(metric.locator('[data-slot="skeleton"]')).toHaveCount(0);
     await metric.click();
     await expect(page).toHaveURL(/#\/settings\?section=token-usage$/);
     const main = await ready(page);
@@ -66,7 +68,7 @@ test.describe('token usage with conversation access only', () => {
         )).toBe(true);
         await page.getByRole('option', { name: new RegExp(CONVERSATION.title) }).click();
         await expect(main.locator('.cs-stat-grid .cs-stat-value').first()).toHaveText('5,432');
-        await expect(main.getByRole('gridcell', { name: 'fixture-model', exact: true })).toHaveCount(2);
+        await expect(main.getByRole('cell', { name: 'fixture-model', exact: true })).toHaveCount(2);
         expect(new URLSearchParams(mockApi.calls('GET', path)[0].query).get('days')).toBe('365');
         expect(mockApi.calls('GET', '/api/usage/tokens')).toHaveLength(0);
     });
@@ -379,7 +381,7 @@ test.describe('chat composer roles', () => {
 test.describe('chat composer settings', () => {
     test.use({ appPermissions: [...UI_PERMISSIONS, 'hitl:write'] });
 
-    test('restores legacy model preferences, saves changes, and sends them with a new message', async ({ page, mockApi }) => {
+    test('restores legacy model preferences, saves changes, and sends them with a new message', { tag: '@mobile' }, async ({ page, mockApi }) => {
         await page.setViewportSize({ width: 390, height: 844 });
         mockApi.respond('GET', '/api/config', { json: { ai: {
             default_channel: 'demo-primary',

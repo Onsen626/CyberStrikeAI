@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { RecordActions } from '../../components/fluid/RecordActions';
+import { useId, useMemo, useState } from 'react';
 import {
-    Button, Checkbox, Form, Input, Space, Tabs, Tag, Typography
+    Checkbox, Form, Input, Typography, withField
 } from '@douyinfe/semi-ui';
 import { IconDelete, IconEdit, IconPlus, IconRefresh } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
@@ -8,13 +9,32 @@ import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
 import {
-    Drawer, DataTable, ErrorBanner, PageHeader, SectionCard, confirmAction, toastError, toastSuccess
+    ErrorBanner, PageHeader, SectionCard, toastError, toastSuccess
 } from '../../components/ui';
 
+import { useFluidConfirmation } from '../../components/fluid/Confirmation';
+import { Input as FluidInput } from '../../components/fluid/forms/TextFields';
+import { Button as FluidButton } from '../../components/fluid/Button';
+import { DisplayBadge } from '../../components/fluid/DisplayBadge';
+import './record-lists.css';
+import { Tabs, TabsItem, TabsPanel } from '../../components/fluid/vendor/base/tabs';
+import { FluidDrawer } from '../../components/fluid/Drawer';
+import { DrawerFormSelect } from '../../components/fluid/forms/DrawerSelect';
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import ResourceGrant from './ResourceGrant';
 import { formatDateTime } from '../../lib/format';
 
 const { Text } = Typography;
+
+// Retain the Semi field IDs and validation; only render the input with Fluid.
+const RoleTextInput = withField(function RoleTextControl({ value, onChange, validateStatus, ...props }) {
+    return <FluidInput
+        {...props}
+        value={value ?? ''}
+        onChange={event => onChange(event.currentTarget.value, event)}
+        style={{ width: '100%', height: 32, boxSizing: 'border-box' }}
+    />;
+}, { maintainCursor: true });
 
 function PermissionPicker({ value = [], options, onChange }) {
     const groups = useMemo(() => {
@@ -54,14 +74,19 @@ function PermissionPicker({ value = [], options, onChange }) {
 }
 
 export default function PlatformRbacPage() {
+    const confirmAction = useFluidConfirmation();
     const t = useT();
     const { hasPermission } = useAuth();
     const canWrite = hasPermission('rbac:write');
-    const [tab, setTab] = useState('roles');
+    const [tab, setTab] = useState(0);
+    const tabsId = useId();
     const [roleEditor, setRoleEditor] = useState(null);
     const [userEditor, setUserEditor] = useState(null);
     const [grantOpen, setGrantOpen] = useState(false);
+    const roleFormId = useId();
+    const userFormId = useId();
     const [saving, setSaving] = useState(false);
+    const UserIdentityInput = userEditor?.user ? RoleTextInput : Form.Input;
 
     const metadata = useResource(() => api.get('/rbac/metadata'), []);
     const roles = useResource(() => api.get('/rbac/roles'), []);
@@ -78,7 +103,14 @@ export default function PlatformRbacPage() {
     const userNames = new Map(userRows.map(user => [user.id, user.display_name || user.username]));
 
     const saveRole = async () => {
-        const values = await roleEditor.form.validate();
+        let values;
+        try {
+            values = await roleEditor.form.validate();
+        } catch (error) {
+            // Semi displays the field errors before rejecting validation.
+            if (error instanceof Error) toastError(error, '保存角色失败');
+            return;
+        }
         setSaving(true);
         try {
             const payload = {
@@ -158,64 +190,74 @@ export default function PlatformRbacPage() {
             <PageHeader
                 title={t('auth.rbacTitle', null, '平台权限')}
                 description="平台账号、角色与资源授权；角色决定接口权限键，资源授权决定可见数据范围。"
-                extra={<Button icon={<IconRefresh />} onClick={() => { roles.reload(); users.reload(); assignments.reload(); metadata.reload(); }}>刷新</Button>}
+                extra={<FluidButton variant="secondary" className="rbac-page-refresh" onClick={() => { roles.reload(); users.reload(); assignments.reload(); metadata.reload(); }}><span className="rbac-action-label"><IconRefresh />刷新</span></FluidButton>}
             />
-            <Tabs type="line" activeKey={tab} onChange={setTab}>
-                <Tabs.TabPane itemKey="roles" tab={`角色权限（${roleRows.length}）`}>
+            <div className="cs-fluid-scope">
+                <Tabs className="rbac-list-tabs" selectedIndex={tab} onSelect={setTab} idPrefix={tabsId}>
+                    <TabsItem index={0} label={`角色权限（${roleRows.length}）`} />
+                    <TabsItem index={1} label={`平台用户（${userRows.length}）`} />
+                    <TabsItem index={2} label={`资源授权（${assignmentRows.length}）`} />
+                </Tabs>
+            </div>
+            <div className="rbac-list-panels">
+                <TabsPanel keepMounted index={0} selectedIndex={tab} idPrefix={tabsId} tabIndex={0}>
                     <SectionCard
-                        extra={canWrite && <Button theme="solid" type="primary" icon={<IconPlus />} onClick={() => setRoleEditor({ role: null, permissions: [], form: {} })}>新建角色</Button>}
+                        extra={canWrite && <FluidButton className="rbac-record-create" onClick={() => setRoleEditor({ role: null, permissions: [], form: {} })}><span className="rbac-action-label"><IconPlus />新建角色</span></FluidButton>}
                     >
                         <ErrorBanner error={roles.error} onRetry={() => roles.reload()} />
-                        <DataTable
+                        <FluidDataTable
+                            label="角色权限"
                             columns={[
-                                { title: '角色', dataIndex: 'name', render: (value, record) => <Space vertical spacing={0} align="start"><Text strong>{value}</Text><Text type="tertiary">{record.description || '—'}</Text></Space> },
-                                { title: '数据范围', dataIndex: 'scope', width: 130, render: value => (value ? <Tag size="small">{value}</Tag> : '—') },
+                                { title: '角色', dataIndex: 'name', render: (value, record) => <span className="rbac-record-caption"><strong className="rbac-record-name">{value}</strong><span className="rbac-record-description">{record.description || '—'}</span></span> },
+                                { title: '数据范围', dataIndex: 'scope', width: 130, render: value => (value ? <DisplayBadge className="rbac-record-badge">{value}</DisplayBadge> : '—') },
                                 { title: '权限数', dataIndex: 'permissions', width: 100, render: value => (Array.isArray(value) ? value.length : 0) },
-                                { title: '系统内置', dataIndex: 'is_system', width: 100, render: value => (value ? <Tag size="small" color="blue">是</Tag> : '否') },
+                                { title: '系统内置', dataIndex: 'is_system', width: 100, render: value => (value ? <DisplayBadge className="rbac-record-badge" tone="blue">是</DisplayBadge> : '否') },
                                 {
                                     title: '操作', width: 160, render: (_, record) => (
-                                        <Space>
-                                            {canWrite && !record.is_system && <Button size="small" theme="borderless" icon={<IconEdit />} onClick={() => setRoleEditor({ role: record, permissions: record.permissions || [], form: {} })}>编辑</Button>}
-                                            {canWrite && !record.is_system && <Button size="small" theme="borderless" type="danger" icon={<IconDelete />} onClick={() => removeRole(record)} />}
-                                        </Space>
+                                        <RecordActions>
+                                            {canWrite && !record.is_system && <FluidButton variant="ghost" size="compact" className="rbac-record-edit" onClick={() => setRoleEditor({ role: record, permissions: record.permissions || [], form: {} })}><span className="rbac-action-label"><IconEdit />编辑</span></FluidButton>}
+                                            {canWrite && !record.is_system && <FluidButton variant="ghost" size="icon-compact" className="rbac-record-delete" aria-label={t('common.delete', null, '删除')} onClick={() => removeRole(record)}><IconDelete /></FluidButton>}
+                                        </RecordActions>
                                     )
                                 }
                             ]}
                             dataSource={roleRows}
                             rowKey="id"
                             loading={roles.loading}
-                            pagination={{ pageSize: 20 }}
+                            pagination={{ client: true, pageSize: 20 }}
                         />
                     </SectionCard>
-                </Tabs.TabPane>
-                <Tabs.TabPane itemKey="users" tab={`平台用户（${userRows.length}）`}>
-                    <SectionCard extra={canWrite && <Button theme="solid" type="primary" icon={<IconPlus />} onClick={() => setUserEditor({ user: null, form: {} })}>新建用户</Button>}>
+                </TabsPanel>
+                <TabsPanel keepMounted index={1} selectedIndex={tab} idPrefix={tabsId} tabIndex={0}>
+                    <SectionCard extra={canWrite && <FluidButton className="rbac-record-create" onClick={() => setUserEditor({ user: null, form: {} })}><span className="rbac-action-label"><IconPlus />新建用户</span></FluidButton>}>
                         <ErrorBanner error={users.error} onRetry={() => users.reload()} />
-                        <DataTable
+                        <FluidDataTable
+                            label="平台用户"
                             columns={[
-                                { title: '用户名', dataIndex: 'username', render: (value, record) => <Space vertical spacing={0} align="start"><Text strong>{value}</Text><Text type="tertiary">{record.display_name || '—'}</Text></Space> },
-                                { title: '角色', dataIndex: 'roles', width: 260, render: value => (Array.isArray(value) && value.length ? <Space wrap spacing={4}>{value.map(role => <Tag size="small" key={role}>{roleNames.get(role) || role}</Tag>)}</Space> : '—') },
-                                { title: '状态', dataIndex: 'enabled', width: 100, render: value => (value === false ? <Tag size="small" color="grey">停用</Tag> : <Tag size="small" color="green">启用</Tag>) },
+                                { title: '用户名', dataIndex: 'username', render: (value, record) => <span className="rbac-record-caption"><strong className="rbac-record-name">{value}</strong><span className="rbac-record-description">{record.display_name || '—'}</span></span> },
+                                { title: '角色', dataIndex: 'roles', width: 260, render: value => (Array.isArray(value) && value.length ? <span className="rbac-record-groups">{value.map(role => <DisplayBadge className="rbac-record-badge" key={role}>{roleNames.get(role) || role}</DisplayBadge>)}</span> : '—') },
+                                { title: '状态', dataIndex: 'enabled', width: 100, render: value => (value === false ? <DisplayBadge className="rbac-record-badge" tone="gray">停用</DisplayBadge> : <DisplayBadge className="rbac-record-badge" tone="green">启用</DisplayBadge>) },
                                 {
                                     title: '操作', width: 160, render: (_, record) => (
-                                        <Space>
-                                            {canWrite && <Button size="small" theme="borderless" icon={<IconEdit />} onClick={() => setUserEditor({ user: record, form: {} })}>编辑</Button>}
-                                            {canWrite && <Button size="small" theme="borderless" type="danger" icon={<IconDelete />} onClick={() => removeUser(record)} />}
-                                        </Space>
+                                        <RecordActions>
+                                            {canWrite && <FluidButton variant="ghost" size="compact" className="rbac-record-edit" onClick={() => setUserEditor({ user: record, form: {} })}><span className="rbac-action-label"><IconEdit />编辑</span></FluidButton>}
+                                            {canWrite && <FluidButton variant="ghost" size="icon-compact" className="rbac-record-delete" aria-label={t('common.delete', null, '删除')} onClick={() => removeUser(record)}><IconDelete /></FluidButton>}
+                                        </RecordActions>
                                     )
                                 }
                             ]}
                             dataSource={userRows}
                             rowKey="id"
                             loading={users.loading}
-                            pagination={{ pageSize: 20 }}
+                            pagination={{ client: true, pageSize: 20 }}
                         />
                     </SectionCard>
-                </Tabs.TabPane>
-                <Tabs.TabPane itemKey="assignments" tab={`资源授权（${assignmentRows.length}）`}>
-                    <SectionCard extra={canWrite && <Button theme="solid" icon={<IconPlus />} onClick={() => setGrantOpen(true)}>新增资源授权</Button>}>
+                </TabsPanel>
+                <TabsPanel keepMounted index={2} selectedIndex={tab} idPrefix={tabsId} tabIndex={0}>
+                    <SectionCard extra={canWrite && <FluidButton className="rbac-record-create" onClick={() => setGrantOpen(true)}><span className="rbac-action-label"><IconPlus />新增资源授权</span></FluidButton>}>
                         <ErrorBanner error={assignments.error} onRetry={() => assignments.reload()} />
-                        <DataTable
+                        <FluidDataTable
+                            label="资源授权"
                             columns={[
                                 { title: '资源类型', dataIndex: 'resourceType', width: 140, render: value => value || '—' },
                                 { title: '资源', dataIndex: 'resourceId', render: (value, record) => record.resourceLabel || value || '—' },
@@ -223,18 +265,18 @@ export default function PlatformRbacPage() {
                                 { title: '创建时间', dataIndex: 'createdAt', width: 180, render: value => formatDateTime(value) },
                                 {
                                     title: '操作', width: 100, render: (_, record) => (
-                                        canWrite && <Button size="small" theme="borderless" type="danger" icon={<IconDelete />} onClick={() => removeAssignment(record)} />
+                                        canWrite && <FluidButton variant="ghost" size="icon-compact" className="rbac-record-delete" aria-label={t('common.delete', null, '删除')} onClick={() => removeAssignment(record)}><IconDelete /></FluidButton>
                                     )
                                 }
                             ]}
                             dataSource={assignmentRows}
                             rowKey="id"
                             loading={assignments.loading}
-                            pagination={{ pageSize: 20 }}
+                            pagination={{ client: true, pageSize: 20 }}
                         />
                     </SectionCard>
-                </Tabs.TabPane>
-            </Tabs>
+                </TabsPanel>
+            </div>
 
             {canWrite && grantOpen && (
                 <ResourceGrant users={userRows} onCancel={() => setGrantOpen(false)} onSaved={() => {
@@ -243,7 +285,7 @@ export default function PlatformRbacPage() {
                 }} />
             )}
 
-            <Drawer
+            <FluidDrawer
                 title={roleEditor?.role ? '编辑角色' : '新建角色'}
                 visible={Boolean(roleEditor)}
                 key={roleEditor?.role?.id || 'new-rbac-role'}
@@ -254,6 +296,7 @@ export default function PlatformRbacPage() {
             >
                 {roleEditor && (
                     <Form
+                        id={roleFormId}
                         getFormApi={form => setRoleEditor(current => (current ? { ...current, form } : current))}
                         initValues={roleEditor.role ? {
                             name: roleEditor.role.name,
@@ -261,9 +304,9 @@ export default function PlatformRbacPage() {
                             scope: roleEditor.role.scope
                         } : {}}
                     >
-                        <Form.Input field="name" label="角色名称" rules={[{ required: true, message: '请输入角色名称' }]} />
-                        <Form.Input field="description" label="描述" />
-                        <Form.Select
+                        <RoleTextInput field="name" label="角色名称" rules={[{ required: true, message: '请输入角色名称' }]} />
+                        <RoleTextInput field="description" label="描述" />
+                        <DrawerFormSelect
                             field="scope"
                             label="数据范围"
                             optionList={(metadata.data?.scopes || ['all', 'assigned', 'own']).map(item => ({ value: item, label: item }))}
@@ -277,9 +320,9 @@ export default function PlatformRbacPage() {
                         </Form.Slot>
                     </Form>
                 )}
-            </Drawer>
+            </FluidDrawer>
 
-            <Drawer
+            <FluidDrawer
                 title={userEditor?.user ? '编辑用户' : '新建用户'}
                 visible={Boolean(userEditor)}
                 key={userEditor?.user?.id || 'new-rbac-user'}
@@ -290,6 +333,7 @@ export default function PlatformRbacPage() {
             >
                 {userEditor && (
                     <Form
+                        id={userFormId}
                         getFormApi={form => setUserEditor(current => (current ? { ...current, form } : current))}
                         initValues={userEditor.user ? {
                             username: userEditor.user.username,
@@ -298,14 +342,14 @@ export default function PlatformRbacPage() {
                             roles: userEditor.user.roles || []
                         } : { enabled: true, roles: [] }}
                     >
-                        <Form.Input field="username" label="用户名" disabled={Boolean(userEditor.user)} rules={[{ required: true, message: '请输入用户名' }]} />
-                        <Form.Input field="display_name" label="显示名称" />
+                        <UserIdentityInput field="username" label="用户名" disabled={Boolean(userEditor.user)} rules={[{ required: true, message: '请输入用户名' }]} />
+                        <UserIdentityInput field="display_name" label="显示名称" />
                         <Form.Input field="password" label={userEditor.user ? '重置密码（留空不修改）' : '密码'} mode="password" rules={userEditor.user ? [] : [{ required: true, min: 8, message: '至少 8 位' }]} />
-                        <Form.Select field="roles" label="角色" multiple optionList={roleOptions} />
+                        <DrawerFormSelect field="roles" label="角色" multiple optionList={roleOptions} />
                         <Form.Slot label="启用"><Form.Switch field="enabled" /></Form.Slot>
                     </Form>
                 )}
-            </Drawer>
+            </FluidDrawer>
         </div>
     );
 }

@@ -1,9 +1,15 @@
 /** 新建/编辑资产：Form + 目标自动解析（host/ip/domain/port/protocol 联动）。 */
+import { X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Banner, Button, Form, Space } from '@douyinfe/semi-ui';
+import { Banner, Button, Form, Space, withField } from '@douyinfe/semi-ui';
 import { api, errorMessage } from '../../../lib/http';
 import { useT } from '../../../lib/i18n';
-import { Drawer, toastSuccess, toastWarning } from '../../../components/ui';
+import { Input as FluidInput } from '../../../components/fluid/forms/TextFields';
+import { Button as FluidButton } from '../../../components/fluid/Button';
+import { Select, SelectContent, SelectItem, SelectTrigger } from '../../../components/fluid/vendor/base/select';
+import { FluidDrawer } from '../../../components/fluid/Drawer';
+import { DrawerFormSelect } from '../../../components/fluid/forms/DrawerSelect';
+import { toastSuccess, toastWarning } from '../../../components/ui';
 import {
     CRITICALITY_OPTIONS, ENVIRONMENT_OPTIONS, STATUS_OPTIONS
 } from './assetConstants';
@@ -12,6 +18,48 @@ import {
 } from './assetTarget';
 
 const FORM_CLASS = 'asset-library-editor';
+
+// Keep the original field IDs and Semi form behavior, including the 32px field footprint.
+const AssetTextInput = withField(function AssetTextControl({ value, onChange, validateStatus, ...props }) {
+    return (
+        <div style={{ padding: 1 }}>
+            <FluidInput
+                {...props}
+                value={value ?? ''}
+                onChange={event => onChange(event.currentTarget.value, event)}
+                style={{ display: 'block', width: '100%', height: 30, boxSizing: 'border-box', fontSize: 14 }}
+            />
+        </div>
+    );
+}, { maintainCursor: true });
+
+// Keep Semi's field IDs, labels, validation and draft values.
+const AssetClassificationSelect = withField(function AssetClassificationControl({
+    value, onChange, optionList, showClear, disabled, validateStatus, placeholder = '—', ...triggerProps
+}) {
+    const t = useT();
+    const trigger = useRef(null);
+    const canClear = showClear && value && !disabled;
+    return (
+        <div className="cs-fluid-scope">
+            <div className="asset-editor-choice">
+                <Select value={value ?? ''} onValueChange={onChange} disabled={disabled}>
+                    <SelectTrigger {...triggerProps} ref={trigger} placeholder={placeholder}
+                        style={{ width: '100%', minWidth: 0, height: 32 }} />
+                    <SelectContent className="asset-filter-menu">
+                        {optionList.map(({ value: key, label }) => <SelectItem key={key} value={key}>{label}</SelectItem>)}
+                    </SelectContent>
+                </Select>
+                {canClear && (
+                    <FluidButton variant="ghost" size="icon-compact" leadingIcon={X} tabIndex={-1}
+                        className="asset-editor-choice-clear"
+                        aria-label={t('assets.clearSelection', null, '清除选择')}
+                        onClick={() => { onChange(''); trigger.current?.focus(); }} />
+                )}
+            </div>
+        </div>
+    );
+});
 
 function initialValues(asset, defaultProjectId) {
     return {
@@ -195,7 +243,7 @@ export default function AssetEditorModal({ visible, asset, defaultProjectId = ''
     };
 
     return (
-        <Drawer
+        <FluidDrawer
             visible={visible}
             title={editing ? t('assets.editAssetTitle', null, '编辑资产') : t('assets.addAssetTitle', null, '新增资产')}
             width={editing ? 760 : 520}
@@ -215,7 +263,7 @@ export default function AssetEditorModal({ visible, asset, defaultProjectId = ''
                 onSubmit={submit}
             >
                 {!editing ? (
-                    <>
+                    <div>
                         <Form.TextArea
                             field="targets"
                             label={t('assets.assetAddress', null, '资产地址')}
@@ -242,7 +290,7 @@ export default function AssetEditorModal({ visible, asset, defaultProjectId = ''
                                 }
                             }]}
                         />
-                        <Form.Select
+                        <DrawerFormSelect
                             field="project_id"
                             label={t('assets.project', null, '所属项目')}
                             optionList={projectOptions}
@@ -252,7 +300,7 @@ export default function AssetEditorModal({ visible, asset, defaultProjectId = ''
                             placeholder={t('assets.unboundProject', null, '暂不绑定')}
                             style={{ width: '100%' }}
                         />
-                    </>
+                    </div>
                 ) : (
                     <>
                         <div className="asset-library-form-grid asset-library-form-grid--full">
@@ -316,9 +364,9 @@ export default function AssetEditorModal({ visible, asset, defaultProjectId = ''
                                     }
                                 }]}
                             />
-                            <Form.Input field="title" label={t('assets.pageTitle', null, '页面标题')} />
+                            <AssetTextInput field="title" label={t('assets.pageTitle', null, '页面标题')} />
                             <Form.Input field="server" label={t('assets.serverProduct', null, '服务 / 产品')} />
-                            <Form.Select
+                            <DrawerFormSelect
                                 field="project_id"
                                 label={t('assets.project', null, '所属项目')}
                                 optionList={projectOptions}
@@ -326,27 +374,28 @@ export default function AssetEditorModal({ visible, asset, defaultProjectId = ''
                                 showClear
                                 placeholder={t('assets.unboundProject', null, '暂不绑定')}
                             />
-                            <Form.Select field="status" label={t('assets.status', null, '状态')} optionList={STATUS_OPTIONS} />
-                            <Form.Select
+                            <AssetClassificationSelect field="status" label={t('assets.status', null, '状态')} optionList={STATUS_OPTIONS} />
+                            {/* Keep the keyboard highlight after clearing; Base UI Select has no initial-highlight option. */}
+                            <DrawerFormSelect
                                 field="environment"
                                 label={t('assets.environment', null, '环境')}
                                 optionList={ENVIRONMENT_OPTIONS}
                                 showClear
                                 placeholder="—"
                             />
-                            <Form.Select
+                            <AssetClassificationSelect
                                 field="criticality"
                                 label={t('assets.criticality', null, '重要性')}
                                 optionList={CRITICALITY_OPTIONS}
                                 showClear
                                 placeholder="—"
                             />
-                            <Form.Input field="country" label={t('assets.country', null, '国家/地区')} />
-                            <Form.Input field="province" label={t('assets.province', null, '省份/州')} />
-                            <Form.Input field="city" label={t('assets.city', null, '城市')} />
-                            <Form.Input field="responsible_person" label={t('assets.responsiblePerson', null, '负责人')} />
-                            <Form.Input field="department" label={t('assets.department', null, '部门')} />
-                            <Form.Input field="business_system" label={t('assets.businessSystem', null, '业务系统')} />
+                            <AssetTextInput field="country" label={t('assets.country', null, '国家/地区')} />
+                            <AssetTextInput field="province" label={t('assets.province', null, '省份/州')} />
+                            <AssetTextInput field="city" label={t('assets.city', null, '城市')} />
+                            <AssetTextInput field="responsible_person" label={t('assets.responsiblePerson', null, '负责人')} />
+                            <AssetTextInput field="department" label={t('assets.department', null, '部门')} />
+                            <AssetTextInput field="business_system" label={t('assets.businessSystem', null, '业务系统')} />
                         </div>
                         <Form.TagInput
                             field="tags"
@@ -366,6 +415,6 @@ export default function AssetEditorModal({ visible, asset, defaultProjectId = ''
                     </>
                 )}
             </Form>
-        </Drawer>
+        </FluidDrawer>
     );
 }

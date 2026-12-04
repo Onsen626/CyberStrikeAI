@@ -1,23 +1,34 @@
+import { ReadOnlyWarning } from '../../../components/fluid/ReadOnlyWarning';
+import { Tooltip } from '../../../components/fluid/vendor/base/tooltip';
+import { DisplayBadge } from '../../../components/fluid/DisplayBadge';
+import { FluidDataTable } from '../../../components/fluid/FluidDataTable';
+import { FluidDrawer } from '../../../components/fluid/Drawer';
 /**
  * 审计日志：GET /audit/logs（分页/筛选）、GET /audit/logs/:id、GET /audit/logs/export、
- * GET /audit/summary、GET /audit/meta。表格 + 详情 SideSheet + JSON/CSV 导出。
+ * GET /audit/summary、GET /audit/meta。表格、详情抽屉和 JSON/CSV 导出。
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { cloneElement, useCallback, useEffect, useId, useMemo, useState } from 'react';
 import {
-    Banner, Button, DatePicker, Input, Select, SideSheet, Space, Tag, Tooltip, Typography
+    Button, DatePicker, Space
 } from '@douyinfe/semi-ui';
-import { IconRefresh, IconSearch } from '@douyinfe/semi-icons';
+import { DirectionProvider } from '@base-ui/react/direction-provider';
+import { Search, X } from 'lucide-react';
+import { Button as FluidButton } from '../../../components/fluid/Button';
+import { Input } from '../../../components/fluid/forms/TextFields';
+import { RefreshButton } from '../../../components/fluid/RefreshButton';
+import { Select, SelectContent, SelectItem, SelectTrigger } from '../../../components/fluid/vendor/base/select';
 import { api, downloadFile } from '../../../lib/http';
 import { useAuth } from '../../../lib/auth';
-import { useT } from '../../../lib/i18n';
+import { useI18n, useT } from '../../../lib/i18n';
 import { useResource } from '../../../components/hooks';
 import {
-    DataTable, ErrorBanner, JsonViewer, KeyValueList, SectionCard, StatGrid, toastError, toastSuccess
+    ErrorBanner, JsonViewer, KeyValueList, SectionCard, StatGrid, toastError, toastSuccess
 } from '../../../components/ui';
 import { formatDateTime, formatNumber, truncate } from '../../../lib/format';
 import { LoadingBlock, Mono, PermissionBanner } from './common';
 
-const { Text } = Typography;
+import './audit-text.css';
+import './audit-filter-controls.css';
 
 /** 与 web/static/js/audit.js 及后端 category/action 取值一致。 */
 const ACTIONS_BY_CATEGORY = {
@@ -56,10 +67,50 @@ function buildQuery(filters) {
     return query;
 }
 
+function AuditCellTooltip({ content, children }) {
+    const id = useId();
+    return <Tooltip content={<span id={id} role="tooltip">{content}</span>} side="top" align="start" delayDuration={50}
+        contentClassName="audit-tooltip-positioner" className="audit-tooltip-bubble"
+        arrow={<span className="audit-tooltip-arrow" aria-hidden="true" />}>
+        {cloneElement(children, { 'aria-describedby': id })}
+    </Tooltip>;
+}
+
 function ResultTag({ result, label }) {
     const key = String(result || '').toLowerCase();
     const color = key === 'failure' || key === 'failed' || key === 'error' ? 'red' : key === 'success' ? 'green' : 'grey';
-    return <Tag size="small" color={color}>{label || result || '—'}</Tag>;
+    return <DisplayBadge tone={color}>{label || result || '—'}</DisplayBadge>;
+}
+
+// Fluid reserves the empty string for an unset value. "All" is a real option.
+const ALL_OPTION = '__all__';
+
+function AuditFilterSelect({ label, value, onChange, options, width, disabled, placeholder }) {
+    const { lang } = useI18n();
+    return <div className="cs-fluid-scope">
+        <DirectionProvider direction={lang === 'ar-SA' ? 'rtl' : 'ltr'}>
+            <Select value={value || ALL_OPTION} onValueChange={next => onChange(next === ALL_OPTION ? '' : next)}
+                disabled={disabled} size="compact">
+                <SelectTrigger aria-label={label} placeholder={placeholder} className="audit-select-trigger"
+                    style={{ width, minWidth: 0, height: 32 }} />
+                <SelectContent>
+                    {options.map(({ value: item, label: text }, index) => (
+                        <SelectItem key={item} index={index} value={item || ALL_OPTION}>{text}</SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+        </DirectionProvider>
+    </div>;
+}
+
+function AuditFilterInput({ value, onChange, placeholder, clearLabel }) {
+    return <div className="audit-query-field">
+        <Search className="audit-query-icon" size={16} aria-hidden="true" />
+        <Input value={value} onChange={event => onChange(event.currentTarget.value)} placeholder={placeholder} />
+        {value && <FluidButton variant="ghost" size="icon-compact" className="audit-query-clear"
+            aria-label={clearLabel} tabIndex={-1}
+            onClick={() => onChange('')}><X size={14} aria-hidden="true" /></FluidButton>}
+    </div>;
 }
 
 export default function AuditSection() {
@@ -165,27 +216,27 @@ export default function AuditSection() {
             title: t('settingsAudit.colMessage', null, '说明'),
             dataIndex: 'message',
             render: (value, row) => (
-                <Tooltip content={value || '—'} position="topLeft">
-                    <Space spacing={6}>
+                <AuditCellTooltip content={value || '—'}>
+                    <span className="audit-message-trigger">
                         {row.level && row.level !== 'info' && (
-                            <Tag size="small" color={row.level === 'error' ? 'red' : 'amber'}>{row.level}</Tag>
+                            <DisplayBadge tone={row.level === 'error' ? 'red' : 'amber'}>{row.level}</DisplayBadge>
                         )}
-                        <Text>{truncate(value || '—', 68)}</Text>
-                    </Space>
-                </Tooltip>
+                        <span className="settings-audit-text">{truncate(value || '—', 68)}</span>
+                    </span>
+                </AuditCellTooltip>
             )
         },
         {
             title: t('settingsAudit.colCategory', null, '类别'),
             dataIndex: 'category',
             width: 120,
-            render: value => <Tag size="small" color="blue">{categoryLabel(value)}</Tag>
+            render: value => <DisplayBadge tone="blue">{categoryLabel(value)}</DisplayBadge>
         },
         {
             title: t('settingsAudit.colAction', null, '操作'),
             dataIndex: 'action',
             width: 170,
-            render: value => <Text type="tertiary">{actionLabel(value)}</Text>
+            render: value => <span className="settings-audit-text muted">{actionLabel(value)}</span>
         },
         {
             title: t('settingsAudit.colResult', null, '结果'),
@@ -204,9 +255,9 @@ export default function AuditSection() {
             dataIndex: 'resourceId',
             width: 200,
             render: (value, row) => (
-                <Tooltip content={[row.resourceType, value].filter(Boolean).join(' · ') || '—'} position="topLeft">
-                    <Text type="tertiary">{truncate(value || '—', 22)}</Text>
-                </Tooltip>
+                <AuditCellTooltip content={[row.resourceType, value].filter(Boolean).join(' · ') || '—'}>
+                    <span className="settings-audit-text muted" tabIndex={0}>{truncate(value || '—', 22)}</span>
+                </AuditCellTooltip>
             )
         }
     ];
@@ -215,13 +266,9 @@ export default function AuditSection() {
         <>
             <ErrorBanner error={meta.error} onRetry={meta.reload} />
             {meta.data?.enabled === false && (
-                <Banner
-                    type="warning"
-                    bordered
-                    closeIcon={null}
-                    className="settings-audit-banner"
-                    description={t('settingsAudit.disabledHint', null, '审计功能已关闭，新操作不会写入审计表。')}
-                />
+                <ReadOnlyWarning className="settings-audit-banner">
+                    {t('settingsAudit.disabledHint', null, '审计功能已关闭，新操作不会写入审计表。')}
+                </ReadOnlyWarning>
             )}
             <StatGrid
                 columns={4}
@@ -239,9 +286,9 @@ export default function AuditSection() {
                 description={t('settingsAudit.description', null, '记录平台管理类操作（登录、配置、删除等），不记录对话正文与每次工具调用。')}
                 extra={(
                     <Space>
-                        <Tag size="small" color="grey">
+                        <DisplayBadge tone="grey">
                             {t('settingsAudit.retentionHint', { days: meta.data?.retention_days ?? 0 }, `审计记录保留 ${meta.data?.retention_days ?? 0} 天`)}
-                        </Tag>
+                        </DisplayBadge>
                         <Button loading={exporting === 'json'} onClick={() => exportLogs('json')}>
                             {t('settingsAudit.exportJson', null, '导出 JSON')}
                         </Button>
@@ -252,39 +299,40 @@ export default function AuditSection() {
                 )}
             >
                 <div className="settings-audit-filters">
-                    <Select
+                    <AuditFilterSelect
+                        label={t('settingsAudit.filterCategory', null, '类别')}
                         value={draft.category}
                         onChange={value => setDraft(current => ({ ...current, category: value, action: '' }))}
-                        optionList={categories}
-                        style={{ width: 150 }}
+                        options={categories}
+                        width={150}
                     />
-                    <Select
+                    <AuditFilterSelect
+                        label={t('settingsAudit.filterAction', null, '操作')}
                         value={draft.action}
                         onChange={value => setDraft(current => ({ ...current, action: value }))}
-                        optionList={actions}
+                        options={actions}
                         disabled={!draft.category}
                         placeholder={draft.category
                             ? t('settingsAudit.filterAllActions', null, '全部操作')
                             : t('settingsAudit.filterCascadeHint', null, '选择类别后可筛选具体操作')}
-                        style={{ width: 170 }}
+                        width={170}
                     />
-                    <Select
+                    <AuditFilterSelect
+                        label={t('settingsAudit.filterResult', null, '结果')}
                         value={draft.result}
                         onChange={value => setDraft(current => ({ ...current, result: value }))}
-                        style={{ width: 130 }}
-                        optionList={[
+                        width={130}
+                        options={[
                             { value: '', label: t('settingsAudit.filterAll', null, '全部') },
                             { value: 'success', label: t('settingsAudit.result.success', null, '成功') },
                             { value: 'failure', label: t('settingsAudit.result.failure', null, '失败') }
                         ]}
                     />
-                    <Input
-                        prefix={<IconSearch />}
+                    <AuditFilterInput
                         value={draft.q}
                         onChange={value => setDraft(current => ({ ...current, q: value }))}
                         placeholder={t('settingsAudit.filterQueryPlaceholder', null, '消息 / 资源 ID / 操作名')}
-                        style={{ width: 240 }}
-                        showClear
+                        clearLabel={t('common.clearSearch', null, '清除搜索')}
                     />
                     <DatePicker
                         type="dateTime"
@@ -300,18 +348,18 @@ export default function AuditSection() {
                         placeholder={t('settingsAudit.filterUntil', null, '结束时间')}
                         style={{ width: 200 }}
                     />
-                    <Button theme="solid" type="primary" onClick={applyFilters}>
+                    <FluidButton className="audit-filter-button" variant="primary" onClick={applyFilters}>
                         {t('settingsAudit.filterBtn', null, '筛选')}
-                    </Button>
-                    <Button onClick={resetFilters}>
+                    </FluidButton>
+                    <FluidButton className="audit-filter-button" variant="secondary" onClick={resetFilters}>
                         {t('settingsAudit.resetBtn', null, '重置')}
-                    </Button>
-                    <Button icon={<IconRefresh />} theme="borderless" onClick={refreshAll} loading={logs.loading || summary.loading}>
+                    </FluidButton>
+                    <RefreshButton className="audit-filter-button audit-filter-refresh" variant="ghost" onClick={refreshAll} busy={logs.loading || summary.loading}>
                         {t('common.refresh', null, '刷新')}
-                    </Button>
+                    </RefreshButton>
                 </div>
                 <ErrorBanner error={logs.error} onRetry={logs.reload} />
-                <DataTable
+                <FluidDataTable label={t('settingsAudit.title', null, '日志审计')}
                     columns={columns}
                     dataSource={Array.isArray(logs.data?.logs) ? logs.data.logs : []}
                     rowKey="id"
@@ -333,15 +381,15 @@ export default function AuditSection() {
                 />
             </SectionCard>
 
-            <SideSheet
+            <FluidDrawer
                 title={t('settingsAudit.detailTitle', null, '审计详情')}
                 visible={Boolean(detailId)}
                 onCancel={() => setDetailId('')}
                 width={640}
-                placement="right"
+                closeOnEsc={false}
             >
                 {detailId && <AuditDetail id={detailId} categoryLabel={categoryLabel} actionLabel={actionLabel} resultLabel={resultLabel} />}
-            </SideSheet>
+            </FluidDrawer>
         </>
     );
 }
@@ -361,7 +409,7 @@ function AuditDetail({ id, categoryLabel, actionLabel, resultLabel }) {
     if (state.loading) return <LoadingBlock rows={6} />;
     if (state.error) return <ErrorBanner error={state.error} />;
     const log = state.log;
-    if (!log) return <Text type="tertiary">{t('settingsAudit.empty', null, '暂无审计记录')}</Text>;
+    if (!log) return <span className="settings-audit-text muted">{t('settingsAudit.empty', null, '暂无审计记录')}</span>;
 
     return (
         <div className="settings-audit-detail">
@@ -386,8 +434,8 @@ function AuditDetail({ id, categoryLabel, actionLabel, resultLabel }) {
                 ]}
             />
             <div className="settings-audit-message-block">
-                <Text type="tertiary" size="small">{t('settingsAudit.detailMessage', null, '说明')}</Text>
-                <Text>{log.message || '—'}</Text>
+                <span className="settings-audit-text muted small">{t('settingsAudit.detailMessage', null, '说明')}</span>
+                <span className="settings-audit-text">{log.message || '—'}</span>
             </div>
             {log.detail && <JsonViewer value={log.detail} collapsed title={t('settingsDisplay.details', null, '详情')} />}
         </div>

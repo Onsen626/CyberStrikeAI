@@ -1,12 +1,14 @@
 /** 批量导入：CSV / JSON 文本或文件上传，先校验预览再提交 /assets/import。 */
 import { useMemo, useRef, useState } from 'react';
 import {
-    Banner, Button, RadioGroup, Space, Table, TextArea, Typography
+    Banner, Button, RadioGroup, Space, TextArea, Typography
 } from '@douyinfe/semi-ui';
 import { IconCloudUploadStroked } from '@douyinfe/semi-icons';
 import { api, errorMessage } from '../../../lib/http';
 import { useT } from '../../../lib/i18n';
-import { Drawer, toastSuccess, toastWarning } from '../../../components/ui';
+import { FluidDrawer } from '../../../components/fluid/Drawer';
+import { FluidDataTable } from '../../../components/fluid/FluidDataTable';
+import { toastSuccess, toastWarning } from '../../../components/ui';
 import { assetTargetLabel } from './assetTarget';
 import { csvTemplate, downloadTextFile, recordsFromCsv, recordsFromJson } from './assetCsv';
 
@@ -133,14 +135,14 @@ export default function AssetImportModal({ visible, projects, defaultProjectId, 
     };
 
     return (
-        <Drawer
+        <FluidDrawer
             visible={visible}
             title={t('assets.bulkImportTitle', null, '批量导入资产')}
             width={880}
             onCancel={close}
             onOk={submit}
             okText={t('assets.importValidRowsCount', { count: valid.length }, `导入 ${valid.length} 条有效数据`)}
-            okButtonProps={{ disabled: !valid.length }}
+            okDisabled={!valid.length}
             confirmLoading={busy}
         >
             <Text type="tertiary">
@@ -200,7 +202,8 @@ export default function AssetImportModal({ visible, projects, defaultProjectId, 
                                 total: records.length, valid: valid.length, invalid
                             }, `共 ${records.length} 行，${valid.length} 行有效，${invalid} 行需修正`)}
                         </Text>
-                        <Table
+                        <FluidDataTable
+                            label={t('assets.dataPreview', null, '数据预览')}
                             columns={PREVIEW_COLUMNS(t)}
                             dataSource={records.slice(0, 10).map((record, index) => ({ ...record, id: index }))}
                             rowKey="id"
@@ -215,6 +218,6 @@ export default function AssetImportModal({ visible, projects, defaultProjectId, 
                     </div>
                 )}
             </Space>
-        </Drawer>
+        </FluidDrawer>
     );
 }

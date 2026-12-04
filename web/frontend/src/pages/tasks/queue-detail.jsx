@@ -2,9 +2,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-    Button, Progress, SideSheet, Space, Tag, TextArea, Typography
+    Button, SideSheet, Space, Tag, TextArea, Typography
 } from '@douyinfe/semi-ui';
 import { IconPlus, IconRefresh } from '@douyinfe/semi-icons';
+import { ProgressTrack } from '../../components/fluid/ProgressTrack';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useInterval, useResource } from '../../components/hooks';
@@ -292,7 +293,9 @@ export default function QueueDetailDrawer({ queueId, visible, canWrite, canDelet
                             <Tag size="small" color={statusView.color}>{statusView.label}</Tag>
                             {statusView.sublabel ? <Text type="tertiary" size="small">{statusView.sublabel}</Text> : null}
                         </div>
-                        <Progress percent={stats.percent} showInfo stroke="var(--semi-color-primary)" />
+                        <ProgressTrack value={stats.percent} valueText={`${stats.percent}%（${stats.done}/${stats.total}）`}
+                            label={`${t('tasks.batchQueueTitle', null, '批量任务队列')} · ${queue.title || queue.id}`}
+                            fill="var(--semi-color-primary)" showPercent />
                         <div className="task-progress-legend">
                             <span>{t('tasks.totalLabel', null, '总计')} {stats.total}</span>
                             <span>{t('tasks.pendingLabel', null, '待执行')} {stats.pending}</span>

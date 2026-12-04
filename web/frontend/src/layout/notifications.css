@@ -1,0 +1,24 @@
+.cs-notification-anchor { position: relative; display: inline-flex; }
+.cs-notification-count {
+    position: absolute;
+    inset-block-start: -4px;
+    inset-inline-end: -2px;
+    pointer-events: none;
+    line-height: 1;
+}
+.cs-notification-count .cs-fluid-scope > span { height: 16px; padding-inline: 4px; }
+.cs-notification-positioner { z-index: 1000; }
+.cs-notification-popup {
+    max-height: min(420px, var(--available-height));
+    background-color: var(--cs-shell-elevated);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--semi-border-radius-medium);
+    box-shadow: var(--semi-shadow-elevated);
+}
+.cs-notification-heading { margin: 0; font: inherit; font-weight: 600; }
+.cs-notification-empty { color: var(--muted-foreground); }
+.cs-notification-popup .cs-notification-item:focus-visible {
+    outline: 2px solid var(--semi-color-focus-border);
+    outline-offset: -2px;
+}

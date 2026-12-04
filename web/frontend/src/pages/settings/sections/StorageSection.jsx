@@ -1,27 +1,86 @@
+import { Tooltip } from '../../../components/fluid/vendor/base/tooltip';
+import { typeClass } from '../../../components/fluid/vendor/type-scale';
+import { FluidDataTable } from '../../../components/fluid/FluidDataTable';
 /**
  * 存储清理：GET /storage/status、GET /storage/meta、POST /storage/cleanup（预览/执行）、
  * PUT /config（storage 段）保存保留策略。
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-    Banner, Button, Input, Progress, Space, Switch, Tooltip, Typography
-} from '@douyinfe/semi-ui';
-import { IconRefresh } from '@douyinfe/semi-icons';
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { Banner, BannerTitle } from '../../../components/fluid/vendor/banner';
+import { Input } from '../../../components/fluid/forms/TextFields';
+import { RecordSwitch } from '../../../components/fluid/forms/CompactSwitch';
+import { RefreshButton } from '../../../components/fluid/RefreshButton';
 import { api } from '../../../lib/http';
 import { useAuth } from '../../../lib/auth';
 import { useT } from '../../../lib/i18n';
 import { useResource } from '../../../components/hooks';
 import {
-    DataTable, ErrorBanner, KeyValueList, SectionCard, confirmAction, toastError, toastSuccess
+    ErrorBanner, KeyValueList, SectionCard, confirmAction, toastError, toastSuccess
 } from '../../../components/ui';
 import { formatBytes, formatDateTime, formatNumber } from '../../../lib/format';
-import { Hint, LoadingBlock, Mono, PermissionBanner } from './common';
+import { LoadingBlock, PermissionBanner } from './common';
+import { StorageActionButton } from './StorageActionButton';
 
-const { Text } = Typography;
+import './storage-disk.css';
+import './storage-policy.css';
+import './storage-actions.css';
+
+function CategoryLines({ title, detail, align = 'flex-start', ...props }) {
+    return (
+        <span {...props} style={{ display: 'inline-flex', flexDirection: 'column', alignItems: align, gap: 2 }}>
+            <span className={typeClass('subtitle')} style={{ color: 'var(--semi-color-text-0)' }}>
+                <strong style={{ fontWeight: 600 }}>{title}</strong>
+            </span>
+            {detail && <span className={typeClass('caption')} style={{ color: 'var(--semi-color-text-2)' }}>{detail}</span>}
+        </span>
+    );
+}
+
+function CategoryTip({ text, children, side }) {
+    if (!text) return children;
+    return <Tooltip side={side} content={<span style={{ display: 'block', maxWidth: side === 'right' ? 'min(280px, 44vw)' : 'min(280px, calc(100vw - 40px))', overflowWrap: 'anywhere' }}>{text}</span>}>
+        {children}
+    </Tooltip>;
+}
+
+function DiskUsage({ filesystem, scannedAt }) {
+    const t = useT();
+    const descriptionId = useId();
+    const percent = Math.max(0, Math.min(100, Number(filesystem.used_percent) || 0));
+    return (
+        <div className="settings-disk">
+            <div className="settings-disk-reading" style={{ '--storage-disk-fill': percent >= 85
+                ? 'var(--semi-color-danger)' : 'var(--semi-color-success)' }}>
+                <progress value={percent} max={100} aria-label={t('settingsStorage.diskUsed', null, '磁盘已用')}
+                    aria-describedby={descriptionId} />
+                <span aria-hidden="true">{percent}%</span>
+            </div>
+            <span id={descriptionId} className="settings-hint">
+                {`${formatBytes(filesystem.free_bytes)} ${t('settingsStorage.free', null, '可用')} / ${formatBytes(filesystem.total_bytes)}`}
+                {scannedAt ? ` · ${t('settingsStorage.scannedAt', null, '扫描于')} ${formatDateTime(scannedAt)}` : ''}
+            </span>
+        </div>
+    );
+}
 
 function intOr(raw, fallback) {
     const value = parseInt(raw, 10);
     return Number.isFinite(value) && value >= 0 ? value : fallback;
+}
+
+function PolicyNumberInput({ onChange, ...props }) {
+    return <Input {...props} className="settings-storage-policy-input"
+        onChange={event => onChange(event.currentTarget.value)} />;
+}
+
+function CategorySwitch({ label, ...props }) {
+    const labelId = useId();
+    return (
+        <span className="settings-storage-category-switch">
+            <span id={labelId} hidden>{label}</span>
+            <RecordSwitch {...props} labelledBy={labelId} />
+        </span>
+    );
 }
 
 function categoryLabel(t, item) {
@@ -34,6 +93,8 @@ function categoryHint(t, item) {
 
 export default function StorageSection() {
     const t = useT();
+    const policyHintId = useId();
+    const autoCleanLabelId = useId();
     const { hasPermission } = useAuth();
     const canRead = hasPermission('storage:read');
     const canClean = hasPermission('storage:write');
@@ -166,21 +227,19 @@ export default function StorageSection() {
             dataIndex: 'label',
             width: 200,
             render: (_, row) => (
-                <Tooltip content={categoryHint(t, row)} position="topLeft">
-                    <Space vertical spacing={2} align="start">
-                        <Text strong>{categoryLabel(t, row)}</Text>
-                        {row.stat.missing && <Text type="tertiary" size="small">{t('settingsStorage.unused', null, '未使用')}</Text>}
-                    </Space>
-                </Tooltip>
+                <CategoryTip text={categoryHint(t, row)}>
+                    <CategoryLines title={categoryLabel(t, row)}
+                        detail={row.stat.missing && t('settingsStorage.unused', null, '未使用')} />
+                </CategoryTip>
             )
         },
         {
             title: t('settingsStorage.colRoot', null, '目录'),
             dataIndex: 'key',
             render: (_, row) => (
-                <Tooltip content={row.stat.root || ''} position="topLeft">
-                    <Mono>{row.stat.missing ? '—' : (row.stat.root || '—')}</Mono>
-                </Tooltip>
+                <CategoryTip text={row.stat.root} side="right">
+                    <span className="settings-mono" style={{ display: 'block' }} tabIndex={row.stat.root ? 0 : undefined}>{row.stat.missing ? '—' : (row.stat.root || '—')}</span>
+                </CategoryTip>
             )
         },
         {
@@ -200,21 +259,20 @@ export default function StorageSection() {
             align: 'right',
             width: 190,
             render: (_, row) => (row.stat.missing ? '—' : (
-                <Space vertical spacing={2} align="end">
-                    <Text strong>{formatBytes(row.stat.reclaimable_bytes)}</Text>
-                    <Text type="tertiary" size="small">
-                        {`${formatNumber(row.stat.reclaimable_units)} ${t('settingsStorage.itemsUnit', null, '项')}`}
-                        {row.stat.orphan_units ? ` · ${t('settingsStorage.orphanSuffix', null, '含孤儿')} ${row.stat.orphan_units}` : ''}
-                        {row.stat.skipped_active ? ` · ${t('settingsStorage.skippedActive', null, '跳过活跃')} ${row.stat.skipped_active}` : ''}
-                    </Text>
-                </Space>
+                <CategoryLines align="flex-end" title={formatBytes(row.stat.reclaimable_bytes)} detail={<>
+                    {`${formatNumber(row.stat.reclaimable_units)} ${t('settingsStorage.itemsUnit', null, '项')}`}
+                    {row.stat.orphan_units ? ` · ${t('settingsStorage.orphanSuffix', null, '含孤儿')} ${row.stat.orphan_units}` : ''}
+                    {row.stat.skipped_active ? ` · ${t('settingsStorage.skippedActive', null, '跳过活跃')} ${row.stat.skipped_active}` : ''}
+                </>} />
             ))
         },
         {
             title: t('settingsStorage.colRetention', null, '保留天数'),
             width: 130,
             render: (_, row) => (
-                <Input
+                <PolicyNumberInput
+                    aria-label={`${t('settingsStorage.colRetention', null, '保留天数')} · ${categoryLabel(t, row)}`}
+                    aria-describedby={policyHintId}
                     value={String(policy?.categories?.[row.key]?.retention_days ?? 0)}
                     disabled={!canSavePolicy || busy === 'policy'}
                     onChange={value => setPolicy(current => current && ({
@@ -235,18 +293,17 @@ export default function StorageSection() {
             title: t('settingsStorage.colEnabled', null, '启用'),
             width: 90,
             render: (_, row) => (
-                <Switch
-                    size="small"
+                <CategorySwitch
+                    label={`${t('settingsStorage.colEnabled', null, '启用')} · ${categoryLabel(t, row)}`}
                     checked={Boolean(policy?.categories?.[row.key]?.enabled)}
                     disabled={!canSavePolicy || busy === 'policy'}
-                    onChange={next => setPolicy(current => current && ({
+                    onCheckedChange={next => setPolicy(current => current && ({
                         ...current,
                         categories: {
                             ...current.categories,
                             [row.key]: { ...(current.categories[row.key] || {}), enabled: next }
                         }
                     }))}
-                    aria-label={t('settingsStorage.colEnabled', null, '启用')}
                 />
             )
         }
@@ -262,21 +319,21 @@ export default function StorageSection() {
                 title={t('settingsStorage.title', null, '存储清理')}
                 description={t('settingsStorage.subtitle', null, '统计并清理运行期间产生的磁盘垃圾。删除不可逆，建议先预览再执行。')}
                 extra={(
-                    <Space>
-                        <Button icon={<IconRefresh />} loading={busy === 'status'} onClick={refreshStatus}>
+                    <div className="settings-storage-actions">
+                        <RefreshButton className="settings-storage-refresh" busy={busy === 'status'} onClick={refreshStatus}>
                             {t('settingsStorage.refresh', null, '重新扫描')}
-                        </Button>
-                        <Button
-                            loading={busy === 'preview'}
+                        </RefreshButton>
+                        <StorageActionButton
+                            variant="secondary"
+                            busy={busy === 'preview'}
                             disabled={!canClean}
                             onClick={() => runCleanup(true)}
                         >
                             {t('settingsStorage.preview', null, '预览可清理项')}
-                        </Button>
-                        <Button
-                            type="danger"
-                            theme="light"
-                            loading={busy === 'clean'}
+                        </StorageActionButton>
+                        <StorageActionButton
+                            variant="destructive"
+                            busy={busy === 'clean'}
                             disabled={!canClean}
                             onClick={() => confirmAction({
                                 title: t('settingsStorage.cleanNow', null, '立即清理'),
@@ -290,81 +347,70 @@ export default function StorageSection() {
                             })}
                         >
                             {t('settingsStorage.cleanNow', null, '立即清理')}
-                        </Button>
-                    </Space>
-                )}
-            >
-                {filesystem.available && (
-                    <div className="settings-disk">
-                        <Progress
-                            percent={Math.max(0, Math.min(100, Number(filesystem.used_percent) || 0))}
-                            stroke={Number(filesystem.used_percent) >= 85 ? 'var(--semi-color-danger)' : undefined}
-                            showInfo
-                        />
-                        <Hint>
-                            {`${formatBytes(filesystem.free_bytes)} ${t('settingsStorage.free', null, '可用')} / ${formatBytes(filesystem.total_bytes)}`}
-                            {status.data?.scanned_at
-                                ? ` · ${t('settingsStorage.scannedAt', null, '扫描于')} ${formatDateTime(status.data.scanned_at)}`
-                                : ''}
-                        </Hint>
+                        </StorageActionButton>
                     </div>
                 )}
+            >
+                {filesystem.available && <DiskUsage filesystem={filesystem} scannedAt={status.data?.scanned_at} />}
                 <KeyValueList items={overview} columns={4} />
             </SectionCard>
 
             <SectionCard
                 title={t('settingsStorage.policyTitle', null, '自动清理策略')}
                 extra={(
-                    <Button
-                        theme="solid"
-                        type="primary"
-                        loading={busy === 'policy'}
+                    <StorageActionButton
+                        variant="primary"
+                        busy={busy === 'policy'}
                         disabled={!canSavePolicy || !policy}
                         onClick={savePolicy}
                     >
                         {t('settingsStorage.save', null, '保存策略')}
-                    </Button>
+                    </StorageActionButton>
                 )}
             >
                 <div className="settings-policy-grid">
                     <label className="settings-field">
-                        <Text type="tertiary" size="small">{t('settingsStorage.autoClean', null, '开启后台定时清理')}</Text>
-                        <Switch
+                        <span id={autoCleanLabelId} className="settings-storage-policy-label settings-storage-auto-caption">{t('settingsStorage.autoClean', null, '开启后台定时清理')}</span>
+                        <RecordSwitch
+                            size="default"
+                            labelledBy={autoCleanLabelId}
                             checked={Boolean(policy?.auto_clean)}
                             disabled={!canSavePolicy}
-                            onChange={next => setPolicy(current => current && ({ ...current, auto_clean: next }))}
+                            onCheckedChange={next => setPolicy(current => current && ({ ...current, auto_clean: next }))}
                         />
                     </label>
                     <label className="settings-field">
-                        <Text type="tertiary" size="small">{t('settingsStorage.intervalMinutes', null, '清理间隔（分钟）')}</Text>
-                        <Input
+                        <span className={`settings-storage-policy-label ${typeClass('caption')}`}>{t('settingsStorage.intervalMinutes', null, '清理间隔（分钟）')}</span>
+                        <PolicyNumberInput
                             value={String(policy?.interval_minutes ?? '')}
                             disabled={!canSavePolicy}
                             onChange={value => setPolicy(current => current && ({ ...current, interval_minutes: value === '' ? '' : intOr(value, 5) }))}
                         />
                     </label>
                     <label className="settings-field">
-                        <Text type="tertiary" size="small">{t('settingsStorage.orphanGraceDays', null, '孤儿目录宽限（天）')}</Text>
-                        <Input
+                        <span className={`settings-storage-policy-label ${typeClass('caption')}`}>{t('settingsStorage.orphanGraceDays', null, '孤儿目录宽限（天）')}</span>
+                        <PolicyNumberInput
+                            aria-describedby={policyHintId}
                             value={String(policy?.orphan_grace_days ?? '')}
                             disabled={!canSavePolicy}
                             onChange={value => setPolicy(current => current && ({ ...current, orphan_grace_days: value === '' ? '' : intOr(value, 0) }))}
                         />
                     </label>
                     <label className="settings-field">
-                        <Text type="tertiary" size="small">{t('settingsStorage.activeGraceHours', null, '活跃会话保护（小时）')}</Text>
-                        <Input
+                        <span className={`settings-storage-policy-label ${typeClass('caption')}`}>{t('settingsStorage.activeGraceHours', null, '活跃会话保护（小时）')}</span>
+                        <PolicyNumberInput
+                            aria-describedby={policyHintId}
                             value={String(policy?.active_grace_hours ?? '')}
                             disabled={!canSavePolicy}
                             onChange={value => setPolicy(current => current && ({ ...current, active_grace_hours: value === '' ? '' : intOr(value, 1) }))}
                         />
                     </label>
                 </div>
-                <Hint>{t('settingsStorage.policyHint', null, '保留天数为 0 表示不按保留期清理，但孤儿目录仍会回收；最近有活动的会话不会被清理。')}</Hint>
+                <span id={policyHintId} className="settings-hint">{t('settingsStorage.policyHint', null, '保留天数为 0 表示不按保留期清理，但孤儿目录仍会回收；最近有活动的会话不会被清理。')}</span>
             </SectionCard>
 
             <SectionCard title={t('settingsStorage.categoriesTitle', null, '分类占用与保留策略')}>
-                <DataTable
+                <FluidDataTable label={t('settingsStorage.categoriesTitle', null, '分类占用与保留策略')}
                     columns={columns}
                     dataSource={categoryRows}
                     rowKey="key"
@@ -374,36 +420,40 @@ export default function StorageSection() {
                 />
             </SectionCard>
 
-            {report && (
-                <SectionCard
-                    title={report.dry_run
-                        ? t('settingsStorage.previewTitle', null, '预览结果（未删除任何文件）')
-                        : t('settingsStorage.cleanDone', null, '清理完成')}
-                >
-                    <KeyValueList
-                        columns={3}
-                        items={[
-                            { label: t('settingsStorage.colUnits', null, '项目数'), value: formatNumber(report.dry_run ? report.totals?.reclaimable_units : report.totals?.removed_units) },
-                            { label: report.dry_run ? t('settingsStorage.reclaimable', null, '可回收') : t('settingsDisplay.freed', null, '已释放空间'), value: formatBytes(report.dry_run ? report.totals?.reclaimable_bytes : report.totals?.freed_bytes) },
-                            { label: t('settingsDisplay.errors', null, '错误数'), value: formatNumber(report.totals?.errors) },
-                            { label: t('settingsStorage.skippedActive', null, '跳过活跃'), value: formatNumber(report.totals?.skipped_active) },
-                            { label: t('settingsDisplay.cleanupDuration', null, '清理耗时'),
-                                value: t('settingsProbe.milliseconds', { value: formatNumber(report.duration_ms ?? 0) }, `${formatNumber(report.duration_ms ?? 0)} 毫秒`) }
-                        ]}
-                    />
-                    {(report.categories || []).filter(item => item.errors?.length).length > 0 && (
-                        <Banner
-                            type="warning"
-                            bordered
-                            closeIcon={null}
-                            description={(report.categories || [])
-                                .filter(item => item.errors?.length)
-                                .map(item => `${categoryLabel(t, item)}：${item.errors.slice(0, 3).join('；')}`)
-                                .join(' / ')}
-                        />
-                    )}
-                </SectionCard>
-            )}
+            {report && <StorageArchiveReport report={report} />}
         </>
+    );
+}
+
+export function StorageArchiveReport({ report }) {
+    const t = useT();
+    const warning = (report.categories || [])
+        .filter(item => item.errors?.length)
+        .map(item => `${categoryLabel(t, item)}：${item.errors.slice(0, 3).join('；')}`)
+        .join(' / ');
+    return (
+        <SectionCard
+            title={report.dry_run
+                ? t('settingsStorage.previewTitle', null, '预览结果（未删除任何文件）')
+                : t('settingsStorage.cleanDone', null, '清理完成')}
+        >
+            <KeyValueList
+                columns={3}
+                items={[
+                    { label: t('settingsStorage.colUnits', null, '项目数'), value: formatNumber(report.dry_run ? report.totals?.reclaimable_units : report.totals?.removed_units) },
+                    { label: report.dry_run ? t('settingsStorage.reclaimable', null, '可回收') : t('settingsDisplay.freed', null, '已释放空间'), value: formatBytes(report.dry_run ? report.totals?.reclaimable_bytes : report.totals?.freed_bytes) },
+                    { label: t('settingsDisplay.errors', null, '错误数'), value: formatNumber(report.totals?.errors) },
+                    { label: t('settingsStorage.skippedActive', null, '跳过活跃'), value: formatNumber(report.totals?.skipped_active) },
+                    { label: t('settingsDisplay.cleanupDuration', null, '清理耗时'),
+                        value: t('settingsProbe.milliseconds', { value: formatNumber(report.duration_ms ?? 0) }, `${formatNumber(report.duration_ms ?? 0)} 毫秒`) }
+                ]}
+            />
+            {warning && (
+                <Banner status="warning" size="compact" className="settings-storage-report-warning"
+                    style={{ backgroundColor: 'var(--semi-color-warning-light-default)', backgroundImage: 'none' }}>
+                    <BannerTitle style={{ fontVariationSettings: 'normal' }}>{warning}</BannerTitle>
+                </Banner>
+            )}
+        </SectionCard>
     );
 }

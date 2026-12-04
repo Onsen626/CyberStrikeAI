@@ -1,7 +1,7 @@
 /**
  * 国际化：复用仓库既有 web/static/i18n/*.json 词条，保持与后端/文档一致的键名。
  */
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 export const LANGUAGES = [
     { id: 'zh-CN', label: '简体中文' },
@@ -58,6 +58,12 @@ export function I18nProvider({ children }) {
     const [lang, setLang] = useState(detectLanguage);
     const [resources, setResources] = useState({});
     const [ready, setReady] = useState(false);
+    const languageMenuFocusPending = useRef(false);
+    const takeLanguageMenuFocus = useCallback(() => {
+        const pending = languageMenuFocusPending.current;
+        languageMenuFocusPending.current = false;
+        return pending;
+    }, []);
 
     useEffect(() => {
         let cancelled = false;
@@ -82,14 +88,16 @@ export function I18nProvider({ children }) {
         return interpolate(value, vars);
     }, [resources]);
 
-    const setLanguage = useCallback(next => {
+    const setLanguage = useCallback((next, { returnToLanguageMenu = false } = {}) => {
         if (!next || next === lang) return;
+        // The provider survives a shell remount when the reading direction changes.
+        languageMenuFocusPending.current = returnToLanguageMenu;
         setReady(false);
         setLang(next);
         window.dispatchEvent(new CustomEvent('csai:languagechange', { detail: { lang: next } }));
     }, [lang]);
 
-    const value = useMemo(() => ({ lang, t, ready, setLanguage }), [lang, t, ready, setLanguage]);
+    const value = useMemo(() => ({ lang, t, ready, setLanguage, takeLanguageMenuFocus }), [lang, t, ready, setLanguage, takeLanguageMenuFocus]);
     return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 

@@ -1,7 +1,91 @@
+.roles-catalog-search {
+    position: relative;
+    width: 260px;
+    max-width: 100%;
+}
+
+.roles-catalog-search input.cs-fluid-text-field {
+    padding-inline-end: 30px;
+    font-size: 14px;
+}
+
+.roles-catalog-search .roles-catalog-search-clear {
+    position: absolute;
+    inset-inline-end: 3px;
+    top: 3px;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    visibility: hidden;
+}
+
+.roles-catalog-search:hover .roles-catalog-search-clear,
+.roles-catalog-search:focus-within .roles-catalog-search-clear {
+    visibility: visible;
+}
+
+.roles-catalog-table {
+    --cs-table-rule: var(--semi-color-border);
+    --roles-catalog-tools-width: 260px;
+    --roles-catalog-workflow-width: 180px;
+    --roles-catalog-actions-width: 150px;
+}
+
+.roles-catalog-table table {
+    /* Public scroll.x sets the horizontal minimum; the name column still sizes from its content. */
+    table-layout: auto !important;
+}
+
+.roles-catalog-table thead th {
+    padding: 8px 16px;
+    background-color: var(--semi-color-bg-1);
+    color: var(--semi-color-text-2);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 21px;
+}
+
+.roles-catalog-table thead th:nth-child(2) { min-width: var(--roles-catalog-tools-width); }
+.roles-catalog-table thead th:nth-child(3) { min-width: var(--roles-catalog-workflow-width); }
+.roles-catalog-table thead th:nth-child(4) { min-width: var(--roles-catalog-actions-width); }
+
+.roles-catalog-table tbody tr:not([data-slot="table-empty"]) > td {
+    padding: 16px;
+    color: var(--semi-color-text-0);
+    font-size: 13px;
+    line-height: 20px;
+    overflow-wrap: break-word;
+    vertical-align: middle;
+}
+
 .cs-role-name-cell {
     display: flex;
     align-items: flex-start;
     gap: 10px;
+}
+
+span.roles-catalog-badge,
+.roles-catalog-description {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+span.roles-catalog-badge {
+    border-radius: var(--semi-border-radius-small);
+    user-select: none;
+}
+
+.roles-catalog-description {
+    display: block;
+    max-width: 460px;
+    color: var(--semi-color-text-2);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.roles-catalog-description-tooltip {
+    max-width: min(240px, calc(100vw - 16px));
+    overflow-wrap: anywhere;
 }
 
 .cs-role-icon-badge {

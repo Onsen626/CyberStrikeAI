@@ -1,0 +1,2 @@
+.cs-record-actions { display: inline-flex; align-items: center; gap: 8px; }
+.cs-record-actions:empty { display: none; }

@@ -1,17 +1,36 @@
 import { useMemo, useState } from 'react';
-import { Button, Input, Space, Tag, Typography } from '@douyinfe/semi-ui';
-import { IconDelete, IconEdit, IconPlus, IconRefresh, IconSearch } from '@douyinfe/semi-icons';
+import { Button, Space, Tag, Typography } from '@douyinfe/semi-ui';
+import { IconDelete, IconEdit, IconPlus } from '@douyinfe/semi-icons';
+import { X } from 'lucide-react';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
+import { Button as FluidButton } from '../../components/fluid/Button';
+import { useFluidConfirmation } from '../../components/fluid/Confirmation';
+import { DisplayBadge } from '../../components/fluid/DisplayBadge';
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
+import { OverflowText } from '../../components/fluid/OverflowText';
+import { RefreshButton } from '../../components/fluid/RefreshButton';
+import { SearchField } from '../../components/fluid/forms/SearchField';
+import { typeClass } from '../../components/fluid/vendor/type-scale';
 import {
-    DataTable, ErrorBanner, PageHeader, SectionCard, confirmAction, toastError, toastSuccess
+    ErrorBanner, PageHeader, SectionCard, toastError, toastSuccess
 } from '../../components/ui';
 import RoleEditorDrawer, { DEFAULT_ROLE_NAME, formatRoleIcon } from './role-editor-drawer';
 import './page.css';
 
 const { Text } = Typography;
+
+function RoleCatalogBadge({ tone = 'gray', children }) {
+    const palette = tone === 'blue' ? 'blue' : 'grey';
+    return (
+        <DisplayBadge tone={tone} className={`roles-catalog-badge ${typeClass('caption')}`}
+            style={{ color: `rgb(var(--semi-${palette}-8))`, backgroundColor: `rgba(var(--semi-${palette}-5), 0.15)` }}>
+            {children}
+        </DisplayBadge>
+    );
+}
 
 function sortRoles(list) {
     return [...list].sort((a, b) => {
@@ -23,6 +42,7 @@ function sortRoles(list) {
 
 export default function RolesManagementPage() {
     const t = useT();
+    const confirmAction = useFluidConfirmation();
     const { hasPermission } = useAuth();
     const canWrite = hasPermission('roles:write');
     const canDelete = hasPermission('roles:delete');
@@ -41,8 +61,11 @@ export default function RolesManagementPage() {
     }, [roles.data, search]);
 
     const remove = role => confirmAction({
+        dismissible: true,
         title: `删除角色「${role.name}」？`,
         content: '已绑定该角色的对话将失去对应提示词与工具配置。',
+        okText: '确定',
+        cancelText: '取消',
         onOk: async () => {
             try {
                 await api.del(`/roles/${encodeURIComponent(role.name)}`);
@@ -65,19 +88,22 @@ export default function RolesManagementPage() {
                         <Space vertical spacing={0} align="start">
                             <Space spacing={6}>
                                 <Text strong>{value}</Text>
-                                {isDefault && <Tag size="small" color="blue">默认</Tag>}
-                                {record.enabled === false && <Tag size="small" color="grey">已停用</Tag>}
+                                {isDefault && <RoleCatalogBadge tone="blue">默认</RoleCatalogBadge>}
+                                {record.enabled === false && <RoleCatalogBadge>已停用</RoleCatalogBadge>}
                             </Space>
-                            <Text type="tertiary" ellipsis={{ showTooltip: true }} style={{ maxWidth: 460 }}>
-                                {record.description || '—'}
-                            </Text>
+                            <span className="cs-fluid-scope">
+                                <OverflowText className={`roles-catalog-description ${typeClass('subtitle')}`}
+                                    tooltipClassName="roles-catalog-description-tooltip" focusableWhenClipped>
+                                    {record.description || '—'}
+                                </OverflowText>
+                            </span>
                         </Space>
                     </div>
                 );
             }
         },
         {
-            title: '工具', dataIndex: 'tools', width: 260,
+            title: '工具', dataIndex: 'tools', width: 'var(--roles-catalog-tools-width)',
             render: (value, record) => {
                 if (record.name === DEFAULT_ROLE_NAME) {
                     return <Text type="tertiary">全部工具</Text>;
@@ -93,11 +119,11 @@ export default function RolesManagementPage() {
             }
         },
         {
-            title: '工作流', dataIndex: 'workflow_id', width: 180,
+            title: '工作流', dataIndex: 'workflow_id', width: 'var(--roles-catalog-workflow-width)',
             render: (value, record) => (value ? (
                 <Space spacing={4} wrap>
                     <Text>{value}</Text>
-                    {record.workflow_policy === 'off' && <Tag size="small" color="grey">关闭自动</Tag>}
+                    {record.workflow_policy === 'off' && <RoleCatalogBadge>关闭自动</RoleCatalogBadge>}
                 </Space>
             ) : '—')
         }
@@ -105,7 +131,7 @@ export default function RolesManagementPage() {
 
     if (canWrite || canDelete) {
         columns.push({
-            title: '操作', width: 150, render: (_, record) => (
+            title: '操作', width: 'var(--roles-catalog-actions-width)', render: (_, record) => (
                 <Space>
                     {canWrite && (
                         <Button
@@ -139,7 +165,7 @@ export default function RolesManagementPage() {
                 description="角色定义对话的系统提示词、可用工具与绑定工作流。"
                 extra={(
                     <Space>
-                        <Button icon={<IconRefresh />} onClick={() => roles.reload()} loading={roles.loading}>刷新</Button>
+                        <RefreshButton appearance="legacy-light" onClick={() => roles.reload()} busy={roles.loading}>刷新</RefreshButton>
                         {canWrite && (
                             <Button
                                 theme="solid"
@@ -155,21 +181,32 @@ export default function RolesManagementPage() {
             />
             <SectionCard title={`角色（${rows.length}）`}>
                 <ErrorBanner error={roles.error} onRetry={() => roles.reload()} />
-                <DataTable
+                <FluidDataTable
+                    className="roles-catalog-table"
+                    role="grid"
+                    scroll={{ x: 'min-content' }}
                     columns={columns}
                     dataSource={rows}
                     rowKey="name"
                     loading={roles.loading}
-                    pagination={{ pageSize: 20 }}
+                    pagination={{ client: true, pageSize: 20, showRange: true, hideOnEmpty: true }}
                     toolbar={
-                        <Input
-                            prefix={<IconSearch />}
-                            value={search}
-                            onChange={setSearch}
-                            placeholder="搜索角色名称"
-                            showClear
-                            style={{ width: 260 }}
-                        />
+                        <div className="roles-catalog-search">
+                            <SearchField
+                                width="100%"
+                                value={search}
+                                onChange={event => setSearch(event.currentTarget.value)}
+                                placeholder="搜索角色名称"
+                            />
+                            {search && (
+                                <FluidButton variant="ghost" size="icon-compact" tabIndex={-1}
+                                    className="roles-catalog-search-clear"
+                                    aria-label={t('common.clearSearch', null, '清除搜索')}
+                                    onClick={() => setSearch('')}>
+                                    <X size={14} aria-hidden="true" />
+                                </FluidButton>
+                            )}
+                        </div>
                     }
                 />
             </SectionCard>

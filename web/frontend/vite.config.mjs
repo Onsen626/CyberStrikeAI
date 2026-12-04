@@ -25,6 +25,13 @@ export default defineConfig({
         }
     }],
     base: '/static/app/',
+    // Scan these subpath entry points together: late discovery can invalidate the first
+    // request's dependency URLs, before a browser with HMR disabled can reload.
+    optimizeDeps: { include: [
+        '@base-ui/react/accordion', '@base-ui/react/combobox', '@base-ui/react/direction-provider',
+        '@base-ui/react/menu', '@base-ui/react/popover', '@base-ui/react/scroll-area', '@base-ui/react/select',
+        '@base-ui/react/tabs', '@base-ui/react/tooltip', '@base-ui/react/checkbox', '@base-ui/react/switch'
+    ] },
     build: {
         outDir: '../static/app',
         emptyOutDir: true,

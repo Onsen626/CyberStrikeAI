@@ -1,15 +1,19 @@
 /** 事实黑板：筛选、表格与增删改/废弃恢复入口。 */
+import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-    Button, Checkbox, Input, Popconfirm, Select, Space, Tag, Typography
+    Button, Checkbox, Input, Select, Space, Tag, Typography
 } from '@douyinfe/semi-ui';
 import { IconPlus, IconRefresh, IconSearch } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useDebounced, useResource } from '../../components/hooks';
+import { Button as FluidButton } from '../../components/fluid/Button';
+import { ConfirmationPopover } from '../../components/fluid/ConfirmationPopover';
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import {
-    DataTable, ErrorBanner, SectionCard, confirmAction, toastError, toastSuccess
+    ErrorBanner, SectionCard, toastError, toastSuccess
 } from '../../components/ui';
 import { formatDateTime } from '../../lib/format';
 import {
@@ -27,6 +31,7 @@ export default function FactsPanel({
     projectId, canWrite, revision = 0, onAddFact, onEditFact, onViewFact, onMutated
 }) {
     const t = useT();
+    const confirmAction = useFluidConfirmation();
     const navigate = useNavigate();
     const [search, setSearch] = useState('');
     const debounced = useDebounced(search, 300);
@@ -180,20 +185,21 @@ export default function FactsPanel({
                                 {t('projects.restore', null, '恢复')}
                             </Button>
                         ) : (
-                            <Popconfirm
+                            <ConfirmationPopover
                                 title={t('projects.confirmDeprecateFact', { factKey: record.fact_key }, `将事实 ${record.fact_key} 标记为已废弃？`)}
                                 onConfirm={() => deprecate(record)}
-                                disabled={!canWrite}
-                            >
-                                <Button
-                                    size="small"
-                                    theme="borderless"
-                                    disabled={!canWrite}
-                                    title={t('projects.deprecateTitle', null, '标记为已废弃')}
-                                >
-                                    {t('projects.deprecate', null, '废弃')}
-                                </Button>
-                            </Popconfirm>
+                                trigger={(
+                                    <FluidButton
+                                        className="project-fact-deprecate"
+                                        size="compact"
+                                        variant="ghost"
+                                        disabled={!canWrite}
+                                        title={t('projects.deprecateTitle', null, '标记为已废弃')}
+                                    >
+                                        {t('projects.deprecate', null, '废弃')}
+                                    </FluidButton>
+                                )}
+                            />
                         )}
                         <Button size="small" theme="borderless" type="danger" disabled={!canWrite} onClick={() => remove(record)}>
                             {t('common.delete', null, '删除')}
@@ -252,12 +258,13 @@ export default function FactsPanel({
                     {t('projects.sparseOnly', null, '仅待补全')}
                 </Checkbox>
             </div>
-            <DataTable
+            <FluidDataTable
+                label={t('projects.tabFacts', null, '事实黑板')}
                 columns={columns}
                 dataSource={rows}
                 rowKey="id"
                 loading={facts.loading}
-                pagination={{ pageSize: 20 }}
+                pagination={{ client: true, pageSize: 20 }}
                 emptyText={search || category !== 'all' || confidence !== 'all'
                     ? t('projects.noMatchingFacts', null, '无匹配事实，请调整筛选条件')
                     : t('projects.noFacts', null, '暂无事实，点击「添加事实」或由 Agent 自动写入')}

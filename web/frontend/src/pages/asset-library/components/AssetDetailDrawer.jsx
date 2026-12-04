@@ -1,7 +1,11 @@
 /** 资产详情抽屉：全字段 + 关联漏洞/项目跳转。 */
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Divider, SideSheet, Space, Typography } from '@douyinfe/semi-ui';
+import { Button, Space, Typography } from '@douyinfe/semi-ui';
+import { Button as FluidButton } from '../../../components/fluid/Button';
+import { FluidDrawer } from '../../../components/fluid/Drawer';
+import { SectionSeparator } from '../../../components/fluid/SectionSeparator';
+import { typeClass } from '../../../components/fluid/vendor/type-scale';
 import { api } from '../../../lib/http';
 import { CopyButton, KeyValueList } from '../../../components/ui';
 import { formatDateTime } from '../../../lib/format';
@@ -11,6 +15,10 @@ import { criticalityLabel, environmentLabel, riskLabel } from './assetConstants'
 import { assetServiceLabel, assetTargetLabel } from './assetTarget';
 
 const { Text } = Typography;
+const detailText = `asset-library-detail-text ${typeClass('subtitle')}`;
+const detailCaption = `asset-library-detail-text ${typeClass('caption')}`;
+const muted = 'asset-library-detail-muted';
+const emphasis = 'asset-library-detail-emphasis';
 
 export default function AssetDetailDrawer({ asset, visible, onClose, onEdit, onDelete, canWrite, canDelete }) {
     const t = useT();
@@ -64,7 +72,11 @@ export default function AssetDetailDrawer({ asset, visible, onClose, onEdit, onD
         { label: t('assets.source', null, '来源'), value: asset.source || '—' },
         {
             label: t('assets.sourceQuery', null, '来源查询'),
-            value: asset.source_query ? <Text code size="small">{asset.source_query}</Text> : '—'
+            value: asset.source_query ? (
+                <span className={detailCaption}>
+                    <code className={`asset-library-detail-query ${muted}`}>{asset.source_query}</code>
+                </span>
+            ) : '—'
         },
         { label: t('assets.tagsLabel', null, '标签'), value: <TagList tags={asset.tags} max={6} /> },
         { label: t('assets.firstSeen', null, '首次发现'), value: formatDateTime(asset.first_seen_at) },
@@ -76,12 +88,12 @@ export default function AssetDetailDrawer({ asset, visible, onClose, onEdit, onD
     ];
 
     return (
-        <SideSheet
+        <FluidDrawer
             visible={visible}
             onCancel={onClose}
             title={t('assets.detailTitle', null, '资产详情')}
             width={620}
-            placement="right"
+            closeOnEsc={false}
             footer={(
                 <Space>
                     {canWrite && <Button onClick={() => onEdit(asset)}>{t('common.edit', null, '编辑')}</Button>}
@@ -90,37 +102,39 @@ export default function AssetDetailDrawer({ asset, visible, onClose, onEdit, onD
                             {t('common.delete', null, '删除')}
                         </Button>
                     )}
-                    <Button theme="borderless" onClick={onClose}>{t('common.close', null, '关闭')}</Button>
+                    <FluidButton variant="ghost" className="asset-library-detail-close" onClick={onClose}>
+                        {t('common.close', null, '关闭')}
+                    </FluidButton>
                 </Space>
             )}
         >
             <div className="asset-library-detail-target">
                 <div className="asset-library-detail-target-main">
-                    <Text strong size="large">{assetTargetLabel(asset)}</Text>
+                    <strong className={`${detailText} ${emphasis}`}>{assetTargetLabel(asset)}</strong>
                     <CopyButton text={assetTargetLabel(asset)} />
                 </div>
-                <Text type="tertiary">
+                <span className={`${detailText} ${muted}`}>
                     {[asset.ip, asset.domain, assetServiceLabel(asset)].filter(Boolean).join(' · ') || '—'}
-                </Text>
+                </span>
                 <Space spacing={6} wrap className="asset-library-detail-badges">
                     <AssetStatusTag status={asset.status} />
                     <RiskTag asset={asset} />
-                    <Text type="tertiary" size="small">
+                    <span className={`${detailCaption} ${muted}`}>
                         {t('assets.relatedVulnerabilities', null, '相关漏洞')}：
                         {Number(asset.vulnerability_count || 0)}
                         {asset.risk_level ? `（${riskLabel(asset.risk_level)}）` : ''}
-                    </Text>
+                    </span>
                 </Space>
             </div>
-            <Divider margin="12px" />
+            <SectionSeparator decorative />
             <KeyValueList items={items} columns={2} />
-            <Divider margin="12px" />
-            <Text strong>项目事实</Text>
+            <SectionSeparator decorative />
+            <strong className={`${detailText} ${emphasis}`}>项目事实</strong>
             {facts.length === 0 ? (
-                <Text type="tertiary" size="small">还没有关联到这条资产的项目事实。</Text>
+                <span className={`${detailCaption} ${muted}`}>还没有关联到这条资产的项目事实。</span>
             ) : facts.map(fact => (
                 <div key={fact.id} className="asset-library-detail-target">
-                    <Text>{fact.summary || fact.fact_key}</Text>
+                    <span className={detailText}>{fact.summary || fact.fact_key}</span>
                     <Space>
                         {fact.source_conversation_id ? (
                             <Button
@@ -139,7 +153,7 @@ export default function AssetDetailDrawer({ asset, visible, onClose, onEdit, onD
                     </Space>
                 </div>
             ))}
-            <Divider margin="12px" />
+            <SectionSeparator decorative />
             <Space>
                 <Button theme="light" onClick={openVulnerabilities}>
                     {t('assets.viewRelatedVulnerabilities', null, '查看关联漏洞')}
@@ -153,6 +167,6 @@ export default function AssetDetailDrawer({ asset, visible, onClose, onEdit, onD
                     </Button>
                 )}
             </Space>
-        </SideSheet>
+        </FluidDrawer>
     );
 }

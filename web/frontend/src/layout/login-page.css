@@ -1,0 +1,49 @@
+.cs-login-form-panel .cs-login-card {
+    width: 100%;
+    max-width: 390px;
+    min-width: 0;
+    background: transparent;
+}
+
+.cs-login-form .cs-login-input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding-inline-start: 12px;
+    border-radius: var(--semi-border-radius-small);
+    color: var(--semi-color-text-2);
+}
+
+.cs-login-input .cs-fluid-text-field {
+    flex: 1;
+    height: 100%;
+    padding-inline-start: 0;
+    border: 0;
+    background: transparent;
+}
+
+.cs-login-input .cs-fluid-text-field:focus-visible {
+    outline: none;
+}
+
+.cs-login-input:has([aria-invalid="true"]) {
+    border-color: var(--semi-color-danger);
+}
+
+.cs-login-form .cs-login-submit {
+    width: 100%;
+    min-height: 40px;
+}
+
+.cs-login-headline, .cs-login-form-heading, .cs-login-support { font-family: var(--cs-font-sans); }
+.cs-login-headline, .cs-login-form-heading { color: var(--semi-color-text-0); font-weight: 600; }
+.cs-login-form-heading { line-height: 40px; }
+.cs-login-support {
+    color: var(--semi-color-text-2);
+    font-size: 14px;
+    line-height: 20px;
+}
+p.cs-login-support { margin: 0; }
+.cs-login-support.cs-login-note, .cs-login-tagline { font-size: 12px; }
+.cs-login-tagline { line-height: 16px; }

@@ -1,12 +1,18 @@
 /** 项目设置：元数据、测试范围 JSON、归档/恢复与删除。 */
-import { useEffect, useState } from 'react';
-import { Button, Divider, Input, Select, Space, Switch, TextArea, Typography } from '@douyinfe/semi-ui';
+import { useEffect, useId, useState } from 'react';
+import { Button, Select, Space, TextArea, Typography } from '@douyinfe/semi-ui';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
-import { SectionCard, confirmAction, toastError, toastSuccess } from '../../components/ui';
+import { SectionCard, toastError, toastSuccess } from '../../components/ui';
+import { RecordSwitch } from '../../components/fluid/forms/CompactSwitch';
+import { Input, Textarea } from '../../components/fluid/forms/TextFields';
+import { SectionSeparator } from '../../components/fluid/SectionSeparator';
+import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { PROJECT_STATUS, errText } from './helpers';
+import './settings-text-fields.css';
 
 const { Text } = Typography;
+const DESCRIPTION_COUNT_LIMIT = 4000;
 
 const SCOPE_EXAMPLE = {
     targets: ['https://example.com'],
@@ -16,6 +22,9 @@ const SCOPE_EXAMPLE = {
 
 export default function SettingsPanel({ project, canWrite, canDelete, onChanged, onDeleted }) {
     const t = useT();
+    const pinLabel = useId();
+    const textId = useId();
+    const confirmAction = useFluidConfirmation();
     const [form, setForm] = useState({ name: '', description: '', scope_json: '', status: 'active', pinned: false });
     const [saving, setSaving] = useState(false);
 
@@ -136,13 +145,17 @@ export default function SettingsPanel({ project, canWrite, canDelete, onChanged,
         >
             <div className="project-form-grid">
                 <div className="project-form-field">
-                    <Text strong size="small">{t('projects.projectName', null, '项目名称')}</Text>
-                    <Input value={form.name} disabled={!canWrite} onChange={value => update({ name: value })} />
+                    <Text id={`${textId}-name-label`} strong size="small">{t('projects.projectName', null, '项目名称')}</Text>
+                    <div className="project-settings-text-frame">
+                        <Input className="project-settings-name" aria-labelledby={`${textId}-name-label`}
+                            value={form.name} disabled={!canWrite} onChange={event => update({ name: event.currentTarget.value })} />
+                    </div>
                     <Text type="tertiary" size="small">{t('projects.saveChangesHint', null, '修改后请点击保存以同步到服务器')}</Text>
                 </div>
                 <div className="project-form-field">
-                    <Text strong size="small">{t('projects.status', null, '状态')}</Text>
+                    <Text id={`${textId}-status-label`} strong size="small">{t('projects.status', null, '状态')}</Text>
                     <Select
+                        aria-labelledby={`${textId}-status-label`}
                         value={form.status}
                         disabled={!canWrite}
                         optionList={PROJECT_STATUS}
@@ -150,22 +163,32 @@ export default function SettingsPanel({ project, canWrite, canDelete, onChanged,
                         style={{ width: '100%' }}
                     />
                     <div className="project-switch-row">
-                        <Switch checked={form.pinned} disabled={!canWrite} onChange={checked => update({ pinned: checked })} />
-                        <Text size="small">{t('projects.pinProject', null, '置顶项目（列表优先显示）')}</Text>
+                        <RecordSwitch size="default" checked={form.pinned} disabled={!canWrite} labelledBy={pinLabel}
+                            onCheckedChange={checked => update({ pinned: checked })} />
+                        <Text id={pinLabel} size="small">{t('projects.pinProject', null, '置顶项目（列表优先显示）')}</Text>
                     </div>
                 </div>
             </div>
 
             <div className="project-form-field">
-                <Text strong size="small">{t('projects.projectDescription', null, '项目描述')}</Text>
-                <TextArea
-                    value={form.description}
-                    rows={3}
-                    maxCount={4000}
-                    disabled={!canWrite}
-                    placeholder={t('projects.editDescriptionPlaceholder', null, '客户/任务备注、协作说明、联系人…')}
-                    onChange={value => update({ description: value })}
-                />
+                <Text id={`${textId}-description-label`} strong size="small">{t('projects.projectDescription', null, '项目描述')}</Text>
+                <div className="project-settings-text-frame">
+                    <Textarea
+                        className="project-settings-description"
+                        id={`${textId}-description`}
+                        aria-labelledby={`${textId}-description-label`}
+                        aria-describedby={`${textId}-description-count`}
+                        value={form.description}
+                        rows={3}
+                        disabled={!canWrite}
+                        placeholder={t('projects.editDescriptionPlaceholder', null, '客户/任务备注、协作说明、联系人…')}
+                        onChange={event => update({ description: event.currentTarget.value })}
+                    />
+                    <label id={`${textId}-description-count`} htmlFor={`${textId}-description`}
+                        className="project-settings-description-count" data-exceeded={form.description.length > DESCRIPTION_COUNT_LIMIT}>
+                        {form.description.length}/{DESCRIPTION_COUNT_LIMIT}
+                    </label>
+                </div>
             </div>
 
             <div className="project-form-field">
@@ -190,7 +213,7 @@ export default function SettingsPanel({ project, canWrite, canDelete, onChanged,
                 </Text>
             </div>
 
-            <Divider margin="12px" />
+            <SectionSeparator />
             <div className="project-danger-zone">
                 <div>
                     <Text strong>{t('projects.dangerZoneTitle', null, '危险操作')}</Text>

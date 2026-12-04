@@ -35,10 +35,6 @@
     word-break: break-all;
 }
 
-.chat-files-name.is-dir {
-    font-weight: 600;
-}
-
 .chat-files-path {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 12px;
@@ -52,14 +48,6 @@
     align-items: center;
     gap: 2px;
     font-size: 12px;
-}
-
-.chat-files-breadcrumb-item button {
-    border: none;
-    background: none;
-    padding: 2px 4px;
-    cursor: pointer;
-    color: var(--semi-color-link);
 }
 
 .chat-files-breadcrumb-sep {
@@ -85,6 +73,9 @@
     word-break: break-all;
 }
 
+.chat-files-preview-meta, .chat-files-preview-hint { color: var(--semi-color-text-2); }
+
+.chat-files-preview-loading .cs-page-loading { height: 20px; }
 .chat-files-preview-loading {
     display: flex;
     justify-content: center;
@@ -113,4 +104,81 @@
     border: 1px solid var(--semi-color-border);
     border-radius: 6px;
     background: var(--semi-color-fill-0);
+}
+
+/* Select menus render in a portal outside the filter card. */
+.cs-fluid-scope .chat-files-filter-menu {
+    background-color: var(--semi-color-bg-2);
+    box-shadow: var(--semi-shadow-elevated);
+}
+
+.chat-files-page .chat-files-source-badge { font-size: 12px; padding-inline: 8px; }
+.chat-files-list-count { font-size: 12px; line-height: 16px; color: var(--semi-color-text-2); }
+
+.chat-files-caption { font-size: 12px; line-height: 16px; color: var(--semi-color-text-2); }
+.chat-files-conversation-title {
+    display: inline-block;
+    vertical-align: top;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.chat-files-title-tip { max-width: min(32rem, calc(100vw - 16px)); overflow-wrap: anywhere; }
+
+/* Preview names follow the native filename's line breaks and hit area. */
+.chat-files-name.cs-fluid-control {
+    display: inline-block;
+    height: auto;
+    padding: 0;
+    white-space: normal;
+    font: 400 13.3333px Arial, sans-serif;
+    color: var(--semi-color-link);
+}
+.chat-files-name.cs-fluid-control > span:not([aria-hidden]),
+.chat-files-name.cs-fluid-control > span > span { display: inline; }
+
+.chat-files-row-actions {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+.chat-files-row-actions .cs-fluid-control {
+    height: 24px;
+    padding-inline: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    color: var(--semi-color-primary);
+}
+.chat-files-row-actions .chat-files-row-danger { color: var(--semi-color-danger); }
+.chat-files-name.cs-fluid-control.is-dir { font-weight: 600; }
+.chat-files-breadcrumb-item .cs-fluid-control {
+    height: auto;
+    display: inline-block;
+    padding: 2px 4px;
+    white-space: normal;
+    font: 400 13.3333px Arial, sans-serif;
+    color: var(--semi-color-link);
+}
+.chat-files-breadcrumb-item .cs-fluid-control > span:not([aria-hidden]),
+.chat-files-breadcrumb-item .cs-fluid-control > span > span { display: inline; }
+
+.cs-fluid-control.chat-files-standard-action {
+    height: 32px;
+    padding-inline: 12px;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+}
+
+/* Semi loading ignored pointer hits without disabling keyboard activation. */
+.chat-files-icon-action[aria-busy="true"] { pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+    .chat-files-icon-action[aria-busy="true"]:not(:disabled) svg {
+        animation: spinner-turn 600ms linear infinite;
+    }
 }

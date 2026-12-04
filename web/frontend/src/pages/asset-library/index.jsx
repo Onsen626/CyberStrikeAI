@@ -8,8 +8,9 @@ import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useDebounced, useResource } from '../../components/hooks';
 import {
-    ErrorBanner, PageHeader, SectionCard, confirmAction, toastError, toastSuccess, toastWarning
+    ErrorBanner, PageHeader, SectionCard, toastError, toastSuccess, toastWarning
 } from '../../components/ui';
+import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import AssetFilterBar, { emptyAssetFilters } from './components/AssetFilterBar';
 import AssetTable from './components/AssetTable';
 import AssetDetailDrawer from './components/AssetDetailDrawer';
@@ -68,6 +69,7 @@ export default function AssetLibraryPage() {
 
 function AssetLibraryWorkspace({ projectId, scope, projectResource, searchParams, setSearchParams }) {
     const t = useT();
+    const confirmAction = useFluidConfirmation();
     const { hasPermission } = useAuth();
     const canRead = hasPermission('asset:read');
     const canWrite = hasPermission('asset:write');
@@ -189,10 +191,8 @@ function AssetLibraryWorkspace({ projectId, scope, projectResource, searchParams
 
     const closeDetail = () => {
         setDetailAsset(null);
-        if (deepId) {
-            resolvedDeep.current = '';
-            writeDeepLink('');
-        }
+        resolvedDeep.current = '';
+        writeDeepLink('');
     };
 
     const openEditor = asset => {

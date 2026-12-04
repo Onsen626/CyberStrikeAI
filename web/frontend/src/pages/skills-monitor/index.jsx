@@ -1,15 +1,19 @@
-import { Button, Space, Typography } from '@douyinfe/semi-ui';
-import { IconDelete, IconRefresh } from '@douyinfe/semi-icons';
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
+import { RefreshButton } from '../../components/fluid/RefreshButton';
+import { Button, Space } from '@douyinfe/semi-ui';
+import { typeClass } from '../../components/fluid/vendor/type-scale';
+import { IconDelete } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
 import {
-    DataTable, ErrorBanner, PageHeader, SectionCard, StatGrid, confirmAction, toastError, toastSuccess
+    ErrorBanner, PageHeader, SectionCard, StatGrid, confirmAction, toastError, toastSuccess
 } from '../../components/ui';
 import { formatNumber, formatPercent } from '../../lib/format';
+import './page.css';
 
-const { Text } = Typography;
+const statText = `skill-stat-text ${typeClass('subtitle')}`;
 
 export default function SkillsMonitorPage() {
     const t = useT();
@@ -41,12 +45,12 @@ export default function SkillsMonitorPage() {
     });
 
     const columns = [
-        { title: '技能', dataIndex: 'skill_name', render: value => <Text strong>{value}</Text> },
+        { title: '技能', dataIndex: 'skill_name', render: value => <strong className={statText}>{value}</strong> },
         { title: '调用次数', dataIndex: 'total_calls', width: 120, render: value => formatNumber(value || 0) },
         { title: '成功', dataIndex: 'success_calls', width: 100, render: value => formatNumber(value || 0) },
         {
             title: '失败', dataIndex: 'failed_calls', width: 100,
-            render: value => (Number(value) > 0 ? <Text type="danger">{formatNumber(value)}</Text> : '0')
+            render: value => (Number(value) > 0 ? <span className={`${statText} skill-stat-failed`}>{formatNumber(value)}</span> : '0')
         },
         { title: '最后调用', dataIndex: 'last_call_time', width: 180, render: value => value || '—' },
         {
@@ -65,7 +69,7 @@ export default function SkillsMonitorPage() {
                 description={stats.data?.skills_dir ? `技能目录：${stats.data.skills_dir}` : '统计技能被调用的次数、成功率与最近使用时间。'}
                 extra={(
                     <Space>
-                        <Button icon={<IconRefresh />} onClick={() => stats.reload()} loading={stats.loading}>刷新</Button>
+                        <RefreshButton appearance="legacy-light" busy={stats.loading} onClick={() => stats.reload()}>刷新</RefreshButton>
                         {canDelete && <Button type="danger" theme="light" onClick={clearAll}>清空全部统计</Button>}
                     </Space>
                 )}
@@ -81,7 +85,7 @@ export default function SkillsMonitorPage() {
             />
             <SectionCard title="按技能统计">
                 <ErrorBanner error={stats.error} onRetry={() => stats.reload()} />
-                <DataTable columns={columns} dataSource={rows} rowKey="skill_name" loading={stats.loading} pagination={{ pageSize: 20 }} />
+                <FluidDataTable label="按技能统计" columns={columns} dataSource={rows} rowKey="skill_name" loading={stats.loading} pagination={{ client: true, pageSize: 20 }} />
             </SectionCard>
         </div>
     );

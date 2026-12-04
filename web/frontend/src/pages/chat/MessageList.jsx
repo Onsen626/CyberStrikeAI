@@ -1,7 +1,8 @@
 /** 消息区：运行中跟随输出，结束后定位到最终总结的开头。 */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Avatar, Button, Empty, Spin, Tag, Tooltip, Typography } from '@douyinfe/semi-ui';
+import { Avatar, Button, Empty, Tag, Tooltip, Typography } from '@douyinfe/semi-ui';
 import { IconArrowDown, IconComment, IconDelete, IconRefresh, IconUser } from '@douyinfe/semi-icons';
+import { InlineLoading } from '../../components/fluid/InlineLoading';
 import { CopyButton, ErrorBanner } from '../../components/ui';
 import { useT } from '../../lib/i18n';
 import { formatDateTime } from '../../lib/format';
@@ -217,7 +218,7 @@ export default function MessageList({
             <div className="chat-messages" ref={scrollRef} onScroll={handleScroll}>
                 <ErrorBanner error={error} onRetry={onRetry} />
                 {loading && (
-                    <div className="chat-loading"><Spin size="middle" /></div>
+                    <InlineLoading className="chat-loading" />
                 )}
                 {!loading && !list.length && !live && (
                     <ChatWelcome />

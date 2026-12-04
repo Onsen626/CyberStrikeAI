@@ -1,20 +1,38 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Button, Form, Input, Select, Space, Tag, TextArea, Typography } from '@douyinfe/semi-ui';
-import { IconDelete, IconEdit, IconPlus, IconRefresh, IconSearch } from '@douyinfe/semi-icons';
+import { RecordActions } from '../../components/fluid/RecordActions';
+import { useFluidConfirmation } from '../../components/fluid/Confirmation';
+import { DisplayBadge } from '../../components/fluid/DisplayBadge';
+import { Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Button as FluidButton } from '../../components/fluid/Button';
+import { RefreshButton } from '../../components/fluid/RefreshButton';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Button, Form, Space, Typography } from '@douyinfe/semi-ui';
+import { FormFields, FormInput } from '../../components/fluid/forms/TextFields';
+import { Select, SelectContent, SelectItem, SelectTrigger } from '../../components/fluid/vendor/base/select';
+import './catalog-filters.css';
+import { KnowledgeBodyField } from './KnowledgeBodyField';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
-import { DataTable, ErrorBanner, KeyValueList, MarkdownView, PageHeader, SectionCard, StatGrid, confirmAction, toastError, toastSuccess, Drawer } from '../../components/ui';
+import { SearchField } from '../../components/fluid/forms/SearchField';
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
+import { FluidDrawer } from '../../components/fluid/Drawer';
+import { ErrorBanner, KeyValueList, MarkdownView, PageHeader, SectionCard, StatGrid, toastError, toastSuccess } from '../../components/ui';
 import { formatDateTime, formatNumber } from '../../lib/format';
 
 const { Text } = Typography;
 
+// Keep the existing action cell footprint on desktop and horizontally scrolled tables.
+const rowIconSize = { width: 24, height: 24 };
+const rowViewSize = { minWidth: 52, height: 24 };
+
 export default function KnowledgeManagementPage() {
     const t = useT();
+    const confirmAction = useFluidConfirmation();
     const { hasPermission } = useAuth();
     const canWrite = hasPermission('knowledge:write');
     const [category, setCategory] = useState('');
+    const categoryTrigger = useRef(null);
     const [keyword, setKeyword] = useState('');
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(20);
@@ -44,7 +62,9 @@ export default function KnowledgeManagementPage() {
     }, [list, stats, indexStatus]);
 
     const save = async () => {
-        const values = await editor.form.validate();
+        // Semi renders field-specific errors before rejecting invalid form values.
+        const values = await editor.form.validate().catch(() => null);
+        if (!values) return;
         setSaving(true);
         try {
             const payload = { category: values.category.trim(), title: values.title.trim(), content: values.content };
@@ -89,16 +109,20 @@ export default function KnowledgeManagementPage() {
     };
 
     const columns = [
-        { title: '标题', dataIndex: 'title', render: (value, record) => <Text strong>{value || record.filePath}</Text> },
-        { title: '分类', dataIndex: 'category', width: 160, render: value => (value ? <Tag size="small">{value}</Tag> : '—') },
+        { title: '标题', dataIndex: 'title', render: (value, record) => <strong style={{
+            fontFamily: 'var(--cs-font-sans)', fontSize: 14, lineHeight: '20px', fontWeight: 600, color: 'var(--semi-color-text-0)'
+        }}>{value || record.filePath}</strong> },
+        { title: '分类', dataIndex: 'category', width: 160, render: value => (value ? <DisplayBadge>{value}</DisplayBadge> : '—') },
         { title: '更新时间', dataIndex: 'updatedAt', width: 180, render: value => formatDateTime(value) },
         {
             title: '操作', width: 150, render: (_, record) => (
-                <Space>
-                    <Button size="small" theme="borderless" onClick={() => setDetail(record)}>查看</Button>
-                    {canWrite && <Button size="small" theme="borderless" icon={<IconEdit />} onClick={() => setEditor({ item: record, form: {} })} />}
-                    {canWrite && <Button size="small" theme="borderless" type="danger" icon={<IconDelete />} onClick={() => remove(record)} />}
-                </Space>
+                <RecordActions>
+                    <FluidButton variant="ghost" size="compact" style={rowViewSize} onClick={() => setDetail(record)}>查看</FluidButton>
+                    {canWrite && <FluidButton variant="ghost" size="icon-compact" style={rowIconSize}
+                        aria-label={t('common.edit', null, '编辑')} onClick={() => setEditor({ item: record, form: {} })}><Pencil aria-hidden="true" /></FluidButton>}
+                    {canWrite && <FluidButton variant="destructive" size="icon-compact" style={rowIconSize}
+                        aria-label={t('common.delete', null, '删除')} onClick={() => remove(record)}><Trash2 aria-hidden="true" /></FluidButton>}
+                </RecordActions>
             )
         }
     ];
@@ -110,10 +134,12 @@ export default function KnowledgeManagementPage() {
                 description="知识条目会参与智能体检索；修改后需要重建索引才能生效。"
                 extra={(
                     <Space>
-                        <Button icon={<IconRefresh />} onClick={refreshAll}>刷新</Button>
+                        {/* Allow repeat clicks while the catalog reads are pending. */}
+                        <RefreshButton onClick={refreshAll}>刷新</RefreshButton>
                         {canWrite && <Button onClick={() => buildIndex(false)}>构建索引</Button>}
                         {canWrite && <Button onClick={() => buildIndex(true)}>全量重建</Button>}
-                        {canWrite && <Button theme="solid" type="primary" icon={<IconPlus />} onClick={() => setEditor({ item: null, form: {} })}>新增知识</Button>}
+                        {canWrite && <FluidButton variant="primary" leadingIcon={Plus} style={{ width: 104, height: 32 }}
+                            onClick={() => setEditor({ item: null, form: {} })}>新增知识</FluidButton>}
                     </Space>
                 )}
             />
@@ -128,7 +154,8 @@ export default function KnowledgeManagementPage() {
             />
             <SectionCard title="知识条目">
                 <ErrorBanner error={list.error} onRetry={() => list.reload()} />
-                <DataTable
+                <FluidDataTable
+                    label="知识条目"
                     columns={columns}
                     dataSource={items}
                     rowKey="id"
@@ -137,27 +164,39 @@ export default function KnowledgeManagementPage() {
                         currentPage: page,
                         pageSize,
                         total,
+                        summary: count => `${t('knowledge.totalItems', null, '总知识项')}：${formatNumber(count)}`,
                         onPageChange: setPage,
                         onPageSizeChange: size => { setPageSize(size); setPage(1); }
                     }}
                     toolbar={(
-                        <Space>
-                            <Input prefix={<IconSearch />} value={keyword} onChange={value => { setKeyword(value); setPage(1); }} placeholder="搜索标题或内容" style={{ width: 220 }} />
-                            <Select
-                                value={category}
-                                onChange={value => { setCategory(value || ''); setPage(1); }}
-                                placeholder="全部分类"
-                                style={{ width: 180 }}
-                                showClear
-                                optionList={categoryOptions}
-                            />
+                        <Space wrap className="knowledge-catalog-filters">
+                            <SearchField width={220} value={keyword} onChange={event => { setKeyword(event.target.value); setPage(1); }}
+                                aria-label="搜索标题或内容" placeholder="搜索标题或内容" />
+                            <div className="knowledge-catalog-category">
+                                <span className="cs-fluid-scope">
+                                    <Select value={category} onValueChange={value => { setCategory(value || ''); setPage(1); }}>
+                                        <SelectTrigger ref={categoryTrigger} aria-label="全部分类" placeholder="全部分类"
+                                            className={category ? 'knowledge-catalog-selected' : ''} />
+                                        <SelectContent className="knowledge-catalog-menu">
+                                            {categoryOptions.map(option => (
+                                                <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    {category && <FluidButton variant="ghost" size="icon-compact" aria-label="清除分类"
+                                        className="knowledge-catalog-clear"
+                                        onClick={() => { setCategory(''); setPage(1); categoryTrigger.current?.focus(); }}>
+                                        <X size={14} aria-hidden="true" />
+                                    </FluidButton>}
+                                </span>
+                            </div>
                             <Button onClick={() => setSearchOpen(true)}>检索测试</Button>
                         </Space>
                     )}
                 />
             </SectionCard>
 
-            <Drawer
+            <FluidDrawer
                 title={editor?.item ? '编辑知识项' : '新增知识项'}
                 visible={Boolean(editor)}
                 key={editor?.item?.id || 'new'}
@@ -170,13 +209,15 @@ export default function KnowledgeManagementPage() {
                     getFormApi={form => setEditor(current => (current ? { ...current, form } : current))}
                     initValues={editor?.item ? { category: editor.item.category, title: editor.item.title, content: editor.item.content } : {}}
                 >
-                    <Form.Input field="category" label="分类" rules={[{ required: true, message: '请输入分类' }]} placeholder="例如 sql_injection" />
-                    <Form.Input field="title" label="标题" rules={[{ required: true, message: '请输入标题' }]} />
-                    <Form.TextArea field="content" label="内容（Markdown）" rules={[{ required: true, message: '请输入内容' }]} autosize={{ minRows: 10, maxRows: 24 }} />
+                    <FormFields>
+                        <FormInput required field="category" label="分类" rules={[{ required: true, message: '请输入分类' }]} placeholder="例如 sql_injection" />
+                        <FormInput required field="title" label="标题" rules={[{ required: true, message: '请输入标题' }]} />
+                    </FormFields>
+                    <KnowledgeBodyField field="content" label="内容（Markdown）" rules={[{ required: true, message: '请输入内容' }]} />
                 </Form>
-            </Drawer>
+            </FluidDrawer>
 
-            <Drawer title={detail?.title || '知识项'} visible={Boolean(detail)} onCancel={() => setDetail(null)} width={640}>
+            <FluidDrawer footer={null} title={detail?.title || '知识项'} visible={Boolean(detail)} onCancel={() => setDetail(null)} width={640}>
                 {detail && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                         <KeyValueList items={[
@@ -188,9 +229,9 @@ export default function KnowledgeManagementPage() {
                         <MarkdownView content={detail.content || '（内容需要打开原文查看）'} />
                     </div>
                 )}
-            </Drawer>
+            </FluidDrawer>
 
-            <Drawer title="知识检索测试" visible={searchOpen} onCancel={() => { setSearchOpen(false); setSearchResult(null); }} footer={null} width={720}>
+            <FluidDrawer title="知识检索测试" visible={searchOpen} onCancel={() => { setSearchOpen(false); setSearchResult(null); }} footer={null} width={720}>
                 <Form onSubmit={({ query }) => runSearch(query)}>
                     <Form.Input field="query" label="检索语句" rules={[{ required: true, message: '请输入检索语句' }]} />
                     <Button htmlType="submit" theme="solid" type="primary">检索</Button>
@@ -200,7 +241,7 @@ export default function KnowledgeManagementPage() {
                         {(searchResult.results || []).map((hit, index) => (
                             <div key={hit.id || index} style={{ border: '1px solid var(--semi-color-border)', borderRadius: 8, padding: 12 }}>
                                 <Space>
-                                    <Tag color="blue">#{index + 1}</Tag>
+                                    <DisplayBadge tone="blue">#{index + 1}</DisplayBadge>
                                     <Text strong>{hit.item?.title || hit.title || hit.id}</Text>
                                     {hit.score !== undefined && <Text type="tertiary">相似度 {Number(hit.score).toFixed(3)}</Text>}
                                 </Space>
@@ -212,7 +253,7 @@ export default function KnowledgeManagementPage() {
                         {(searchResult.results || []).length === 0 && <Text type="tertiary">没有命中结果</Text>}
                     </div>
                 )}
-            </Drawer>
+            </FluidDrawer>
         </div>
     );
 }

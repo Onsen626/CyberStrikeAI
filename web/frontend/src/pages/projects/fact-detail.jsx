@@ -1,5 +1,6 @@
 /** 事实详情侧栏：完整 body（Markdown）、元数据与入/出边。 */
-import { Button, Empty, SideSheet, Space, Tag, Typography } from '@douyinfe/semi-ui';
+import { Button, Empty, Space, Tag, Typography } from '@douyinfe/semi-ui';
+import { FluidDrawer } from '../../components/fluid/Drawer';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
@@ -25,11 +26,12 @@ export default function FactDetailSheet({ projectId, factKey, visible, canWrite,
     const fact = detail.data;
 
     return (
-        <SideSheet
+        <FluidDrawer
             visible={visible}
             width={640}
             title={t('projects.factDetails', null, '事实详情')}
             onCancel={onClose}
+            closeOnEsc={false}
             footer={(
                 <Space>
                     <Button disabled={!canWrite || !fact} onClick={() => onEdit?.(factKey)}>
@@ -103,6 +105,6 @@ export default function FactDetailSheet({ projectId, factKey, visible, canWrite,
                     )}
                 </div>
             ) : (!detail.loading && !detail.error ? <Empty title={t('projects.noFacts', null, '暂无事实')} /> : null)}
-        </SideSheet>
+        </FluidDrawer>
     );
 }

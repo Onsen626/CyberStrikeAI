@@ -6,6 +6,7 @@ import { IconDelete, IconEdit, IconPlay, IconRefresh } from '@douyinfe/semi-icon
 import { api, downloadFile } from '../../lib/http';
 import { formatDateTime } from '../../lib/format';
 import { useResource } from '../../components/hooks';
+import { FluidDrawer } from '../../components/fluid/Drawer';
 import {
     CopyButton, ErrorBanner, KeyValueList, MarkdownView, SeverityTag, StatusTag, toastError, toastSuccess
 } from '../../components/ui';
@@ -165,15 +166,20 @@ export default function DetailDrawer({
     ].filter(Boolean) : [];
 
     const targetList = Array.isArray(vuln?.targets) ? vuln.targets : [];
+    // Keep the legacy host for views with nested action dialogs.
+    const readOnly = !canWrite && !canDelete;
+    const DrawerShell = readOnly ? FluidDrawer : SideSheet;
+    const TitleLayout = readOnly ? 'span' : 'div';
 
     return (
-        <SideSheet
+        <DrawerShell
             className="vulnerability-detail-drawer"
             visible={visible}
             onCancel={onClose}
             width={720}
+            closeOnEsc={false}
             title={(
-                <div className="vulnerability-drawer-title">
+                <TitleLayout className="vulnerability-drawer-title">
                     <span className="vulnerability-drawer-title-text" title={vuln?.title}>
                         {vuln?.title || t('vulnerabilityPage.inspectorTitle', null, '漏洞工作台')}
                     </span>
@@ -184,7 +190,7 @@ export default function DetailDrawer({
                             {vuln.type ? <Text type="tertiary">{vuln.type}</Text> : null}
                         </span>
                     )}
-                </div>
+                </TitleLayout>
             )}
             footer={(
                 <Space>
@@ -386,6 +392,6 @@ export default function DetailDrawer({
                 </Tabs>
             )}
             <RetestModal visible={retestOpen} vuln={vuln} onClose={() => setRetestOpen(false)} />
-        </SideSheet>
+        </DrawerShell>
     );
 }

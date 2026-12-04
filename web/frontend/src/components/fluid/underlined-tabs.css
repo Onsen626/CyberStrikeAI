@@ -1,0 +1,43 @@
+.cs-underlined-tabs[role="tablist"] {
+    /* Use the page's existing underline and focus outline instead of the pills. */
+    --active: transparent;
+    --focus-ring: transparent;
+    flex-wrap: wrap;
+    gap: 0 24px;
+    max-width: 100%;
+    overflow: visible;
+    padding: 0;
+    /* The old strip reserved a further 10px for its empty panel. */
+    margin: 0 0 22px;
+    border-bottom: 1px solid var(--semi-color-border);
+}
+.cs-underlined-tabs [role="tab"] {
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    height: 52px;
+    padding: 16px 4px 14px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    color: var(--semi-color-text-2);
+    font: 400 14px/20px "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.cs-underlined-tabs [role="tab"]:first-of-type { padding-left: 0; }
+.cs-underlined-tabs [role="tab"] > span { font: inherit; }
+.cs-underlined-tabs [role="tab"] > span > span {
+    color: inherit;
+    text-box: normal;
+    font-variation-settings: normal !important; /* Inherit the original selected/unselected weights. */
+}
+.cs-underlined-tabs [role="tab"]:hover { color: var(--semi-color-text-0); border-bottom-color: var(--semi-color-fill-0); }
+.cs-underlined-tabs [role="tab"]:active { color: var(--semi-color-text-0); border-bottom-color: var(--semi-color-fill-1); }
+.cs-underlined-tabs [role="tab"][aria-selected="true"] {
+    color: var(--semi-color-text-0);
+    border-bottom-color: var(--semi-color-primary);
+    cursor: default;
+    font-weight: 600;
+}
+.cs-underlined-tabs [role="tab"]:focus-visible {
+    outline: 2px solid var(--semi-color-primary-light-active);
+    outline-offset: -1px;
+}

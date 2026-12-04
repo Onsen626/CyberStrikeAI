@@ -1,0 +1,22 @@
+.cs-compact-pagination {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding-inline: 4px;
+    white-space: nowrap;
+    font-size: 14px;
+}
+
+.cs-compact-pagination-count {
+    min-inline-size: 44px;
+    text-align: center;
+    line-height: 32px;
+    border-radius: var(--semi-border-radius-small);
+    user-select: none;
+}
+
+.cs-compact-pagination-count:hover { background: var(--semi-color-fill-0); }
+.cs-compact-pagination-count:active { background: var(--semi-color-fill-1); }
+.cs-compact-pagination .cs-fluid-control { inline-size: 32px; block-size: 32px; }
+.cs-compact-pagination .cs-fluid-control svg { inline-size: 24px; block-size: 24px; stroke-width: 2.5; }
+[dir="rtl"] .cs-compact-pagination svg { transform: scaleX(-1); }

@@ -25,8 +25,16 @@
     "newChat": "محادثة جديدة",
     "chatModuleMissing": "لم يتمّ تحميل وحدة المحادثة بعد"
   },
+  "pagination": {
+    "previous": "الصفحة السابقة",
+    "next": "الصفحة التالية",
+    "morePages": "صفحات أخرى",
+    "page": "الصفحة {{page}}",
+    "pageSize": "اختيار عدد العناصر في الصفحة"
+  },
   "common": {
         "expandPanel": "توسيع اللوحة",
+    "selectAllOnPage": "تحديد جميع الصفوف في هذه الصفحة",
     "ok": "موافق",
     "cancel": "إلغاء",
     "refresh": "تحديث",

@@ -1,0 +1,20 @@
+.usage-picker { position: relative; }
+.usage-picker input { height: 32px; padding-inline-end: 34px; box-sizing: border-box; text-overflow: ellipsis; }
+.usage-picker button {
+    position: absolute; inset-inline-end: 3px; top: 3px; width: 26px; height: 26px;
+    display: grid; place-items: center; border: 0; background: transparent;
+    color: var(--semi-color-text-2); cursor: pointer;
+}
+.usage-picker .usage-picker-clear { visibility: hidden; }
+.usage-picker:hover .usage-picker-clear, .usage-picker:focus-within .usage-picker-clear { visibility: visible; }
+.usage-picker:has(.usage-picker-clear):is(:hover, :focus-within) button:not(.usage-picker-clear) { visibility: hidden; }
+.usage-picker-positioner { z-index: 1100; }
+.usage-picker-popup {
+    min-width: var(--anchor-width); max-width: min(95vw, 40rem); overflow: auto;
+    max-height: min(270px, var(--available-height)); padding-block: 4px;
+    background: var(--semi-color-bg-2); color: var(--semi-color-text-0);
+    border: 1px solid var(--semi-color-border); border-radius: 6px; box-shadow: var(--semi-shadow-elevated);
+}
+.usage-picker-popup [role="option"] { display: flex; align-items: center; gap: 6px; padding: 7px 12px; cursor: pointer; }
+.usage-picker-popup [role="option"][data-highlighted] { background: var(--semi-color-fill-1); }
+.usage-picker-popup [role="option"][aria-selected="true"] { font-weight: 600; }

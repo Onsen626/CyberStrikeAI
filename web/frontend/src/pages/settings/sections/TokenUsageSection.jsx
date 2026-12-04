@@ -1,17 +1,31 @@
-import { useCallback, useId, useMemo, useState } from 'react';
-import { Button, Input, Select, Space, Tag, Typography } from '@douyinfe/semi-ui';
-import { IconRefresh } from '@douyinfe/semi-icons';
+import { FluidDataTable } from '../../../components/fluid/FluidDataTable';
+import { useCallback, useId, useMemo, useRef, useState } from 'react';
+import { Space } from '@douyinfe/semi-ui';
+import { Combobox } from '@base-ui/react/combobox';
+import './usage-picker.css';
+import { Check, ChevronDown, RefreshCw, X } from 'lucide-react';
+import { Button } from '../../../components/fluid/Button';
+import { Input } from '../../../components/fluid/forms/TextFields';
+import { Select as FluidSelect, SelectContent, SelectItem, SelectTrigger } from '../../../components/fluid/vendor/base/select';
+import './token-usage-filters.css';
+import './token-usage-display.css';
+import { DisplayBadge } from '../../../components/fluid/DisplayBadge';
 import { api } from '../../../lib/http';
 import { useAuth } from '../../../lib/auth';
 import { useT } from '../../../lib/i18n';
 import { useDebounced, useResource } from '../../../components/hooks';
 import {
-    DataTable, ErrorBanner, SectionCard, StatGrid
+    ErrorBanner, SectionCard, StatGrid
 } from '../../../components/ui';
 import { formatDateTime, formatNumber, truncate } from '../../../lib/format';
 import { LoadingBlock, PermissionBanner } from './common';
 
-const { Text } = Typography;
+function SummaryBadge({ tone, children }) {
+    return <DisplayBadge tone={tone} className="usage-summary-badge" style={{
+        backgroundColor: `rgba(var(--semi-${tone}-5), 0.15)`,
+        color: `rgb(var(--semi-${tone}-8))`
+    }}>{children}</DisplayBadge>;
+}
 
 function count(value) {
     const number = Number(value);
@@ -36,7 +50,7 @@ const BREAKDOWN_COLUMNS = [
 
 function breakdownColumns(t, firstTitle) {
     return [
-        { title: firstTitle, dataIndex: 'key', render: (value, row) => <Text strong>{row.label || value || '—'}</Text> },
+        { title: firstTitle, dataIndex: 'key', render: (value, row) => <strong className="usage-breakdown-label">{row.label || value || '—'}</strong> },
         ...BREAKDOWN_COLUMNS.map(([dataIndex, key, fallback]) => ({
             title: t(key, null, fallback),
             dataIndex,
@@ -46,12 +60,62 @@ function breakdownColumns(t, firstTitle) {
     ];
 }
 
+// The remote list supplies its own matches; typing and opening are separate GET triggers.
+function ConversationPicker({ labelledBy, placeholder, options, selected, open, query, loading, onOpen, onSearch, onSelect }) {
+    const anchor = useRef(null);
+    const t = useT();
+    return <Combobox.Root items={loading ? [] : options} filter={null} autoHighlight="always" loopFocus openOnInputClick
+        value={selected} isItemEqualToValue={(a, b) => a.value === b.value}
+        open={open} onOpenChange={onOpen} inputValue={open ? query : selected?.label || ''}
+        onInputValueChange={(text, details) => {
+            if (['input-change', 'clear-press'].includes(details.reason)) onSearch(text);
+        }}
+        onValueChange={(next, details) => {
+            // Erasing search text keeps the selected scope until the clear control is pressed.
+            if (details.reason !== 'input-clear') onSelect(next);
+        }}>
+        <Combobox.InputGroup ref={anchor} className="settings-token-conversation usage-picker">
+            <Combobox.Input render={<Input />} aria-labelledby={labelledBy}
+                onBeforeInput={event => { if (!open) event.preventDefault(); }}
+                placeholder={selected?.label || placeholder}
+                onKeyDown={event => {
+                    if (!open && event.key === 'Enter') { event.preventDefault(); onOpen(true); }
+                }} />
+            <Combobox.Trigger tabIndex={-1} aria-label={placeholder}><ChevronDown size={16} /></Combobox.Trigger>
+            {(selected || query) && <Combobox.Clear className="usage-picker-clear" aria-label={t('assets.clearSelection', null, '清除选择')}>
+                <X size={14} />
+            </Combobox.Clear>}
+        </Combobox.InputGroup>
+        <Combobox.Portal><Combobox.Positioner anchor={anchor} sideOffset={4} className="usage-picker-positioner">
+            <Combobox.Popup className="usage-picker-popup">
+                {loading ? <span role="status">{t('common.loading', null, '加载中…')}</span> :
+                    <Combobox.Empty>{t('common.noData', null, '暂无数据')}</Combobox.Empty>}
+                <Combobox.List>{option => <Combobox.Item key={option.value} value={option}>
+                    <span>{option.label}</span><Combobox.ItemIndicator><Check size={14} /></Combobox.ItemIndicator>
+                </Combobox.Item>}</Combobox.List>
+            </Combobox.Popup>
+        </Combobox.Positioner></Combobox.Portal>
+    </Combobox.Root>;
+}
+
+function NumberFilter({ labelledBy, value, onChange, options, format, width }) {
+    return <div className="cs-fluid-scope">
+        <FluidSelect value={String(value)} onValueChange={next => onChange(Number(next))}>
+            <SelectTrigger aria-labelledby={labelledBy} style={{ width, minWidth: 0, height: 32 }} />
+            <SelectContent>{options.map((option, index) =>
+                <SelectItem key={option} index={index} value={String(option)}>{format(option)}</SelectItem>
+            )}</SelectContent>
+        </FluidSelect>
+    </div>;
+}
+
 export default function TokenUsageSection() {
     const t = useT();
     const { hasPermission } = useAuth();
     const canReadOverall = hasPermission('dashboard:read');
     const canReadConversation = hasPermission('chat:read');
     const filtersId = useId();
+    const projectField = useRef(null);
     const [overallDays, setOverallDays] = useState(7);
     const [conversationDays, setConversationDays] = useState(365);
     const [limit, setLimit] = useState(20);
@@ -128,55 +192,35 @@ export default function TokenUsageSection() {
                     {canReadConversation && (
                         <>
                             <span id={filtersId + '-conversation'} hidden>{pickerLabel}</span>
-                            <Select
-                                className="settings-token-conversation"
-                                aria-labelledby={filtersId + '-conversation'}
-                                placeholder={pickerLabel}
-                                value={conversationId}
-                                optionList={options}
-                                filter
-                                remote
-                                showClear
-                                loading={picker.loading}
-                                onSearch={setPickerInput}
-                                onDropdownVisibleChange={open => {
+                            <ConversationPicker labelledBy={filtersId + '-conversation'} placeholder={pickerLabel}
+                                selected={selectedConversation} options={options} open={pickerOpen} query={pickerInput}
+                                loading={picker.loading} onSearch={setPickerInput} onSelect={setSelectedConversation}
+                                onOpen={open => {
                                     setPickerOpen(open);
                                     if (!open) setPickerInput('');
-                                }}
-                                onChange={value => setSelectedConversation(options.find(option => option.value === value) || null)}
-                            />
+                                }} />
                         </>
                     )}
                     <span id={filtersId + '-days'} hidden>{t('settings.usageDays', null, '时间范围')}</span>
-                    <Select
-                        aria-labelledby={filtersId + '-days'}
-                        value={days}
-                        onChange={value => (conversationId ? setConversationDays : setOverallDays)(Number(value))}
-                        style={{ width: 120 }}
-                        optionList={[7, 30, 90, 365].map(value => ({
-                            value, label: t('tokenUsageUI.periodDays', { count: value }, `${value} 天`)
-                        }))}
-                    />
+                    <NumberFilter labelledBy={filtersId + '-days'} value={days}
+                        onChange={conversationId ? setConversationDays : setOverallDays}
+                        width={120} options={[7, 30, 90, 365]}
+                        format={value => t('tokenUsageUI.periodDays', { count: value }, `${value} 天`)} />
                     <span id={filtersId + '-limit'} hidden>{t('tokenUsageUI.recentTitle', null, '最近记录')}</span>
-                    <Select
-                        aria-labelledby={filtersId + '-limit'}
-                        value={limit}
-                        onChange={value => setLimit(Number(value))}
-                        style={{ width: 130 }}
-                        optionList={[20, 50, 100, 200].map(value => ({
-                            value, label: t('tokenUsageUI.recentLimit', { count: value }, `最近 ${value} 条`)
-                        }))}
-                    />
+                    <NumberFilter labelledBy={filtersId + '-limit'} value={limit} onChange={setLimit}
+                        width={130} options={[20, 50, 100, 200]}
+                        format={value => t('tokenUsageUI.recentLimit', { count: value }, `最近 ${value} 条`)} />
                     {canReadOverall && !conversationId && (
-                        <Input
-                            value={projectInput}
-                            onChange={value => setProjectInput(value)}
-                            placeholder={t('settingsDisplay.projectIdOptional', null, '项目 ID（可选）')}
-                            style={{ width: 180 }}
-                            showClear
-                        />
+                        <span className="usage-project-field">
+                            <Input ref={projectField} value={projectInput} onChange={event => setProjectInput(event.target.value)}
+                                placeholder={t('settingsDisplay.projectIdOptional', null, '项目 ID（可选）')} />
+                            {projectInput && <Button variant="ghost" className="usage-project-clear" tabIndex={-1}
+                                aria-label={t('common.clearSearch', null, '清除搜索')}
+                                onClick={() => { setProjectInput(''); projectField.current?.focus(); }}><X size={14} /></Button>}
+                        </span>
                     )}
-                    <Button icon={<IconRefresh />} onClick={usage.reload} loading={usage.loading} disabled={!canQueryUsage}>
+                    <Button variant="secondary" leadingIcon={RefreshCw} style={{ height: 32 }}
+                        onClick={usage.reload} loading={usage.loading} disabled={!canQueryUsage}>
                         {t('common.refresh', null, '刷新')}
                     </Button>
                 </div>
@@ -186,15 +230,15 @@ export default function TokenUsageSection() {
                     <>
                         <StatGrid metrics={metrics} columns={4} />
                         <Space spacing={8} wrap>
-                            <Tag size="small" color="blue">
+                            <SummaryBadge tone="blue">
                                 {t('tokenUsageUI.todayTotal', { total: formatNumber(count(today.totalTokens)) }, `今日 ${formatNumber(count(today.totalTokens))} tokens`)}
-                            </Tag>
-                            <Tag size="small" color="grey">
+                            </SummaryBadge>
+                            <SummaryBadge tone="grey">
                                 {t('tokenUsageUI.todayCalls', { calls: formatNumber(count(today.modelCalls)) }, `今日 ${formatNumber(count(today.modelCalls))} 次模型调用`)}
-                            </Tag>
-                            <Tag size="small" color="green">
+                            </SummaryBadge>
+                            <SummaryBadge tone="green">
                                 {t('tokenUsageUI.todayCache', { rate: cacheRate(today) }, `今日缓存命中 ${cacheRate(today)}`)}
-                            </Tag>
+                            </SummaryBadge>
                         </Space>
                     </>
                 )}
@@ -203,7 +247,7 @@ export default function TokenUsageSection() {
             {data && (
                 <>
                     <SectionCard title={t('tokenUsageUI.trendTitle', null, '每日用量')}>
-                        <DataTable
+                        <FluidDataTable label={t('tokenUsageUI.trendTitle', null, '每日用量')}
                             columns={breakdownColumns(t, t('tokenUsageUI.colDay', null, '日期'))}
                             dataSource={byDay}
                             rowKey="key"
@@ -214,7 +258,7 @@ export default function TokenUsageSection() {
                     </SectionCard>
 
                     <SectionCard title={t('tokenUsageUI.modelTitle', null, '按模型')}>
-                        <DataTable
+                        <FluidDataTable label={t('tokenUsageUI.modelTitle', null, '按模型')}
                             columns={breakdownColumns(t, t('tokenUsageUI.colModel', null, '模型'))}
                             dataSource={byModel}
                             rowKey="key"
@@ -225,7 +269,7 @@ export default function TokenUsageSection() {
                     </SectionCard>
 
                     <SectionCard title={t('tokenUsageUI.recentTitle', null, '最近记录')}>
-                        <DataTable
+                        <FluidDataTable label={t('tokenUsageUI.recentTitle', null, '最近记录')}
                             columns={[
                                 {
                                     title: t('tokenUsageUI.colTime', null, '时间'),
@@ -245,13 +289,13 @@ export default function TokenUsageSection() {
                                     title: t('settingsDisplay.conversation', null, '对话'),
                                     dataIndex: 'conversationId',
                                     width: 200,
-                                    render: value => <Text type="tertiary">{truncate(value || '—', 18)}</Text>
+                                    render: value => <span className="usage-record-reference">{truncate(value || '—', 18)}</span>
                                 }
                             ]}
                             dataSource={recent}
                             rowKey="id"
                             loading={usage.loading}
-                            pagination={{ pageSize: 10, showSizeChanger: false }}
+                            pagination={{ client: true, pageSize: 10, showSizeChanger: false }}
                             emptyText={t('common.noData', null, '暂无数据')}
                         />
                     </SectionCard>

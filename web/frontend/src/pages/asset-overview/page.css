@@ -1,12 +1,57 @@
 /* 资产概览页面私有布局样式。 */
 .asset-overview-page { display: flex; flex-direction: column; }
 
+.asset-overview-period {
+    display: inline-flex;
+    vertical-align: middle;
+    background: var(--semi-color-fill-0);
+    border-radius: var(--semi-border-radius-small);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: var(--fs-caption, 12px);
+    line-height: var(--lh-caption, 16px);
+    font-weight: 600;
+}
+.asset-overview-period-option {
+    display: inline-flex;
+    padding: 4px;
+    cursor: pointer;
+}
+.asset-overview-period-option:not(:last-of-type) { padding-inline-end: 0; }
+.asset-overview-period-option:dir(rtl):not(:last-of-type) { padding-inline-start: 0; }
+.asset-overview-period-option > span {
+    padding: 4px 16px;
+    border-radius: var(--semi-border-radius-small);
+    white-space: nowrap;
+    color: var(--semi-color-text-1);
+}
+.asset-overview-period-option:hover > span { background: var(--semi-color-fill-1); }
+.asset-overview-period-option[data-checked] > span {
+    color: var(--semi-color-primary);
+    background: var(--semi-color-bg-3);
+}
+.asset-overview-period-option:focus-visible { outline: none; }
+.asset-overview-period-option:focus-visible > span { outline: 2px solid var(--semi-color-primary-light-active); }
+
 .asset-overview-columns {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
     gap: 12px;
 }
 .asset-overview-card { margin-bottom: 0; }
+
+.asset-overview-text {
+    color: var(--semi-color-text-0);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: var(--fs-caption, 12px);
+    line-height: var(--lh-caption, 16px);
+    font-weight: 400;
+}
+.asset-overview-text-muted { color: var(--semi-color-text-2); }
+.asset-overview-text-emphasis {
+    font-size: var(--fs-subtitle, 14px);
+    line-height: var(--lh-subtitle, 20px);
+}
+.asset-overview-text-emphasis > strong { font-weight: 600; }
 
 .asset-overview-bars { display: flex; flex-direction: column; gap: 10px; }
 .asset-overview-bar-row {
@@ -40,3 +85,9 @@
 @media (max-width: 900px) {
     .asset-overview-bar-row { grid-template-columns: 70px minmax(0, 1fr) 88px; }
 }
+
+.asset-overview-empty {
+    padding: 48px 24px 24px;
+    text-align: center;
+}
+.asset-overview-empty > h6 { margin: 0; font-weight: 400; color: var(--semi-color-text-0); }
