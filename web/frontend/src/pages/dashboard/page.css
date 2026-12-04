@@ -10,12 +10,12 @@
     padding: 2px 12px;
     gap: 8px;
     border-radius: 6px;
-    color: var(--penny-primary);
+    color: var(--semi-color-primary);
     font-size: 14px;
     font-weight: 600;
     line-height: 20px;
 }
-html[data-theme="dark"] .dashboard-directory-button.cs-fluid-control { color: var(--cs-action-text); }
+html[data-theme="dark"] .dashboard-directory-button.cs-fluid-control { color: var(--semi-color-text-0); }
 .dashboard-page .cs-section-card .cs-card-header { padding: 20px 20px 0; gap: 12px; flex-wrap: wrap; }
 .dashboard-page .cs-section-card .cs-card-content { padding: 16px 20px 20px; }
 .dashboard-page .cs-section-title { font-size: 15px; }
