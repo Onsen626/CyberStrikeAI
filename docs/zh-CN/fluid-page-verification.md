@@ -15,8 +15,8 @@
 | `deep-assessments` | 部分已验证 | 继承主题、页面标题及公共卡片；[列表与验收覆盖进度](../../web/frontend/tests/read-only-progress-surfaces.md) | 测评表单、图表和任务操作未取得等效替换证据。  | — |
 | `hitl` | 部分已验证 | [审批日志的只读决策标签](../../web/frontend/tests/hitl-log-decision-badges.md)、[审批日志搜索](../../web/frontend/tests/hitl-log-search.md)、[审批日志分页与选择对照](../../web/frontend/tests/hitl-log-table.md)、[详情抽屉对照](../../web/frontend/tests/hitl-log-detail.md)、[加载提示对照](../../web/frontend/tests/readonly-inline-loading.md) | Fluid 表格保留原记录位置。详情使用 FluidDrawer，保留关闭时的遮罩和自然 Tab 顺序，支持减少动态效果。审批与管理操作保持原样。 顶栏审批由 #28 处理；日志的已有验证只覆盖上列位置。 | — |
 | `projects` | 部分已验证 | [普通目录筛选](../../web/frontend/tests/project-list-library.spec.mjs)、[资料表单](../../web/frontend/tests/project-list-form-a11y.spec.mjs)、[详情概要](../../web/frontend/tests/project-summary-display.spec.mjs)、[详情刷新](../../web/frontend/tests/project-detail-refresh.md)、[详情页签](../../web/frontend/tests/project-detail-tabs.md)、[设置名称和说明](../../web/frontend/tests/project-settings-text.spec.mjs)、[设置状态与分隔线](../../web/frontend/tests/project-settings-status.md)、[对话列表文字与表格刷新](../../web/frontend/tests/project-conversation-display.spec.mjs)、[事实行内确认](../../web/frontend/tests/project-fact-confirmation.md)、[选择与紧凑分页](../../web/frontend/tests/chat-sidebar-selection-pager.md) | 目录、分页和详情概要已[复验](#public-display)；[记录空态](#public-display-gaps)已区分等待、失败和空列表。项目详情仍有旧控件；保留工作流程及对话相关操作。 事实编辑、所属项目选择和角色相关字段仍需核对草稿与取消行为。 | — |
-| `asset-overview` | 部分已验证 | [统计周期](../../web/frontend/tests/asset-overview-period.spec.mjs)、[进度条](../../web/frontend/tests/asset-overview-progress.spec.mjs)、[提示及空数据](../../web/frontend/tests/asset-overview-feedback.spec.mjs)、[只读文字](../../web/frontend/tests/asset-overview-text.spec.mjs) | 信息收集入口和页面原有工具栏排列保持原状。 只读信息提示需分别确认悬停与键盘行为；导航不变。 | — |
-| `asset-library` | 部分已验证 | [筛选](../../web/frontend/tests/fluid-asset-filters.spec.mjs)、[分类](../../web/frontend/tests/asset-editor-classification.spec.mjs)、[详情](../../web/frontend/tests/asset-detail-readonly.spec.mjs)、[详情分隔线和关闭](../../web/frontend/tests/asset-detail-footer.spec.mjs) | 运行环境及标签保留有已记录差异的旧控件；其他表单、文件选择和操作继续分别核对。  | 环境选择：清空后再次打开时的首次方向键不同；标签输入：同名项、分隔和失焦录入不同。见[环境选择](../../web/frontend/tests/asset-editor-environment-keyboard.md)、[标签输入](../../web/frontend/tests/asset-editor-tags.md)。 |
+| `asset-overview` | 部分已验证 | [统计周期](../../web/frontend/tests/asset-overview-period.spec.mjs)、[进度条](../../web/frontend/tests/asset-overview-progress.spec.mjs)、[提示及空数据](../../web/frontend/tests/asset-overview-feedback.spec.mjs)、[只读文字](../../web/frontend/tests/asset-overview-text.spec.mjs) | 信息收集入口和页面原有工具栏排列保持原状。 [长文字提示](#asset-preview-skill-cancel)已验证悬停、键盘聚焦及 Escape 关闭；导航不变。 | — |
+| `asset-library` | 部分已验证 | [筛选](../../web/frontend/tests/fluid-asset-filters.spec.mjs)、[分类](../../web/frontend/tests/asset-editor-classification.spec.mjs)、[详情](../../web/frontend/tests/asset-detail-readonly.spec.mjs)、[详情分隔线和关闭](../../web/frontend/tests/asset-detail-footer.spec.mjs) | 运行环境及标签保留有已记录差异的旧控件；其他表单及操作继续分别核对。 [本地文件选择、预览与取消](#asset-preview-skill-cancel)已验证。 | 环境选择：清空后再次打开时的首次方向键不同；标签输入：同名项、分隔和失焦录入不同。见[环境选择](../../web/frontend/tests/asset-editor-environment-keyboard.md)、[标签输入](../../web/frontend/tests/asset-editor-tags.md)。 |
 | `info-collect` | 仅核对公共外壳 | 继承主题、页面标题及公共提示 | 搜索、查询、结果操作保持原样。  | — |
 | `vulnerabilities` | 部分已验证 | [表格与权限](../../web/frontend/tests/fluid-record-tables.spec.mjs)、[状态文字](../../web/frontend/tests/shared-status.spec.mjs) | 操作权限下的嵌套抽屉及操作控件保持原状；只读覆盖范围见源码清单。  | — |
 | `tasks` | 部分已验证 | [只读队列表格、分页与筛选](../../web/frontend/tests/task-queue-table.spec.mjs)、[批量任务进度](../../web/frontend/tests/task-queue-progress.md)、[执行中任务只读表格](../../web/frontend/tests/live-tasks-table.spec.mjs)、[页签切换](../../web/frontend/tests/task-tabs.spec.mjs) | 共用 Fluid 页签，保留键盘选择、浏览器返回、筛选及分页。两张表保留记录区间、窄屏滚动与原有请求。执行中任务每 6 秒读取一次，刷新成功后回到首页，恢复每页 10 条。批量录入及运行控制保持原样。  | — |
@@ -32,7 +32,7 @@
 | `mcp-management` | 仅核对公共外壳 | 继承主题、公共卡片和反馈 | 接入启停、工具表格及权限操作保持原状。  | — |
 | `knowledge-retrieval-logs` | 已验证普通控件 | [筛选与行操作](../../web/frontend/tests/retrieval-history-controls.spec.mjs)、[详情、截断提示和刷新键盘操作](../../web/frontend/tests/retrieval-history-display.spec.mjs) | 自动检查包含等待期间按键刷新、鼠标防止重复点击及取消后焦点恢复；两种主题的人工验收待填写。  | — |
 | `knowledge-management` | 部分已验证 | [目录筛选](../../web/frontend/tests/knowledge-catalog-filters.spec.mjs)、[目录刷新](../../web/frontend/tests/knowledge-catalog-refresh.spec.mjs)、[正文及自适应高度](../../web/frontend/tests/knowledge-entry-body.spec.mjs) | [检索表单](../../web/frontend/tests/knowledge-search-form.spec.mjs)已验证入口、键盘焦点、空值校验和模拟提交。表单校验沿用 Semi；两个索引按钮已换用 Fluid；[键盘、权限和模拟参数](../../web/frontend/tests/knowledge-catalog-index-buttons.spec.mjs)与[目录详情、检索结果列表](../../web/frontend/tests/knowledge-readonly-records.spec.mjs)均有独立用例。页面直接保留 Semi Form 管理字段，Space 排列工具栏；这两处属于表单状态和布局依赖。  | — |
-| `skills-monitor` | 部分已验证 | [统计表排序、分页](../../web/frontend/tests/fluid-remaining-tables.spec.mjs)、[名称、计数及空值](../../web/frontend/tests/skill-stats-text.spec.mjs)、[页头刷新](../../web/frontend/tests/skill-stats-refresh.md) | 清空统计的操作和原有工具栏排列保持原状。 行内与页头清空按钮尚缺等效对照；已有刷新证据只覆盖刷新按钮。 | — |
+| `skills-monitor` | 部分已验证 | [统计表排序、分页](../../web/frontend/tests/fluid-remaining-tables.spec.mjs)、[名称、计数及空值](../../web/frontend/tests/skill-stats-text.spec.mjs)、[页头刷新](../../web/frontend/tests/skill-stats-refresh.md) | 清空统计的操作和原有工具栏排列保持原状。 [模拟权限与取消用例](#asset-preview-skill-cancel)覆盖行内及页头按钮的显隐、取消与焦点返回。 | — |
 | `skills-management` | 部分已验证 | [资料表单](../../web/frontend/tests/fluid-skills.spec.mjs)、[只读目录与删除确认](../../web/frontend/tests/skill-document-row-actions.spec.mjs)、[页头刷新](../../web/frontend/tests/fluid-button.spec.mjs) | 刷新等待期间可使用回车和空格，鼠标重复点击不会再读取。保留原字段校验绑定；两种主题的人工验收待填写。  | — |
 | `agents-management` | 部分已验证 | [目录搜索](../../web/frontend/tests/agent-catalog-search.spec.mjs)、[只读详情抽屉](../../web/frontend/tests/agent-catalog-detail.spec.mjs)、[目录表格及分页](../../web/frontend/tests/agent-catalog-table.spec.mjs)、[页头刷新](../../web/frontend/tests/agent-catalog-refresh.md)、[目录标签和说明](../../web/frontend/tests/agent-catalog-display.spec.mjs) | Fluid 表格保留记录区间、空结果、窄屏滚动和键盘顺序。刷新保留等待期操作，目录说明使用共享截断提示；编辑器仍待核对。 目录行内详情按钮、名称和说明字段待对照；编辑器中执行配置不在本批范围。 | — |
 | `roles-management` | 部分已验证 | [角色搜索、标签、说明与表格对照](../../web/frontend/tests/roles-catalog-display.md)、[共享截断提示](../../web/frontend/tests/overflow-text-tooltip.spec.mjs)、[页头刷新](../../web/frontend/tests/roles-catalog-refresh.md)、[删除确认弹窗](../../web/frontend/tests/record-confirmation-migration.md) | 表格保留每页 20 条、记录区间和窄屏滚动。刷新保留等待中的键盘操作和焦点；表单仍待核对。 角色编辑抽屉的筛选框、复选框和选择器需对照页内焦点、分页及草稿。 | — |
@@ -170,11 +170,35 @@ npx playwright test -c "$ISSUE10_STATIC/node.config.mjs" api-docs-catalog api-re
 | 控件或位置 | 保留现有实现的原因及证据 |
 | --- | --- |
 | 项目记录编辑器的摘要输入框、分类与置信度选择器、置顶复选框 | [字段源码](../../web/frontend/src/pages/projects/fact-form.jsx)仍管理草稿和弹层位置；[记录确认用例](../../web/frontend/tests/project-fact-confirmation.md)覆盖确认操作，尚需单独验证编辑时的键盘顺序、取消及重新打开后的值。 |
-| 资产概览表格中的截断提示；资产导入的文件选择和文本预览 | [概览源码](../../web/frontend/src/pages/asset-overview/index.jsx)的 TooltipText 需对照悬停与焦点；[导入弹窗](../../web/frontend/src/pages/asset-library/components/AssetImportModal.jsx)需对照文件取消、预览与错误反馈，不提交导入。已有[资产归属选择器用例](../../web/frontend/tests/asset-project-picker.spec.mjs)覆盖筛选、清除和取消，不重复计为缺口。 |
+| 资产概览表格中的截断提示；资产导入的文件选择和文本预览 | [概览源码](../../web/frontend/src/pages/asset-overview/index.jsx)的 TooltipText 已验证悬停与焦点；[导入弹窗](../../web/frontend/src/pages/asset-library/components/AssetImportModal.jsx)的文件选择、取消、预览与错误反馈已[验证](#asset-preview-skill-cancel)，未提交导入。已有[资产归属选择器用例](../../web/frontend/tests/asset-project-picker.spec.mjs)覆盖筛选、清除和取消，不重复计为缺口。 |
 | 资产编辑器的环境选择、标签输入 | 已比较候选组件。[环境选择](../../web/frontend/tests/asset-editor-environment-keyboard.md)清空后重新展开时首次方向键不同；[标签输入](../../web/frontend/tests/asset-editor-tags.md)的输入法回车、超限片段及标签按键行为不同。保留原组件。 |
 | 智能体目录行内详情按钮、编辑表单的名称和说明 | [目录源码](../../web/frontend/src/pages/agents-management/index.jsx)保留原按钮与表单；[详情抽屉](../../web/frontend/tests/agent-catalog-detail.spec.mjs)已有焦点回归，字段校验、取消后草稿和替换按钮后的行为仍待对照。 |
 | 角色编辑抽屉的筛选输入、选择器和跨页复选框 | [抽屉源码](../../web/frontend/src/pages/roles-management/role-editor-drawer.jsx)维护本页和已选记录；[目录测试](../../web/frontend/tests/roles-catalog-display.spec.mjs)覆盖目录，抽屉内部的跨页保留与取消仍待单独验证。 |
-| 技能统计的单行清空和页头清空按钮 | [页面源码](../../web/frontend/src/pages/skills-monitor/index.jsx)分别绑定单条和全部操作；[既有用例](../../web/frontend/tests/skill-stats-refresh.md)覆盖刷新。按钮显隐、焦点及取消仍待模拟验证，本批未触发清空。 |
+| 技能统计的单行清空和页头清空按钮 | [页面源码](../../web/frontend/src/pages/skills-monitor/index.jsx)分别绑定单条和全部操作；[既有用例](../../web/frontend/tests/skill-stats-refresh.md)覆盖刷新。按钮显隐、焦点及取消已[验证](#asset-preview-skill-cancel)，未触发清空。 |
 | 权限管理抽屉中的字段和选择菜单 | [角色文字字段](../../web/frontend/tests/rbac-role-text-fields.spec.mjs)已有本地校验和取消证据；[抽屉记录](../../web/frontend/tests/rbac-drawer-display/README.md)记录外观。嵌套菜单、分配和凭据操作的行为未在本批验收。 |
 
 知识管理的 Semi Form 继续负责校验和字段状态，Space 负责排列；[知识表单验证](../../web/frontend/tests/knowledge-search-form.spec.mjs)已有证据。仪表盘图表筛选与数据缺失提示均保留现有组件并通过本批行为检查。Chat、系统设置和顶栏审批由现有专项处理；接口调试、工作流配置及执行类入口未纳入本批普通控件验收。仅检查公共外壳的页面仍保留原标记。
+
+<a id="asset-preview-skill-cancel"></a>
+
+### 资产展示、导入预览与技能统计取消
+
+以 `918af057` 为基线，`e3ce66e9` 加入浏览器用例。三处已有实现满足下列检查条件，保留现有组件。测试使用模拟账户、虚构馆藏和本地文件内容；桌面浅色宽度为 1440 像素，手机深色宽度为 390 像素。
+
+| 位置和源码 | 测试与结果 | 验证范围 |
+| --- | --- | --- |
+| 资产概览的目标与来源文字：[页面](../../web/frontend/src/pages/asset-overview/index.jsx)、[TooltipText](../../web/frontend/src/pages/asset-library/components/AssetBits.jsx) | [长文字用例](../../web/frontend/tests/asset-overview-long-text.spec.mjs)。保留原有 34、14 个字符的截断长度。悬停显示全文，移出后关闭；从行内按钮按 Shift+Tab 依次到达来源和目标，均有完整读屏说明，Escape 关闭后焦点留在原处。短书名没有额外的 Tab 停靠点。 | 覆盖概览的两列。资产库与其他页面的调用方未改动。 |
+| 资产导入：[AssetImportModal](../../web/frontend/src/pages/asset-library/components/AssetImportModal.jsx)、[本地解析](../../web/frontend/src/pages/asset-library/components/assetCsv.js) | [文件用例](../../web/frontend/tests/local-import-skill-cancel.spec.mjs)。按回车打开浏览器文件选择器，选取内存中的 CSV 后显示文件名和馆藏预览。模拟文件输入框的 cancel 事件后，原预览保留。扩展名不支持时显示格式提示，JSON 损坏时显示解析错误、撤下预览并禁用提交。取消抽屉后再次打开，草稿与错误已清除。 | 模拟了浏览器接收的取消事件，未人工操作系统文件窗口。没有点击导入或触发任务。 |
+| 技能统计：[SkillsMonitorPage](../../web/frontend/src/pages/skills-monitor/index.jsx)、[确认弹窗](../../web/frontend/src/components/ui.jsx) | [显隐和取消用例](../../web/frontend/tests/local-import-skill-cancel.spec.mjs)、[刷新用例](../../web/frontend/tests/skill-stats-refresh.spec.mjs)。只读账户没有清空入口；具备删除权限时显示页头入口，单行按钮仅在调用数大于零时出现。逐个用键盘打开确认弹窗并取消，焦点回到各自的按钮，统计读取次数不变。刷新仍保留等待期间的键盘行为。 | 只使用模拟 GET，没有确认清空。计数清除和删除请求不在这批验收范围。 |
+
+**复现命令**（在 `web/frontend` 运行；本地静态包构建及服务配置见本文前文）：
+
+```sh
+unset CI FRONTEND_CI_SCOPE
+npx playwright test asset-overview-long-text local-import-skill-cancel skill-stats-refresh --workers=2 --reporter=list
+npx playwright test -c "$ISSUE10_STATIC/node.config.mjs" asset-overview-long-text local-import-skill-cancel skill-stats-refresh --workers=2 --reporter=list
+```
+
+其他普通控件继续按前表逐项处理：项目记录编辑字段、智能体编辑字段、角色编辑器的跨页选择与权限管理抽屉的嵌套菜单仍待验证。资产编辑器的环境选择与标签输入继续保留已记录的行为差异。
+
+本地结果：开发服务 10/10、临时生产包 10/10、完整 Node 检查 18/18。没有提交构建产物或运行远端 CI。
