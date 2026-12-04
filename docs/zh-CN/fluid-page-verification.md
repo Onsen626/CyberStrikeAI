@@ -301,7 +301,7 @@ npx playwright test -c "$ISSUE10_STATIC/node.config.mjs" agent-catalog-editor-te
 | `mcp-monitor` | [定向用例](../../web/frontend/tests/public-navigation.spec.mjs) | 独立页面已撤回。旧页头刷新和状态选择器的候选差异仅作历史记录。 | 导航不再列出该页，旧网址显示 404，不读取监控数据。 | 旧网址 404，桌面与手机通过 |
 | `mcp-management` | [源码与外壳核对](../../web/frontend/tests/ui-inventory.test.mjs) | 仅外壳；目录、表单及页面操作按钮待验。 | 入口保留；接入与启停操作未验。 | 首访通过 |
 | `knowledge-retrieval-logs` | [定向用例](../../web/frontend/tests/retrieval-history-controls.spec.mjs) | 所列目录、筛选、分页与详情已验；人工检查仍开放。 | 独立入口已打开；键盘刷新、截断提示、取消回焦有证据。 | 首访通过 |
-| `knowledge-management` | [定向用例](../../web/frontend/tests/knowledge-readonly-records.spec.mjs) | 目录、只读结果和检索表单已验；保留字段校验与布局依赖，其余表单仍按控件核对。 | 独立入口已打开；目录焦点、权限及取消有证据。 | 首访通过 |
+| `knowledge-management` | [定向用例](../../web/frontend/tests/knowledge-readonly-records.spec.mjs) | 目录、只读结果、检索表单和[知识条目编辑字段](#知识条目编辑复验)均有证据。保留字段校验与布局依赖。 | 目录焦点、权限、编辑草稿取消和正文换行已核对；未验证真实写入。 | 首访与编辑字段复验通过 |
 | `skills-monitor` | [定向用例](../../web/frontend/tests/skill-stats-refresh.spec.mjs) | 刷新和统计文字已有替换；清空按钮显隐及取消通过，未验证实际清空。 | 独立入口已打开；键盘等待状态及鼠标重复点击有证据。 | 首访通过 |
 | `skills-management` | [定向用例](../../web/frontend/tests/fluid-skills.spec.mjs) | 目录、普通资料表单和刷新已验，字段校验沿用原组件。 | 独立入口已打开；权限与草稿有用例，人工主题检查仍开放。 | 首访通过 |
 | `agents-management` | [定向用例](../../web/frontend/tests/agent-catalog-display.spec.mjs) | 目录和普通编辑字段已验；其他配置字段待验。 | 本次复验目录名称、标签、说明和焦点；未执行代理。 | 首访通过 |
@@ -421,3 +421,8 @@ npx playwright test project-summary-display project-detail-refresh --workers=2 -
 npx playwright test -c "$ISSUE10_STATIC/node.config.mjs" project-summary-display -g 'directory navigation' --reporter=list
 ```
 在基线临时副本加入新测试，第一条命令的两项用例均在 Fluid 按钮检查处失败，原有尺寸和交互检查通过。替换后，开发服务回归 7/7，临时生产包定向 2/2。生产包构建与服务配置沿用本文的 `ISSUE10_STATIC` 步骤。
+### 知识条目编辑复验
+
+集成构建 `d984a949` 使用模拟书目核对分类、标题、正文三个字段。分类和标题由 [Fluid FormInput](../../web/frontend/src/pages/knowledge-management/index.jsx) 渲染，正文使用 [Fluid Textarea 和内容高度计算](../../web/frontend/src/pages/knowledge-management/KnowledgeBodyField.jsx)。Semi Form 继续管理字段状态和必填校验，Space 负责工具栏排列。
+
+在临时生产目录使用本文的静态服务配置，执行 `npx playwright test knowledge-entry-fields knowledge-entry-body knowledge-catalog-filters --workers=2 --reporter=line`，8/8 通过。检查新增空值、已有值、字段顺序、必填提示、取消清除草稿、正文换行与 24 行高度上限，以及窄屏目录筛选。未提交有效表单或连接真实接口。
