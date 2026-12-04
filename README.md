@@ -46,9 +46,24 @@ For a local trial, change the existing `server.host` in `config.yaml` to `127.0.
 bash run.sh --http
 ```
 
-The script prepares the Pi worker, creates a Python virtual environment, installs dependencies, and builds the server. Open [http://127.0.0.1:8080/](http://127.0.0.1:8080/) by default; use the port shown in your configuration and terminal output.
+The script prepares the Pi worker, creates a Python virtual environment, installs dependencies, and builds the Go server. Open [http://127.0.0.1:8080/](http://127.0.0.1:8080/) by default; use the port shown in your configuration and terminal output.
 
 Without `--http`, `run.sh` uses HTTPS and generates a local self-signed certificate when none is configured. For a shared deployment, see the [deployment guide](docs/en-US/deployment.md) for listening addresses, certificates, and access controls.
+
+### 2.1 When the frontend (web workspace) needs building
+
+`run.sh` prepares the Pi worker, Python dependencies, and the Go server only; it **does not build the frontend**. The frontend output `web/static/app/` is committed, so a fresh clone works **without any frontend build**: the Go server serves `web/static` via `router.Static` and returns `web/static/app/index.html` for `GET /`.
+
+You only need to build when you changed `web/frontend/src`, or pulled a commit whose `web/static/app` lags behind its source (some branches do not commit the bundled output):
+
+```bash
+npm ci --prefix web/frontend      # first run, or after dependency changes
+npm run --prefix web/frontend build
+```
+
+Output goes to `web/static/app/` (hashed filenames; `emptyOutDir` clears the directory first); restart the server afterwards. Building needs Node.js 22.19+; running the committed assets does not.
+
+The server resolves assets through relative paths (`router.Static("/static", "./web/static")`; index at `./web/static/app/index.html`), so it **must be started from the repository root** — `run.sh` changes into its own directory, but a hand-started binary from elsewhere returns 404 for `/`. For quick iteration during development you can run only the Vite dev server with `CSAI_API_ORIGIN` pointing at a started backend; that is not the full application — see the [frontend guide](web/frontend/README.md).
 
 ### 3. Complete the initial setup
 
@@ -62,15 +77,24 @@ Use [config.example.yaml](config.example.yaml) as the configuration reference. S
 <details>
 <summary><strong>Build and run manually</strong></summary>
 
-After completing the configuration above, you can build the Pi worker and Go server separately:
+A full deployment is three parts: frontend assets, Pi worker, and Go server. Since `web/static/app` is committed, you normally skip the frontend build and only prepare the worker and the server:
 
 ```bash
-bash scripts/build-pi-runtime.sh
+bash scripts/build-pi-runtime.sh      # writes runtime/pi/.builds/<hash>/dist/worker.js
 go build -o cyberstrike-ai ./cmd/server
 ./cyberstrike-ai -config config.yaml --http
 ```
 
-A deployment needs the runtime source and a matching Pi worker bundle, or a fresh build on the destination machine. Copying only the Go binary is not enough to run agents. Prepare Python tool dependencies separately. See the [Pi runtime guide](docs/en-US/pi-runtime.md).
+If you changed frontend source (`web/frontend/src`), add these two steps and restart the server:
+
+```bash
+npm ci --prefix web/frontend
+npm run --prefix web/frontend build   # writes web/static/app
+```
+
+After startup, `GET /` returns `web/static/app/index.html` and assets come from `/static`. Both paths are resolved relative to the **process working directory**, so run the commands above from the project root (`run.sh` already handles this). When the UI will not load or renders blank, check in this order: you started from the project root, `web/static/app/index.html` exists, every `assets/*` file it references exists, and `agent_runtime.worker_path` points at a worker build that matches the source (leave it empty to use the source-addressed bundle automatically).
+
+A deployment needs the runtime source and a matching Pi worker bundle, or a fresh build on the destination machine. Copying only the Go binary is not enough to run agents. Prepare Python tool dependencies separately. See the [Pi runtime guide](docs/en-US/pi-runtime.md) and the [deployment guide](docs/en-US/deployment.md).
 
 </details>
 

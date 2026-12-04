@@ -46,9 +46,24 @@ cp config.example.yaml config.yaml
 bash run.sh --http
 ```
 
-脚本会准备 Pi Worker、创建 Python 虚拟环境、安装依赖并构建服务。默认访问 [http://127.0.0.1:8080/](http://127.0.0.1:8080/)；端口以配置和终端输出为准。
+脚本会准备 Pi Worker、创建 Python 虚拟环境、安装依赖并构建 Go 服务。默认访问 [http://127.0.0.1:8080/](http://127.0.0.1:8080/)；端口以配置和终端输出为准。
 
 不加 `--http` 时，`run.sh` 默认使用 HTTPS；未配置证书时使用本地自签证书。团队共享部署的监听地址、证书和访问控制见[部署指南](docs/zh-CN/deployment.md)。
+
+### 2.1 前端（Web 工作台）什么时候需要构建
+
+`run.sh` 只准备 Pi Worker、Python 依赖和 Go 服务，**不构建前端**。前端产物 `web/static/app/` 是随仓库提交的，所以**克隆下来不构建也能直接用**：Go 服务通过 `router.Static` 提供 `web/static`，首页取 `web/static/app/index.html`。
+
+只有这种情况需要自己构建：改了 `web/frontend/src`，或者从更早的提交拉下来后发现 `web/static/app` 落后于源码（部分分支的产物未随源码提交）：
+
+```bash
+npm ci --prefix web/frontend      # 首次或依赖变更后
+npm run --prefix web/frontend build
+```
+
+产物写入 `web/static/app/`（文件名带哈希，`emptyOutDir` 会先清空该目录），执行完再重启服务。构建需要 Node.js 22.19+；只用已提交产物时不需要 Node。
+
+服务用相对路径读静态资源（`router.Static("/static", "./web/static")`、首页 `./web/static/app/index.html`），**必须在仓库根目录启动**；`run.sh` 会自己 `cd` 到脚本所在目录，手动启动时请先 `cd` 到项目根，否则 `GET /` 返回 404。开发期想改一处看一处，可以只跑前端开发服务器（`CSAI_API_ORIGIN` 指向已启动的后端），那种方式不是完整应用，详见[前端说明](web/frontend/README.md)。
 
 ### 3. 完成首次配置
 
@@ -62,15 +77,24 @@ bash run.sh --http
 <details>
 <summary><strong>手动构建与启动</strong></summary>
 
-完成上述配置后，也可以分别构建 Pi Worker 和 Go 服务：
+完整应用由三部分构成：前端静态产物、Pi Worker、Go 服务。仓库已提交 `web/static/app`，一般不必重建前端，只要 Worker 和 Go 服务：
 
 ```bash
-bash scripts/build-pi-runtime.sh
+bash scripts/build-pi-runtime.sh      # 产出 runtime/pi/.builds/<hash>/dist/worker.js
 go build -o cyberstrike-ai ./cmd/server
 ./cyberstrike-ai -config config.yaml --http
 ```
 
-部署需要运行时源码及匹配的 Pi Worker 构建包，或在目标机器重新构建；只复制 Go 二进制不足以运行智能体。Python 工具依赖需另行准备。详见 [Pi 运行时说明](docs/zh-CN/pi-runtime.md)。
+改了前端源码（`web/frontend/src`）时才需要多跑两步，并且再重启服务：
+
+```bash
+npm ci --prefix web/frontend
+npm run --prefix web/frontend build   # 产出 web/static/app
+```
+
+启动后 `GET /` 返回 `web/static/app/index.html`，静态资源来自 `/static`。这两个路径都是相对**进程工作目录**解析的，所以要在项目根目录执行上面的启动命令（`run.sh` 已自行处理）。排查「打不开 / 白屏」时按这个顺序核对：是否在项目根目录启动、`web/static/app/index.html` 是否存在、它引用的 `assets/*` 是否都在、`agent_runtime.worker_path` 是否指向与源码匹配的 Worker 构建（保持空值时会自动使用源码对应的构建产物）。
+
+部署需要运行时源码及匹配的 Pi Worker 构建包，或在目标机器重新构建；只复制 Go 二进制不足以运行智能体。Python 工具依赖需另行准备。详见 [Pi 运行时说明](docs/zh-CN/pi-runtime.md) 与[部署指南](docs/zh-CN/deployment.md)。
 
 </details>
 
