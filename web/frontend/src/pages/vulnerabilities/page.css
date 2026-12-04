@@ -18,9 +18,13 @@
 }
 
 .vulnerability-page > .cs-stat-grid > .cs-stat-card.is-clickable:has(.cs-stat-action[aria-pressed="true"]) {
-    border-color: color-mix(in srgb, var(--vulnerability-stat-accent) 48%, var(--semi-color-border));
-    border-inline-start-color: var(--vulnerability-stat-accent);
-    background-color: color-mix(in srgb, var(--vulnerability-stat-accent) 9%, var(--semi-color-bg-1));
+    border-color: var(--semi-color-text-2);
+    background: var(--cs-nav-selected);
+}
+
+.vulnerability-page .cs-stat-action:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -3px;
 }
 
 .vulnerability-list-card .cs-card-header {
@@ -128,7 +132,7 @@
     flex-wrap: wrap;
     padding: 9px 12px;
     margin-bottom: 10px;
-    background: var(--semi-color-primary-light-default);
+    background: var(--cs-nav-selected);
     border-radius: var(--semi-border-radius-medium);
 }
 
@@ -401,4 +405,61 @@
     .vulnerability-filter-select--wide { width: 100%; }
     .vulnerability-form-grid { grid-template-columns: minmax(0, 1fr); }
     .vulnerability-filter-actions { margin-left: 0; }
+}
+
+/* 指标卡和两张图沿用页面的公共表面、文字和状态颜色。 */
+.vulnerability-charts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+.vulnerability-chart { margin: 0; min-inline-size: 0; }
+.vulnerability-chart figcaption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+    flex-wrap: wrap;
+}
+.vulnerability-chart figcaption strong { color: var(--semi-color-text-0); }
+.vulnerability-chart small, .vulnerability-chart p {
+    font-size: 12px;
+    color: var(--semi-color-text-2);
+}
+.vulnerability-chart-bars { display: flex; gap: 6px; margin-top: 14px; }
+.vulnerability-chart-column { min-width: 0; flex: 1; text-align: center; }
+.vulnerability-chart-track {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    height: 78px;
+    border-bottom: 1px solid var(--semi-color-border);
+    font-variant-numeric: tabular-nums;
+}
+.vulnerability-chart-track b { color: var(--semi-color-text-1); font-size: 12px; }
+.vulnerability-chart-track i {
+    display: block;
+    width: 100%;
+    max-width: 90px;
+    background: var(--chart-color, var(--semi-color-text-2));
+    border-radius: 3px 3px 0 0;
+}
+.vulnerability-chart-column[data-severity="critical"] { --chart-color: var(--semi-color-danger); }
+.vulnerability-chart-column[data-severity="high"] { --chart-color: var(--penny-high); }
+.vulnerability-chart-column[data-severity="medium"] { --chart-color: var(--penny-warning); }
+.vulnerability-chart-column[data-severity="low"] { --chart-color: var(--semi-color-success); }
+.vulnerability-chart-column small { display: block; margin-top: 4px; overflow-wrap: anywhere; }
+@media (max-width: 800px) {
+    .vulnerability-charts { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+
+body[theme-mode] .vulnerability-page .cs-stat-card[data-severity="low"] { --cs-severity-accent: var(--penny-success); }
+
+.vulnerability-page .cs-page-header-extra .semi-button:not(.semi-button-primary.semi-button-solid),
+body[theme-mode] .vulnerability-page .semi-radio-addon-buttonRadio-checked { color: var(--cs-body-text); }
+
+@media (min-width: 360px) and (max-width: 640px) {
+    .vulnerability-page .cs-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .vulnerability-page .cs-stat-card.is-clickable { --cs-stat-action-padding: 8px 10px; }
 }

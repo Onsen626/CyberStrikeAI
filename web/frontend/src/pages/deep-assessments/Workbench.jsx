@@ -1,6 +1,6 @@
 /** 深度测评工作台：状态控制、事件轮询与分区标签页。 */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Banner, Button, Space, Tabs, TextArea, Typography } from '@douyinfe/semi-ui';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Banner, Button, Space, TextArea, Typography } from '@douyinfe/semi-ui';
 import { IconDelete, IconRefresh } from '../../components/icons';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
@@ -14,32 +14,22 @@ import {
     PERM_DELETE, PERM_WRITE, canArchive, canCancel, canContinueStopped, canDeleteTask, canPause,
     canRestore, canStart, needsReview, statusText, truncateText
 } from './labels';
+import { UnderlinedTabs, TabsPanel } from '../../components/fluid/UnderlinedTabs';
+import LogsTab from './LogsTab';
+import ToolCallsTab from './ToolCallsTab';
 import OverviewTab from './OverviewTab';
-import IntentsTab from './IntentsTab';
-import FactsTab from './FactsTab';
-import AssetsTab from './AssetsTab';
-import GraphTab from './GraphTab';
 import FindingsTab from './FindingsTab';
 import AcceptanceTab from './AcceptanceTab';
-import EvidenceTab from './EvidenceTab';
 import ReportTab from './ReportTab';
 import ProgressQuestions from './ProgressQuestions';
 
 const { Text } = Typography;
 
 const TABS = [
-    { key: 'overview', i18n: 'deepAssessments.overview', fallback: '概览' },
-    { key: 'intents', i18n: 'deepAssessments.intents', fallback: '意图' },
-    { key: 'facts', i18n: 'deepAssessments.facts', fallback: '事实' },
-    { key: 'assets', i18n: 'deepAssessments.attackSurfaceGraph', fallback: '攻击面图', permission: 'asset:read' },
-    { key: 'graph', i18n: 'deepAssessments.graph', fallback: '图谱' },
-    { key: 'findings', i18n: 'deepAssessments.findings', fallback: '漏洞', permission: 'vulnerability:read' },
-    { key: 'acceptance', i18n: 'deepAssessments.acceptance', fallback: '验收' },
-    { key: 'evidence', i18n: 'deepAssessments.evidence', fallback: '证据' },
-    { key: 'report', i18n: 'deepAssessments.reportTab', fallback: '报告' }
+    ['overview', '概览'], ['logs', '日志'], ['findings', '发现'], ['report', '报告'], ['tools', '工具调用']
 ];
 
-export default function Workbench({ id, tab, criterion, evidencePath, evidenceStepId, evidenceFactId, observation, onTabChange, onBack, onDeleted }) {
+export default function Workbench({ id, tab, criterion, onTabChange, onBack, onDeleted }) {
     const t = useT();
     const { hasPermission } = useAuth();
     const resource = useResource(() => api.get(`/deep-assessments/${id}`), [id]);
@@ -53,7 +43,6 @@ export default function Workbench({ id, tab, criterion, evidencePath, evidenceSt
     const [autoRefresh, setAutoRefresh] = useState(true);
     const [busy, setBusy] = useState('');
     const [reloadToken, setReloadToken] = useState(0);
-    const [intentFilter, setIntentFilter] = useState('');
     const [messageMode, setMessageMode] = useState('');
     const [messageText, setMessageText] = useState('');
     const messageTitle = messageMode === 'answer' ? '答复并继续' : '补充线索或调整方向';
@@ -64,14 +53,11 @@ export default function Workbench({ id, tab, criterion, evidencePath, evidenceSt
     const canDelete = hasPermission(PERM_DELETE);
     const canExecute = hasPermission('agent:execute');
 
-    const visibleTabs = useMemo(
-        () => TABS.filter(item => !item.permission || hasPermission(item.permission)),
-        [hasPermission]
-    );
-    const activeTab = visibleTabs.some(item => item.key === tab) ? tab : 'overview';
+    const selectedIndex = Math.max(0, TABS.findIndex(([key]) => key === tab));
+    const activeTab = TABS[selectedIndex][0];
 
     const loadEvents = useCallback(async (initial = false) => {
-        if (!initial && eventsBusyRef.current) return;
+        if (eventsBusyRef.current) return;
         if (!initial && (document.hidden || !autoRefresh)) return;
         eventsBusyRef.current = true;
         try {
@@ -82,10 +68,10 @@ export default function Workbench({ id, tab, criterion, evidencePath, evidenceSt
             const list = Array.isArray(data?.events) ? data.events : [];
             if (initial) {
                 setEvents(list);
-                lastEventRef.current = list.length ? Number(list[list.length - 1].id) || 0 : 0;
+                lastEventRef.current = list.length ? Math.max(0, ...list.map(event => Number(event.id) || 0)) : 0;
             } else if (list.length) {
                 setEvents(prev => [...prev, ...list].slice(-500));
-                lastEventRef.current = Number(list[list.length - 1].id) || lastEventRef.current;
+                lastEventRef.current = Math.max(lastEventRef.current, ...list.map(event => Number(event.id) || 0));
             }
             setEventsError(null);
         } catch (error) {
@@ -105,16 +91,16 @@ export default function Workbench({ id, tab, criterion, evidencePath, evidenceSt
     }, [id]);
 
     useEffect(() => {
-        if (activeTab === 'overview') loadEvents(false);
+        if (activeTab === 'logs') loadEvents(false);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTab]);
 
     // 10 秒轮询：事件增量 + 静默刷新任务状态；页面隐藏、关闭自动刷新或控制请求进行中时跳过。
     useInterval(() => {
         if (document.hidden) return;
-        loadEvents(false);
+        if (activeTab === 'logs') loadEvents(false);
         if (!busy) resource.reload({ silent: true });
-    }, activeTab === 'overview' && autoRefresh ? 10000 : 0);
+    }, autoRefresh ? 10000 : 0);
 
     const refreshAll = async () => {
         await resource.reload();
@@ -283,7 +269,7 @@ export default function Workbench({ id, tab, criterion, evidencePath, evidenceSt
                     className="assessment-banner"
                     description={task.summary || '测评受阻，请查看运行记录定位原因；排除后可手动继续。'}
                 >
-                    <Button size="small" onClick={() => onTabChange?.('overview')}>查看运行记录</Button>
+                    <Button size="small" onClick={() => onTabChange?.('logs')}>查看运行记录</Button>
                 </Banner>
             ) : null}
             {task?.question ? (
@@ -307,78 +293,38 @@ export default function Workbench({ id, tab, criterion, evidencePath, evidenceSt
                     className="assessment-banner"
                     description={`有结果不明的工具调用待核对（${task.review_count || (task.steps || []).filter(step => ['uncertain', 'cleanup_unconfirmed'].includes(step.status)).length} 项）。核对只更新记录，不会自动执行。`}
                 >
-                    <Button size="small" onClick={() => { setIntentFilter('uncertain'); onTabChange?.('intents'); }}>
-                        处理待核对
+                    <Button size="small" onClick={() => onTabChange?.('tools')}>
+                        查看调用记录
                     </Button>
                 </Banner>
             ) : null}
 
-            <Tabs
-                type="line"
-                activeKey={activeTab}
-                onChange={key => onTabChange?.(key)}
-                tabList={visibleTabs.map(item => ({ itemKey: item.key, tab: t(item.i18n, null, item.fallback) }))}
-                className="assessment-tabs"
-            >
-                {!task ? null : activeTab === 'overview' ? (
-                    <OverviewTab
-                        task={task}
-                        canWrite={canWrite && canExecute}
-                        events={events}
-                        eventsError={eventsError}
-                        autoRefresh={autoRefresh}
-                        onAutoRefreshChange={setAutoRefresh}
-                        onRefreshEvents={() => loadEvents(true)}
-                        onGoTab={onTabChange}
-                        onGuidance={() => { setMessageMode('guidance'); setMessageText(''); }}
-                        onAnswer={() => { setMessageMode('answer'); setMessageText(''); }}
-                    />
-                ) : activeTab === 'intents' ? (
-                    <IntentsTab
-                        id={id}
-                        reloadToken={reloadToken}
-                        status={intentFilter}
-                        onStatusChange={setIntentFilter}
-                        archived={Boolean(task.archived)}
-                        taskStatus={task.status}
-                        revision={task.revision}
-                        onChanged={() => {
-                            setReloadToken(value => value + 1);
-                            resource.reload({ silent: true });
-                        }}
-                    />
-                ) : activeTab === 'facts' ? (
-                    <FactsTab id={id} reloadToken={reloadToken} task={task} />
-                ) : activeTab === 'assets' ? (
-                    <AssetsTab id={id} task={task} observation={observation} reloadToken={reloadToken} />
-                ) : activeTab === 'graph' ? (
-                    <GraphTab
-                        id={id}
-                        task={task}
-                        reloadToken={reloadToken}
-                        onGoIntents={() => onTabChange?.('intents')}
-                        autoRefresh={autoRefresh}
-                        onAutoRefreshChange={setAutoRefresh}
-                        onRefreshTask={resource.reload}
-                        refreshPaused={Boolean(busy) || resource.loading}
-                    />
-                ) : activeTab === 'findings' ? (
-                    <FindingsTab id={id} task={task} reloadToken={reloadToken} />
-                ) : activeTab === 'acceptance' ? (
-                    <AcceptanceTab id={id} criterion={criterion} canWrite={canWrite && !task.archived} reloadToken={reloadToken} />
-                ) : activeTab === 'evidence' ? (
-                    <EvidenceTab
-                        key={`${evidencePath}-${criterion}-${evidenceStepId}-${evidenceFactId}`}
-                        id={id}
-                        criterion={evidencePath ? criterion : 0}
-                        factId={evidenceFactId}
-                        stepId={evidenceStepId}
-                        reloadToken={reloadToken}
-                    />
-                ) : (
-                    <ReportTab id={id} task={task} reloadToken={reloadToken} />
-                )}
-            </Tabs>
+            <div className="assessment-tabs">
+                <UnderlinedTabs idPrefix="assessment-detail" labels={TABS.map(([, label]) => label)}
+                    selectedIndex={selectedIndex} onSelect={index => onTabChange?.(TABS[index][0])} />
+                <TabsPanel idPrefix="assessment-detail" index={selectedIndex} selectedIndex={selectedIndex}>
+                    {!task ? null : activeTab === 'overview' ? (
+                        <OverviewTab
+                            task={task}
+                            canWrite={canWrite && canExecute}
+                            onGuidance={() => { setMessageMode('guidance'); setMessageText(''); }}
+                            onAnswer={() => { setMessageMode('answer'); setMessageText(''); }}
+                        />
+                    ) : activeTab === 'logs' ? (
+                        <LogsTab events={events} error={eventsError} autoRefresh={autoRefresh}
+                            onAutoRefreshChange={setAutoRefresh} onRefresh={() => loadEvents(true)} />
+                    ) : activeTab === 'findings' ? (
+                        <div className="assessment-tab">
+                            {hasPermission('vulnerability:read') && <FindingsTab id={id} reloadToken={reloadToken} />}
+                            <AcceptanceTab id={id} criterion={criterion} canWrite={canWrite && !task.archived} reloadToken={reloadToken} />
+                        </div>
+                    ) : activeTab === 'tools' ? (
+                        <ToolCallsTab id={id} reloadToken={reloadToken} />
+                    ) : (
+                        <ReportTab id={id} task={task} reloadToken={reloadToken} />
+                    )}
+                </TabsPanel>
+            </div>
 
             {!task && resource.loading ? <div className="assessment-loading">正在读取测评…</div> : null}
 

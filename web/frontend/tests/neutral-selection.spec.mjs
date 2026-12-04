@@ -20,7 +20,7 @@ for (const theme of ['light', 'dark']) test.describe(theme, () => {
         });
         const sample = page.getByRole('region', {name:'选中状态示例'});
         const actions = sample.getByTestId('action-samples').locator('button:not([data-checked]), button[data-checked] > span');
-        await expect(actions).toHaveCount(6);
+        await expect(actions).toHaveCount(5);
         for (const action of await actions.all()) {
             await expect(action).toHaveCSS('color', dark ? mark : 'rgb(102, 1, 229)');
         }

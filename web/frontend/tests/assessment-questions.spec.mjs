@@ -1,6 +1,6 @@
 import { test, expect, ready, visit, label, ASSESSMENT, PROJECT, UI_PERMISSIONS } from './fixtures.mjs';
 
-test('assessment questions keep follow-ups across tabs and pause only the selected intent', async ({ page, mockApi }) => {
+test('assessment questions keep follow-ups across tabs', async ({ page, mockApi }) => {
     const base = `/api/deep-assessments/${ASSESSMENT.id}`;
     const step = { id: 'record', title: '核对记录', status: 'running' };
     const task = { ...ASSESSMENT, status: 'running', revision: 10, steps: [step] };
@@ -20,7 +20,7 @@ test('assessment questions keep follow-ups across tabs and pause only the select
     await ask('当前进度？');
     await expect(drawer.getByRole('log')).toContainText('记录正在核对中。');
     await page.keyboard.press('Escape');
-    await main.getByRole('tab', { name: '意图', exact: true }).click();
+    await main.getByRole('tab', { name: '日志', exact: true }).click();
     await main.getByRole('button', { name: '测评问答' }).click();
     await expect(drawer.getByRole('log')).toContainText('当前进度？');
     await ask('这一步结束了吗？');
@@ -28,11 +28,7 @@ test('assessment questions keep follow-ups across tabs and pause only the select
     const questions = mockApi.calls('POST', `${base}/question`);
     expect(questions[1].body.history).toEqual([{ question: '当前进度？', answer: '记录正在核对中。' }]);
     await page.keyboard.press('Escape');
-    await main.getByText(step.title, { exact: true }).click();
-    await page.getByRole('dialog').getByRole('button', { name: '暂停此方向' }).click();
-    await expect(page.getByRole('dialog')).toHaveCount(0);
-    expect(mockApi.writes().map(call => call.path)).toEqual([`${base}/question`, `${base}/question`, `${base}/control/intent-pause`]);
-    expect(mockApi.writes()[2].body).toEqual({ step_id: step.id, revision: 10 });
+    expect(mockApi.writes().map(call => call.path)).toEqual([`${base}/question`, `${base}/question`]);
     expect(mockApi.unexpected).toEqual([]);
 });
 

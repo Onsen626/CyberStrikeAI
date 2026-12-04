@@ -1219,6 +1219,7 @@ test('API docs uses the completed URL of a read-only project endpoint', async ({
 test('a legacy acceptance link opens the selected criterion and writes revision-checked evidence', async ({ page, mockApi }) => {
     const id = ASSESSMENT.id;
     const path = '/api/deep-assessments/' + id + '/acceptance';
+    mockApi.respond('GET', '/api/deep-assessments/' + id + '/vulnerabilities', { json: { vulnerabilities: [] } });
     mockApi.respond('GET', '/api/deep-assessments/' + id + '/events', { json: { events: [] } });
     mockApi.respond('GET', path, { json: { rows: [{
         number: 2, text: '复核示例报告', status: 'missing', fact_ids: [], receipt_ids: [], revision: 3
@@ -1229,7 +1230,7 @@ test('a legacy acceptance link opens the selected criterion and writes revision-
     mockApi.respond('PUT', path + '/2', { json: { saved: true } });
     await page.goto('/static/app/#deep-assessments?assessment_id=' + id + '&tab=acceptance&criterion=2');
     const main = await ready(page);
-    await expect(main.getByRole('tab', { name: /验收/ })).toHaveAttribute('aria-selected', 'true');
+    await expect(main.getByRole('tab', { name: '发现' })).toHaveAttribute('aria-selected', 'true');
     const criterion = page.getByRole('dialog').filter({ hasText: '验收项 2' });
     const edit = criterion.getByRole('button', { name: '编辑证据关联' });
     await edit.click();

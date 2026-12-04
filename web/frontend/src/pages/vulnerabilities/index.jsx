@@ -14,6 +14,7 @@ import {
     ErrorBanner, PageHeader, SectionCard, StatGrid,
     confirmAction, toastError, toastSuccess, toastWarning
 } from '../../components/ui';
+import useDiscoveryTrend from './useDiscoveryTrend';
 import FilterBar from './FilterBar';
 import { GroupNavigator, GroupOverview } from './GroupNavigator';
 import VulnTable from './List';
@@ -21,7 +22,7 @@ import DetailDrawer from './DetailDrawer';
 import EditModal from './EditModal';
 import {
     DEFAULT_PAGE_SIZE, FILTER_KEYS, PAGE_SIZE_OPTIONS, SEVERITY_CODES,
-    filterQuery, hasActiveFilters, percentOf, saveTextFile, severityText, statsQuery
+    filterQuery, hasActiveFilters, percentOf, saveTextFile, severityText
 } from './shared';
 import './page.css';
 
@@ -29,6 +30,28 @@ const { Text } = Typography;
 
 const VIEWS = { none: 'viewList', host: 'viewHost', task: 'viewTask' };
 const EMPTY_GROUPS = [];
+
+function renderChart({ title, subtitle, items, empty }) {
+    const max = Math.max(1, ...items.map(item => item.count));
+    return (
+        <SectionCard key={title}>
+            <figure className="vulnerability-chart" aria-label={title}>
+                <figcaption><strong>{title}</strong><small>{subtitle}</small></figcaption>
+                {items.length ? <div className="vulnerability-chart-bars">
+                    {items.map(({ label, caption, count, severity }) => (
+                        <div key={label} className="vulnerability-chart-column" role="img"
+                            aria-label={`${label}: ${count}`} title={`${label}: ${count}`} data-severity={severity}>
+                            <div className="vulnerability-chart-track">
+                                <b>{count}</b><i style={{ height: `${count / max * 74}%` }} />
+                            </div>
+                            <small>{caption || label}</small>
+                        </div>
+                    ))}
+                </div> : <p>{empty}</p>}
+            </figure>
+        </SectionCard>
+    );
+}
 
 export default function VulnerabilitiesPage() {
     const t = useT();
@@ -103,10 +126,14 @@ export default function VulnerabilitiesPage() {
     const closeDetail = useCallback(() => patchParams({ id: undefined }), [patchParams]);
 
     // 列表只要摘要字段（handler 的 summary=true），详情/编辑另行按 id 取全量。
-    const listQuery = {
+    const scope = {
         ...filterQuery(filters),
         ...groupSearchQuery,
-        ...(groupView ? { group_by: groupView, pagination: 'records', selection: groupSelection } : {}),
+        ...(groupView ? { group_by: groupView, pagination: 'records', selection: groupSelection } : {})
+    };
+    const scopeKey = JSON.stringify(scope);
+    const listQuery = {
+        ...scope,
         ...(filters.sort ? { sort: filters.sort } : {}),
         summary: 'true',
         page,
@@ -116,17 +143,21 @@ export default function VulnerabilitiesPage() {
     // 把请求键随响应带回，避免用上一条筛选的响应纠正地址栏页码。
     const list = useResource(async () => {
         const payload = await api.get('/vulnerabilities', listQuery);
-        return { ...(payload || {}), __requestKey: listKey, __groupView: groupView };
+        return { ...(payload || {}), __requestKey: listKey, __groupView: groupView, __scopeKey: scopeKey };
     }, [listKey]);
     const listData = list.data?.__requestKey === listKey ? list.data : null;
     const groups = list.data?.__groupView === groupView ? list.data?.navigation || EMPTY_GROUPS : EMPTY_GROUPS;
-    const selectedGroup = listData?.selection
-        ? groups.flatMap(group => [group, ...(group.children || [])]).find(group => group.key === listData.selection)
+    const selectedGroup = list.data?.__scopeKey === scopeKey && list.data.selection
+        ? groups.flatMap(group => [group, ...(group.children || [])]).find(group => group.key === list.data.selection)
         : null;
 
-    const statQuery = useMemo(() => statsQuery(filters), [filters]);
+    // 分组导航已返回当前分组的完整计数；统计接口只处理普通筛选。
+    const statQuery = { ...filterQuery(filters), ...groupSearchQuery };
     const statKey = JSON.stringify(statQuery);
-    const stats = useResource(() => api.get('/vulnerabilities/stats', statQuery), [statKey]);
+    const stats = useResource(async () => ({
+        key: statKey, payload: await api.get('/vulnerabilities/stats', statQuery)
+    }), [statKey, groupSelection], { skip: Boolean(groupSelection) });
+    const [trendVersion, setTrendVersion] = useState(0);
 
     const [optionsVersion, setOptionsVersion] = useState(0);
     const options = useResource(() => api.get('/vulnerabilities/filter-options'), [optionsVersion]);
@@ -185,7 +216,10 @@ export default function VulnerabilitiesPage() {
     }, [listData, groupSelection, page, patchParams]);
 
     const reloadList = list.reload;
-    const reloadStats = stats.reload;
+    const reloadStats = useCallback(options => {
+        setTrendVersion(value => value + 1);
+        return stats.reload(options);
+    }, [stats.reload]);
     const reloadOptions = options.reload;
 
     const refreshAll = useCallback(() => {
@@ -359,20 +393,23 @@ export default function VulnerabilitiesPage() {
         patchParams({ page_size: String(nextSize), page: String(nextPage) });
     }, [page, pageSize, patchParams]);
 
-    const statsPayload = stats.data || {};
-    const bySeverity = statsPayload.by_severity || {};
-    const statTotal = Number(statsPayload.total) || 0;
-    const distinctCount = Number(statsPayload.distinct) || 0;
+    const statsPayload = groupSelection
+        ? selectedGroup && { total: selectedGroup.count, by_severity: selectedGroup.severities }
+        : stats.data?.key === statKey && stats.data.payload;
+    const metricsLoading = !statsPayload && !(groupSelection ? list.error : stats.error);
+    const bySeverity = statsPayload?.by_severity || {};
+    const statTotal = Number(statsPayload?.total) || 0;
+    const distinctCount = Number(statsPayload?.distinct) || 0;
 
     const metrics = useMemo(() => {
         const totalMetric = {
             id: 'total',
             label: t('vulnerabilityPage.statTotal', null, '总漏洞数'),
-            value: statTotal,
+            value: statsPayload ? statTotal : undefined,
             detail: distinctCount && distinctCount !== statTotal
                 ? t('vulnerabilityPage.distinctCount', { count: distinctCount }, `${distinctCount} 个独立漏洞`)
                 : undefined,
-            loading: stats.loading,
+            loading: metricsLoading,
             onClick: () => applyFilter('severity', '')
         };
         const severityMetrics = SEVERITY_CODES.map(code => {
@@ -382,18 +419,24 @@ export default function VulnerabilitiesPage() {
             return {
                 id: code,
                 label: severityText(t, code),
-                value: count,
+                value: statsPayload ? count : undefined,
                 severity: code,
                 pressed: active,
-                detail: active
+                detail: !statsPayload ? undefined : active
                     ? `${t('vulnerabilityPage.filterActive', null, '已筛选')} · ${pct}%`
                     : `${pct}%`,
-                loading: stats.loading,
+                loading: metricsLoading,
                 onClick: () => applyFilter('severity', active ? '' : code)
             };
         });
         return [totalMetric, ...severityMetrics];
-    }, [t, statTotal, distinctCount, bySeverity, stats.loading, filters.severity, applyFilter]);
+    }, [t, statsPayload, statTotal, distinctCount, bySeverity, metricsLoading, filters.severity, applyFilter]);
+
+    const trend = useDiscoveryTrend(scopeKey, trendVersion);
+    const days = trend?.days || [];
+    const distribution = statsPayload ? SEVERITY_CODES.map(code => ({
+        label: severityText(t, code), severity: code, count: Number(bySeverity[code]) || 0
+    })) : [];
 
     const totalRecords = Number(listData?.total) || 0;
     const rangeStart = totalRecords ? (page - 1) * pageSize + 1 : 0;
@@ -454,6 +497,19 @@ export default function VulnerabilitiesPage() {
 
             <StatGrid metrics={metrics} columns={6} />
 
+            <div className="vulnerability-charts">
+                {renderChart({
+                    title: t('dashboard.severityDistribution'),
+                    subtitle: t('vulnerabilityPage.statTotal') + ' · ' + (statsPayload?.total ?? '—'),
+                    items: distribution, empty: '—'
+                })}
+                {renderChart({
+                    title: t('assets.riskTrend'),
+                    subtitle: days.length ? `${days[0].label} — ${days.at(-1).label}` : t('assets.days7'),
+                    items: days, empty: trend?.error ? t('vulnerabilityPage.fetchFailed') :
+                        trend ? t('common.noData') : t('common.loading')
+                })}
+            </div>
             <ErrorBanner error={pageError} onRetry={refreshAll} />
 
             <SectionCard

@@ -1,22 +1,14 @@
-/** 概览：统计、目标与验收要求、事件时间线。 */
+/** 概览：主要结果、运行摘要和验收要求。 */
 import { useEffect, useState } from 'react';
 import { api } from '../../lib/http';
-import { Button, Empty, Space, Switch, Tag, Timeline, Typography } from '@douyinfe/semi-ui';
+import { Button, Space, Typography } from '@douyinfe/semi-ui';
 import { useT } from '../../lib/i18n';
 import { useInterval } from '../../components/hooks';
-import { SectionCard, StatGrid, ErrorBanner, KeyValueList } from '../../components/ui';
+import { SectionCard, StatGrid, KeyValueList } from '../../components/ui';
 import { formatDateTime, formatNumber } from '../../lib/format';
-import { countsProgress, eventText, formatElapsed, isActive, statusText } from './labels';
+import { formatElapsed, isActive, statusText } from './labels';
 
 const { Text, Paragraph } = Typography;
-
-const TIMELINE_TYPE = {
-    blocked: 'error',
-    waiting_input: 'warning',
-    completed: 'success',
-    stop_requested: 'warning',
-    retry: 'warning'
-};
 
 function ActiveElapsed({ startedAt, seconds }) {
     const [now, setNow] = useState(Date.now);
@@ -42,16 +34,8 @@ function CollectionNote({ id }) {
     );
 }
 
-export default function OverviewTab({
-    task, canWrite, events, eventsError, autoRefresh, onAutoRefreshChange,
-    onRefreshEvents, onGoTab, onGuidance, onAnswer
-}) {
+export default function OverviewTab({ task, canWrite, onGuidance, onAnswer }) {
     const t = useT();
-    const counts = {};
-    (task.steps || []).forEach(step => {
-        counts[step.status] = (counts[step.status] || 0) + 1;
-    });
-    const progress = countsProgress(counts, (task.steps || []).length);
     const reviewCount = task.review_count
         || (task.steps || []).filter(step => ['uncertain', 'cleanup_unconfirmed'].includes(step.status)).length;
     const activeSeconds = task.active_seconds ?? 0;
@@ -68,12 +52,6 @@ export default function OverviewTab({
             label: t('deepAssessments.status', null, '状态'),
             value: <span className="assessment-status-value">{statusText(t, task.status)}</span>,
             detail: statusDetail
-        },
-        {
-            id: 'progress',
-            label: '意图完成度',
-            value: `${progress.percent}%`,
-            detail: `${progress.done} / ${progress.total} 已结束`
         },
         {
             id: 'rounds',
@@ -106,14 +84,6 @@ export default function OverviewTab({
             label: t('deepAssessments.criteria', null, '验收条件'),
             value: <Paragraph className="assessment-pre">{task.criteria || '—'}</Paragraph>
         },
-        {
-            label: t('deepAssessments.strategy', null, '最近规划路线'),
-            value: <Paragraph className="assessment-pre">{task.strategy || '—'}</Paragraph>
-        },
-        {
-            label: t('deepAssessments.summary', null, '当前结论 / 缺口'),
-            value: <Paragraph className="assessment-pre">{task.summary || '—'}</Paragraph>
-        }
     ];
     if (task.question) {
         briefItems.push({
@@ -122,12 +92,12 @@ export default function OverviewTab({
         });
     }
 
-    const ordered = events.slice().reverse();
-    const shown = ordered.slice(0, 120);
-
     return (
         <div className="assessment-tab">
-            <StatGrid metrics={metrics} columns={5} />
+            <SectionCard title="主要结果">
+                <Paragraph className="assessment-pre">{task.summary || '暂无任务结论'}</Paragraph>
+            </SectionCard>
+            <StatGrid metrics={metrics} columns={4} />
             {task.collection_id ? <CollectionNote id={task.collection_id} /> : null}
 
             <SectionCard
@@ -137,8 +107,7 @@ export default function OverviewTab({
                         {canWrite && !task.archived && task.status !== 'completed' && task.status !== 'cancelled' ? (
                             <Button size="small" onClick={onGuidance}>补充方向</Button>
                         ) : null}
-                        {task.question ? <Button size="small" theme="solid" type="primary" onClick={onAnswer}>答复</Button> : null}
-                        <Button size="small" onClick={() => onGoTab?.('intents')}>查看意图</Button>
+                        {canWrite && task.question ? <Button size="small" theme="solid" type="primary" onClick={onAnswer}>答复</Button> : null}
                     </Space>
                 )}
             >
@@ -165,40 +134,6 @@ export default function OverviewTab({
                 </Paragraph>
             </SectionCard>
 
-            <SectionCard
-                title={t('deepAssessments.activity', null, '运行记录')}
-                description="事件按时间倒序展示；运行中每 10 秒自动拉取，页面隐藏时跳过。"
-                extra={(
-                    <Space>
-                        <Text type="tertiary" size="small">自动刷新</Text>
-                        <Switch size="small" checked={autoRefresh} onChange={value => onAutoRefreshChange?.(Boolean(value))} />
-                        <Button size="small" onClick={onRefreshEvents}>立即刷新</Button>
-                    </Space>
-                )}
-            >
-                <ErrorBanner error={eventsError} onRetry={onRefreshEvents} />
-                {shown.length === 0 ? (
-                    <Empty title="暂无运行记录" description="开始测评后，规划、执行与核对事件会显示在这里。" style={{ padding: 32 }} />
-                ) : (
-                    <div className="assessment-timeline">
-                        <Timeline>
-                            {shown.map(event => (
-                                <Timeline.Item
-                                    key={event.id}
-                                    time={formatDateTime(event.created_at)}
-                                    type={TIMELINE_TYPE[event.kind] || 'default'}
-                                >
-                                    <div className="assessment-event-head">
-                                        <Text strong>{eventText(t, event.kind)}</Text>
-                                        {event.step_id ? <Tag size="small" color="grey">{event.step_id}</Tag> : null}
-                                    </div>
-                                    {event.message ? <div className="assessment-event-message">{event.message}</div> : null}
-                                </Timeline.Item>
-                            ))}
-                        </Timeline>
-                    </div>
-                )}
-            </SectionCard>
         </div>
     );
 }
