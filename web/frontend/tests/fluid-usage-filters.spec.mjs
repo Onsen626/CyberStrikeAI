@@ -1,10 +1,10 @@
-import { test, expect, visit, label, UI_PERMISSIONS } from './fixtures.mjs';
+import { visitSectionFixture } from './retired-section.mjs';
+import { test, expect, label, UI_PERMISSIONS } from './fixtures.mjs';
 
 const overall = '/api/usage/tokens';
 const list = '/api/conversations';
 const scoped = list + '/book-notes/token-usage';
 const recent = Array.from({ length: 14 }, (_, i) => ({ id: 'book-' + i, source: '阅读笔记 ' + (i + 1) }));
-const path = 'settings?section=token-usage';
 const latest = (api, url) => Object.fromEntries(new URLSearchParams(api.calls('GET', url).at(-1)?.query));
 const pickerName = label('tokenUsageUI.selectConversation','搜索并选择会话');
 test.beforeEach(async ({ page, mockApi }) => {
@@ -20,7 +20,7 @@ test.beforeEach(async ({ page, mockApi }) => {
 
 for (const theme of ['light', 'dark']) test(theme + ': filters, scopes and local pages', async ({ page, mockApi }) => {
     await page.emulateMedia({ colorScheme: theme });
-    const main = await visit(page, path);
+    const main = await visitSectionFixture(page, 'token-usage');
     const bar = main.locator('.settings-token-filters');
     const days = bar.getByRole('combobox', { name: label('settings.usageDays', '时间范围') });
     const limit = bar.getByRole('combobox', { name: label('tokenUsageUI.recentTitle','最近记录') });
@@ -69,7 +69,7 @@ for (const theme of ['light', 'dark']) test(theme + ': filters, scopes and local
 for (const permissions of [[], ['chat:read'], ['dashboard:read']]) test.describe('permissions: ' + permissions.join(','), () => {
     test.use({ appPermissions: UI_PERMISSIONS.filter(p => !['chat:read','dashboard:read'].includes(p) || permissions.includes(p)) });
     test('limits filters and queries', async ({ page, mockApi }) => {
-        const main = await visit(page, path);
+        const main = await visitSectionFixture(page, 'token-usage');
         const bar = main.locator('.settings-token-filters');
         if (!permissions.length) {
             await expect(main.getByText(/dashboard:read/).first()).toBeVisible();

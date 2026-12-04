@@ -1,8 +1,8 @@
-import { test, expect, visit } from './fixtures.mjs';
+import { visitSectionFixture } from './retired-section.mjs';
+import { test, expect } from './fixtures.mjs';
 
 const path = '/api/conversations';
 const books = ['春季书目','冬季书目'].map((title, i) => ({ title, id: 'book-' + i, updatedAt: '2025-04-01T12:00:00Z' }));
-const route = 'settings?section=token-usage';
 const picker = main => main.getByRole('combobox', { name: '搜索并选择会话' });
 const queries = api => api.calls('GET',path).map(r => Object.fromEntries(new URLSearchParams(r.query)));
 test.beforeEach(async ({ page, mockApi }) => {
@@ -29,7 +29,7 @@ test.describe('reading records', () => {
             if (url.searchParams.has('search')) await pending;
             return { json: { conversations: url.searchParams.has('search') ? books.slice(1) : books } };
         });
-        const field = picker(await visit(page, route));
+        const field = picker(await visitSectionFixture(page, 'token-usage'));
         await field.click();
         await expect(page.getByRole('option')).toHaveCount(2);
         await page.keyboard.insertText('馆藏');
@@ -44,7 +44,7 @@ test.describe('reading records', () => {
         expect(queries(mockApi)).toEqual([{ limit: '50' }, { search: '馆藏', limit: '50' }]);
     });
     test('first result focus, arrows, empty results and dismissal', async ({ page, mockApi }) => {
-        const main = await visit(page, route);
+        const main = await visitSectionFixture(page, 'token-usage');
         const field = picker(main);
         await field.focus();
         await field.press('ArrowDown');
@@ -64,7 +64,7 @@ test.describe('reading records', () => {
     });
     for (const theme of ['light','dark']) test(theme + ' remote keyboard selection and clearing', async ({ page, mockApi }) => {
         await page.emulateMedia({ colorScheme: theme });
-        const main = await visit(page, route);
+        const main = await visitSectionFixture(page, 'token-usage');
         const field = picker(main);
         await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
         await field.focus();
@@ -99,7 +99,7 @@ test.describe('reading records', () => {
 test.describe('without conversation access', () => {
     test.use({ appPermissions: ['dashboard:read'] });
     test('no picker or candidate request', async ({ page, mockApi }) => {
-        const main = await visit(page, route);
+        const main = await visitSectionFixture(page, 'token-usage');
         await expect(main.locator('.cs-stat-grid')).toBeVisible();
         await expect(picker(main)).toHaveCount(0);
         expect(queries(mockApi)).toEqual([]);

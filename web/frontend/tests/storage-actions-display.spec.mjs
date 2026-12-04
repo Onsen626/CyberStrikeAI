@@ -1,4 +1,5 @@
-import { expect, label, test, visit } from './fixtures.mjs';
+import { visitSectionFixture } from './retired-section.mjs';
+import { expect, label, test } from './fixtures.mjs';
 
 const names = ['refresh', 'preview', 'cleanNow', 'save'].map(key => label('settingsStorage.' + key));
 const meta = '/api/storage/meta', status = '/api/storage/status';
@@ -25,7 +26,7 @@ for (const preset of [
             });
             mockApi.respond('GET', meta, { json: { categories: [{ key: 'book-archive', label: '书目档案' }] } });
             mockApi.respond('GET', status, { json: { categories: [{ key: 'book-archive', units: 3 }] } });
-            const main = await visit(page, 'settings?section=storage');
+            const main = await visitSectionFixture(page, 'storage');
             await expect(main.getByText('书目档案', { exact: true })).toBeVisible();
             const buttons = names.map(name => main.getByRole('button', { name, exact: true }));
             const enabled = [true, preset.clean, preset.clean, preset.save];

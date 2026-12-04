@@ -1,4 +1,5 @@
-import { test, expect, visit } from './fixtures.mjs';
+import { visitSectionFixture } from './retired-section.mjs';
+import { test, expect } from './fixtures.mjs';
 
 const meta = '/api/storage/meta', status = '/api/storage/status';
 test.use({ appPermissions: ['auth:self', 'config:read', 'storage:read'], reducedMotion: 'reduce' });
@@ -10,7 +11,7 @@ test.afterEach(async ({ mockApi }) => {
 async function open(page, mockApi, filesystem, scanned_at) {
     mockApi.respond('GET', meta, { json: { categories: [{ key: 'books', label: '馆藏书目' }] } });
     mockApi.respond('GET', status, { json: { filesystem, scanned_at, categories: [{ key: 'books', units: 12 }] } });
-    const main = await visit(page, 'settings?section=storage');
+    const main = await visitSectionFixture(page, 'storage');
     await expect(main.getByRole('table', { name: '分类占用与保留策略' })).toContainText('馆藏书目');
     return main.locator('.settings-disk');
 }

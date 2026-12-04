@@ -1,7 +1,7 @@
+import { visitSectionFixture } from './retired-section.mjs';
 import { includeLocale } from './ci-scope.mjs';
-import { test, expect, visit, READ_PERMISSIONS, label } from './fixtures.mjs';
+import { test, expect, READ_PERMISSIONS, label } from './fixtures.mjs';
 
-const route = 'settings?section=appearance';
 const languages = [['zh-CN', '简体中文'], ['en-US', 'English'], ['ru-RU', 'Русский'], ['ar-SA', 'العربية']];
 const combo = (main, text) => main.getByRole('combobox').filter({ hasText: text });
 
@@ -10,7 +10,7 @@ for (const width of [390, 1440]) {
         test.use({ viewport: { width, height: 900 }, appPermissions: READ_PERMISSIONS });
 
         test('theme selection follows the OS only in system mode and survives refresh', async ({ page, mockApi }) => {
-            const main = await visit(page, route);
+            const main = await visitSectionFixture(page, 'appearance');
             const html = page.locator('html');
             const choice = id => main.getByRole('radio', { name: label('theme.' + id), exact: true });
             const current = main.getByText(new RegExp('^' + label('settings.currentTheme', '当前生效') + '：'));
@@ -51,7 +51,7 @@ for (const width of [390, 1440]) {
         });
 
         test('language menu keeps the four native names, direction, keyboard access and stored choice', async ({ page, mockApi }) => {
-            const main = await visit(page, route);
+            const main = await visitSectionFixture(page, 'appearance');
             let current = '简体中文';
             for (const [code, name] of [...languages.slice(1), languages[0]]) {
                 if (!includeLocale(code)) continue;

@@ -1,110 +1,53 @@
-/* 系统设置页私有布局样式：只用 Semi 变量，不重复定义配色。 */
-
 .settings-page { display: flex; flex-direction: column; min-width: 0; }
 
-.settings-tabs[data-orientation="vertical"] { display: flex; }
-.settings-tab-content { min-width: 0; width: 100%; }
-.settings-tab-panel { min-width: 0; overflow: hidden; }
-.settings-tab-panel:focus-visible { outline: 2px solid var(--focus-ring); }
-
 .settings-tabs {
-    --settings-tab-font: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
 }
-.settings-tab-list { white-space: nowrap; }
-.settings-tab-rail { display: flex; min-width: 0; }
-.settings-tab {
-    display: block;
-    box-sizing: border-box;
+.settings-tabs[data-orientation="vertical"] {
+    grid-template-columns: 156px minmax(0, 1fr);
+    gap: 24px;
+}
+.settings-directory {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 6px;
+    border: 1px solid var(--semi-color-border);
+    border-radius: 12px;
+    background: var(--cs-shell-elevated);
+}
+.settings-tabs[data-orientation="vertical"] .settings-directory {
+    grid-auto-flow: row;
+    position: sticky;
+    top: 12px;
+}
+.settings-directory .settings-tab {
+    min-width: 0;
+    height: auto;
+    min-height: 40px;
     border: 0;
     background: transparent;
-    color: var(--semi-color-text-2);
-    font: 400 13px/20px var(--settings-tab-font);
-    cursor: pointer;
-    user-select: none;
+    padding: 6px 8px;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
-.settings-tab:hover, .settings-tab:active, .settings-tab[data-active] { color: var(--semi-color-text-0); }
-.settings-tab[data-active] { font-weight: 600; cursor: default; }
-.settings-tab:focus-visible {
+.settings-tabs[data-orientation="vertical"] .settings-tab { justify-content: flex-start; }
+.settings-directory .settings-tab[data-active] {
+    background: var(--cs-nav-selected);
+    color: var(--semi-color-text-0);
+    font-weight: 600;
+}
+.settings-tab:focus-visible, .settings-tab-panel:focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: -2px;
 }
-.settings-tab-list[data-orientation="vertical"] {
-    box-sizing: border-box;
-    flex: 0 0 156px;
-    min-width: 0;
-    margin-inline-end: 24px;
-    border-inline-end: 1px solid var(--semi-color-border);
-}
-.settings-tab-list[data-orientation="vertical"] .settings-tab-rail { flex-direction: column; }
-.settings-tab-list[data-orientation="vertical"] .settings-tab {
-    padding: 12px 16px;
-    margin-bottom: 4px;
-    border-radius: 8px;
-    border-inline-start: 2px solid transparent;
-    text-align: start;
-}
-.settings-tab-list[data-orientation="vertical"] .settings-tab:hover {
-    border-inline-start-color: var(--semi-color-fill-0);
-    background: var(--semi-color-fill-0);
-}
-.settings-tab-list[data-orientation="vertical"] .settings-tab:active {
-    border-inline-start-color: var(--semi-color-fill-1);
-    background: var(--semi-color-fill-1);
-}
-.settings-tab-list[data-orientation="vertical"] .settings-tab[data-active] {
-    border-inline-start-color: var(--semi-color-primary);
-    background: var(--semi-color-primary-light-default);
-}
-.settings-tabs[data-orientation="vertical"] .settings-tab-content { padding-inline: 5px; }
-
-.settings-tab-list[data-orientation="horizontal"] {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    margin-bottom: 16px;
-    border-bottom: 1px solid var(--semi-color-border);
-}
-.settings-tab-list[data-orientation="horizontal"] .settings-tab-rail {
-    flex: 1;
-    overflow-x: auto;
-    scrollbar-width: none;
-    gap: 24px;
-}
-.settings-tab-list[data-orientation="horizontal"] .settings-tab {
-    flex: none;
-    padding: 16px 4px 14px;
-    border-bottom: 2px solid transparent;
-    white-space: nowrap;
-}
-.settings-tab-list[data-orientation="horizontal"] .settings-tab:first-child { padding-left: 0; }
-.settings-tab-list[data-orientation="horizontal"] .settings-tab:hover { border-bottom-color: var(--semi-color-fill-0); }
-.settings-tab-list[data-orientation="horizontal"] .settings-tab:active { border-bottom-color: var(--semi-color-fill-1); }
-.settings-tab-list[data-orientation="horizontal"] .settings-tab[data-active] { border-bottom-color: var(--semi-color-primary); }
-.settings-tab-list[data-orientation="horizontal"] .settings-tab:focus-visible { outline-offset: -1px; }
-
-.settings-tab-overflow {
-    display: grid;
-    place-items: center;
-    padding: 8px;
-    flex: 0 0 32px;
-    height: 32px;
-    border: 0;
-    border-radius: var(--semi-border-radius-small);
-    background: transparent;
-    color: var(--cs-action-text);
-    cursor: pointer;
-}
-.settings-tab-overflow:not(:disabled):hover { background: var(--semi-color-fill-0); }
-.settings-tab-overflow:not(:disabled):active { background: var(--semi-color-fill-1); }
-.settings-tab-overflow:disabled { color: var(--semi-color-disabled-text); cursor: not-allowed; }
-.settings-tab-overflow:dir(rtl) svg { transform: scaleX(-1); }
-.settings-tab-overflow-menu.cs-shell-popover {
-    width: max-content;
-    min-width: 105px;
-    max-height: 300px;
-    background: var(--cs-shell-elevated);
-}
-.settings-tab-overflow-menu [role="menuitem"] + [role="menuitem"] { margin-top: -2px; }
+.settings-page .cs-card-heading-title:only-child { margin-inline-end: auto; }
+.settings-tab-content, .settings-tab-panel { min-width: 0; }
+.settings-tab-panel { overflow: hidden; }
 
 .settings-permission-banner {
     --warning: var(--semi-color-warning);

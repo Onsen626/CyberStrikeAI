@@ -1,6 +1,6 @@
-import { test, expect, label, READ_PERMISSIONS, visit } from './fixtures.mjs';
+import { sectionFixtureUrl, visitSectionFixture } from './retired-section.mjs';
+import { test, expect, label, READ_PERMISSIONS } from './fixtures.mjs';
 
-const usage = 'settings?section=token-usage';
 const path = '/api/usage/tokens';
 for (const theme of ['light', 'dark']) {
     test.describe(theme, () => {
@@ -15,7 +15,7 @@ for (const theme of ['light', 'dark']) {
             });
             const root = page.locator('.settings-loading-block');
             try {
-                await page.goto('/static/app/#/' + usage);
+                await page.goto(sectionFixtureUrl('token-usage'));
                 await expect(root).toBeVisible();
                 await expect(page.locator('body')).toHaveAttribute('theme-mode', theme);
                 const status = page.getByRole('status', { name: label('common.loading', '加载中…'), exact: true });
@@ -43,7 +43,7 @@ for (const theme of ['light', 'dark']) {
         });
 
         test('appearance hint retains its preference and legible theme color', async ({ page, mockApi }) => {
-            const main = await visit(page, 'settings?section=appearance');
+            const main = await visitSectionFixture(page, 'appearance');
             const hint = main.getByText('preference = system', { exact: true });
             await expect(hint).toBeVisible();
             await expect(hint).toHaveCSS('font-size', '12px');
@@ -56,7 +56,7 @@ for (const theme of ['light', 'dark']) {
         test.describe('no usage permission', () => {
             test.use({ appPermissions: READ_PERMISSIONS.filter(p => !['dashboard:read', 'chat:read'].includes(p)) });
             test('permission warning announces original text and makes no usage request', async ({ page, mockApi }) => {
-                const main = await visit(page, usage);
+                const main = await visitSectionFixture(page, 'token-usage');
                 const alert = main.getByRole('alert').filter({ hasText: 'dashboard:read' });
                 await expect(alert).toHaveText('当前账号缺少 dashboard:read 权限，无法' + label('settings.nav.tokenUsage', '读取 Token 用量') + '。');
                 await expect(alert).toHaveAttribute('data-status', 'warning');

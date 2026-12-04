@@ -1,4 +1,5 @@
-import { expect, label, test, visit } from './fixtures.mjs';
+import { visitSectionFixture } from './retired-section.mjs';
+import { expect, label, test } from './fixtures.mjs';
 
 const endpoint = '/api/system/update';
 const allowed = new Set(['/api/auth/validate', '/api/notifications/summary', endpoint]);
@@ -26,7 +27,7 @@ async function showSnapshot(page, mockApi, { width, theme, job }) {
         return route.abort('blockedbyclient');
     });
     mockApi.respond('GET', endpoint, { json: { ...snapshot, job } });
-    const main = await visit(page, 'settings?section=update');
+    const main = await visitSectionFixture(page, 'update');
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     return main;
 }

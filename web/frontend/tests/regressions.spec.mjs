@@ -1,3 +1,4 @@
+import { visitSectionFixture } from './retired-section.mjs';
 import { openHistoryDrawer, closeHistoryDrawer, historyDrawer } from './chat-history-helpers.mjs';
 import { conversationListFixture, test, expect, visit, ready, label, UI_PERMISSIONS, PROJECT, CONVERSATION, ASSESSMENT, STAMP } from './fixtures.mjs';
 
@@ -13,7 +14,7 @@ test('token usage: summary values render with daily rows and update to zero afte
         byDay: url.searchParams.get('days') === '7' ? [{ key: '2026-11-01', ...summary }] : [],
         byModel: [], byOrchestration: [], recent: []
     } }));
-    const main = await visit(page, 'settings?section=token-usage');
+    const main = await visitSectionFixture(page, 'token-usage');
     const grid = main.locator('.cs-stat-grid');
     const daily = main.getByRole('table', { name: label('tokenUsageUI.trendTitle', '每日用量'), exact: true });
     await expect(daily.getByRole('cell', { name: '2026-11-01', exact: true })).toBeVisible();
@@ -31,7 +32,7 @@ test('token usage: summary values render with daily rows and update to zero afte
     expect(mockApi.writes()).toEqual([]);
 });
 
-test('token usage: explicit dashboard loading still resolves and links to visible summary values', async ({ page, mockApi }) => {
+test('token usage: explicit dashboard loading still resolves and opens basic settings from the retired usage link', async ({ page, mockApi }) => {
     let releaseUsage;
     const pendingUsage = new Promise(resolve => { releaseUsage = resolve; });
     mockApi.respond('GET', '/api/usage/tokens', async () => {
@@ -46,9 +47,9 @@ test('token usage: explicit dashboard loading still resolves and links to visibl
     await expect(metric.locator('.cs-stat-value')).toHaveText('1,200');
     await expect(metric.locator('.cs-stat-skeleton')).toHaveCount(0);
     await metric.click();
-    await expect(page).toHaveURL(/#\/settings\?section=token-usage$/);
+    await expect(page).toHaveURL(/#\/settings\?section=basic$/);
     const main = await ready(page);
-    await expect(main.locator('.cs-stat-grid .cs-stat-value')).toHaveText(['1,200', '0', '0', '0', '0', '0', '0', '—']);
+    await expect(main.getByRole('tabpanel', { name: label('settings.nav.basic') })).toBeVisible();
     expect(mockApi.writes()).toEqual([]);
 });
 
@@ -60,7 +61,7 @@ test.describe('token usage with conversation access only', () => {
             summary: { totalTokens: 5432 }, byModel: [{ key: 'fixture-model', totalTokens: 5432 }],
             recent: [{ id: 'fixture-usage', conversationId: CONVERSATION.id, model: 'fixture-model', totalTokens: 5432 }]
         } });
-        const main = await visit(page, 'settings?section=token-usage');
+        const main = await visitSectionFixture(page, 'token-usage');
         const picker = main.getByRole('combobox', { name: label('tokenUsageUI.selectConversation') });
         await picker.click();
         await page.keyboard.type(CONVERSATION.title);
@@ -99,14 +100,12 @@ test('chat: shows active plan details and reloads the current conversation on re
     expect(mockApi.writes()).toEqual([]);
 });
 
-test('legacy update bookmark opens the current settings tab', async ({ page, mockApi }) => {
-    mockApi.respond('GET', '/api/system/update', { json: { status: {} } });
-    mockApi.respond('GET', '/api/storage/meta', { json: {} });
-    mockApi.respond('GET', '/api/storage/status', { json: {} });
-    // Storage and update share the current section shell.
+test('legacy update bookmark opens basic settings without loading the retired components', async ({ page, mockApi }) => {
     await page.goto('/static/app/#system-update');
-    await expect(page).toHaveURL(/#\/settings\?section=update$/);
-    await expect.poll(() => mockApi.calls('GET', '/api/system/update').length).toBeGreaterThan(0);
+    await expect(page).toHaveURL(/#\/settings\?section=basic$/);
+    await expect(page.getByRole('tabpanel', { name: label('settings.nav.basic') })).toBeVisible();
+    for (const path of ['/api/system/update', '/api/storage/meta', '/api/storage/status'])
+        expect(mockApi.calls('GET', path)).toHaveLength(0);
 });
 
 test('read notification does not add to unread count and its timestamp is shown', async ({ page, mockApi }) => {

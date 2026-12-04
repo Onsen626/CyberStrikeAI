@@ -35,7 +35,7 @@ const EDITOR_HEADER = [
     '· 密钥字段显示为 ********：原样保存会沿用已保存的凭据，填写新值即替换。',
     '· 保存 = PUT /config（写入 config.yaml）+ POST /config/apply（重新加载）。',
     '· 只提交文本里有修改的段落，省略的段落沿用服务端配置。',
-    '· storage（清理策略）不在 GET /config 里，请到「存储与更新」分区编辑。',
+    '· storage（清理策略）不在 GET /config 里。',
     '· server / auth / log / audit / monitor / database / security / external_mcp / update',
     '  不在本接口的写入范围，保存时会被忽略（这些段落请改 config.yaml 或其他页面）。'
 ].join('\n');
@@ -231,7 +231,7 @@ export default function BasicSection() {
                         {parseError && <ErrorBanner error={parseError} />}
                         <ErrorBanner error={saveError} onRetry={reload} />
                         <div className="settings-yaml-toolbar">
-                            <Space>
+                            <Space wrap>
                                 <Button
                                     theme="solid"
                                     type="primary"

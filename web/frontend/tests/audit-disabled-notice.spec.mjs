@@ -1,4 +1,5 @@
-import { expect, label, test, visit } from './fixtures.mjs';
+import { visitSectionFixture } from './retired-section.mjs';
+import { expect, label, test } from './fixtures.mjs';
 
 const paths = ['/api/audit/meta', '/api/audit/summary', '/api/audit/logs'];
 const message = '书目权限例行核对';
@@ -19,7 +20,7 @@ for (const [width, theme, enabled] of [[1440, 'light', false], [390, 'dark', fal
         mockApi.respond('GET', paths[0], { json: { enabled, retention_days: 7 } });
         mockApi.respond('GET', paths[1], { json: { total: 1, failures: 0 } });
         mockApi.respond('GET', paths[2], { json: { total: 1, logs: [{ id: 'book-audit', message, actor: '图书管理员' }] } });
-        const main = await visit(page, 'settings?section=audit');
+        const main = await visitSectionFixture(page, 'audit');
         await expect(main.getByRole('row').filter({ hasText: message })).toBeVisible();
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
         const notice = main.getByRole('alert').filter({ hasText: warning });

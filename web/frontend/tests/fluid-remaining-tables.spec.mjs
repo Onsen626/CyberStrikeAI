@@ -1,3 +1,4 @@
+import { visitSectionFixture } from './retired-section.mjs';
 import { test, expect, label, visit } from './fixtures.mjs';
 
 test('skills statistics keep the existing row order and paginate the loaded list in Fluid', async ({ page, mockApi }) => {
@@ -42,7 +43,7 @@ test('audit table retains server pages and row detail without writes', async ({ 
         json: { total: 21, logs: [url.searchParams.get('page') === '2' ? second : first] }
     }));
     mockApi.respond('GET', '/api/audit/logs/fixture-audit-two', { json: { log: { ...second, actor: '示例操作者' } } });
-    const main = await visit(page, 'settings?section=audit');
+    const main = await visitSectionFixture(page, 'audit');
     const table = main.getByRole('table', { name: label('settingsAudit.title', '日志审计'), exact: true });
     await expect(table.getByRole('cell', { name: first.message, exact: true })).toBeVisible();
     await main.getByRole('button', { name: 'Page 2', exact: true }).click();
