@@ -200,7 +200,7 @@ export default function Composer({
                 <InputMessage ref={inputRef} className="chat-composer-box"
                     value={value} onValueChange={onChange} onSend={onSend}
                     minRows={2} maxRows={8} disabled={blocked}
-                    status={sending ? 'streaming' : checkingRun ? 'submitted' : 'idle'}
+                    status={sending ? 'streaming' : 'idle'}
                     submitDisabled={checkingRun || roleDisabled || uploadingCount > 0}
                     stopDisabled={!canStop} onStop={onStop}
                     sendLabel={t('chat.send', null, '发送')} stopLabel={t('chat.stop', null, '停止')}
