@@ -103,6 +103,15 @@ export default function Page() {
             return next;
         });
     }, []);
+    const [queues, setQueues] = useState(() => new Map());
+    const queue = queues.get(conversationId) || [];
+    const setQueue = items => setQueues(previous => new Map(previous).set(conversationId, items));
+    const restoreQueuedDraft = item => {
+        // Keep any current draft in the selected card's place.
+        setQueue(queue.flatMap(other => other.id !== item.id ? [other]
+            : (draft || attachments.length ? [{ ...item, text: draft, attachments, attachmentLabel: attachments.map(file => file.fileName).join(', '), files: [] }] : [])));
+        updateComposer(conversationId, () => ({draft: item.text, attachments: item.attachments || []}));
+    };
     const setDraft = value => updateComposer(conversationId, current => ({ ...current, draft: value }));
     const [approvalSnapshot, setApprovalSnapshot] = useState(null);
     const hitlPending = canReadHitl && approvalSnapshot?.id === conversationId ? approvalSnapshot.items : [];
@@ -170,6 +179,20 @@ export default function Page() {
     const currentGroup = conversations.data?.projectGroup === projectGroup && conversations.data?.search === debouncedSearch;
     const currentPage = currentGroup && conversations.data?.page === page;
     const listItems = currentPage && Array.isArray(conversations.data.conversations) ? conversations.data.conversations : [];
+    // Resolve entry only against the first default-workspace response.
+    const entryPending = useRef(!searchParams.has('conversation'));
+    useEffect(() => {
+        if (!entryPending.current) return;
+        if (searchParams.has('conversation') || search || page !== 1 || projectGroup !== DEFAULT_WORKSPACE) {
+            entryPending.current = false;
+            return;
+        }
+        if (!currentPage || conversations.loading || conversations.error) return;
+        entryPending.current = false;
+        const latest = conversations.data?.conversations?.[0]?.id;
+        if (latest) setSearchParams({ conversation: latest }, { replace: true });
+    }, [searchParams, search, page, projectGroup, currentPage, conversations.loading, conversations.error, conversations.data, setSearchParams]);
+
     const groupTotal = currentGroup ? conversations.data.total || 0 : 0;
 
     useEffect(() => {
@@ -648,7 +671,7 @@ export default function Page() {
                     hitlCount={hitlPending.length}
                     conversationId={conversationId}
                     canWrite={canWrite}
-                    onCreate={createConversation}
+                    onCreate={() => { entryPending.current = false; return createConversation(); }}
                     sidebarOpen={sidebarOpen}
                     onToggleSidebar={() => setSidebarOpen(true)}
                     onRefresh={() => {
@@ -712,6 +735,8 @@ export default function Page() {
                         onDismiss={dismissHitl}
                     />
                     <Composer
+                        queue={queue} onQueueChange={setQueue} onRestoreDraft={restoreQueuedDraft}
+                        showSuggestions={!detail.loading && !detail.messages?.length && !live}
                         value={draft}
                         onChange={setDraft}
                         onSend={submit}

@@ -1,7 +1,8 @@
+import { MessageScroller, MessageScrollerItem, MessageScrollerContent } from '../../components/fluid/vendor/message-scroller';
 /** 消息区：跟随最新回复，向上翻阅时保留阅读位置。 */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Avatar, Button, Empty, Tag, Tooltip, Typography } from '@douyinfe/semi-ui';
-import { IconArrowDown, IconDelete, IconRefresh, IconUser } from '../../components/icons';
+import { IconDelete, IconRefresh, IconUser } from '../../components/icons';
 import { InlineLoading } from '../../components/fluid/InlineLoading';
 import { CopyButton, ErrorBanner } from '../../components/ui';
 import { useT } from '../../lib/i18n';
@@ -9,7 +10,7 @@ import { formatDateTime } from '../../lib/format';
 import TurnBody from './TurnBody';
 import { LIVE_STATUS_META, buildHistoryBlocks } from './stream';
 
-const { Paragraph, Text } = Typography;
+const { Text } = Typography;
 
 function ChatWelcome() {
     const t = useT();
@@ -18,11 +19,6 @@ function ChatWelcome() {
             <Empty
                 image={null}
                 title={t('chat.welcomeHeading', null, '让安全探索，从对话开始')}
-                description={(
-                    <Paragraph type="tertiary" className="chat-welcome-description">
-                        {t('chat.welcomeScopeDescription', null, '描述测试目标与授权范围，或上传相关材料，即可开始对话。')}
-                    </Paragraph>
-                )}
             />
         </div>
     );
@@ -135,116 +131,28 @@ export default function MessageList({
     onDeleteTurn
 }) {
     const t = useT();
-    const scrollRef = useRef(null);
-    const stickRef = useRef(true);
-    const [atBottom, setAtBottom] = useState(true);
-
     const list = Array.isArray(messages) ? messages : [];
-    const lastMessage = list[list.length - 1];
-    const historySignature = `${list.length}:${lastMessage?.id || ''}:${lastMessage?.content || ''}:${lastMessage?.processDetails?.length || 0}`;
-    const signature = useMemo(() => {
-        if (!live) return historySignature;
-        const blockSig = live.blocks.map(block => `${block.kind}:${block.id}:${block.text ? block.text.length : 0}:${block.status || ''}`).join('|');
-        return `${historySignature}#${live.id}#${live.status}#${live.text.length}#${blockSig}`;
-    }, [historySignature, live]);
-
-    const scrollToBottom = useCallback((smooth = false) => {
-        const el = scrollRef.current;
-        if (!el) return;
-        el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
-    }, []);
-
-    const scrollToLatest = useCallback((smooth = false) => {
-        const el = scrollRef.current;
-        if (!el) return;
-        const rows = el.querySelectorAll('.chat-msg');
-        const summary = rows[rows.length - 1]?.querySelector('[data-chat-summary]');
-        if (!summary) {
-            scrollToBottom(smooth);
-            return;
-        }
-        // Use the summary's start, so long reports open at their heading rather
-        // than at their last paragraph. Only scroll the message pane.
-        const top = summary.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - 12;
-        el.scrollTo({ top: Math.max(0, top), behavior: smooth ? 'smooth' : 'auto' });
-    }, [scrollToBottom]);
-
-    const handleScroll = useCallback(() => {
-        const el = scrollRef.current;
-        if (!el) return;
-        const gap = el.scrollHeight - el.scrollTop - el.clientHeight;
-        const stick = gap < 120;
-        stickRef.current = stick;
-        setAtBottom(stick);
-    }, []);
-
-    useEffect(() => {
-        stickRef.current = true;
-        setAtBottom(true);
-        const timer = setTimeout(() => scrollToLatest(false), 30);
-        return () => clearTimeout(timer);
-    }, [conversationId, scrollToLatest]);
-
-    useEffect(() => {
-        if (live?.id) stickRef.current = true;
-    }, [live?.id]);
-
-    useEffect(() => {
-        if (!loading && stickRef.current) scrollToLatest(false);
-    }, [signature, loading, scrollToLatest]);
-
-    const hasContent = Boolean(conversationId || live || list.length);
-
-    if (!hasContent) {
-        return (
-            <div className="chat-message-wrap">
-                <div className="chat-messages" ref={scrollRef}>
-                    <ChatWelcome />
-                </div>
-            </div>
-        );
-    }
-
     return (
-        <div className="chat-message-wrap">
-            <div className="chat-messages" ref={scrollRef} onScroll={handleScroll}>
-                <ErrorBanner error={error} onRetry={onRetry} />
-                {loading && (
-                    <InlineLoading className="chat-loading" />
-                )}
-                {!loading && !list.length && !live && (
-                    <ChatWelcome />
-                )}
-                {list.map(message => (
-                    <MessageRow
-                        key={message.id}
-                        message={message}
-                        canDelete={canDelete}
-                        onDeleteTurn={onDeleteTurn}
-                    />
-                ))}
-                {live && <LiveRow live={live} />}
-                {error && !loading && (
-                    <Button icon={<IconRefresh />} theme="borderless" onClick={onRetry} className="chat-retry-inline">
-                        {t('common.refresh', null, '刷新')}
-                    </Button>
-                )}
-            </div>
-            {!atBottom && (
-                <Button
-                    className="chat-scroll-bottom"
-                    icon={<IconArrowDown />}
-                    size="small"
-                    theme="solid"
-                    onClick={() => {
-                        stickRef.current = true;
-                        setAtBottom(true);
-                        scrollToBottom(true);
-                    }}
-                >
-                    {t('chat.returnToLatest', null, '回到底部')}
-                </Button>
-            )}
+        <div className="cs-fluid-scope">
+            <MessageScroller key={JSON.stringify([conversationId, loading && !list.length && !live])} initialReadingTarget=".chat-message-column > :last-child [data-chat-summary]" className="chat-message-wrap" viewportClassName="chat-messages"
+                label={t('chat.messageRegionLabel', null, '对话消息')}>
+                <MessageScrollerContent className="chat-message-column" aria-busy={loading || live?.status === 'streaming'}>
+                    <ErrorBanner error={error} onRetry={onRetry} />
+                    {loading && <InlineLoading className="chat-loading" />}
+                    {!loading && !list.length && !live && <ChatWelcome />}
+                    {list.map(message => (
+                        <MessageScrollerItem key={message.id} anchor={message.role === 'user' && String(message.id).startsWith('local-')}>
+                            <MessageRow message={message} canDelete={canDelete} onDeleteTurn={onDeleteTurn} />
+                        </MessageScrollerItem>
+                    ))}
+                    {live && <MessageScrollerItem><LiveRow live={live} /></MessageScrollerItem>}
+                    {error && !loading && (
+                        <Button icon={<IconRefresh />} theme="borderless" onClick={onRetry} className="chat-retry-inline">
+                            {t('common.refresh', null, '刷新')}
+                        </Button>
+                    )}
+                </MessageScrollerContent>
+            </MessageScroller>
         </div>
     );
 }

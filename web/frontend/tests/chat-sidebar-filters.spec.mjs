@@ -19,6 +19,11 @@ for (const [width, colorScheme, hasTouch] of [[1440, 'light', false], [390, 'dar
     test.describe(`sidebar filters at ${width}px`, () => {
         test.use({ viewport: { width, height: 900 }, colorScheme, hasTouch, reducedMotion: 'reduce' });
         test('keeps project filtering and delayed search, and exposes the clear control', async ({ page, mockApi }) => {
+            const detailPath = '/api/conversations/' + notes[0].id;
+            allowed.add(detailPath);
+            allowed.add(detailPath + '/plan-tasks');
+            mockApi.respond('GET', detailPath, { json: { ...notes[0], messages: [] } });
+            mockApi.respond('GET', detailPath + '/plan-tasks', { json: { tasks: [] } });
             await page.route('**/api/**', route => {
                 const request = route.request(), path = new URL(request.url()).pathname;
                 if (request.method() === 'GET' && allowed.has(path)) return route.fallback();
@@ -112,7 +117,7 @@ for (const [width, colorScheme, hasTouch] of [[1440, 'light', false], [390, 'dar
             await expect(point(notes[0])).toBeVisible();
             await expect(select).toContainText(allProjects);
             expect([...lastRead()]).toEqual([['limit', '20'], ['offset', '0'], ['project_id', '__none__'], ['group_by_project', '1']]);
-            await expect(page).toHaveURL(url => url.hash === '#/chat');
+            await expect(page).toHaveURL(url => url.hash === '#/chat?conversation=' + notes[0].id);
             expect(mockApi.writes()).toEqual([]);
         });
     });
