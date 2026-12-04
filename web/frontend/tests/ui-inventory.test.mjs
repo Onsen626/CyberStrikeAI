@@ -101,12 +101,16 @@ test('each inventory route has a verification disposition and auditable evidence
     const docPath = new URL('../../../docs/zh-CN/fluid-page-verification.md', import.meta.url);
     assert.ok(existsSync(docPath), 'the page-level verification ledger is missing');
     const ledger = readFileSync(docPath, 'utf8');
-    const rows = [...ledger.matchAll(/^\| `([^\x60]+)` \| (部分已验证|仅核对公共外壳|已验证普通控件) \| ([^|]+) \| ([^|]+) \|$/gm)];
+    const rows = [...ledger.matchAll(/^\| `([^\x60]+)` \| (部分已验证|仅核对公共外壳|已验证普通控件) \| ([^|]+) \| ([^|\n]+) \| ([^|\n]+) \|$/gm)];
+    assert.equal(new Set(routes).size, 29);
+    assert.equal(rows.length, 29);
     assert.deepEqual(rows.map(([, page]) => page), routes);
-    for (const [, page, status, evidence, gap] of rows) {
+    for (const [, page, status, evidence, gap, retained] of rows) {
         assert.ok(gap.trim(), page);
         const links = [...evidence.matchAll(/\]\(([^)]+)\)/g)];
         if (status !== '仅核对公共外壳') assert.ok(links.length, page);
-        for (const [, link] of links) assert.ok(existsSync(new URL(link, docPath)), page + ': ' + link);
+        assert.ok(retained.trim(), page);
+        const moreLinks = [...(gap + ' ' + retained).matchAll(/\]\(([^)]+)\)/g)];
+        for (const [, link] of [...links, ...moreLinks]) assert.ok(existsSync(new URL(link, docPath)), page + ': ' + link);
     }
 });
