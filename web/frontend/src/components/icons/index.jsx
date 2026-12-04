@@ -115,6 +115,7 @@ function glyph(Component, label) {
     return forwardRef(function PennyIcon({ size, strokeWidth: _strokeWidth, style, ...props }, ref) {
         const px = sizes[size] ?? size ?? (label ? 16 : 24);
         return <Component ref={ref} data-penny-icon="" size={px} stroke={1.5} style={style}
+            aria-hidden={label ? undefined : 'true'}
             {...(label ? { role: 'img', 'aria-label': label } : {})} {...props} />;
     });
 }
