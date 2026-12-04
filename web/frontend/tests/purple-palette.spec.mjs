@@ -58,6 +58,20 @@ for (const width of [1440, 390]) for (const scheme of ['light', 'dark']) {
                 await test.step(id, async () => {
                     await visit(page, id);
                     await page.evaluate(() => document.fonts.ready);
+                    const glyphs = page.locator('svg[data-penny-icon]');
+                    const stats = await glyphs.evaluateAll(nodes => ({
+                        count: nodes.length,
+                        invalid: nodes.filter(el => !el.classList.contains('tabler-icon') ||
+                            el.closest('.semi-icon') || getComputedStyle(el).strokeWidth !== '1.5px' ||
+                            !el.querySelector('path, circle, rect, line, polygon, polyline, ellipse')).map(el => el.outerHTML.slice(0,170)),
+                    }));
+                    expect(stats.count).toBeGreaterThan(0);
+                    expect(stats.invalid).toEqual([]);
+                    if (width === 1440) {
+                        const navIcon = page.getByRole('complementary').getByRole('button', { name: 'Chat', exact: true }).locator('svg');
+                        await expect(navIcon).toHaveCSS('width', '18px');
+                        await expect(navIcon).toHaveCSS('height', '18px');
+                    }
                     await screenshot(page, info, id);
                 });
             }

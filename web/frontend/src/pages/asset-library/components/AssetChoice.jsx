@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { X } from 'lucide-react';
+import { X } from '../../../components/icons';
 import { Button } from '../../../components/fluid/Button';
 import { Select, SelectTrigger, SelectContent, SelectItem } from '../../../components/fluid/vendor/base/select';
 import { useT } from '../../../lib/i18n';

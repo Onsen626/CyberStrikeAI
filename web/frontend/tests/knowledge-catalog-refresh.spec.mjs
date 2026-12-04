@@ -28,7 +28,7 @@ async function measure(button) {
             type: [style.fontSize, style.lineHeight, style.fontWeight], radius: style.borderRadius,
             color: style.color, surface: getComputedStyle(surface || el).backgroundColor,
             focusVisible: el.matches(':focus-visible'), pointer: style.pointerEvents,
-            glyphSpins: icon.animationName !== 'none', refreshGlyph: glyph.classList.contains('lucide-refresh-cw'),
+            glyphSpins: icon.animationName !== 'none', refreshGlyph: glyph.classList.contains('tabler-icon-refresh'),
             outline: [style.outlineStyle, style.outlineWidth, style.outlineColor, style.outlineOffset],
             busy: el.getAttribute('aria-busy'), inViewport: box.left >= 0 && box.right <= innerWidth
         };

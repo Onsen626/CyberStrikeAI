@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import {
     Button, SideSheet, Space, Tag, TextArea, Typography
 } from '@douyinfe/semi-ui';
-import { IconPlus, IconRefresh } from '@douyinfe/semi-icons';
+import { IconPlus, IconRefresh } from '../../components/icons';
 import { ProgressTrack } from '../../components/fluid/ProgressTrack';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';

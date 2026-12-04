@@ -181,8 +181,8 @@
     font: inherit;
     cursor: pointer;
 }
-.hitl-log-search-clear .semi-icon { color: var(--semi-color-text-2); }
-.hitl-log-search-clear:hover .semi-icon { color: inherit; }
+.hitl-log-search-clear [data-penny-icon] { color: var(--semi-color-text-2); }
+.hitl-log-search-clear:hover [data-penny-icon] { color: inherit; }
 .hitl-log-search:is(:hover, :focus-within) .hitl-log-search-clear { display: flex; }
 .hitl-log-detail { display: flex; flex-direction: column; gap: 14px; }
 span.hitl-log-decision-badge {

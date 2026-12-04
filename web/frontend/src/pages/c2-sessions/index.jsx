@@ -4,7 +4,7 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Button, Checkbox, Empty, Input, Select, Spin, Tag, Typography } from '@douyinfe/semi-ui';
-import { IconRefresh, IconSearch } from '@douyinfe/semi-icons';
+import { IconRefresh, IconSearch } from '../../components/icons';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useDebounced, useInterval, useResource } from '../../components/hooks';

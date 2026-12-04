@@ -4,7 +4,7 @@ import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { OverflowText } from '../../components/fluid/OverflowText';
 import { typeClass } from '../../components/fluid/vendor/type-scale';
 import { useEffect, useId, useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from '../../components/icons';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { RefreshButton } from '../../components/fluid/RefreshButton';
 import { useFluidConfirmation } from '../../components/fluid/Confirmation';

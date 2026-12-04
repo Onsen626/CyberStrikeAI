@@ -4,7 +4,7 @@ import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Tag, Typography } from '@douyinfe/semi-ui';
-import { Plus, Search, X } from 'lucide-react';
+import { Plus, Search, X } from '../../components/icons';
 import { RefreshButton } from '../../components/fluid/RefreshButton';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { CompactPagination } from '../../components/fluid/CompactPagination';

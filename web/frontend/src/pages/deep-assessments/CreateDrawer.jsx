@@ -1,7 +1,7 @@
 /** 新建深度测评表单：字段与 internal/handler/deep_assessment.go 的创建结构体一致。 */
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Banner, Button, Form, Spin, Typography } from '@douyinfe/semi-ui';
-import { IconPlus } from '@douyinfe/semi-icons';
+import { IconPlus } from '../../components/icons';
 import { useAuth } from '../../lib/auth';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';

@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { Popover } from '@base-ui/react/popover';
-import { Bell } from 'lucide-react';
+import { Bell } from '../components/icons';
 import { Button } from '../components/fluid/Button';
 import { DisplayBadge } from '../components/fluid/DisplayBadge';
 import './notifications.css';

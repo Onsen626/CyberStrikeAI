@@ -3,7 +3,7 @@ import { useMemo, useRef, useState } from 'react';
 import {
     Banner, Button, RadioGroup, Space, TextArea, Typography
 } from '@douyinfe/semi-ui';
-import { IconCloudUploadStroked } from '@douyinfe/semi-icons';
+import { IconCloudUploadStroked } from '../../../components/icons';
 import { api, errorMessage } from '../../../lib/http';
 import { useT } from '../../../lib/i18n';
 import { FluidDrawer } from '../../../components/fluid/Drawer';

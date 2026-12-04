@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Input, Spin, Tag, Tree, Typography } from '@douyinfe/semi-ui';
-import { IconFolderOpen, IconSearch } from '@douyinfe/semi-icons';
+import { IconFolderOpen, IconSearch } from '../../components/icons';
 import { SEVERITY_CODES, severityText } from './shared';
 
 const { Text } = Typography;

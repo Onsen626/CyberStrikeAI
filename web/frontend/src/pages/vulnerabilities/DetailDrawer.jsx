@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Collapse, Radio, RadioGroup, SideSheet, Space, Spin, Tabs, Timeline, Typography } from '@douyinfe/semi-ui';
-import { IconDelete, IconEdit, IconPlay, IconRefresh } from '@douyinfe/semi-icons';
+import { IconDelete, IconEdit, IconPlay, IconRefresh } from '../../components/icons';
 import { api, downloadFile } from '../../lib/http';
 import { formatDateTime } from '../../lib/format';
 import { useResource } from '../../components/hooks';

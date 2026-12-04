@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'motion/react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { TooltipPortalContainer } from './vendor/base/tooltip';
-import { X } from 'lucide-react';
+import { X } from '../icons';
 import { Button } from './Button';
 import { Dialog, DialogFooter, DialogHeader } from './vendor/dialog-shell';
 import { spring } from './vendor/table/springs';

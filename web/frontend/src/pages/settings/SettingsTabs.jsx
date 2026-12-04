@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { Tabs } from '@base-ui/react/tabs';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from '../../components/icons';
 import { DropdownContent, DropdownMenu, DropdownTrigger } from '../../components/fluid/vendor/base/dropdown';
 import { MenuItem } from '../../components/fluid/vendor/base/menu-item';
 import { useI18n } from '../../lib/i18n';

@@ -1,6 +1,6 @@
 import { useContext, useRef, useState } from 'react';
 import { Popover } from '@base-ui/react/popover';
-import { TriangleAlert, X } from 'lucide-react';
+import { TriangleAlert, X } from '../icons';
 import { useT } from '../../lib/i18n';
 import { Button } from './Button';
 import { PopupPortalContainerContext } from './popup-portal-context';

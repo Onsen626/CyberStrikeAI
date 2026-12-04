@@ -267,6 +267,16 @@ test('navigation: one unlabelled list, direct page selection and collapse persis
     const nav = sidebar.getByRole('navigation');
     await expect(nav.getByRole('region')).toHaveCount(0);
     const icon = nav.getByRole('button', { name: 'Chat', exact: true }).locator('svg');
+    const content = await wordmark.evaluate(async img => {
+        await img.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const firstColumn = ctx.getImageData(0, 0, 1, canvas.height).data;
+        return [canvas.width, canvas.height, firstColumn.some((v, i) => i % 4 === 3 && v >= 8)];
+    });
+    expect(content).toEqual([1286, 453, true]);
     expect((await wordmark.boundingBox()).x).toBe(24);
     expect((await icon.boundingBox()).x).toBe((await wordmark.boundingBox()).x);
     for (const key of ['nav.assets', 'nav.assetLibrary', 'nav.infoCollect']) {

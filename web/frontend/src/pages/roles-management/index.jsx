@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Button, Space, Tag, Typography } from '@douyinfe/semi-ui';
-import { IconDelete, IconEdit, IconPlus } from '@douyinfe/semi-icons';
-import { X } from 'lucide-react';
+import { IconDelete, IconEdit, IconPlus } from '../../components/icons';
+import { X } from '../../components/icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';

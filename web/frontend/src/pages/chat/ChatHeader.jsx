@@ -1,4 +1,4 @@
-import { History, Plus } from 'lucide-react';
+import { History, Plus } from '../../components/icons';
 import { Button } from '../../components/fluid/Button';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { RefreshButton } from '../../components/fluid/RefreshButton';

@@ -1,7 +1,7 @@
 /** 运行历史：待审批运行列表 + 运行详情（replay）抽屉。 */
 import { useSearchParams } from 'react-router-dom';
 import { Button, Space, Tag, Typography } from '@douyinfe/semi-ui';
-import { IconRefresh } from '@douyinfe/semi-icons';
+import { IconRefresh } from '../../components/icons';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useInterval, useResource } from '../../components/hooks';

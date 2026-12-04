@@ -1,7 +1,7 @@
 /** 漏洞筛选栏：关键词 + 级别/状态/项目/来源/任务标签/深度测评，选项来自 filter-options。 */
 import { useEffect, useRef, useState } from 'react';
 import { Button, Input, Select } from '@douyinfe/semi-ui';
-import { IconRefresh, IconSearch } from '@douyinfe/semi-icons';
+import { IconRefresh, IconSearch } from '../../components/icons';
 import { useDebounced } from '../../components/hooks';
 import { hasActiveFilters, severityOptions, shortId, statusOptions } from './shared';
 

@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import {
     Button, Checkbox, Input, Select, Space, Tag, Typography
 } from '@douyinfe/semi-ui';
-import { IconPlus, IconRefresh, IconSearch } from '@douyinfe/semi-icons';
+import { IconPlus, IconRefresh, IconSearch } from '../../components/icons';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useDebounced, useResource } from '../../components/hooks';

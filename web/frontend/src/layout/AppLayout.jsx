@@ -6,7 +6,7 @@ import {
 import { motion, useReducedMotion } from 'motion/react';
 import { spring } from '../components/fluid/vendor/table/springs';
 import { Tooltip } from '../components/fluid/vendor/base/tooltip';
-import { Menu, PanelLeftOpen, Settings, KeyRound, Languages, LogOut, Moon, RefreshCw, Sun } from 'lucide-react';
+import { Menu, PanelLeftOpen, Settings, KeyRound, Languages, LogOut, Moon, RefreshCw, Sun } from '../components/icons';
 import { Button as FluidButton } from '../components/fluid/Button';
 import { DropdownContent, DropdownLabel, DropdownMenu, DropdownSeparator, DropdownTrigger } from '../components/fluid/vendor/base/dropdown';
 import { Breadcrumb, BreadcrumbItem,  BreadcrumbList, BreadcrumbPage } from '../components/fluid/vendor/base/breadcrumb';
@@ -236,7 +236,7 @@ export default function AppLayout() {
     const brandContent = (
         <img
             src={compact ? '/static/penny-mark.png' : '/static/penny-wordmark.png'}
-            width={compact ? 161 : 2172} height={compact ? 180 : 724}
+            width={compact ? 100 : 1286} height={compact ? 110 : 453}
             alt=""
             className={`cs-brand-logo ${compact ? 'is-mark' : 'is-wordmark'}`}
         />

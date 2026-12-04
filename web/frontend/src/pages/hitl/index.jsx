@@ -2,7 +2,7 @@
 import { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Badge, Banner, Button, Space, Tabs, Typography } from '@douyinfe/semi-ui';
-import { IconRefresh } from '@douyinfe/semi-icons';
+import { IconRefresh } from '../../components/icons';
 import { PageHeader } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';

@@ -1,7 +1,7 @@
 /** 验收证据：覆盖度、证据关联与来源检索。 */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Checkbox, Input, Select, Space, Tag, TextArea, Typography } from '@douyinfe/semi-ui';
-import { IconSearch } from '@douyinfe/semi-icons';
+import { IconSearch } from '../../components/icons';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useDebounced, useResource } from '../../components/hooks';

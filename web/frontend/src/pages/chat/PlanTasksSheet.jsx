@@ -1,5 +1,5 @@
 import { Button, Empty, SideSheet, Tag, Typography } from '@douyinfe/semi-ui';
-import { IconRefresh } from '@douyinfe/semi-icons';
+import { IconRefresh } from '../../components/icons';
 import { useT } from '../../lib/i18n';
 import { ProgressTrack } from '../../components/fluid/ProgressTrack';
 

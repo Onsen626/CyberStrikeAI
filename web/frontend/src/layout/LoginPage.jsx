@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Form, withField } from '@douyinfe/semi-ui';
-import { IconArticle, IconBranch, IconBriefcase, IconLock, IconShield, IconUser } from '@douyinfe/semi-icons';
+import { IconArticle, IconBranch, IconBriefcase, IconLock, IconShield, IconUser } from '../components/icons';
 import { useAuth } from '../lib/auth';
 import { useT } from '../lib/i18n';
 import { errorMessage } from '../lib/http';

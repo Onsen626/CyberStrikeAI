@@ -1,5 +1,5 @@
 import { useCallback, useRef } from 'react';
-import { Search, X } from 'lucide-react';
+import { Search, X } from '../../icons';
 import { Button } from '../Button';
 import { Input } from './TextFields';
 import './search-field.css';

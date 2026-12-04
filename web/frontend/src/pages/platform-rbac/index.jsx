@@ -3,7 +3,7 @@ import { useId, useMemo, useState } from 'react';
 import {
     Checkbox, Form, Input, Typography, withField
 } from '@douyinfe/semi-ui';
-import { IconDelete, IconEdit, IconPlus, IconRefresh } from '@douyinfe/semi-icons';
+import { IconDelete, IconEdit, IconPlus, IconRefresh } from '../../components/icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';

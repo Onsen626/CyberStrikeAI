@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, Form, Select, Space, Switch, Typography } from '@douyinfe/semi-ui';
-import { IconDelete, IconEdit, IconPlus } from '@douyinfe/semi-icons';
+import { IconDelete, IconEdit, IconPlus } from '../../components/icons';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { FluidDrawer } from '../../components/fluid/Drawer';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';

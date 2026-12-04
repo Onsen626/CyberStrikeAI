@@ -41,6 +41,7 @@ test('64px rail remembers its width; hover previews without stealing focus and k
     await expect(toggle).toBeFocused();
     await expect(menu).toHaveCSS('background-color', 'rgb(26, 26, 36)');
     const [rail, icon] = await Promise.all([side.boundingBox(), group.locator('svg').boundingBox()]);
+    expect(icon).toMatchObject({ width: 18, height: 18 });
     expect(Math.abs(rail.x + rail.width / 2 - icon.x - icon.width / 2)).toBeLessThanOrEqual(1);
     const row = name => menu.getByRole('menuitem', { name, exact: true });
     await expect(row(management)).toHaveAttribute('aria-current', 'page');

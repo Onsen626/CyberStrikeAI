@@ -1,6 +1,6 @@
 /** 资产库筛选栏：只显示筛选条件，查询与项目范围仍由页面管理。 */
 import { useRef } from 'react';
-import { Search, X } from 'lucide-react';
+import { Search, X } from '../../../components/icons';
 import { Button } from '../../../components/fluid/Button';
 import { Input } from '../../../components/fluid/forms/TextFields';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '../../../components/fluid/vendor/base/accordion';

@@ -1,7 +1,7 @@
 /** 左侧会话列表：搜索、项目过滤、分页、新建/重命名/置顶/删除/批量删除。 */
 import { useEffect, useId, useMemo, useState } from 'react';
-import { IconChevronDown, IconFolder, IconStar } from '@douyinfe/semi-icons';
-import { PencilLine, Star, Trash2 } from 'lucide-react';
+import { IconChevronDown, IconFolder, IconStar } from '../../components/icons';
+import { PencilLine, Star, Trash2 } from '../../components/icons';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { CompactPagination } from '../../components/fluid/CompactPagination';
 import { ConfirmationPopover } from '../../components/fluid/ConfirmationPopover';

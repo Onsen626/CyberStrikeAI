@@ -6,7 +6,7 @@
     padding-inline: 12px; border: 0; border-radius: 7px; background: transparent;
     color: var(--semi-color-text-0); font: inherit; font-size: 13px; cursor: pointer;
 }
-.dn-label svg, .dn-row > svg { width: 18px; height: 18px; flex-shrink: 0; stroke-width: 1.65; }
+.dn-navigation .dn-row svg[data-penny-icon] { width: 18px; height: 18px; flex-shrink: 0; stroke-width: 1.5; }
 .dn-navigation .dn-label { display: flex; align-items: center; gap: 10px; text-align: start; }
 .dn-navigation .dn-row[aria-current="page"] { color: var(--foreground); font-weight: 600; background: var(--cs-nav-selected); box-shadow: none; }
 .is-compact .dn-navigation .dn-row { padding-inline: 0; justify-content: center; }

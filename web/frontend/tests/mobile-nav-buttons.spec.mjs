@@ -49,6 +49,13 @@ for (const [lang, theme] of [['zh-CN', 'light'], ['zh-CN', 'dark'], ['ar-SA', 'l
         await expect(catalog).toHaveCount(0);
         await expect(drawer.getByRole('navigation')).toContainText('MCP');
         await expect(drawer.getByRole('button', { name: lang === 'ar-SA' ? 'إدارة الأصول' : label('nav.assets'), exact: true })).toHaveCount(0);
+        const rowIcons = drawer.getByRole('navigation').getByRole('button', {name: 'MCP', exact: true}).locator('.dn-label-icon svg');
+        const glyphs = await rowIcons.all();
+        expect(glyphs.length).toBeGreaterThan(0);
+        for (const glyph of glyphs) {
+            await expect(glyph).toHaveCSS('width', '18px');
+            await expect(glyph).toHaveCSS('stroke-width', '1.5px');
+        }
         const geometry = {};
         for (const [key, locator] of [['trigger', trigger], ['brand', brand], ['logo', brand.locator('img')], ['triggerIcon', trigger.locator('svg')], ['sheet', drawer]]) {
             geometry[key] = await locator.boundingBox();

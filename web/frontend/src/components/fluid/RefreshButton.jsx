@@ -1,4 +1,4 @@
-import { LoaderCircle, RefreshCw } from 'lucide-react';
+import { LoaderCircle, RefreshCw } from '../icons';
 import { Button } from './Button';
 import './refresh-button.css';
 

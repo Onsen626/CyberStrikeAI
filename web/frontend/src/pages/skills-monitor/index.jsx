@@ -2,7 +2,7 @@ import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { RefreshButton } from '../../components/fluid/RefreshButton';
 import { Button, Space } from '@douyinfe/semi-ui';
 import { typeClass } from '../../components/fluid/vendor/type-scale';
-import { IconDelete } from '@douyinfe/semi-icons';
+import { IconDelete } from '../../components/icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';

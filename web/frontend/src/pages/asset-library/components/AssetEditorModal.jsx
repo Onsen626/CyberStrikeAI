@@ -1,5 +1,5 @@
 /** 新建/编辑资产：Form + 目标自动解析（host/ip/domain/port/protocol 联动）。 */
-import { X } from 'lucide-react';
+import { X } from '../../../components/icons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Banner, Button, Form, Space, withField } from '@douyinfe/semi-ui';
 import { api, errorMessage } from '../../../lib/http';

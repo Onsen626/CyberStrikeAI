@@ -12,7 +12,7 @@ import {
     Button, DatePicker, Space
 } from '@douyinfe/semi-ui';
 import { DirectionProvider } from '@base-ui/react/direction-provider';
-import { Search, X } from 'lucide-react';
+import { Search, X } from '../../../components/icons';
 import { Button as FluidButton } from '../../../components/fluid/Button';
 import { Input } from '../../../components/fluid/forms/TextFields';
 import { RefreshButton } from '../../../components/fluid/RefreshButton';

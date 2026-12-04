@@ -3,7 +3,7 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { Button, Empty, Spin, Tag, Typography } from '@douyinfe/semi-ui';
-import { IconRefresh } from '@douyinfe/semi-icons';
+import { IconRefresh } from '../../components/icons';
 import { useT } from '../../lib/i18n';
 import { ErrorBanner, MarkdownView } from '../../components/ui';
 import { formatDateTime } from '../../lib/format';

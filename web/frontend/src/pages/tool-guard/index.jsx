@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
     Button, Collapse, Space, Switch, Tag, Typography
 } from '@douyinfe/semi-ui';
-import { IconPlus, IconRefresh, IconTick } from '@douyinfe/semi-icons';
+import { IconPlus, IconRefresh, IconTick } from '../../components/icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';

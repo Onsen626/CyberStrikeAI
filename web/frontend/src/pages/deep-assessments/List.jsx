@@ -1,8 +1,8 @@
 /** 深度任务列表：筛选、进度、新建、删除与进入工作台。 */
 import { useEffect, useMemo, useState } from 'react';
 import { Button, Input, RadioGroup, Select, Space, Typography } from '@douyinfe/semi-ui';
-import { Circle, CircleCheck, CircleX, CircleDot } from 'lucide-react';
-import { IconDelete, IconPlus, IconSearch } from '@douyinfe/semi-icons';
+import { Circle, CircleCheck, CircleX, CircleDot } from '../../components/icons';
+import { IconDelete, IconPlus, IconSearch } from '../../components/icons';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth';

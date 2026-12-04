@@ -1,7 +1,7 @@
 /** MCP 工具配置：内置/外部工具清单、启用状态与保存（PUT /config + POST /config/apply）。 */
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Checkbox, Input, Select, Space, Switch, Tag, Typography } from '@douyinfe/semi-ui';
-import { IconRefresh, IconSearch } from '@douyinfe/semi-icons';
+import { IconRefresh, IconSearch } from '../../components/icons';
 import { DataTable, ErrorBanner, SectionCard, toastError, toastSuccess } from '../../components/ui';
 import { useDebounced, useResource } from '../../components/hooks';
 import { api } from '../../lib/http';

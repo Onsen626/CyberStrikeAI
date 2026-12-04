@@ -1,4 +1,4 @@
-import { LoaderCircle } from 'lucide-react';
+import { LoaderCircle } from '../../../components/icons';
 import { Button } from '../../../components/fluid/Button';
 import './storage-actions.css';
 

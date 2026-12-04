@@ -3,7 +3,7 @@
  */
 import { useState } from 'react';
 import { Button, Input, Space, Tabs, Tag, TextArea, Typography } from '@douyinfe/semi-ui';
-import { IconRefresh } from '@douyinfe/semi-icons';
+import { IconRefresh } from '../../components/icons';
 import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
 import { Drawer, ErrorBanner, confirmAction, toastError, toastSuccess, toastWarning } from '../../components/ui';

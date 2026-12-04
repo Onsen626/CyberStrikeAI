@@ -3,7 +3,7 @@ import { SearchField } from '../../components/fluid/forms/SearchField';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { FluidDrawer } from '../../components/fluid/Drawer';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
-import { Trash2 } from 'lucide-react';
+import { Trash2 } from '../../components/icons';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { RefreshButton } from '../../components/fluid/RefreshButton';
 import { useState } from 'react';

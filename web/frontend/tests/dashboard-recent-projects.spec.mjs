@@ -158,7 +158,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         for (const metrics of observations.layout) {
             expect(metrics).toMatchObject({
                 size: ['32px', '32px'], distance: 0, height: 130.39, textOpacity: '0.5', hidden: 'true',
-                color: 'rgb(124, 58, 237)'
+                color: theme === 'dark' ? 'rgb(167, 101, 247)' : 'rgb(102, 1, 229)'
             });
         }
         expect([observations.firstStatus, observations.refreshStatus]).toEqual([1, 1]);

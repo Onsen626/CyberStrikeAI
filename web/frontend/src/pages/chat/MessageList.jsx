@@ -1,7 +1,7 @@
 /** 消息区：跟随最新回复，向上翻阅时保留阅读位置。 */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Avatar, Button, Empty, Tag, Tooltip, Typography } from '@douyinfe/semi-ui';
-import { IconArrowDown, IconDelete, IconRefresh, IconUser } from '@douyinfe/semi-icons';
+import { IconArrowDown, IconDelete, IconRefresh, IconUser } from '../../components/icons';
 import { InlineLoading } from '../../components/fluid/InlineLoading';
 import { CopyButton, ErrorBanner } from '../../components/ui';
 import { useT } from '../../lib/i18n';

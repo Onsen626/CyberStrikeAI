@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Banner, Button, Space, Typography } from '@douyinfe/semi-ui';
-import { IconPlus, IconRefresh, IconCloudUploadStroked } from '@douyinfe/semi-icons';
+import { IconPlus, IconRefresh, IconCloudUploadStroked } from '../../components/icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';

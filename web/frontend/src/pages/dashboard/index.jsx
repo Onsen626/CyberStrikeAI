@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw } from '../../components/icons';
 import { useNavigate } from 'react-router-dom';
 import { Banner, Button, Space, Tag, Typography } from '@douyinfe/semi-ui';
 import {
     IconArrowRight, IconBolt, IconCheckCircleStroked, IconCheckList,
     IconComment, IconShield, IconTerminal
-} from '@douyinfe/semi-icons';
+} from '../../components/icons';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { LoadingOverlay, LoadingStatus } from '../../components/fluid/InlineLoading';
 import { ProgressTrack } from '../../components/fluid/ProgressTrack';

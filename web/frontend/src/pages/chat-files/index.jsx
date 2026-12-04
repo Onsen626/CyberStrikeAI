@@ -7,7 +7,7 @@ import { FluidDataTable } from '../../components/fluid/FluidDataTable';
  * 对话附件管理：列表/分页/搜索、文件夹浏览、上传、建目录、预览、下载、导出与删除。
  */
 import { useMemo, useRef, useState } from 'react';
-import { LoaderCircle, Plus, Search, Upload } from 'lucide-react';
+import { LoaderCircle, Plus, Search, Upload } from '../../components/icons';
 import { RefreshButton } from '../../components/fluid/RefreshButton';
 import { Input as FluidInput } from '../../components/fluid/forms/TextFields';
 import { Select, SelectTrigger, SelectContent, SelectItem } from '../../components/fluid/vendor/base/select';

@@ -5,9 +5,9 @@ import {
     IconArticle, IconBolt, IconBook, IconBriefcase, IconCheckList,
     IconFlag, IconFolder, IconHome, IconLock, IconPuzzle,
     IconSetting, IconTerminal, IconUser, IconUserGroup
-} from '@douyinfe/semi-icons';
+} from '../components/icons';
 
-import { BookmarkCheck, GitBranch, ListTodo, MessageSquare, Server, Shield } from 'lucide-react';
+import { BookmarkCheck, GitBranch, ListTodo, MessageSquare, Server, Shield } from '../components/icons';
 
 const ASSET_ACCESS = ['asset:read', 'fofa:execute'];
 

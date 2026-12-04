@@ -3,7 +3,7 @@ import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import { Space } from '@douyinfe/semi-ui';
 import { Combobox } from '@base-ui/react/combobox';
 import './usage-picker.css';
-import { Check, ChevronDown, RefreshCw, X } from 'lucide-react';
+import { Check, ChevronDown, RefreshCw, X } from '../../../components/icons';
 import { Button } from '../../../components/fluid/Button';
 import { Input } from '../../../components/fluid/forms/TextFields';
 import { Select as FluidSelect, SelectContent, SelectItem, SelectTrigger } from '../../../components/fluid/vendor/base/select';

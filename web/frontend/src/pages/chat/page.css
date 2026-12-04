@@ -217,7 +217,7 @@ html[data-theme="dark"] .chat-sidebar-action.chat-batch-toggle[aria-expanded="tr
 }
 .chat-conv-group-toggle:hover,
 .chat-conv-group-toggle[aria-expanded="true"] { background: var(--semi-color-fill-0); }
-.chat-conv-group-toggle > .semi-icon { flex: none; }
+.chat-conv-group-toggle > [data-penny-icon] { flex: none; }
 .chat-conv-group-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .chat-conv-group-count { flex: none; color: var(--semi-color-text-2); font-size: 12px; }
 .chat-conv-group-toggle[aria-expanded="true"] .chat-conv-group-chevron { transform: rotate(180deg); }

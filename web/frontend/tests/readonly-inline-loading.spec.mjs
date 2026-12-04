@@ -30,7 +30,7 @@ function delayed(mockApi, path, json) {
     return release;
 }
 
-const widths = [[1440, 'light', 'no-preference', 'rgb(124, 58, 237)'], [390, 'dark', 'reduce', 'rgb(124, 58, 237)']];
+const widths = [[1440, 'light', 'no-preference', 'rgb(102, 1, 229)'], [390, 'dark', 'reduce', 'rgb(167, 101, 247)']];
 
 async function inspect(region, loader, width, mode, color, expectedHeight, info, key) {
     await expect(loader).toBeVisible();

@@ -8,7 +8,7 @@ import { Banner as FluidBanner } from '../../../components/fluid/vendor/banner';
 import { typeClass } from '../../../components/fluid/vendor/type-scale';
 import { RefreshButton } from '../../../components/fluid/RefreshButton';
 import { RecordTimeline } from '../../../components/fluid/RecordTimeline';
-import { IconDownload } from '@douyinfe/semi-icons';
+import { IconDownload } from '../../../components/icons';
 import { api, errorMessage } from '../../../lib/http';
 import { useAuth } from '../../../lib/auth';
 import { useT } from '../../../lib/i18n';

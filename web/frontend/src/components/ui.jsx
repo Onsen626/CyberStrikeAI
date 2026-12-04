@@ -8,8 +8,8 @@ import {
 } from '@douyinfe/semi-ui';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
-import { IconInbox, IconRefresh } from '@douyinfe/semi-icons';
-import { ChevronDown, ChevronUp, Copy } from 'lucide-react';
+import { IconInbox, IconRefresh } from './icons';
+import { ChevronDown, ChevronUp, Copy } from './icons';
 import { useT } from '../lib/i18n';
 import { SEVERITY_LABEL, SEVERITY_ORDER, severityColor, statusColor } from '../lib/format';
 import { errorMessage } from '../lib/http';

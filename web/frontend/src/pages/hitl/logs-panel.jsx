@@ -3,7 +3,7 @@ import { useCallback, useMemo, useState } from 'react';
 import {
     Button, Select, Space, Tag, Typography
 } from '@douyinfe/semi-ui';
-import { IconClear, IconRefresh } from '@douyinfe/semi-icons';
+import { IconClear, IconRefresh } from '../../components/icons';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { FluidDrawer } from '../../components/fluid/Drawer';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';

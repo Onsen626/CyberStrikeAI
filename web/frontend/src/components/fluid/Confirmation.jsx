@@ -1,6 +1,6 @@
 import { createContext, useContext, useRef, useState } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { X } from 'lucide-react';
+import { X } from '../icons';
 import { Button } from './Button';
 import { Dialog, DialogHeader, DialogFooter } from './vendor/dialog-shell';
 import { useT } from '../../lib/i18n';

@@ -1,4 +1,4 @@
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw } from '../../components/icons';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { SectionSeparator } from '../../components/fluid/SectionSeparator';
@@ -9,7 +9,7 @@ import {
 } from '@douyinfe/semi-ui';
 import { SearchField } from '../../components/fluid/forms/SearchField';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '../../components/fluid/vendor/base/select';
-import { IconSend } from '@douyinfe/semi-icons';
+import { IconSend } from '../../components/icons';
 import { api, errorMessage, request } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { PageHeader, SectionCard, JsonViewer, toastError } from '../../components/ui';

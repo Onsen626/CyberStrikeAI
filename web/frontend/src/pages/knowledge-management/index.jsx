@@ -1,7 +1,7 @@
 import { RecordActions } from '../../components/fluid/RecordActions';
 import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
-import { Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Pencil, Plus, Trash2, X } from '../../components/icons';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { RefreshButton } from '../../components/fluid/RefreshButton';
 import { useCallback, useEffect, useRef, useState } from 'react';

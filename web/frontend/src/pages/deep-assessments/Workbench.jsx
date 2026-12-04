@@ -1,7 +1,7 @@
 /** 深度测评工作台：状态控制、事件轮询与分区标签页。 */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Banner, Button, Space, Tabs, TextArea, Typography } from '@douyinfe/semi-ui';
-import { IconDelete, IconRefresh } from '@douyinfe/semi-icons';
+import { IconDelete, IconRefresh } from '../../components/icons';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth';

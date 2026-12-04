@@ -4,7 +4,7 @@ import {
     Banner, Button, Empty, Input, InputNumber, Pagination, Select, SideSheet, Space,
     Switch, TextArea, Typography
 } from '@douyinfe/semi-ui';
-import { IconRefresh, IconSearch, IconCloudUploadStroked } from '@douyinfe/semi-icons';
+import { IconRefresh, IconSearch, IconCloudUploadStroked } from '../../components/icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';

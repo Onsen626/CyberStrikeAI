@@ -1,6 +1,6 @@
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { ProgressTrack } from '../../components/fluid/ProgressTrack';
-import { ArrowRight, RefreshCw } from 'lucide-react';
+import { ArrowRight, RefreshCw } from '../../components/icons';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { ReadOnlyWarning } from '../../components/fluid/ReadOnlyWarning';
 import { typeClass } from '../../components/fluid/vendor/type-scale';
@@ -11,7 +11,7 @@ import { Button, Space } from '@douyinfe/semi-ui';
 import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { RadioGroup } from '@base-ui/react/radio-group';
 import { Radio } from '@base-ui/react/radio';
-import { IconSearch } from '@douyinfe/semi-icons';
+import { IconSearch } from '../../components/icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { formatNumber, relativeTime } from '../../lib/format';

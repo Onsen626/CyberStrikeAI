@@ -1,7 +1,7 @@
 import {
     IconAlertTriangle, IconBolt, IconBranch, IconFile, IconFlag, IconGlobe,
     IconHelpCircle, IconKey, IconLayers, IconSearch, IconServer, IconTickCircle
-} from '@douyinfe/semi-icons';
+} from './icons';
 import './graph-card.css';
 
 export const CARD_WIDTH = 216;

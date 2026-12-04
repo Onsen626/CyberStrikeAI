@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button, Dropdown, RadioGroup, Select, SideSheet, Slider, Spin, TextArea, Typography } from '@douyinfe/semi-ui';
-import { IconBolt, IconChevronRight, IconUndo } from '@douyinfe/semi-icons';
+import { IconBolt, IconChevronRight, IconUndo } from '../../components/icons';
 import { useResource } from '../../components/hooks';
 import { ErrorBanner, toastError } from '../../components/ui';
 import { api } from '../../lib/http';

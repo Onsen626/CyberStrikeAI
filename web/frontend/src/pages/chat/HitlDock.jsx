@@ -1,6 +1,6 @@
 /** 待审批停靠区：把内联审批卡堆在发送区上方，随流式事件与轮询刷新。 */
 import { Button, Typography } from '@douyinfe/semi-ui';
-import { IconRefresh } from '@douyinfe/semi-icons';
+import { IconRefresh } from '../../components/icons';
 import HitlCard from './HitlCard';
 import { useT } from '../../lib/i18n';
 

@@ -1,7 +1,7 @@
 /** 执行记录列表：筛选、分页、批量选择、行操作。 */
 import { Button, Select, Space, Tag } from '@douyinfe/semi-ui';
-import { IconRefresh } from '@douyinfe/semi-icons';
-import { X } from 'lucide-react';
+import { IconRefresh } from '../../components/icons';
+import { X } from '../../components/icons';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
