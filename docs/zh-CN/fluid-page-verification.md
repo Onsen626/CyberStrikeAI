@@ -8,6 +8,12 @@
 
 [按原规格 31 个入口查看四项验收结论与剩余事项](#issue10-criteria)。
 
+### #7 技能管理表单验收依据
+
+- [页面源码](../../web/frontend/src/pages/skills-management/index.jsx)使用 Fluid 抽屉、输入框、正文编辑框和按钮。[字段绑定](../../web/frontend/src/components/fluid/forms/TextFields.jsx)由 Semi `Form` 管理草稿及校验，Fluid 渲染字段名称、输入控件及错误文字。成功和失败反馈由[共享 FluidToast](../../web/frontend/src/components/fluid/FluidToast.jsx)显示。
+- [四项页面用例](../../web/frontend/tests/fluid-skills.spec.mjs)覆盖字段名称及键盘操作、无效输入不提交、取消不提交、失败时保留草稿、保存等待时禁用按钮、成功后关闭和只读账户限制。新建用例有一次模拟失败和一次模拟重试，各发送一次请求；编辑普通资料的保存用例核对一次模拟请求。测试按控件角色和名称定位。
+- [PR #29 远端浏览器第 4 组](https://github.com/Onsen626/CyberStrikeAI/actions/runs/47344721378/job/145081310083)在提交 `1e970cea` 上通过上述四项。使用模拟接口，不执行技能。浅色和深色人工验收另见 [#13](https://github.com/Onsen626/CyberStrikeAI/issues/13)。
+
 阅读方法：第三栏列出可复查的行为证据；第四栏说明已覆盖的范围，并记录其余需要实现或对照的控件。第五栏仅列出候选与原控件的具体行为差异。空栏表示尚无已确认的差异。仅核对外壳的页面，内部控件等效性仍待验证；本批不操作执行类入口。
 
 | 页面 | 进度 | 已有验证依据 | 已覆盖的细节、待迁移或待对照的控件 | 已有对照证明的保留项 |
