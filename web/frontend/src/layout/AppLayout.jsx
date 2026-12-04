@@ -213,7 +213,7 @@ export default function AppLayout() {
     }, [location.pathname, page?.parent]);
 
     useEffect(() => {
-        document.title = `${page ? t(page.i18n, null, page.fallback) : '工作台'} · CyberStrikeAI`;
+        document.title = `${page ? t(page.i18n, null, page.fallback) : '工作台'} · Penny`;
     }, [page, t]);
 
     const onSelect = ({ itemKey }) => {
@@ -262,7 +262,7 @@ export default function AppLayout() {
         </div>
     );
 
-    const title = page ? t(page.i18n, null, page.fallback) : 'CyberStrikeAI';
+    const title = page ? t(page.i18n, null, page.fallback) : 'Penny';
     const parentPage = page?.parent ? findPage(page.parent) : null;
     const parentTitle = parentPage ? t(parentPage.i18n, null, parentPage.fallback) : '';
 

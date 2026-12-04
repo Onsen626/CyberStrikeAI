@@ -124,7 +124,7 @@ final class SendOptionsDialog {
                     roleBox.setEnabled(true);
                     JOptionPane.showMessageDialog(parent,
                             "加载项目/角色失败: " + ex.getMessage(),
-                            "CyberStrikeAI", JOptionPane.WARNING_MESSAGE);
+                            "Penny", JOptionPane.WARNING_MESSAGE);
                 });
             }
         }, "CyberStrikeAI-LoadCatalog");
@@ -133,7 +133,7 @@ final class SendOptionsDialog {
         int result = JOptionPane.showConfirmDialog(
                 parent,
                 panel,
-                "发送到 CyberStrikeAI",
+                "发送到 Penny",
                 JOptionPane.OK_CANCEL_OPTION,
                 JOptionPane.PLAIN_MESSAGE
         );

@@ -3,6 +3,9 @@ import { fileURLToPath } from 'node:url';
 
 const frontend = fileURLToPath(new URL('.', import.meta.url));
 
+const port = Number(process.env.PLAYWRIGHT_LOCAL_PORT || 5199);
+const baseURL = `http://127.0.0.1:${port}/static/app/`;
+
 export default defineConfig({
     testDir: fileURLToPath(new URL('./tests', import.meta.url)),
     // Titles cover parameterized cases; explicit tags cover unnamed phone scenarios.
@@ -22,7 +25,7 @@ export default defineConfig({
         ['html', { outputFolder: fileURLToPath(new URL('./playwright-report', import.meta.url)), open: 'never' }]
     ],
     use: {
-        baseURL: 'http://127.0.0.1:5199/static/app/',
+        baseURL,
         browserName: 'chromium',
         channel: process.env.CI ? undefined : 'chrome',
         headless: true,
@@ -37,9 +40,9 @@ export default defineConfig({
         trace: 'retain-on-failure'
     },
     webServer: {
-        command: 'npm run dev -- --host 127.0.0.1 --port 5199 --strictPort',
+        command: `npm run dev -- --host 127.0.0.1 --port ${port} --strictPort`,
         cwd: frontend,
-        url: 'http://127.0.0.1:5199/static/app/',
+        url: baseURL,
         reuseExistingServer: false,
         timeout: 60_000,
         // Extra protection for a server started here; browser routing also guards reused servers.

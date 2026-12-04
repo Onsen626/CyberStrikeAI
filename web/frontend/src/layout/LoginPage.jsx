@@ -45,7 +45,7 @@ export default function LoginPage() {
             <section className="cs-login-story">
                 <div className="cs-login-brand">
                     <img src="/static/logo.png" alt="" className="cs-login-logo" />
-                    <span className="cs-brand-name">CyberStrike<span>AI</span></span>
+                    <span className="cs-brand-name">Penny</span>
                 </div>
                 <div className="cs-login-intro">
                     <span className="cs-login-emblem" aria-hidden="true"><IconShield size="extra-large" /></span>

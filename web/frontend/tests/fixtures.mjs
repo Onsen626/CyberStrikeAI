@@ -2,7 +2,7 @@ import { test as base, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
 export { expect };
-export const ORIGIN = 'http://127.0.0.1:5199';
+export const ORIGIN = `http://127.0.0.1:${process.env.PLAYWRIGHT_LOCAL_PORT || 5199}`;
 export const FAKE_TOKEN = 'FAKE-PLAYWRIGHT-NOT-A-REAL-TOKEN';
 export const APP_VERSION = 'v9.8.7-fixture';
 

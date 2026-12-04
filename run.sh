@@ -65,7 +65,7 @@ print_banner() {
     local show_mirrors="${1:-1}"
     echo ""
     echo "=========================================="
-    echo "  CyberStrikeAI Deploy & Start Script"
+    echo "  Penny Deploy & Start Script"
     echo "  (HTTPS with self-signed cert by default; plain HTTP: $0 --http)"
     echo "=========================================="
     echo ""
@@ -475,10 +475,10 @@ main() {
     success "All setup complete!"
     echo ""
     if [ "$USE_HTTPS" -eq 1 ]; then
-        info "Starting CyberStrikeAI server (HTTPS + HTTP/2, self-signed cert)..."
+        info "Starting Penny server (HTTPS + HTTP/2, self-signed cert)..."
         note "For plain HTTP, use: $0 --http"
     else
-        info "Starting CyberStrikeAI server (HTTP)..."
+        info "Starting Penny server (HTTP)..."
     fi
     echo "=========================================="
     echo ""
