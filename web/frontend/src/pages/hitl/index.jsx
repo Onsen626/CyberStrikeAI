@@ -60,7 +60,6 @@ export default function HitlPage() {
         <div className="hitl-page">
             <PageHeader
                 title={t('hitl.pageTitle', null, '人机协同审批')}
-                description="敏感工具调用先进入审批队列；审计 Agent 可按策略自动裁决，白名单内工具直接放行。"
                 extra={(
                     <Space>
                         <Button icon={<IconRefresh />} onClick={() => setRefreshKey(key => key + 1)}>

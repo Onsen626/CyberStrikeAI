@@ -86,7 +86,6 @@ body:has(.cs-mobile-nav[data-state="open"]) { overflow: hidden; }
 .cs-header-actions { display: inline-flex; flex-shrink: 0; align-items: center; gap: 4px; }
 .cs-user-avatar {
     display: inline-flex;
-    vertical-align: middle;
     align-items: center;
     justify-content: center;
     width: 24px;
@@ -98,9 +97,11 @@ body:has(.cs-mobile-nav[data-state="open"]) { overflow: hidden; }
     font: 600 10px/15px "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
     user-select: none;
 }
-.cs-user-trigger.semi-button { height: 36px; padding-inline: 6px; }
-.cs-user-trigger .semi-button-content { gap: 8px; }
-.cs-user-name { font-size: 12px; font-weight: 500; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The account label contains an avatar: use the same untrimmed inline layout as the header SVGs. */
+.cs-user-trigger span:has(> .cs-user-identity) { text-box: normal; line-height: normal; }
+.cs-user-identity { display: inline-block; overflow: hidden; }
+.cs-user-avatar, .cs-user-name { vertical-align: middle; }
+.cs-user-name { display: inline-block; font-size: 12px; font-weight: 500; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cs-content { flex: 1; min-height: 0; overflow: auto; padding: 28px 28px 36px; }
 .cs-content-workspace { padding: 18px; overflow: hidden; }
 .cs-page-loading { display: flex; align-items: center; justify-content: center; height: 60vh; }

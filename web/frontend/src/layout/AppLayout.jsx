@@ -150,8 +150,10 @@ function UserMenu({ navigate, mobile }) {
                     id={userMenuId}
                     render={<FluidButton variant="ghost" size="compact" className="cs-user-trigger"
                         aria-label={t('auth.userMenu', null, '用户菜单')}>
-                        <span className="cs-user-avatar" role="img" aria-label={initial}>{initial}</span>
-                        <span className="cs-user-name">{user?.display_name || user?.username || 'admin'}</span>
+                        <span className="cs-user-identity">
+                            <span className="cs-user-avatar" role="img" aria-label={initial}>{initial}</span>
+                            <span className="cs-user-name">{user?.display_name || user?.username || 'admin'}</span>
+                        </span>
                     </FluidButton>}
                 />
                 <DropdownContent align="end" className="cs-shell-popover">
