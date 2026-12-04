@@ -162,6 +162,12 @@ export default function Composer({
                 {queue.length > 0 && (
                     <div className="chat-draft-queue" style={{minHeight: collapsedStackHeight(queue.length, cardHeight)}}>
                         <QueuedStack queue={queue} bottom={0} onQueueChange={onQueueChange}
+                            labels={{
+                                edit: draft => t('chat.editQueuedDraft', { draft }),
+                                remove: draft => t('chat.removeQueuedDraft', { draft }),
+                                collapse: t('chat.collapseQueuedDrafts'),
+                                count: count => t('chat.queuedDraftCount', { count })
+                            }}
                             onEdit={item => {
                                 if (blocked || uploadingCount) return;
                                 onRestoreDraft(item);
@@ -197,7 +203,7 @@ export default function Composer({
                     submitDisabled={checkingRun || roleDisabled || uploadingCount > 0}
                     stopDisabled={!canStop} onStop={onStop}
                     sendLabel={t('chat.send', null, '发送')} stopLabel={t('chat.stop', null, '停止')}
-                    queueLabel={t('chat.queueDraft', null, '排队')}
+                    queueLabel={t('chat.queueDraft', null, '排队')} suggestionsLabel={t('chat.suggestedPrompts')}
                     queue={queue} onQueueChange={next => {
                         if (next.length <= queue.length) return;
                         const item = next[next.length - 1];
