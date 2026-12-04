@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { test, expect, visit } from './fixtures.mjs';
+import { test, expect, label, visit } from './fixtures.mjs';
 
 const sections = ['basic', 'models', 'token-usage', 'storage', 'update', 'audit', 'appearance'];
 const textKeys = ['basic', 'models', 'tokenUsage', 'storage', 'update', 'audit', 'appearance'];
@@ -143,4 +143,42 @@ test.describe('without section read permissions', () => {
         for (const path of [usage, ...audit]) expect(mockApi.calls('GET', path)).toHaveLength(0);
         assertReads();
     });
+});
+
+test.describe('call interception in settings', () => {
+    test.use({ appPermissions: ['auth:self', 'config:read', 'hitl:read'] });
+    const guard = label('nav.toolGuard', '调用拦截');
+
+    for (const width of [1440, 390]) {
+        test(`settings tab at ${width}px keeps the existing read-only policy and route`, async ({ page, mockApi }) => {
+            await page.setViewportSize({ width, height: 850 });
+            const main = await visit(page, 'settings?section=appearance');
+            expect(mockApi.calls('GET', '/api/tool-guard')).toHaveLength(0);
+            const tab = main.getByRole('tab', { name: guard, exact: true });
+            await tab.click({ timeout: 1500 });
+            await expect(page).toHaveURL(/#\/settings\?section=tool-guard$/);
+            await expect(tab).toHaveAttribute('aria-selected', 'true');
+            const panel = main.getByRole('tabpanel', { name: guard, exact: true });
+            await expect(panel.getByRole('heading', { name: guard, level: 2, exact: true })).toBeVisible();
+            await expect(panel.getByRole('switch', { name: label('toolGuard.enabled'), exact: true })).toBeDisabled();
+            expect(mockApi.calls('GET', '/api/tool-guard').filter(call => call.fulfilled).length).toBeGreaterThan(0);
+            await expect(panel.getByRole('button').filter({ hasText: label('toolGuard.save') })).toBeDisabled();
+            expect(await main.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+
+            if (width === 390) await page.getByRole('button', { name: label('common.expandPanel'), exact: true }).click();
+            const nav = page.locator('.dn-navigation');
+            for (const name of [label('nav.security'), guard]) {
+                await expect(nav.getByRole('button', { name, exact: true })).toHaveCount(0);
+            }
+            const hitl = nav.getByRole('region', { name: '工作台', exact: true })
+                .getByRole('button', { name: label('nav.hitl'), exact: true });
+            expect(await hitl.getAttribute('aria-expanded')).toBeNull();
+            await hitl.click();
+            await expect(page).toHaveURL(/#\/hitl$/);
+            await visit(page, 'tool-guard');
+            await expect(page).toHaveURL(/#\/settings\?section=tool-guard$/);
+            await expect(tab).toHaveAttribute('aria-selected', 'true');
+            expect(mockApi.writes()).toEqual([]);
+        });
+    }
 });

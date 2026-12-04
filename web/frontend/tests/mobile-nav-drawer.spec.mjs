@@ -5,7 +5,7 @@ test.use({ appPermissions: ['auth:self', 'knowledge:read'] });
 const permittedReads = new Set([
     '/api/auth/validate', '/api/notifications/summary',
     '/api/knowledge/items', '/api/knowledge/stats', '/api/knowledge/categories',
-    '/api/knowledge/index-status', '/api/knowledge/retrieval-logs'
+    '/api/knowledge/index-status', '/api/monitor', '/api/monitor/stats', '/api/monitor/calls-timeline'
 ]);
 const layout = el => {
     const r = el.getBoundingClientRect();
@@ -30,7 +30,6 @@ for (const [lang, theme] of [['zh-CN', 'light'], ['ar-SA', 'dark']]) {
             return route.abort();
         });
         mockApi.respond('GET', '/api/knowledge/items', { json: { total: 1, items: [{ id: 'book-1', title: '河岸书目' }] } });
-        mockApi.respond('GET', '/api/knowledge/retrieval-logs', { json: { logs: [{ id: 'query-1', query: '地方志目录' }] } });
         const main = await visit(page, 'knowledge-management');
         await expect(main.getByRole('cell', { name: '河岸书目' })).toBeVisible();
         await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar-SA' ? 'rtl' : 'ltr');
@@ -40,8 +39,8 @@ for (const [lang, theme] of [['zh-CN', 'light'], ['ar-SA', 'dark']]) {
         const heading = drawer.getByRole('heading', { name: new RegExp(messages.nav.navigation || '导航') });
         const header = drawer.locator('.semi-sidesheet-header, .cs-fluid-drawer-header');
         const close = drawer.locator('.semi-sidesheet-close, .cs-fluid-drawer-header button');
-        const brand = drawer.getByRole('button', { name: 'CyberStrikeAI', exact: true });
-        const group = drawer.getByRole('button', { name: messages.nav.knowledge, exact: true });
+        const brand = drawer.getByRole('button', { name: 'Penny', exact: true });
+        const group = drawer.getByRole('button', { name: 'MCP', exact: true });
         const item = key => drawer.getByRole('button', { name: messages.nav[key], exact: true });
         const rtl = lang === 'ar-SA';
         const left = rtl ? 126 : 0;
@@ -58,8 +57,9 @@ for (const [lang, theme] of [['zh-CN', 'light'], ['ar-SA', 'dark']]) {
         expect(await header.evaluate(layout)).toEqual([left, 0, 264, 68]);
         expect(await close.evaluate(layout)).toEqual([left + (rtl ? 24 : 216), 24, 24, 24]);
         expect(await brand.evaluate(layout)).toEqual([left, 68, 264, 76]);
-        await expect(group).toHaveAttribute('aria-expanded', 'true');
-        await expect(item('knowledgeManagement')).toHaveAttribute('aria-current', 'page');
+        await expect(group).toHaveAttribute('aria-expanded', 'false');
+        await expect(item('knowledgeManagement')).toHaveCount(0);
+        await group.press('Enter');
         await expect(drawer.getByRole('button', { name: messages.nav.assets, exact: true })).toHaveCount(0);
         await close.press('Shift+Tab');
         await expect.poll(() => drawer.evaluate(el => el.contains(document.activeElement))).toBe(false);
@@ -82,15 +82,15 @@ for (const [lang, theme] of [['zh-CN', 'light'], ['ar-SA', 'dark']]) {
         await expect.poll(activeTag).toBe('BODY');
 
         await open('Enter');
-        expect(mockApi.calls('GET', '/api/knowledge/retrieval-logs')).toHaveLength(0);
-        await item('knowledgeRetrievalLogs').press('Enter');
-        await expect(page).toHaveURL(/#\/knowledge-retrieval-logs$/);
+        expect(mockApi.calls('GET', '/api/monitor')).toHaveLength(0);
+        await item('mcpMonitor').press('Enter');
+        await expect(page).toHaveURL(/#\/mcp-monitor$/);
         await expect(drawer).toBeHidden();
-        await expect(main.getByText('地方志目录', { exact: true })).toBeVisible();
+        await expect(main.getByRole('heading', { name: messages.mcp.monitorTitle, exact: true })).toBeVisible();
         await expect.poll(activeTag).toBe('BODY');
         await open('Enter');
         await expect(group).toHaveAttribute('aria-expanded', 'true');
-        await expect(item('knowledgeRetrievalLogs')).toHaveAttribute('aria-current', 'page');
+        await expect(item('mcpMonitor')).toHaveAttribute('aria-current', 'page');
         await close.press('Enter');
         await expect(drawer).toBeHidden();
         expect(mockApi.writes()).toEqual([]);

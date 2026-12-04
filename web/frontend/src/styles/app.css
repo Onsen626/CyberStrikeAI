@@ -94,7 +94,7 @@ body[theme-mode="dark"] .semi-button-primary.semi-button-solid:not(.semi-button-
 /* Keep the complete logo and two-line brand centered, without text-only trimming. */
 .cs-mobile-nav .cs-brand > span:not([aria-hidden]) > span { text-box: normal; }
 .cs-mobile-brand-content {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 10px;
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -103,22 +103,13 @@ body[theme-mode="dark"] .semi-button-primary.semi-button-solid:not(.semi-button-
     font-weight: 600;
 }
 .cs-brand .cs-brand-logo { flex-shrink: 0; }
-.cs-brand-copy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; gap: 3px; }
-.cs-brand-logo { width: 30px; height: 30px; object-fit: contain; border-radius: 8px; }
+.cs-brand-logo { display: block; width: 30px; height: 30px; object-fit: contain; border-radius: 8px; }
+.cs-brand-logo.is-wordmark { width: auto; height: 44px; border-radius: 0; }
+html[data-theme="dark"] .cs-brand-logo.is-wordmark { filter: brightness(1.5) saturate(1.15); }
+.cs-brand-logo.is-mark { width: 30px; height: 30px; border-radius: 8px; }
 .cs-brand-name { font-weight: 750; font-size: 17px; letter-spacing: -.6px; color: var(--semi-color-text-0); }
 .cs-brand-name > span { color: var(--semi-color-primary); }
-.cs-brand-version {
-    max-width: 100%;
-    padding: 1px 7px;
-    border-radius: 999px;
-    background: var(--semi-color-primary-light-default);
-    color: var(--semi-color-primary);
-    font-size: 11px;
-    line-height: 16px;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
+
 .is-compact .cs-brand { padding: 0 17px; }
 .cs-nav-scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--semi-color-border) transparent; padding-bottom: 16px; }
 .cs-nav-section + .cs-nav-section { margin-top: 20px; }

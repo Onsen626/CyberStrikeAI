@@ -42,25 +42,24 @@ for (const [lang, theme] of [['zh-CN', 'light'], ['zh-CN', 'dark'], ['ar-SA', 'l
             const box = await drawer.boundingBox();
             return Math.min(Math.abs(box.x), Math.abs(390 - box.x - box.width));
         }).toBeLessThan(0.5);
-        const brand = drawer.getByRole('button', { name: 'CyberStrikeAI', exact: true });
+        const brand = drawer.getByRole('button', { name: 'Penny', exact: true });
         await expect(brand).toHaveClass(/cs-fluid-control/);
         await expect(trigger).toHaveClass(/cs-fluid-control/);
-        await expect(brand).toHaveAccessibleDescription('v9.8.7-fixture');
         const catalog = drawer.getByRole('button', { name: lang === 'ar-SA' ? 'إدارة المعرفة' : label('nav.knowledgeManagement'), exact: true });
-        await expect(catalog).toHaveAttribute('aria-current', 'page');
-        await expect(drawer.getByRole('region', { name: '能力中心', exact: true })).toContainText(lang === 'ar-SA' ? 'إدارة المعرفة' : label('nav.knowledgeManagement'));
+        await expect(catalog).toHaveCount(0);
+        await expect(drawer.getByRole('region', { name: '能力中心', exact: true })).toContainText('MCP');
         await expect(drawer.getByRole('button', { name: lang === 'ar-SA' ? 'إدارة الأصول' : label('nav.assets'), exact: true })).toHaveCount(0);
         const geometry = {};
-        for (const [key, locator] of [['trigger', trigger], ['brand', brand], ['logo', brand.locator('img')],
-            ['copy', brand.locator('.cs-brand-copy')], ['triggerIcon', trigger.locator('svg')], ['sheet', drawer]]) {
+        for (const [key, locator] of [['trigger', trigger], ['brand', brand], ['logo', brand.locator('img')], ['triggerIcon', trigger.locator('svg')], ['sheet', drawer]]) {
             geometry[key] = await locator.boundingBox();
         }
         expect(geometry.trigger).toMatchObject({ width: 32, height: 32 });
         expect(geometry.brand).toMatchObject({ width: 264, height: 76 });
         expect(geometry.triggerIcon).toMatchObject({ width: 16, height: 16 });
-        expect(geometry.logo).toMatchObject({ width: 30, height: 30 });
+        expect(geometry.logo.height).toBe(44);
+        expect(geometry.logo.width).toBeGreaterThan(120);
         expect(geometry.triggerIcon.y - geometry.trigger.y).toBe(8);
-        expect(geometry.logo.y - geometry.brand.y).toBe(23);
+        expect(geometry.logo.y - geometry.brand.y).toBe(16);
         await info.attach('mobile-nav-layout', { body: JSON.stringify(geometry), contentType: 'application/json' });
         await info.attach('mobile-nav-colors', { body: JSON.stringify({
             trigger: await trigger.evaluate(el => getComputedStyle(el).color),
@@ -85,7 +84,7 @@ for (const [lang, theme] of [['zh-CN', 'light'], ['zh-CN', 'dark'], ['ar-SA', 'l
         await expect(drawer).toBeHidden();
         await trigger.click();
         await expect(drawer).toBeVisible();
-        await expect(catalog).toHaveAttribute('aria-current', 'page');
+        await expect(catalog).toHaveCount(0);
         expect(blocked).toEqual([]);
         expect(mockApi.requests.every(r => r.method === 'GET' && allowed.has(r.path))).toBe(true);
         expect(mockApi.writes()).toEqual([]);

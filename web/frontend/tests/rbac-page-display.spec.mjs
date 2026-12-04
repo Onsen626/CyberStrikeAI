@@ -16,7 +16,7 @@ test.beforeEach(async ({ page, mockApi }, testInfo) => {
             expect(response.status(), pathname).toBe(200);
             await route.fulfill({ response });
         });
-        await page.route(/^http:\/\/127\.0\.0\.1:5199\/static\/(logo\.png|favicon\.ico|site\.webmanifest)$/, route => {
+        await page.route(/^http:\/\/127\.0\.0\.1:5199\/static\/(logo\.png|penny-wordmark\.png|penny-mark\.png|favicon\.ico|site\.webmanifest)$/, route => {
             if (route.request().method() !== 'GET') return route.fallback();
             return route.fulfill({ path: fileURLToPath(new URL('../..' + new URL(route.request().url()).pathname, import.meta.url)) });
         });

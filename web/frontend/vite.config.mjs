@@ -13,7 +13,7 @@ export default defineConfig({
                     res.end(JSON.stringify({ error: '开发服务器未连接后端，请设置 CSAI_API_ORIGIN。' }));
                     return;
                 }
-                if (!/^\/static\/(?:logo\.png|favicon\.ico|site\.webmanifest|i18n\/[a-z]{2}-[A-Z]{2}\.json)$/.test(path || '')) return next();
+                if (!/^\/static\/(?:logo\.png|penny-wordmark\.png|penny-mark\.png|favicon\.ico|site\.webmanifest|i18n\/[a-z]{2}-[A-Z]{2}\.json)$/.test(path || '')) return next();
                 try {
                     const data = await readFile(new URL(`..${path}`, import.meta.url));
                     res.setHeader('Content-Type', path.endsWith('.png') ? 'image/png' : path.endsWith('.ico') ? 'image/x-icon' : 'application/json');

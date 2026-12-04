@@ -6,7 +6,6 @@ export const PAGES = {
     chat: lazy(() => import('./chat')),
     'deep-assessments': lazy(() => import('./deep-assessments')),
     hitl: lazy(() => import('./hitl')),
-    'tool-guard': lazy(() => import('./tool-guard')),
     projects: lazy(() => import('./projects')),
     'asset-overview': lazy(() => import('./asset-overview')),
     'asset-library': lazy(() => import('./asset-library')),

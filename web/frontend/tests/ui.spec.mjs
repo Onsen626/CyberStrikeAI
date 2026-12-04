@@ -15,7 +15,6 @@ const PAGE_READS = {
     chat: ['/api/conversations', '/api/projects', '/api/roles'],
     'deep-assessments': ['/api/deep-assessments', `/api/deep-assessments/${ASSESSMENT.id}`],
     hitl: ['/api/hitl/pending'],
-    'tool-guard': ['/api/tool-guard'],
     projects: ['/api/projects', `/api/projects/${PROJECT.id}`, `/api/projects/${PROJECT.id}/facts`],
     'asset-overview': ['/api/assets/stats', '/api/assets'],
     'asset-library': ['/api/projects', '/api/assets'],
@@ -262,7 +261,7 @@ for (const [key, fallback, target] of [
     });
 }
 
-test('navigation: four named groups, parent expansion, child selection and collapse persistence', async ({ page }) => {
+test('navigation: four named groups, direct page selection and collapse persistence', async ({ page }) => {
     await visit(page, 'asset-library');
     const sidebar = page.locator('.cs-sider');
     const version = sidebar.getByText(APP_VERSION, { exact: true });
@@ -277,16 +276,14 @@ test('navigation: four named groups, parent expansion, child selection and colla
         await expect(section).toBeVisible();
         await expect(section.getByRole('button').first()).toBeVisible();
     }
-    const parent = sidebar.getByRole('button', { name: label('nav.assets', '资产管理'), exact: true });
-    const selected = sidebar.getByRole('button', { name: label('nav.assetLibrary', '资产库'), exact: true });
-    await expect(parent).toHaveAttribute('aria-expanded', 'true');
-    await expect(selected).toHaveAttribute('aria-current', 'page');
-    await expect(sidebar.locator('[aria-current="page"]')).toHaveCount(1);
+    for (const key of ['nav.assets', 'nav.assetLibrary', 'nav.infoCollect']) {
+        await expect(sidebar.getByRole('button', { name: label(key), exact: true })).toHaveCount(0);
+    }
+    await expect(sidebar.locator('[aria-current="page"]')).toHaveCount(0);
     const overview = sidebar.getByRole('button', { name: label('nav.assetOverview', '资产概览'), exact: true });
     await overview.click();
     await expect(page).toHaveURL(/#\/asset-overview$/);
     await expect(overview).toHaveAttribute('aria-current', 'page');
-    await expect(selected).not.toHaveAttribute('aria-current', 'page');
 
     const wide = await sidebar.boundingBox();
     await button(sidebar, label('nav.collapse', '收起菜单')).click();
@@ -299,7 +296,6 @@ test('navigation: four named groups, parent expansion, child selection and colla
     await button(sidebar, label('nav.expand', '展开菜单')).click();
     await expect(page.locator('.cs-shell')).not.toHaveClass(/is-collapsed/);
     await expect(version).toBeVisible();
-    await expect(parent).toHaveAttribute('aria-expanded', 'true');
     await expect(overview).toHaveAttribute('aria-current', 'page');
     await expect.poll(() => page.evaluate(() => localStorage.getItem('csai-nav-collapsed'))).toBe('0');
 });
@@ -428,36 +424,8 @@ test('navigation: collapsed submenus fit their labels and center beside the pare
         const box = text.getBoundingClientRect();
         return Math.abs((box.left - menu.left) - (menu.right - box.right));
     })).toBeLessThanOrEqual(1);
-    const menuBox = await mcpMenu.boundingBox();
     await screenshot(page, testInfo, 'collapsed-mcp-menu');
-
-    const c2 = sidebar.getByRole('button', { name: 'C2', exact: true });
-    const profiles = page.getByRole('menuitem', { name: label('nav.c2Profiles', '流量伪装'), exact: true });
-    const c2Menu = page.getByRole('menu', { name: 'C2', exact: true });
-    // Move the physical pointer before checking the next trigger: while in a
-    // hover menu's corridor Base UI briefly suppresses other hit targets.
-    const destination = await c2.boundingBox();
-    await page.mouse.move(destination.x + destination.width / 2, destination.y + destination.height / 2, { steps: 8 });
-    await expect(c2Menu.getByRole('menuitem')).toHaveCount(6);
-    const c2Box = await c2.boundingBox();
-    const c2Center = c2Box.y + c2Box.height / 2;
-    await expect.poll(async () => {
-        const menu = await c2Menu.boundingBox();
-        return Math.abs(menu.y + menu.height / 2 - c2Center);
-    }).toBeLessThanOrEqual(1);
-    const tallMenu = await c2Menu.boundingBox();
-    expect(tallMenu.width).toBeLessThan(menuBox.width);
-
-    // Put the trigger near the lower edge so the menu no longer fits at its centered position.
-    const height = Math.ceil(c2Box.y + c2Box.height + 60);
-    expect(c2Center + tallMenu.height / 2).toBeGreaterThan(height);
-    await page.setViewportSize({ width: 1440, height });
-    await expect.poll(async () => {
-        const menu = await c2Menu.boundingBox();
-        return menu.y >= 0 && menu.y + menu.height <= height && menu.y <= c2Center;
-    }).toBe(true);
-    await profiles.click();
-    await expect(page).toHaveURL(/#\/c2-profiles$/);
+    await expect(sidebar.getByRole('button', { name: 'C2', exact: true })).toHaveCount(0);
 });
 
 test('theme: menu switches dark/light, actual primary colors, reload preserves preference', async ({ page }, testInfo) => {
@@ -2104,7 +2072,7 @@ test('shared JsonViewer: real settings response expands and collapses', async ({
 test.describe('mobile @mobile', () => {
     test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
-    test('navigation opens, closes and selects a nested page without horizontal overflow', async ({ page }) => {
+    test('navigation opens, closes and selects the asset overview without horizontal overflow', async ({ page }) => {
         await visit(page, 'dashboard');
         await expect(page.locator('.cs-sider')).toHaveCount(0);
         const open = button(page.locator('.cs-header'), label('common.expandPanel', '展开面板'));
@@ -2116,15 +2084,14 @@ test.describe('mobile @mobile', () => {
         await button(nav, label('common.close', '关闭')).click();
         await expect(nav).toHaveCount(0);
         await open.click();
-        await nav.getByRole('button', { name: label('nav.assets', '资产管理'), exact: true }).click();
-        await nav.getByRole('button', { name: label('nav.assetLibrary', '资产库'), exact: true }).click();
-        await expect(page).toHaveURL(/#\/asset-library$/);
+        await nav.getByRole('button', { name: label('nav.assetOverview', '资产概览'), exact: true }).click();
+        await expect(page).toHaveURL(/#\/asset-overview$/);
         await expect(nav).toHaveCount(0);
         const main = await ready(page);
-        await expect(main.getByRole('combobox', { name: label('assets.scopeLabel') })).toHaveValue(label('assets.scopeAll'));
+        await expect(main.getByRole('heading', { name: label('assets.overviewTitle', '资产概览') })).toBeVisible();
         await assertNoOverflow(page);
         await open.click();
-        await expect(nav.getByRole('button', { name: label('nav.assetLibrary', '资产库'), exact: true })).toHaveAttribute('aria-current', 'page');
+        await expect(nav.getByRole('button', { name: label('nav.assetOverview', '资产概览'), exact: true })).toHaveAttribute('aria-current', 'page');
         await button(nav, label('common.close', '关闭')).click();
     });
 

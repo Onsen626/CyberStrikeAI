@@ -52,8 +52,13 @@ test.describe('shell with a restricted account', () => {
         const sidebar = page.getByRole('complementary');
         await expect(sidebar.getByRole('button', { name: label('nav.dashboard', '仪表盘'), exact: true })).toBeVisible();
         await expect(sidebar.getByRole('button', { name: label('nav.security', '安全防护'), exact: true })).toHaveCount(0);
-        await page.goto('/static/app/#/tool-guard');
-        await expect(page.getByRole('main').getByText(label('common.forbidden', '当前账号没有访问该页面的权限'), { exact: true })).toBeVisible();
+        const settings = await visit(page, 'settings?section=appearance');
+        await expect(settings.getByRole('tab', { name: label('nav.toolGuard'), exact: true })).toHaveCount(0);
+        for (const route of ['tool-guard', 'settings?section=tool-guard']) {
+            await page.goto(`/static/app/#/${route}`);
+            await expect(page).toHaveURL(/#\/settings\?section=tool-guard$/);
+            await expect(page.getByRole('main').getByText(label('common.forbidden', '当前账号没有访问该页面的权限'), { exact: true })).toBeVisible();
+        }
         expect(mockApi.calls('GET', '/api/tool-guard')).toHaveLength(0);
     });
 });

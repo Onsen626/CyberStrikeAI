@@ -10,7 +10,7 @@ test('desktop sidebar toggle announces its state and remains focused as the rail
     const id = await expanded.getAttribute('aria-controls');
     expect(id).toBeTruthy();
     const target = sidebar.locator(`[id=${JSON.stringify(id)}]`);
-    await expect(target.getByRole('button', { name: label('nav.assets'), exact: true })).toBeVisible();
+    await expect(target.getByRole('button', { name: label('nav.assetOverview'), exact: true })).toBeVisible();
     await expanded.press('Enter');
     await expect(sidebar).toHaveCSS('width', '64px');
     await expect(toggle('expand')).toHaveAttribute('aria-expanded', 'false');
@@ -18,7 +18,7 @@ test('desktop sidebar toggle announces its state and remains focused as the rail
     await toggle('expand').press('Space');
     await expect(sidebar).toHaveCSS('width', '224px');
     await expect(toggle('collapse')).toBeFocused();
-    await sidebar.getByRole('button', { name: 'CyberStrikeAI' }).click();
+    await sidebar.getByRole('button', { name: 'Penny' }).click();
     await expect(page).toHaveURL(/#\/dashboard$/);
     expect(mockApi.writes()).toEqual([]);
 });

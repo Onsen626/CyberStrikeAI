@@ -190,8 +190,7 @@ function UserMenu({ navigate, mobile }) {
 }
 
 export default function AppLayout() {
-    const { session, hasPermission, hasAnyPermission } = useAuth();
-    const versionId = useId();
+    const { hasPermission, hasAnyPermission } = useAuth();
     const desktopNavId = useId();
     const t = useT();
     const location = useLocation();
@@ -229,25 +228,19 @@ export default function AppLayout() {
     };
 
     const compact = collapsed && !mobile;
-    const version = !compact && session?.appVersion;
     const CollapseIcon = compact ? ChevronRight : ChevronLeft;
     const brandContent = (
-        <>
-            <img src="/static/logo.png" alt="" className="cs-brand-logo" />
-            {!compact && (
-                <span className="cs-brand-copy">
-                    <span className="cs-brand-name">CyberStrike<span>AI</span></span>
-                    {version && <span id={versionId} className="cs-brand-version" dir="ltr"
-                        title={`${t('header.version', null, '当前版本')} ${version}`}>{version}</span>}
-                </span>
-            )}
-        </>
+        <img
+            src={compact ? '/static/penny-mark.png' : '/static/penny-wordmark.png'}
+            alt=""
+            className={`cs-brand-logo ${compact ? 'is-mark' : 'is-wordmark'}`}
+        />
     );
     const navNode = (
         <div className={`cs-sidebar-inner ${compact ? 'is-compact' : ''}`}>
             <FluidButton className="cs-brand" variant="ghost"
                 onClick={() => navigate('/dashboard')}
-                aria-label="CyberStrikeAI" aria-describedby={version ? versionId : undefined}>
+                aria-label="Penny">
                 {mobile ? <span className="cs-mobile-brand-content">{brandContent}</span> : brandContent}
             </FluidButton>
             <DesktopNavigation id={mobile ? undefined : desktopNavId}

@@ -2,6 +2,18 @@
 
 .tool-guard-page { display: flex; flex-direction: column; min-width: 0; }
 
+.tool-guard-heading {
+    margin: 0 0 6px;
+    color: var(--foreground);
+    font-size: var(--fs-subtitle, 14px);
+    line-height: var(--lh-subtitle, 20px);
+    font-weight: 600;
+}
+
+@media (max-width: 640px) {
+    .tool-guard-page .cs-page-header-extra { width: 100%; }
+}
+
 .tool-guard-policy { display: flex; flex-direction: column; gap: 8px; }
 
 .tool-guard-rule-number {

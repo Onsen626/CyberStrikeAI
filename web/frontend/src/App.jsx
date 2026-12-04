@@ -52,6 +52,7 @@ export default function App() {
             <Route element={<AppLayout />}>
                 <Route path="/" element={<Navigate to="/dashboard" replace />} />
                 <Route path="/system-update" element={<Navigate to="/settings?section=update" replace />} />
+                <Route path="/tool-guard" element={<Navigate to="/settings?section=tool-guard" replace />} />
                 <Route path="/:pageId" element={<PageHost />} />
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />
             </Route>

@@ -3,7 +3,7 @@ import { expect, test, visit } from './fixtures.mjs';
 
 const allowed = new Set([
     '/api/auth/validate', '/api/notifications/summary', '/api/knowledge/items',
-    '/api/knowledge/categories', '/api/knowledge/stats', '/api/knowledge/index-status', '/api/knowledge/retrieval-logs'
+    '/api/knowledge/categories', '/api/knowledge/stats', '/api/knowledge/index-status', '/api/monitor', '/api/monitor/stats', '/api/monitor/calls-timeline'
 ]);
 const resource = lang => JSON.parse(readFileSync(new URL('../../static/i18n/' + lang + '.json', import.meta.url)));
 const chinese = resource('zh-CN');
@@ -35,7 +35,6 @@ for (const [language, theme, extras] of [['zh-CN', 'light', []], ['ar-SA', 'dark
                 return route.abort();
             });
             mockApi.respond('GET', '/api/knowledge/items', { json: { total: 1, items: [{ id: 'catalog-book', title: '河岸藏书' }] } });
-            mockApi.respond('GET', '/api/knowledge/retrieval-logs', { json: { logs: [{ id: 'lookup-book', query: '地方志书目' }] } });
 
             const main = await visit(page, 'knowledge-management');
             await expect(main.getByRole('cell', { name: '河岸藏书' })).toBeVisible();
@@ -44,9 +43,9 @@ for (const [language, theme, extras] of [['zh-CN', 'light', []], ['ar-SA', 'dark
             const drawer = page.getByRole('dialog', { name: nav('navigation') || '导航', exact: true });
             const entry = (name, root = drawer) => root.getByRole('menuitem', { name, exact: true })
                 .or(root.getByRole('button', { name, exact: true }));
-            const knowledge = entry(nav('knowledge'));
-            const lookup = entry(nav('knowledgeRetrievalLogs'));
-            const catalog = entry(nav('knowledgeManagement'));
+            const group = entry('MCP');
+            const monitor = entry(nav('mcpMonitor'));
+            const management = entry(nav('mcpManagement'));
             await trigger.press('Enter');
             await expect(drawer).toBeVisible();
             await expect(drawer).toHaveCSS('width', '264px');
@@ -55,6 +54,7 @@ for (const [language, theme, extras] of [['zh-CN', 'light', []], ['ar-SA', 'dark
             const sections = scroll.locator(':scope > section');
             await expect(sections).toHaveCount(4);
             for (const [i, name] of groups.entries()) await expect(sections.nth(i)).toHaveAccessibleName(name);
+            await group.press('Enter');
             const visibleNames = await sections.evaluateAll(nodes => nodes.map(section =>
                 [...section.querySelectorAll('[role="menuitem"], [role="button"], button')].filter(node => node.getClientRects().length).map(node =>
                     (node.getAttribute('aria-label') || node.innerText).trim()
@@ -62,32 +62,32 @@ for (const [language, theme, extras] of [['zh-CN', 'light', []], ['ar-SA', 'dark
             ));
             const names = [
                 ['dashboard', 'chat', 'deepAssessments'],
-                ['projects', ...(extras.includes('asset:read') ? ['assets'] : []),
-                    'vulnerabilities', 'tasks', 'workflows', 'webshell', 'c2', 'chatFiles'],
-                ['mcp', 'knowledge', 'knowledgeRetrievalLogs', 'knowledgeManagement', 'skills', 'agents', 'roles'],
-                ['platformRbac', 'settings', 'apiDocs']
+                [...(extras.includes('asset:read') ? ['assetOverview'] : []), 'vulnerabilities', 'tasks', 'workflows'],
+                ['mcp', 'mcpMonitor', 'mcpManagement'],
+                ['settings']
             ];
             expect(visibleNames).toEqual(names.map(group => group.map(key => ({
-                c2: 'C2', mcp: 'MCP'
+                mcp: 'MCP'
             })[key] ?? nav(key))));
-            await expect(entry(nav('assets'))).toHaveCount(extras.includes('asset:read') ? 1 : 0);
-            await expect(knowledge).toHaveAttribute('aria-expanded', 'true');
-            await expect(catalog).toHaveCSS('font-weight', '600');
+            await expect(entry(nav('assets'))).toHaveCount(0);
+            await expect(entry(nav('assetOverview'))).toHaveCount(extras.includes('asset:read') ? 1 : 0);
+            await expect(group).toHaveAttribute('aria-expanded', 'true');
+            await expect(entry(nav('knowledge'))).toHaveCount(0);
             const bounds = (el, container) => el.evaluate((node, kind) => {
                 const r = node.getBoundingClientRect(), origin = node.closest(kind).getBoundingClientRect();
                 return [r.x - origin.x, r.y - origin.y,r.width,r.height].map(Math.round);
             }, container);
             const rtl = language === 'ar-SA';
-            for (const [i, element] of [entry(nav('dashboard')), knowledge, lookup, catalog].entries()) {
+            for (const [i, element] of [entry(nav('dashboard')), group, monitor, management].entries()) {
                 const text = element.locator('.semi-navigation-item-text, .dn-label-text').filter({ visible: true }).first();
-                expect(await bounds(element, 'section')).toEqual([12, [38,80,127,166][i], 240, 36]);
+                expect(await bounds(element, 'section')).toEqual([12, [38,38,85,124][i], 240, 36]);
                 const [x, y, width, height] = await bounds(text, 'section');
                 expect([rtl ? 264 - x - width : x, y, height]).toEqual([
-                    (rtl ? [66,66,64,64] : [54,54,52,52])[i], [46,88,135,174][i], 20
+                    (rtl ? [66,66,64,64] : [54,54,52,52])[i], [46,46,93,132][i], 20
                 ]);
             }
             expect(await sections.evaluateAll(nodes => nodes.map(node => Math.round(node.getBoundingClientRect().height))))
-                .toEqual([152, extras.includes('asset:read') ? 353 : 311, 328, 152]);
+                .toEqual([152, extras.includes('asset:read') ? 191 : 152, 160, 74]);
             const canScroll = () => scroll.evaluate(el => el.scrollHeight > el.clientHeight);
             expect(await canScroll()).toBe(true);
             await scroll.hover({ position: { x: 110, y: 150 } });
@@ -97,33 +97,33 @@ for (const [language, theme, extras] of [['zh-CN', 'light', []], ['ar-SA', 'dark
             await expect(main.getByRole('cell', { name: '河岸藏书' })).toBeVisible();
 
             await scroll.evaluate(el => { el.scrollTop = 0; });
-            await knowledge.evaluate(el => el.focus({ preventScroll: true }));
+            await group.evaluate(el => el.focus({ preventScroll: true }));
             await page.keyboard.press('Space');
             await expect.poll(() => scroll.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
-            await expect(knowledge).toHaveAttribute('aria-expanded', 'true');
-            await knowledge.press(language === 'ar-SA' ? 'ArrowLeft' : 'ArrowRight');
-            await expect(knowledge).toBeFocused();
-            await expect(knowledge).toHaveAttribute('aria-expanded', 'true');
-            await knowledge.press('Enter');
-            await expect(knowledge).toHaveAttribute('aria-expanded', 'false');
-            await expect(lookup).toBeHidden();
-            await knowledge.press('Enter');
-            await expect(knowledge).toHaveAttribute('aria-expanded', 'true');
-            await knowledge.press('Tab');
-            await expect(lookup).toBeFocused();
-            await lookup.press('Space');
+            await expect(group).toHaveAttribute('aria-expanded', 'true');
+            await group.press(language === 'ar-SA' ? 'ArrowLeft' : 'ArrowRight');
+            await expect(group).toBeFocused();
+            await expect(group).toHaveAttribute('aria-expanded', 'true');
+            await group.press('Enter');
+            await expect(group).toHaveAttribute('aria-expanded', 'false');
+            await expect(monitor).toBeHidden();
+            await group.press('Enter');
+            await expect(group).toHaveAttribute('aria-expanded', 'true');
+            await group.press('Tab');
+            await expect(monitor).toBeFocused();
+            await monitor.press('Space');
             await expect(page).toHaveURL(/#\/knowledge-management$/);
-            expect(mockApi.calls('GET', '/api/knowledge/retrieval-logs')).toHaveLength(0);
-            await lookup.press('Enter');
-            await expect(page).toHaveURL(/#\/knowledge-retrieval-logs$/);
+            expect(mockApi.calls('GET', '/api/monitor')).toHaveLength(0);
+            await monitor.press('Enter');
+            await expect(page).toHaveURL(/#\/mcp-monitor$/);
             await expect(drawer).toBeHidden();
-            await expect(main.getByText('地方志书目', { exact: true })).toBeVisible();
+            await expect(main.getByRole('heading', { name: get('mcp', 'monitorTitle'), exact: true })).toBeVisible();
             await page.reload();
-            await expect(main.getByText('地方志书目', { exact: true })).toBeVisible();
+            await expect(main.getByRole('heading', { name: get('mcp', 'monitorTitle'), exact: true })).toBeVisible();
             await trigger.press('Enter');
-            await expect(knowledge).toHaveAttribute('aria-expanded', 'true');
-            await expect(lookup).toHaveCSS('font-weight', '600');
-            await expect(catalog).not.toHaveCSS('font-weight', '600');
+            await expect(group).toHaveAttribute('aria-expanded', 'true');
+            await expect(monitor).toHaveCSS('font-weight', '600');
+            await expect(management).not.toHaveCSS('font-weight', '600');
             expect(mockApi.writes()).toEqual([]);
         });
     });

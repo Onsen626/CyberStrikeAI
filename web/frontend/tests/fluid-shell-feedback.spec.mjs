@@ -82,8 +82,8 @@ test.describe('public route feedback', () => {
 test('desktop shared row highlight follows the safe navigation rows without changing their destinations', async ({ page, mockApi }) => {
     await visit(page, 'asset-library');
     const sidebar = page.getByRole('complementary');
-    const current = sidebar.getByRole('button', { name: label('nav.assetLibrary'), exact: true });
-    const parent = sidebar.getByRole('button', { name: label('nav.assets'), exact: true });
+    const current = sidebar.getByRole('button', { name: label('nav.assetOverview'), exact: true });
+    const adjacent = sidebar.getByRole('button', { name: label('nav.vulnerabilities'), exact: true });
     await expect(current).toBeVisible();
     const fill = sidebar.locator('[data-slot="fluid-hover-highlight"]');
     async function moveTo(row) {
@@ -95,14 +95,14 @@ test('desktop shared row highlight follows the safe navigation rows without chan
         }).toBeLessThan(2);
     }
     await moveTo(current);
-    await moveTo(parent);
+    await moveTo(adjacent);
     await page.mouse.move(500, 50);
     await expect(fill).toHaveCount(0);
     await expect(page).toHaveURL(/#\/asset-library$/);
     expect(mockApi.writes()).toEqual([]);
 });
 
-test('desktop icon rail retains its width and the asset submenu stays beside its trigger', async ({ page, mockApi }) => {
+test('desktop icon rail retains its width and the MCP submenu stays beside its trigger', async ({ page, mockApi }) => {
     await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
     await visit(page, 'asset-library');
     const sidebar = page.getByRole('complementary');
@@ -111,9 +111,9 @@ test('desktop icon rail retains its width and the asset submenu stays beside its
     await expect(sidebar).toHaveCSS('width', '64px');
     await page.reload();
     await expect(sidebar).toHaveCSS('width', '64px');
-    const parent = sidebar.getByRole('button', { name: label('nav.assets'), exact: true });
+    const parent = sidebar.getByRole('button', { name: 'MCP', exact: true });
     await parent.hover();
-    const submenu = page.getByRole('menu', { name: label('nav.assets'), exact: true });
+    const submenu = page.getByRole('menu', { name: 'MCP', exact: true });
     await expect(submenu).toBeVisible();
     await expect(submenu).toHaveCSS('background-color', 'rgb(38, 38, 38)');
     await expect.poll(async () => {
@@ -121,7 +121,7 @@ test('desktop icon rail retains its width and the asset submenu stays beside its
         return trigger && panel && panel.x >= trigger.x + trigger.width
             && Math.abs(panel.y + panel.height / 2 - trigger.y - trigger.height / 2) <= 1;
     }).toBe(true);
-    await submenu.getByRole('menuitem', { name: label('nav.assetOverview'), exact: true }).click();
-    await expect(page).toHaveURL(/#\/asset-overview$/);
+    await submenu.getByRole('menuitem', { name: label('nav.mcpMonitor'), exact: true }).click();
+    await expect(page).toHaveURL(/#\/mcp-monitor$/);
     expect(mockApi.writes()).toEqual([]);
 });
