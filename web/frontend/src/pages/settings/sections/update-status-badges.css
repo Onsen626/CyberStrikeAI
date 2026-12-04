@@ -1,0 +1,10 @@
+/* Keep the previous short status labels' sizing in the existing settings layout. */
+.cs-fluid-scope > .settings-update-badge {
+    box-sizing: border-box;
+    height: 20px;
+    padding: 2px 8px;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 16px;
+    border-radius: var(--semi-border-radius-small);
+}

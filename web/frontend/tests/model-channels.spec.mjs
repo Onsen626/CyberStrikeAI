@@ -102,7 +102,7 @@ test.describe('model channel editing', () => {
         await expect(panel.locator('.settings-probe-form').getByText('默认值', { exact: true })).toHaveCount(0);
         await expect(save).toBeDisabled();
         await panel.getByRole('button', { name: '测试连接', exact: true }).click();
-        await expect(panel.getByRole('cell', { name: /上下文窗口.*1048576/ })).toBeVisible();
+        await expect(panel.getByText('上下文窗口', { exact: true }).and(panel.getByRole('term')).locator('+ dd')).toHaveText('1048576');
         await expect(panel.getByText('未检测到上下文窗口，请手动填写', { exact: true })).toHaveCount(0);
         await expect(save).toBeDisabled();
 
@@ -220,7 +220,7 @@ test.describe('model channel editing', () => {
         await expect(channel).toHaveText('deepseek');
         await expect(panel.getByLabel('模型上下文窗口（Token）', { exact: true })).toHaveValue('65536');
         await page.getByRole('tab', { name: '基本设置' }).click();
-        await expect(page.getByRole('cell', { name: /默认 AI 通道.*deepseek/ })).toBeVisible();
+        await expect(page.getByText('默认 AI 通道', { exact: true }).and(page.getByRole('term')).locator('+ dd')).toHaveText('deepseek');
     });
 
     test('save errors retain the draft and apply errors allow retrying the saved change', async ({ page, mockApi }) => {
@@ -254,7 +254,7 @@ test.describe('model channel editing', () => {
     });
 });
 
-test('model configuration remains readable with view permission', async ({ page, mockApi }) => {
+test('model configuration remains readable with view permission', { tag: '@mobile' }, async ({ page, mockApi }) => {
     mockApi.respond('GET', '/api/config', { json: modelConfig() });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/static/app/#/settings?section=models');

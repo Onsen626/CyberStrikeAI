@@ -27,6 +27,7 @@
   },
   "common": {
     "expandPanel": "Развернуть панель",
+    "selectAllOnPage": "Выбрать всё на этой странице",
     "ok": "ОК",
     "cancel": "Отмена",
     "refresh": "Обновить",
@@ -235,7 +236,7 @@
     "security": "Безопасность",
     "toolGuard": "Блокировка вызовов",
     "dashboard": "Обзор",
-    "chat": "Чат",
+    "chat": "Chat",
     "assets": "Управление активами",
     "assetOverview": "Обзор активов",
     "assetLibrary": "Библиотека активов",
@@ -269,7 +270,7 @@
     "c2Events": "События",
     "c2Profiles": "Профили трафика",
     "platformRbac": "Доступ к платформе",
-    "deepAssessments": "Глубокая оценка"
+    "deepAssessments": "Задачи"
   },
   "navGroups": {
     "workbench": "Рабочая область",
@@ -791,6 +792,8 @@
     "generatedFromFact": "Создано из факта проекта {{factKey}}"
   },
   "chat": {
+    "createConversation": "Новый диалог",
+    "historyTitle": "История диалогов",
     "chooseWorkspace": "Выберите рабочую область диалога",
     "reasoningOverrideBlocked": "Этот канал использует уровень рассуждения из системных настроек.",
     "defaultWorkspace": "Рабочая область по умолчанию",
@@ -5389,16 +5392,16 @@
       "error": "Ошибка выполнения"
     },
     "title": "Deep assessments",
-    "subtitle": "Explore a target over time, preserve evidence and resume across sessions.",
-    "create": "New assessment",
+    "subtitle": "История, состояние и ход выполнения задач.",
+    "create": "Новая задача",
     "refresh": "Refresh",
-    "search": "Search assessments",
+    "search": "Поиск по названию задачи",
     "all": "All statuses",
-    "empty": "No assessments yet. Create an objective to begin.",
+    "empty": "Записей о задачах нет",
     "select": "Select an assessment to inspect progress and evidence.",
     "previous": "Previous",
     "next": "Next",
-    "name": "Name",
+    "name": "Название задачи",
     "objective": "Objective",
     "scope": "Дополнительные ограничения и исключения",
     "criteria": "Acceptance criteria",
@@ -5782,7 +5785,11 @@
     "stepChanged": "Во время проверки шаг выполнялся снова. Проверьте последние результаты перед подтверждением.",
     "noMatchingSteps": "Нет намерений, соответствующих текущим фильтрам.",
     "noBlockedIntents": "Заблокированных намерений нет. Причина блокировки оценки указана выше.",
-    "viewBlocker": "Причина блокировки"
+    "viewBlocker": "Причина блокировки",
+    "draftDescription": "Описание задачи",
+    "draftSettings": "Настройки задачи",
+    "historyTitle": "Задачи",
+    "listTitle": "Список задач"
   },
   "assessmentFindingLinks": {
     "source": "Исходная оценка",

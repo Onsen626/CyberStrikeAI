@@ -1,7 +1,7 @@
 /** 外部 MCP 配置：列表、启停、JSON 表单新增/编辑、删除。 */
 import { useCallback, useMemo, useState } from 'react';
 import { Banner, Button, Space, Tag, TextArea, Typography } from '@douyinfe/semi-ui';
-import { IconPlus, IconRefresh } from '@douyinfe/semi-icons';
+import { IconPlus, IconRefresh } from '../../components/icons';
 import {
     Drawer, SectionCard, ErrorBanner, CopyButton, toastSuccess, toastError, confirmAction
 } from '../../components/ui';

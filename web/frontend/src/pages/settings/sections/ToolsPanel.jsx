@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
     Button, Input, Select, SideSheet, Space, Switch, Tag, Tooltip, Typography
 } from '@douyinfe/semi-ui';
-import { IconRefresh, IconSearch } from '@douyinfe/semi-icons';
+import { IconRefresh, IconSearch } from '../../../components/icons';
 import { api } from '../../../lib/http';
 import { useAuth } from '../../../lib/auth';
 import { useT } from '../../../lib/i18n';

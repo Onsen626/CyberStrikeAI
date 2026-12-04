@@ -231,13 +231,13 @@ export function parseMaybeJson(value) {
 }
 
 export const GRAPH_KIND_COLOR = {
-    goal: '#0066ff',
+    goal: '#7c3aed',
     step: '#13a8a8',
     fact: '#00b42a',
     finding: '#f53f3f',
     observation: '#722ed1',
-    receipt: '#86909c',
+    receipt: '#71717a',
     memory: '#ff7d00',
-    digest: '#c9cdd4',
+    digest: '#a1a1aa',
     guidance: '#eb2f96'
 };

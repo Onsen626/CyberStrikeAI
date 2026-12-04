@@ -2,55 +2,58 @@
  * 共享展示组件：页面骨架、指标卡、表格、空状态、标签、Markdown 与 JSON 视图。
  * 业务页面统一使用这些组件，避免各页重复写样式。
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
-    Banner, Button, Card, Collapsible, Descriptions, Empty, Modal, SideSheet, Skeleton, Space, Table, Tag, Toast, Typography
+    Button, Empty, Modal, SideSheet, Table
 } from '@douyinfe/semi-ui';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
-import { IconChevronDown, IconChevronUp, IconCopy, IconInbox, IconRefresh } from '@douyinfe/semi-icons';
+import { IconInbox, IconRefresh } from './icons';
+import { ChevronDown, ChevronUp, Copy } from './icons';
 import { useT } from '../lib/i18n';
 import { SEVERITY_LABEL, SEVERITY_ORDER, severityColor, statusColor } from '../lib/format';
 import { errorMessage } from '../lib/http';
+import { Button as FluidButton } from './fluid/Button';
+import { Banner as FluidBanner, BannerAction, BannerActions, BannerTitle } from './fluid/vendor/banner';
+import { Skeleton as FluidSkeleton } from './fluid/vendor/skeleton';
+import { DisplayBadge } from './fluid/DisplayBadge';
+import { Card as FluidCard, CardContent, CardDescription, CardHeader } from './fluid/vendor/card';
+import { toastError, toastSuccess, toastWarning } from './fluid/FluidToast';
 
-const { Title, Text, Paragraph } = Typography;
+import { fontWeights } from './fluid/vendor/font-weight';
+import './page-header.css';
 
-export function toastSuccess(content) {
-    Toast.success({ content, duration: 2 });
-}
-
-export function toastWarning(content) {
-    Toast.warning({ content, duration: 3 });
-}
-
-export function toastError(error, fallback = '操作失败') {
-    Toast.error({ content: errorMessage(error, fallback), duration: 4 });
-}
+export { toastError, toastSuccess, toastWarning };
 
 export function PageHeader({ title, description, extra, children }) {
     return (
         <header className="cs-page-header">
             <div className="cs-page-header-main">
-                <Title heading={3} className="cs-page-title">{title}</Title>
-                {description && <Text type="tertiary" className="cs-page-desc">{description}</Text>}
+                <h1 className="cs-page-title" style={{ fontVariationSettings: fontWeights.bold }}>{title}</h1>
+                {description && <p className="cs-page-desc">{description}</p>}
                 {children}
             </div>
-            {extra && <Space className="cs-page-header-extra" wrap>{extra}</Space>}
+            {extra && <div className="cs-page-header-extra">{extra}</div>}
         </header>
     );
 }
 
 export function SectionCard({ title, description, extra, children, className = '', bodyClassName = '' }) {
     return (
-        <Card
-            className={`cs-section-card ${className}`}
-            title={title ? <span className="cs-section-title">{title}</span> : undefined}
-            headerExtraContent={extra}
-            bordered={false}
-        >
-            {description && <Paragraph type="tertiary" className="cs-section-desc">{description}</Paragraph>}
-            <div className={bodyClassName}>{children}</div>
-        </Card>
+        <FluidCard className={`cs-section-card ${className}`}>
+            {(title || extra) && (
+                <CardHeader className="cs-card-header">
+                    <div className="cs-card-heading">
+                        {extra && <div className="cs-card-extra">{extra}</div>}
+                        {title && <div className="cs-card-heading-title"><span className="cs-section-title">{title}</span></div>}
+                    </div>
+                </CardHeader>
+            )}
+            <CardContent className="cs-card-content">
+                {description && <CardDescription className="cs-section-desc" style={{ fontVariationSettings: fontWeights.normal }}>{description}</CardDescription>}
+                <div className={bodyClassName}>{children}</div>
+            </CardContent>
+        </FluidCard>
     );
 }
 
@@ -68,30 +71,35 @@ export function StatCard({ label, value, valueTitle, detail, tone, severity, ico
     const content = (
         <>
             <span className="cs-stat-head">
-                <Text type="tertiary" className="cs-stat-label">{label}</Text>
+                <span className="cs-stat-label" style={{ fontVariationSettings: fontWeights.normal }}>{label}</span>
                 {icon && <span className={`cs-stat-icon ${tone ? `tone-${tone}` : ''}`} aria-hidden="true">{icon}</span>}
             </span>
-            <Skeleton loading={loading} placeholder={<Skeleton.Title style={{ width: '60%', height: 36, margin: '8px 0' }} />}>
+            {loading ? <div className="cs-fluid-scope">
+                <FluidSkeleton className="cs-stat-skeleton" aria-hidden="true" />
+            </div> : (
                 <span className={`cs-stat-value ${tone ? `tone-${tone}` : ''}`} title={valueTitle}>
                     {value ?? '—'}
                 </span>
-            </Skeleton>
+            )}
             {detail && <span className="cs-stat-detail">{detail}</span>}
         </>
     );
     return onClick ? (
-        <Button
-            className="cs-stat-card is-clickable"
-            theme="borderless"
-            onClick={onClick}
-            aria-label={String(label)}
-            aria-pressed={pressed}
-            data-severity={severity}
-        >
-            {content}
-        </Button>
+        <FluidCard className="cs-stat-card is-clickable" data-severity={severity}>
+            <FluidButton
+                variant="ghost"
+                className="cs-stat-action"
+                onClick={onClick}
+                aria-label={String(label)}
+                aria-pressed={pressed}
+            >
+                {content}
+            </FluidButton>
+        </FluidCard>
     ) : (
-        <Card className="cs-stat-card" data-severity={severity} bordered={false}>{content}</Card>
+        <FluidCard className="cs-stat-card cs-stat-card-static" data-severity={severity}>
+            <CardContent className="cs-card-content">{content}</CardContent>
+        </FluidCard>
     );
 }
 
@@ -116,7 +124,7 @@ export function DataTable({
                         <Button icon={<IconRefresh />} theme="borderless" onClick={onRefresh} loading={loading}>
                             {t('common.refresh', null, '刷新')}
                         </Button>
-                    )}
+                   )}
                 </div>
             )}
             <div className="cs-table-scroll">
@@ -139,41 +147,45 @@ export function ErrorBanner({ error, onRetry }) {
     const t = useT();
     if (!error) return null;
     return (
-        <Banner
-            type="danger"
-            bordered
-            closeIcon={null}
-            className="cs-error-banner"
-            description={<Space wrap>
-                <span>{errorMessage(error, t('common.loadFailed', null, '加载失败'))}</span>
-                {onRetry && <Button size="small" onClick={onRetry}>{t('common.refresh', null, '刷新')}</Button>}
-            </Space>}
-        />
+        <div className="cs-fluid-scope">
+            <FluidBanner status="error" contrast="high" className="cs-error-banner">
+                <BannerTitle>{errorMessage(error, t('common.loadFailed', null, '加载失败'))}</BannerTitle>
+                {onRetry && <BannerActions><BannerAction onClick={onRetry}>{t('common.refresh', null, '刷新')}</BannerAction></BannerActions>}
+            </FluidBanner>
+        </div>
     );
 }
 
 export function SeverityTag({ severity, size = 'small' }) {
     const key = String(severity || '').toLowerCase();
+    const known = SEVERITY_ORDER.includes(key);
     return (
-        <Tag size={size} color={severityColor(key)} shape="circle" className="cs-severity-tag"
-            data-severity={SEVERITY_ORDER.includes(key) ? key : undefined}>
+        <DisplayBadge size={size} tone={severityColor(key)} className="cs-severity-tag"
+            data-severity={known ? key : undefined}
+            style={{
+                borderRadius: '999px',
+                ...(known && {
+                    color: 'var(--cs-severity-tag-text, var(--cs-severity-accent))',
+                    backgroundColor: 'var(--cs-severity-fill)'
+                })
+            }}>
             {SEVERITY_LABEL[key] || severity || '—'}
-        </Tag>
+        </DisplayBadge>
     );
 }
 
 export function StatusTag({ status, label, size = 'small' }) {
     const key = String(status || '').toLowerCase();
-    return <Tag size={size} color={statusColor(key)} shape="square">{label || status || '—'}</Tag>;
+    return <DisplayBadge size={size} tone={statusColor(key)}>{label || status || '—'}</DisplayBadge>;
 }
 
 export function CopyButton({ text, label, size = 'default', theme = 'borderless' }) {
     const t = useT();
     return (
-        <Button
-            size={size}
-            theme={theme}
-            icon={<IconCopy />}
+        <FluidButton
+            size={label ? (size === "small" ? "compact" : "default") : (size === "small" ? "icon-compact" : "icon")}
+            variant={theme === "solid" ? "primary" : theme === "light" ? "secondary" : "ghost"}
+            leadingIcon={Copy}
             aria-label={label || t('common.copy', null, '复制')}
             onClick={async () => {
                 try {
@@ -185,7 +197,7 @@ export function CopyButton({ text, label, size = 'default', theme = 'borderless'
             }}
         >
             {label}
-        </Button>
+        </FluidButton>
     );
 }
 
@@ -199,6 +211,7 @@ export function MarkdownView({ content, className = '' }) {
 
 export function JsonViewer({ value, collapsed = false, title }) {
     const [open, setOpen] = useState(!collapsed);
+    const bodyId = useId();
     const t = useT();
     const text = useMemo(() => {
         try {
@@ -210,27 +223,22 @@ export function JsonViewer({ value, collapsed = false, title }) {
     return (
         <div className="cs-json-viewer">
             <div className="cs-json-viewer-head">
-                <Text strong>{title || 'JSON'}</Text>
-                <Space spacing={4}>
+                <strong className="cs-json-viewer-title" style={{ fontVariationSettings: fontWeights.semibold }}>
+                    {title || 'JSON'}
+                </strong>
+                <span className="cs-json-viewer-actions">
                     <CopyButton text={text} />
-                    <Button theme="borderless" size="small" icon={open ? <IconChevronUp /> : <IconChevronDown />}
-                        aria-expanded={open} aria-label={t(open ? 'common.collapse' : 'common.expand', null, open ? '收起' : '展开')}
+                    <FluidButton variant="ghost" size="icon-compact" leadingIcon={open ? ChevronUp : ChevronDown}
+                        aria-controls={bodyId} aria-expanded={open} aria-label={t(open ? 'common.collapse' : 'common.expand', null, open ? '收起' : '展开')}
                         onClick={() => setOpen(current => !current)} />
-                </Space>
+                </span>
             </div>
-            <Collapsible isOpen={open}>
-                <pre className="cs-json-viewer-body">{text}</pre>
-            </Collapsible>
+            <pre id={bodyId} className="cs-json-viewer-body" hidden={!open}>{text}</pre>
         </div>
     );
 }
 
-export function KeyValueList({ items, columns = 2 }) {
-    return (
-        <Descriptions className="cs-description-list" layout="horizontal" align="plain" column={columns}
-            data={items.filter(Boolean).map(item => ({ key: item.label, value: item.value ?? '—' }))} />
-    );
-}
+export { KeyValueList } from './fluid/KeyValueList';
 
 export function confirmAction({ title, content, okText, danger = true, onOk }) {
     Modal.confirm({

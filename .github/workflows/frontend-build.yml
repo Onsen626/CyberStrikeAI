@@ -8,6 +8,9 @@ on:
   pull_request:
     paths: ['web/frontend/**', 'web/static/app/**', 'web/static/i18n/**', 'internal/app/app.go', 'internal/app/spa_test.go', '.github/workflows/frontend-build.yml']
 
+env:
+  FRONTEND_CI_SCOPE: desktop-zh-en
+
 permissions:
   contents: read
 jobs:
@@ -22,7 +25,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - name: Build React + Semi Design bundle
+      - name: Build React frontend bundle
         run: |
           npm ci --prefix web/frontend
           npm run --prefix web/frontend build
@@ -36,8 +39,25 @@ jobs:
       - name: SPA entry and build artifacts
         run: go test ./internal/app -run TestSPA -count=1
       - run: node --test web/frontend/tests/*.test.mjs
-      - name: Install Chromium for isolated UI tests
+
+  browser:
+    name: Browser regression (${{ matrix.shard }}/${{ strategy.job-total }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    defaults:
+      run:
         working-directory: web/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Install Chromium for isolated UI tests
         run: npx playwright install --with-deps chromium
       - name: Browser regression tests
-        run: npm run --prefix web/frontend test:ui -- --reporter=line
+        run: npm run test:ui -- --reporter=line --shard=${{ matrix.shard }}/${{ strategy.job-total }}

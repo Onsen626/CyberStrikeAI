@@ -1,0 +1,16 @@
+{
+  "origin": "https://github.com/mickadesign/fluid-functionalism",
+  "commit": "6c7bfa596c272fdbacf49bb9bda64d6c5b22ad2f",
+  "retrieved": "2026-12-03",
+  "registry": "https://www.fluidfunctionalism.com/r/table.json",
+  "license": "../LICENSE",
+  "localChanges": "Module import paths were rewritten. Existing upstream imports are reused from ../utils, ../shape-context, ../size-context and ../font-weight. Color styles use the shared application palette.",
+  "originalFiles": {
+    "registry/default/table.tsx": "5fabc08d0d47abb6784e0ba14ced9b93082a7c8c1be3d3a5dfbad1d10bc2cbde",
+    "registry/default/fluid-hover-highlight.tsx": "0a65bbf6fe18175efde2bd4661265271ac705fe20e991c2e22bd20c2775fe415",
+    "registry/default/hooks/use-fluid-hover.ts": "28b6afe675fff485fd4137320fbc11474d708a434b548270bdfb71efc7a7baa9",
+    "registry/default/hooks/use-merge-split.tsx": "5568d16c2e018c16887317dd1605541ee1f64a2695acbdeb9fe26a6b7b2c728e",
+    "registry/default/lib/font-weight.ts": "1b290a5eeb29cad9d9c835a26d66e77af8da5e1d412b68da31bd473460631d04",
+    "registry/default/lib/springs.ts": "b5d1c7c55ba4b865ac1156effc9ae41e95e4fdd08b42cefcda2854e93b817057"
+  }
+}

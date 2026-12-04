@@ -156,7 +156,7 @@
 }
 
 .webshell-terminal-line.kind-cmd {
-    color: var(--semi-color-primary);
+    color: var(--cs-accent-text);
 }
 
 .webshell-terminal-line.kind-err {

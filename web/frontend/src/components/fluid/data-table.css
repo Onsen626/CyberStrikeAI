@@ -1,0 +1,68 @@
+/* The project keeps preflight disabled. Only Fluid table cells get the reset they need. */
+.cs-fluid-data-table {
+    --cs-table-rule: var(--cs-line);
+}
+.cs-fluid-data-table .cs-table-scroll {
+    isolation: isolate;
+    display: block;
+}
+:where(.cs-fluid-data-table) :where(td, th) {
+    border-style: solid;
+    border-width: 0 0 1px;
+    border-color: var(--cs-table-rule);
+}
+.cs-fluid-data-table th {
+    text-align: start;
+}
+.cs-fluid-table-select {
+    width: 48px;
+    box-sizing: border-box;
+}
+.cs-fluid-table-checkbox {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    vertical-align: middle;
+    box-sizing: border-box;
+}
+/* Keep a disabled box as the click target so the row underneath stays closed. */
+.cs-fluid-data-table .cs-fluid-table-checkbox[data-disabled] {
+    pointer-events: auto;
+    cursor: default;
+}
+.cs-fluid-table-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding-block-start: 12px;
+}
+
+.cs-fluid-table-frame {
+    position: relative;
+}
+.cs-table-skeleton-text {
+    width: 70%;
+    max-width: 12rem;
+    height: 1em;
+}
+.cs-table-skeleton-check {
+    width: 16px;
+    height: 16px;
+}
+/* As with the previous loading cover, keep stale rows visible and intercept pointer actions. */
+.cs-fluid-data-table .cs-table-refresh-cover {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: color-mix(in srgb, var(--semi-color-bg-0) 30%, transparent);
+}
+.cs-table-refresh-progress {
+    height: 3px;
+    background-color: var(--semi-color-primary);
+}
+@media (prefers-reduced-motion: reduce) {
+    .cs-fluid-table-frame [data-slot="skeleton"] { animation: none; }
+}

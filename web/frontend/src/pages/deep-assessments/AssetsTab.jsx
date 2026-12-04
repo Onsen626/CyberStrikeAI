@@ -1,7 +1,7 @@
 /** 资产：本次测评关联的共享资产、观察覆盖度与手动关联。 */
 import { useEffect, useMemo, useState } from 'react';
 import { Button, Input, Space, Tag, Typography } from '@douyinfe/semi-ui';
-import { IconPlus, IconSearch } from '@douyinfe/semi-icons';
+import { IconPlus, IconSearch } from '../../components/icons';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth';

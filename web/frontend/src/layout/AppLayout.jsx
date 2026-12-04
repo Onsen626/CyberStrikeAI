@@ -1,25 +1,27 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-    Avatar, Badge, Breadcrumb, Button, Dropdown, Form, Nav, Popover, SideSheet, Space, Typography
+    Form, withField
 } from '@douyinfe/semi-ui';
-import {
-    IconBell, IconChevronLeft, IconChevronRight, IconExit, IconKey, IconLanguage, IconMenu, IconMoon, IconSun
-} from '@douyinfe/semi-icons';
+import { motion, useReducedMotion } from 'motion/react';
+import { spring } from '../components/fluid/vendor/table/springs';
+import { Tooltip } from '../components/fluid/vendor/base/tooltip';
+import { Menu, PanelLeftOpen, Settings, KeyRound, Languages, LogOut, Moon, RefreshCw, Sun } from '../components/icons';
+import { Button as FluidButton } from '../components/fluid/Button';
+import { DropdownContent, DropdownLabel, DropdownMenu, DropdownSeparator, DropdownTrigger } from '../components/fluid/vendor/base/dropdown';
+import { Breadcrumb, BreadcrumbItem,  BreadcrumbList, BreadcrumbPage } from '../components/fluid/vendor/base/breadcrumb';
+import { MenuItem } from '../components/fluid/vendor/base/menu-item';
+import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { useAuth } from '../lib/auth';
 import { useI18n, LANGUAGES, useT } from '../lib/i18n';
 import { useTheme } from '../lib/theme';
-import { NAV_SECTIONS, NAV_TREE, findPage } from '../lib/nav';
+import { NAV_TREE, findPage } from '../lib/nav';
 import { api } from '../lib/http';
-import { Drawer, toastError, toastSuccess } from '../components/ui';
-import { formatDateTime } from '../lib/format';
-import { useInterval } from '../components/hooks';
-
-const { Text } = Typography;
-const sidebarSubmenuProps = {
-    position: 'right',
-    contentClassName: 'cs-nav-flyout'
-};
+import { toastError, toastSuccess } from '../components/ui';
+import { FormFields, FormInput, Input as FluidInput } from '../components/fluid/forms/TextFields';
+import { FluidDrawer } from '../components/fluid/Drawer';
+import { NotificationsBell } from './NotificationsBell';
+import { DesktopNavigation } from '../components/fluid/nav/DesktopNavigation';
 
 function useIsMobile() {
     const [mobile, setMobile] = useState(() => window.matchMedia('(max-width: 900px)').matches);
@@ -41,7 +43,7 @@ function buildNavItems(tree, t, hasPermission, hasAnyPermission) {
                 : null;
             if (children && children.length === 0) return null;
             return {
-                itemKey: children ? item.id : item.id,
+                itemKey: item.id,
                 text: t(item.i18n, null, item.fallback),
                 icon: item.icon ? <item.icon aria-hidden="true" /> : undefined,
                 items: children
@@ -60,123 +62,70 @@ function ThemeMenu() {
         { key: 'light', label: t('theme.light', null, '浅色') },
         { key: 'dark', label: t('theme.dark', null, '暗色') }
     ];
-    const current = options.find(option => option.key === preference) || options[0];
+    const current = Math.max(0, options.findIndex(option => option.key === preference));
     return (
-        <Dropdown
-            trigger="click"
-            position="bottomRight"
-            menu={options.map(option => ({
-                node: 'item',
-                name: option.label,
-                active: option.key === preference,
-                onClick: () => setPreference(option.key)
-            }))}
-        >
-            <Button theme="borderless" type="tertiary" icon={preference === 'dark' ? <IconMoon /> : <IconSun />} aria-label={current.label} />
-        </Dropdown>
+        <DropdownMenu size="compact">
+            <DropdownTrigger render={<FluidButton variant="ghost" size="icon-compact" aria-label={options[current].label}>
+                {preference === 'dark' ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
+            </FluidButton>} />
+            <DropdownContent align="end" checkedIndex={current} className="cs-shell-popover">
+                {options.map((option, index) => (
+                    <MenuItem key={option.key} index={index} label={option.label}
+                        checked={index === current} onSelect={() => setPreference(option.key)} />
+                ))}
+            </DropdownContent>
+        </DropdownMenu>
     );
 }
 
 function LanguageMenu() {
-    const { lang, setLanguage } = useI18n();
+    const triggerRef = useRef(null);
+    const { lang, ready, setLanguage, takeLanguageMenuFocus } = useI18n();
+    useEffect(() => {
+        if (ready && takeLanguageMenuFocus()) triggerRef.current?.focus({ preventScroll: true });
+    }, [lang, ready, takeLanguageMenuFocus]);
+    const current = Math.max(0, LANGUAGES.findIndex(item => item.id === lang));
     return (
-        <Dropdown
-            trigger="click"
-            position="bottomRight"
-            menu={LANGUAGES.map(item => ({
-                node: 'item',
-                name: item.label,
-                active: item.id === lang,
-                onClick: () => setLanguage(item.id)
-            }))}
-        >
-            <Button theme="borderless" type="tertiary" icon={<IconLanguage />} aria-label={lang} />
-        </Dropdown>
+        <DirectionProvider direction={lang === 'ar-SA' ? 'rtl' : 'ltr'}>
+            <DropdownMenu size="compact">
+                <DropdownTrigger ref={triggerRef} render={<FluidButton variant="ghost" size="icon-compact" aria-label={lang}>
+                    <Languages aria-hidden="true" />
+                </FluidButton>} />
+                <DropdownContent align="end" checkedIndex={current} className="cs-shell-popover">
+                    {LANGUAGES.map((item, index) => (
+                        <MenuItem key={item.id} index={index} label={item.label}
+                            checked={index === current}
+                            onSelect={() => setLanguage(item.id, { returnToLanguageMenu: true })} />
+                    ))}
+                </DropdownContent>
+            </DropdownMenu>
+        </DirectionProvider>
     );
 }
 
-function NotificationsBell({ navigate }) {
-    const t = useT();
-    const [items, setItems] = useState([]);
-    const [pending, setPending] = useState(0);
-    const [visible, setVisible] = useState(false);
-    const [marking, setMarking] = useState(false);
-
-    const load = async () => {
-        try {
-            const summary = await api.get('/notifications/summary', { limit: 80, lang: document.documentElement.lang || 'zh-CN' });
-            const list = Array.isArray(summary?.items) ? summary.items : [];
-            setItems(list);
-            setPending(summary?.unreadCount ?? list.filter(item => !item.read).length);
-        } catch (error) {
-            /* 通知属于辅助信息，失败不打扰 */
-        }
-    };
-
-    useEffect(() => { load(); }, []);
-    useInterval(load, 60000);
-
-    const markSeen = async () => {
-        const ids = items.filter(item => !item.read).map(item => item.id).filter(Boolean);
-        if (!ids.length || marking) return;
-        setMarking(true);
-        try {
-            await api.post('/notifications/read', { eventIds: ids });
-            await load();
-        } catch (error) {
-            toastError(error);
-        } finally {
-            setMarking(false);
-        }
-    };
-
-    const openItem = item => {
-        setVisible(false);
-        if (item.type === 'vulnerability_created' && item.vulnerabilityId) navigate(`/vulnerabilities?id=${encodeURIComponent(item.vulnerabilityId)}`);
-        else if ((item.type === 'task_completed' || item.type === 'long_running_tasks') && item.conversationId) navigate(`/chat?conversation=${encodeURIComponent(item.conversationId)}`);
-        else if (item.type === 'task_failed') navigate('/mcp-monitor');
-        else if (item.type === 'hitl_pending') navigate('/hitl');
-        else if (item.type === 'c2_session_online') navigate('/c2-sessions');
-    };
-
-    const content = (
-        <div className="cs-notification-panel">
-            <div className="cs-notification-head">
-                <Text strong>{t('notifications.title', null, '通知')}</Text>
-                <Button size="small" theme="borderless" onClick={markSeen} loading={marking}>{t('notifications.markAllRead', null, '全部标记已读')}</Button>
-            </div>
-            <div className="cs-notification-list">
-                {items.length === 0 && <Text type="tertiary">{t('notifications.empty', null, '暂无新通知')}</Text>}
-                {items.map(item => (
-                    <button type="button" key={item.id || `${item.type}-${item.ts}`} className="cs-notification-item" onClick={() => openItem(item)}>
-                        <span className={`cs-notification-dot level-${item.level || 'p2'}`} />
-                        <span className="cs-notification-body">
-                            <span className="cs-notification-title">{item.title || item.message || item.type}</span>
-                            <span className="cs-notification-meta">
-                                {item.ts ? formatDateTime(item.ts) : ''}
-                                {item.count > 1 ? ` · ×${item.count}` : ''}
-                            </span>
-                        </span>
-                    </button>
-                ))}
-            </div>
+// Keep the mobile drawer's Semi label, validation and single-line field geometry.
+const MobilePasswordInput = withField(function MobilePasswordControl({ value, onChange, validateStatus, ...props }) {
+    return (
+        <div style={{ padding: 1 }}>
+            <FluidInput
+                {...props}
+                value={value ?? ''}
+                onChange={event => onChange(event.currentTarget.value, event)}
+                style={{ display: 'block', width: '100%', height: 30, boxSizing: 'border-box', fontSize: 14 }}
+            />
         </div>
     );
+}, { maintainCursor: true });
 
-    return (
-        <Popover content={content} trigger="click" position="bottomRight" visible={visible} onVisibleChange={setVisible}>
-            <Badge count={pending || null} overflowCount={99} type="danger">
-                <Button theme="borderless" type="tertiary" icon={<IconBell />} aria-label={t('notifications.title', null, '通知')} />
-            </Badge>
-        </Popover>
-    );
-}
-
-function UserMenu({ navigate }) {
+function UserMenu({ navigate, mobile }) {
     const { user, logout, refresh } = useAuth();
     const t = useT();
     const [passwordOpen, setPasswordOpen] = useState(false);
     const passwordFormId = useId();
+    const userMenuId = useId();
+    const initial = (user?.display_name || user?.username || 'A').slice(0, 1).toUpperCase();
+    const PasswordFields = mobile ? Fragment : FormFields;
+    const PasswordInput = mobile ? MobilePasswordInput : FormInput;
     const [formApi, setFormApi] = useState(null);
     const [saving, setSaving] = useState(false);
 
@@ -196,61 +145,55 @@ function UserMenu({ navigate }) {
 
     return (
         <>
-            <Dropdown
-                trigger="click"
-                position="bottomRight"
-                menu={[
-                        { node: 'title', name: user?.display_name || user?.username || 'admin' },
-                        {
-                            node: 'item',
-                            name: t('auth.changePassword', null, '修改密码'),
-                            icon: <IconKey />,
-                            onClick: () => setPasswordOpen(true)
-                        },
-                        {
-                            node: 'item',
-                            name: t('auth.refreshSession', null, '刷新会话权限'),
-                            onClick: () => refresh().then(() => toastSuccess(t('auth.sessionRefreshed', null, '会话已刷新'))).catch(error => toastError(error))
-                        },
-                        { node: 'divider' },
-                        {
-                            node: 'item',
-                            name: t('auth.logout', null, '退出登录'),
-                            icon: <IconExit />,
-                            onClick: async () => { await logout(); navigate('/dashboard'); }
-                        }
-                ]}
-            >
-                <Button theme="borderless" type="tertiary" className="cs-user-trigger" aria-label={t('auth.userMenu', null, '用户菜单')}>
-                    <Avatar size="extra-small" color="blue">{(user?.display_name || user?.username || 'A').slice(0, 1).toUpperCase()}</Avatar>
-                    <span className="cs-user-name">{user?.display_name || user?.username || 'admin'}</span>
-                </Button>
-            </Dropdown>
-            <Drawer
+            <DropdownMenu size="compact">
+                <DropdownTrigger
+                    id={userMenuId}
+                    render={<FluidButton variant="ghost" size="compact" className="cs-user-trigger"
+                        aria-label={t('auth.userMenu', null, '用户菜单')}>
+                        <span className="cs-user-avatar" role="img" aria-label={initial}>{initial}</span>
+                        <span className="cs-user-name">{user?.display_name || user?.username || 'admin'}</span>
+                    </FluidButton>}
+                />
+                <DropdownContent align="end" className="cs-shell-popover">
+                    <DropdownLabel>{user?.display_name || user?.username || 'admin'}</DropdownLabel>
+                    <MenuItem index={0} label={t('auth.changePassword', null, '修改密码')} icon={KeyRound}
+                        onSelect={() => setPasswordOpen(true)} />
+                    <MenuItem index={1} label={t('auth.refreshSession', null, '刷新会话权限')} icon={RefreshCw}
+                        onSelect={() => refresh().then(() => toastSuccess(t('auth.sessionRefreshed', null, '会话已刷新'))).catch(error => toastError(error))} />
+                    <DropdownSeparator />
+                    <MenuItem index={2} label={t('auth.logout', null, '退出登录')} icon={LogOut}
+                        onSelect={async () => { await logout(); navigate('/'); }} />
+                </DropdownContent>
+            </DropdownMenu>
+            <FluidDrawer
+                returnFocusId={userMenuId}
                 title={t('auth.changePassword', null, '修改密码')}
                 visible={passwordOpen}
                 onCancel={() => setPasswordOpen(false)}
+                className={mobile ? "cs-shell-drawer cs-mobile-account-drawer" : "cs-shell-drawer"}
                 formId={passwordFormId}
                 okText={t('common.save', null, '保存')}
                 confirmLoading={saving}
                 width={420}
             >
                 <Form id={passwordFormId} onSubmit={submitPassword} getFormApi={setFormApi}>
-                    <Form.Input field="oldPassword" label={t('auth.currentPassword', null, '当前密码')} type="password" rules={[{ required: true, message: t('auth.required', null, '必填') }]} />
-                    <Form.Input field="newPassword" label={t('auth.newPassword', null, '新密码')} type="password" rules={[{ required: true, min: 8, message: t('auth.passwordMin', null, '至少 8 位') }]} />
-                    <Form.Input field="confirmPassword" label={t('auth.confirmPassword', null, '确认新密码')} type="password" rules={[
-                        { required: true, message: t('auth.required', null, '必填') },
-                        { validator: (rule, value) => value === formApi?.getValue('newPassword'), message: t('auth.passwordMismatch', null, '两次输入不一致') }
-                    ]} />
+                    <PasswordFields>
+                        <PasswordInput field="oldPassword" autoComplete="current-password" label={t('auth.currentPassword', null, '当前密码')} type="password" rules={[{ required: true, message: t('auth.required', null, '必填') }]} />
+                        <PasswordInput field="newPassword" autoComplete="new-password" label={t('auth.newPassword', null, '新密码')} type="password" rules={[{ required: true, min: 8, message: t('auth.passwordMin', null, '至少 8 位') }]} />
+                        <PasswordInput field="confirmPassword" autoComplete="new-password" label={t('auth.confirmPassword', null, '确认新密码')} type="password" rules={[
+                            { required: true, message: t('auth.required', null, '必填') },
+                            { validator: (rule, value) => value === formApi?.getValue('newPassword'), message: t('auth.passwordMismatch', null, '两次输入不一致') }
+                        ]} />
+                    </PasswordFields>
                 </Form>
-            </Drawer>
+            </FluidDrawer>
         </>
     );
 }
 
 export default function AppLayout() {
-    const { session, hasPermission, hasAnyPermission } = useAuth();
-    const versionId = useId();
+    const { hasPermission, hasAnyPermission } = useAuth();
+    const desktopNavId = useId();
     const t = useT();
     const location = useLocation();
     const navigate = useNavigate();
@@ -260,9 +203,8 @@ export default function AppLayout() {
     const [openKeys, setOpenKeys] = useState([]);
 
     const segments = location.pathname.replace(/^\//, '').split('/');
-    const pageId = segments[0] || 'dashboard';
+    const pageId = segments[0];
     const page = findPage(pageId);
-    const selectedKeys = useMemo(() => [pageId], [pageId]);
     const navItems = useMemo(() => buildNavItems(NAV_TREE, t, hasPermission, hasAnyPermission), [t, hasPermission, hasAnyPermission]);
 
     useEffect(() => {
@@ -287,52 +229,36 @@ export default function AppLayout() {
         });
     };
 
+    const reduceMotion = useReducedMotion();
+    const settingsLabel = t('nav.settings', null, '系统设置');
     const compact = collapsed && !mobile;
-    const version = !compact && session?.appVersion;
+    const CollapseIcon = compact ? PanelLeftOpen : Menu;
+    const brandContent = (
+        <img
+            src={compact ? '/static/penny-mark.png' : '/static/penny-wordmark.png'}
+            width={compact ? 100 : 1286} height={compact ? 110 : 453}
+            alt=""
+            className={`cs-brand-logo ${compact ? 'is-mark' : 'is-wordmark'}`}
+        />
+    );
     const navNode = (
         <div className={`cs-sidebar-inner ${compact ? 'is-compact' : ''}`}>
-            <Button className="cs-brand" theme="borderless" type="tertiary" onClick={() => navigate('/dashboard')}
-                aria-label="CyberStrikeAI" aria-describedby={version ? versionId : undefined}>
-                <img src="/static/logo.png" alt="" className="cs-brand-logo" />
-                {!compact && (
-                    <span className="cs-brand-copy">
-                        <span className="cs-brand-name">CyberStrike<span>AI</span></span>
-                        {version && <span id={versionId} className="cs-brand-version" dir="ltr"
-                            title={`${t('header.version', null, '当前版本')} ${version}`}>{version}</span>}
-                    </span>
-                )}
-            </Button>
-            <div className="cs-nav-scroll">
-                {NAV_SECTIONS.map(section => {
-                    const items = navItems.filter(item => section.pages.includes(item.itemKey));
-                    if (!items.length) return null;
-                    return (
-                        <section className="cs-nav-section" key={section.id} aria-label={t(section.i18n, null, section.fallback)}>
-                            {!compact && <div className="cs-nav-section-label">{t(section.i18n, null, section.fallback)}</div>}
-                            <Nav
-                                className="cs-nav"
-                                style={{ width: '100%' }}
-                                items={items}
-                                selectedKeys={selectedKeys}
-                                onSelect={onSelect}
-                                isCollapsed={compact}
-                                subDropdownProps={sidebarSubmenuProps}
-                                openKeys={openKeys}
-                                onOpenChange={({ openKeys: keys }) => setOpenKeys(keys)}
-                            />
-                        </section>
-                    );
-                })}
-            </div>
-            {!mobile && (
-                <div className="cs-nav-footer">
-                    <Button theme="borderless" type="tertiary" block icon={compact ? <IconChevronRight /> : <IconChevronLeft />}
+            <div className="cs-nav-heading">
+                <FluidButton className="cs-brand" variant="ghost"
+                    onClick={() => navigate('/')}
+                    aria-label="Penny">
+                    {mobile ? <span className="cs-mobile-brand-content">{brandContent}</span> : brandContent}
+                </FluidButton>
+                {!mobile && (
+                    <FluidButton variant="ghost" size="icon-compact" className="cs-nav-collapse"
                         aria-label={t(compact ? 'nav.expand' : 'nav.collapse', null, compact ? '展开菜单' : '收起菜单')}
-                        onClick={toggleCollapsed}>
-                        {!compact && t('nav.collapse', null, '收起菜单')}
-                    </Button>
-                </div>
-            )}
+                        aria-expanded={!compact} aria-controls={desktopNavId} onClick={toggleCollapsed}>
+                        <CollapseIcon aria-hidden="true" size={16} />
+                    </FluidButton>
+                )}
+            </div>
+            <DesktopNavigation id={mobile ? undefined : desktopNavId}
+                {...{ navItems, compact, mobile, pageId, openKeys, setOpenKeys, onSelect, t }} />
         </div>
     );
 
@@ -341,43 +267,63 @@ export default function AppLayout() {
     const parentTitle = parentPage ? t(parentPage.i18n, null, parentPage.fallback) : '';
 
     return (
-        <div className={`cs-shell ${collapsed && !mobile ? 'is-collapsed' : ''}`}>
+        <div className={`cs-shell ${collapsed && !mobile ? 'is-collapsed' : ''}`}
+            style={{ '--cs-theme-duration': `${spring.moderate.duration}s` }}>
             {!mobile && <aside className="cs-sider">{navNode}</aside>}
             {mobile && (
-                <SideSheet
+                <FluidDrawer
                     visible={drawerOpen}
                     onCancel={() => setDrawerOpen(false)}
-                    placement="left"
+                    preservePageFocus
+                    closeOnEsc={false}
                     width={264}
                     title={t('nav.navigation', null, '导航')}
-                    bodyStyle={{ padding: 0 }}
                     className="cs-mobile-nav"
                 >
                     {navNode}
-                </SideSheet>
+                </FluidDrawer>
             )}
             <div className="cs-main">
                 <header className="cs-header">
                     <div className="cs-header-left">
                         {mobile && (
-                            <Button theme="borderless" icon={<IconMenu />} onClick={() => setDrawerOpen(true)} aria-label={t('common.expandPanel', null, '展开面板')} />
+                            <FluidButton variant="ghost" size="icon" className="cs-mobile-nav-trigger"
+                                onClick={() => setDrawerOpen(true)} aria-label={t('common.expandPanel', null, '展开面板')}>
+                                <span className="cs-mobile-nav-glyph"><Menu size={16} aria-hidden="true" /></span>
+                            </FluidButton>
                         )}
-                        <Breadcrumb className="cs-header-crumb" compact={false}>
-                            <Breadcrumb.Item onClick={() => navigate('/dashboard')}>{t('nav.groupWorkspace', null, '工作台')}</Breadcrumb.Item>
-                            {parentTitle && <Breadcrumb.Item>{parentTitle}</Breadcrumb.Item>}
-                            <Breadcrumb.Item>{title}</Breadcrumb.Item>
-                        </Breadcrumb>
+                        <div className="cs-fluid-scope">
+                            <Breadcrumb className="cs-header-crumb" size="compact">
+                                <BreadcrumbList>
+                                    {parentTitle && <BreadcrumbItem>
+                                        <BreadcrumbPage role={undefined} aria-disabled={undefined} aria-current={undefined}>
+                                            {parentTitle}
+                                        </BreadcrumbPage>
+                                    </BreadcrumbItem>}
+                                    <BreadcrumbItem><BreadcrumbPage>{title}</BreadcrumbPage></BreadcrumbItem>
+                                </BreadcrumbList>
+                            </Breadcrumb>
+                        </div>
                     </div>
-                    <Space className="cs-header-actions" spacing={4}>
+                    <div className="cs-header-actions">
                         <NotificationsBell navigate={navigate} />
                         <LanguageMenu />
                         <ThemeMenu />
-                        <UserMenu navigate={navigate} />
-                    </Space>
+                        {hasPermission('config:read') && (
+                            <Tooltip content={settingsLabel} side="bottom">
+                                <FluidButton variant="ghost" size="icon-compact" aria-label={settingsLabel}
+                                    aria-current={pageId === 'settings' ? 'page' : undefined} onClick={() => onSelect({ itemKey: 'settings' })}>
+                                    <Settings aria-hidden="true" />
+                                </FluidButton>
+                            </Tooltip>
+                        )}
+                        <UserMenu navigate={navigate} mobile={mobile} />
+                    </div>
                 </header>
-                <main className={`cs-content ${pageId === 'chat' ? 'cs-content-workspace' : ''}`} id="main-content">
+                <motion.main key={pageId} initial={reduceMotion ? false : { opacity: 0 }}
+                    animate={{ opacity: 1 }} transition={spring.moderate} className={`cs-content ${pageId === 'chat' ? 'cs-content-workspace' : ''}`} id="main-content">
                     <Outlet context={{ navigate, pageId, mobile }} />
-                </main>
+                </motion.main>
             </div>
         </div>
     );

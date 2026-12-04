@@ -1,6 +1,6 @@
 /** 单条拦截规则的编辑体：启停、上下移、删除、三个字段与单条验证。 */
 import { Button, Input, Space, Switch, TextArea, Typography } from '@douyinfe/semi-ui';
-import { IconArrowDown, IconArrowUp, IconDelete } from '@douyinfe/semi-icons';
+import { IconArrowDown, IconArrowUp, IconDelete } from '../../components/icons';
 import { useT } from '../../lib/i18n';
 import TestPanel from './TestPanel';
 

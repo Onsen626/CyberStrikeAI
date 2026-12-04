@@ -1,0 +1,14 @@
+.cs-description-list {
+    display: grid;
+    grid-template-columns: repeat(var(--cs-detail-columns, 2), minmax(0, 1fr));
+    gap: 16px 20px;
+    width: 100%;
+    margin: 0 0 16px;
+}
+.cs-description-pair { min-width: 0; overflow-wrap: anywhere; }
+.cs-description-pair dt { color: var(--muted-foreground); }
+.cs-description-pair dd { margin: 4px 0 0; color: var(--foreground); }
+
+@media (max-width: 640px) {
+    .cs-description-list { grid-template-columns: minmax(0, 1fr); }
+}

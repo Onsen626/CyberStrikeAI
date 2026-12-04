@@ -1,0 +1,23 @@
+{
+  "starter": "https://www.fluidfunctionalism.com/r/starter/sharp-dark.json",
+  "flavor": "Base UI",
+  "license": "See ../LICENSE",
+  "adaptations": "Relative imports reuse shared Fluid modules. Select and Combobox portals opt into the existing scoped styles. Combobox allows callers to localize its clear and open buttons. In combobox.tsx (ComboboxContent), Base UI Portal receives the existing drawer node via popup-portal-context.ts. tooltip.tsx reuses the context without changing TooltipPortalContainer or tooltip behavior. With no drawer host the Combobox Portal uses the upstream body default. SelectContent also uses the nearest drawer as its portal container; standalone selects keep the body default.",
+  "originalSha256": {
+    "components/ui/select": "882e135779374a547dccc6cb544885cab7cabc9507f0c96d142534bddc66e558",
+    "lib/elevated": "1af5d74cdafa5259379abeb07d19949dfa9628ce20c14f10b664c66ee0985793",
+    "lib/surface-context": "17352842c40d49bd6a90bf8ca21c789fdde8be8904d9e5d667c71f365c48c120",
+    "lib/surface-classes": "29ea02bb97cb0e7c940b5ccd401debe1864f23d9134af1427c27af7187de697f",
+    "lib/popup": "f5148d1e07ce844a595ce201a55f05cc26cb4a90437ca4a286a408dc336557de",
+    "hooks/use-keyboard-nav-gate": "f7edc88b0cead09145e3c81c2fae943fb71c280b89bc49c34ab69b4f4926e976",
+    "components/ui/scroll-area": "a1e3fd7fd714e49c1eca0358264c77526a48f186eb148da1c67b5965a062fdbe",
+    "hooks/use-touch-primary": "7f8faf99f09138e096119da2b2792fb542f4560cd02a4a5974ce9dc549b6ac62",
+    "components/ui/accordion": "e499ad7f6bb3c9e2259a0c4bf51d09d84aa3d88cacd9de5723f5048fbcf420b9",
+    "components/ui/combobox": "96de454724f5b238f4e0220758525b7ed0b6f29fd098d9c85e01e0b966dd91b1"
+  },
+  "localSha256": {
+    "combobox.tsx": "2de3f74c46fe62462d4ddc97f95ef5e0e75c7c6cf6a4805d65e977360a7f8306",
+    "select.tsx": "23804b94f64ffc1689f7a4191397b0162b9429b4fafcee8c71048f23ef8d9774"
+  },
+  "themeAdaptation": "Color and focus styles inherit the application palette."
+}

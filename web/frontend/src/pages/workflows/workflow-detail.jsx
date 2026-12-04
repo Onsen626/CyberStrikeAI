@@ -1,6 +1,8 @@
 /** 工作流详情：元数据、图结构摘要、graph JSON 原文与导出/删除入口。 */
 import { useEffect, useMemo, useState } from 'react';
-import { Button, SideSheet, Space, Table, Tag, Typography } from '@douyinfe/semi-ui';
+import { Button, Space, Tag, Typography } from '@douyinfe/semi-ui';
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
+import { FluidDrawer } from '../../components/fluid/Drawer';
 import { api, downloadFile } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
@@ -12,7 +14,7 @@ import {
 
 const { Text } = Typography;
 
-function GraphPreview({ raw }) {
+function GraphPreview({ raw, label }) {
     const summary = useMemo(() => graphSummary(raw), [raw]);
     if (summary.error) {
         return <Text type="danger" size="small">graph 解析失败：{summary.error}</Text>;
@@ -41,13 +43,16 @@ function GraphPreview({ raw }) {
     ];
     return (
         <div className="workflow-detail-stack">
-            <Table
+            <FluidDataTable
+                className="workflow-node-table"
+                role="grid"
+                label={label}
                 columns={columns}
                 dataSource={rows}
                 rowKey="id"
                 size="small"
                 pagination={false}
-                empty={<Text type="tertiary" size="small">图内没有节点</Text>}
+                emptyText={<span className="workflow-node-empty">图内没有节点</span>}
             />
             <div className="workflow-edge-list">
                 <Text strong size="small">连线（{summary.edges.length}）</Text>
@@ -75,6 +80,7 @@ export default function WorkflowDetailDrawer({ workflowId, visible, canWrite, ca
         [workflowId]
     );
     const workflow = detail.data?.workflow || null;
+    const nodeTitle = t('workflows.nodeProperties', null, '节点属性');
 
     useEffect(() => {
         if (visible && workflowId) detail.reload({ silent: true });
@@ -111,7 +117,11 @@ export default function WorkflowDetailDrawer({ workflowId, visible, canWrite, ca
     });
 
     return (
-        <SideSheet
+        <FluidDrawer
+            className="cs-fluid-drawer-record"
+            preservePageFocus
+            animate
+            closeOnEsc={false}
             visible={visible}
             width={760}
             title={workflow ? workflow.name || workflow.id : t('workflows.metaModalTitle', null, '工作流信息')}
@@ -160,14 +170,14 @@ export default function WorkflowDetailDrawer({ workflowId, visible, canWrite, ca
                     />
 
                     <div>
-                        <Text strong>{t('workflows.nodeProperties', null, '节点属性')}</Text>
-                        <GraphPreview raw={workflow.graph_json} />
+                        <Text strong>{nodeTitle}</Text>
+                        <GraphPreview raw={workflow.graph_json} label={nodeTitle} />
                     </div>
 
                     <JsonViewer value={workflow.graph_json ? safeParse(workflow.graph_json) : {}} title="graph JSON" collapsed />
                 </div>
             ) : null}
-        </SideSheet>
+        </FluidDrawer>
     );
 }
 

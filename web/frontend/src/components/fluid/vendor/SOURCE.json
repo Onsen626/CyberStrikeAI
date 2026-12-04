@@ -1,0 +1,18 @@
+{
+  "origin": "https://github.com/mickadesign/fluid-functionalism",
+  "commit": "6c7bfa596c272fdbacf49bb9bda64d6c5b22ad2f",
+  "retrieved": "2026-12-03",
+  "registry": "https://www.fluidfunctionalism.com/r/button.json",
+  "registrySha256": "3f2309192c0aadca9a86f40019e05764323ef5763b17f47a60037fb6180d5b8f",
+  "localChanges": "The upstream @/lib/ import paths are rewritten to ./ for local bundling. Button and its runtime imports do not import Motion. Color styles use the shared application palette.",
+  "originalFiles": {
+    "registry/radix/button.tsx": "aca6eb64d1ae1ee0c894749dc3ec23ba3be376885184b49f67fc93d874f24bdd",
+    "registry/default/lib/icon-context.tsx": "0118f0736c813c0eaa692c4182f9b3222bc1f1d7c474c90fd230e9f725a7fd0b",
+    "registry/default/lib/type-scale.ts": "78c430d2e73f1c1d383d8ef5848c00e15ef020cecfc6145d407bed3b2fd0d574",
+    "registry/default/lib/size-context.tsx": "03020438615b960ec8009ce662eebaf1a1925fd3fcd1476d3882a9613f46e603",
+    "registry/default/lib/shape-context.tsx": "074659f614bfc996e722e7186a7d11b8d1da3a5cadb4e2b36c54665f2f889804",
+    "registry/default/lib/omit.ts": "58b67fea6265a2f99cfabb508cae67eecb36587519212ccb7eb4fff214146bbd",
+    "registry/default/lib/key-cap.tsx": "e900d39c09eaf157a9f3393d9143f55ff843c336e151319585ea7a124d4ae1bd",
+    "registry/default/lib/utils.ts": "48b9e71181e576e0273bd95f7f10a973929b07096c70c794bb54ec07911ef66a"
+  }
+}

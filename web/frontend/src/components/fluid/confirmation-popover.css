@@ -1,0 +1,45 @@
+.cs-confirm-popover-positioner {
+    z-index: var(--semi-z-popover, 1030);
+}
+
+.cs-confirm-popover {
+    inline-size: max-content;
+    max-inline-size: min(400px, calc(100vw - 16px));
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--cs-shell-elevated);
+    color: var(--foreground);
+    box-shadow: var(--semi-shadow-elevated);
+}
+
+.cs-confirm-popover-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.cs-confirm-popover-heading h2 {
+    flex: 1;
+    min-inline-size: 0;
+    margin: 0;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.cs-confirm-popover-warning {
+    flex: none;
+    inline-size: 20px;
+    block-size: 20px;
+    color: var(--semi-color-warning);
+}
+
+.cs-confirm-popover-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block-start: 20px;
+}

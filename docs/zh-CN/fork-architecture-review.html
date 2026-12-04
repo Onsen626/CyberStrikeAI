@@ -40,6 +40,7 @@
 <p>本文件是 fork 的长期架构记录。涉及模块职责、共享状态、公共组件接口、依赖、认证权限、路由、构建部署或验收方式的修改，应在同一个拉取请求中更新。保留旧结论并注明被哪条记录替代。普通文案或局部样式无需新增架构记录。</p>
 <div class="row"><strong>2026-12-03｜ARCH-001</strong><div>已确认 D01–D05；基准 32481b8a。选择保留已有状态所有者和项目公共行为，原因是页面已依赖这些接口。当前结果：静态审查完成，原实现构建及主题测试通过；Fluid 替换待验证。</div></div>
 <div class="row" id="arch-002"><strong>2026-12-03｜ARCH-002</strong><div>已确认（Q22～Q24）。取代 ARCH-001 中“优先使用”的选型规则。凡是单个 Fluid 官方组件或多个官方组件组合后能保留现有行为的控件，都必须采用 Fluid，包括公共组件、页面直接使用的 Semi 组件及项目自建的同类控件。工作流和移动端随公共控件更新外观；保留现有布局、操作和响应式规则，不新增手机专项改版。行为尚未验证时允许暂留原实现，记录缺少的验证，状态为“待迁移”；完成替换且通过验证后才计入完成。确认缺少等效能力时，单独记录功能缺口和保留原因。 DataTable 和 Drawer 的公开接口继续保留；表格分页和抽屉关闭规则等项目行为由公共组件统一维护。当前仅变更决策，尚无 Fluid 替换通过验证。</div></div>
+<div class="row" id="arch-003"><strong>2026-12-03｜ARCH-003</strong><div>任务 #5：技能管理的刷新按钮接入 Fluid 官方 Button，保留现有回调；其工具样式限定在组件区域，未引入全局样式重置。主题偏好沿用现有提供者；本地可变字体及许可纳入 Vite 生产包。<a href="https://github.com/Onsen626/CyberStrikeAI/issues/5">实现与 CI 证据</a>。集成提交 66f9438f：本地定向 Chrome 5/5、Node 2/2，重复生产构建结果一致。人工验收未执行。</div></div>
 <div class="row"><strong>后续条目格式</strong><div>日期与编号 → 状态（提议、已确认、已验证、已替代）→ 影响模块 → 决定与原因 → 提交或 PR → 实测结果和剩余事项。</div></div>
 <p>相关材料：<a href="frontend-refactor-plan.md">前端实施范围与验收</a> · <a href="../ui-design-system.md">现有设计规范</a> · <a href="../../web/frontend/CONTRACT.md">现有页面契约</a> · <a href="../../.github/workflows/frontend-build.yml">CI 配置</a>。</p>
 </section></main></html>

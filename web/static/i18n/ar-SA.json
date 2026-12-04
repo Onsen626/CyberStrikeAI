@@ -27,6 +27,7 @@
   },
   "common": {
         "expandPanel": "توسيع اللوحة",
+    "selectAllOnPage": "تحديد جميع الصفوف في هذه الصفحة",
     "ok": "موافق",
     "cancel": "إلغاء",
     "refresh": "تحديث",
@@ -235,7 +236,8 @@
     "security": "الأمن",
     "toolGuard": "حظر الاستدعاءات",
     "dashboard": "لوحة التحكّم",
-    "chat": "المحادثة",
+    "chat": "Chat",
+    "deepAssessments": "المهامّ",
     "assets": "إدارة الأصول",
     "assetOverview": "نظرة عامّة على الأصول",
     "assetLibrary": "مكتبة الأصول",
@@ -778,6 +780,8 @@
     "generatedFromFact": "مُولّدة من حقيقة المشروع {{factKey}}"
   },
   "chat": {
+    "createConversation": "محادثة جديدة",
+    "historyTitle": "سجل المحادثات",
     "chooseWorkspace": "اختر مساحة عمل المحادثة",
     "reasoningOverrideBlocked": "تستخدم هذه القناة مستوى الاستدلال المحدد في إعدادات النظام.",
     "defaultWorkspace": "مساحة العمل الافتراضية",
@@ -4747,7 +4751,16 @@
       "label": "عرض الرسم",
       "summary": "المسار الرئيسي",
       "full": "سجلّ التنفيذ"
-    }
+    },
+    "draftDescription": "وصف المهمة",
+    "draftSettings": "إعدادات المهمة",
+    "historyTitle": "المهام",
+    "subtitle": "عرض سجل المهام وحالتها وتقدمها.",
+    "create": "مهمة جديدة",
+    "name": "اسم المهمة",
+    "listTitle": "قائمة المهام",
+    "search": "البحث باسم المهمة",
+    "empty": "لا توجد سجلات مهام"
   },
   "vulnerabilityRetest": {
     "startFailed": "لم يُرسَل إعادة الاختبار. مُوجّهه محفوظ في الفرع؛ عُد إليه للمتابعة.",

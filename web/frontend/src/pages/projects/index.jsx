@@ -1,14 +1,22 @@
+import { useFluidConfirmation } from '../../components/fluid/Confirmation';
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 /** 项目管理：项目列表（含仪表盘统计）、项目详情、深链接 ?id=。 */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Button, Empty, Input, Pagination, Select, Space, Tag, Typography } from '@douyinfe/semi-ui';
-import { IconPlus, IconRefresh, IconSearch } from '@douyinfe/semi-icons';
+import { Tag, Typography } from '@douyinfe/semi-ui';
+import { Plus, Search, X } from '../../components/icons';
+import { RefreshButton } from '../../components/fluid/RefreshButton';
+import { Button as FluidButton } from '../../components/fluid/Button';
+import { CompactPagination } from '../../components/fluid/CompactPagination';
+import { DisplayBadge } from '../../components/fluid/DisplayBadge';
+import { Input } from '../../components/fluid/forms/TextFields';
+import { Select, SelectContent, SelectItem, SelectTrigger } from '../../components/fluid/vendor/base/select';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth';
 import { useDebounced, useResource } from '../../components/hooks';
 import {
-    DataTable, ErrorBanner, PageHeader, SectionCard, StatGrid, confirmAction, toastError, toastSuccess
+    ErrorBanner, PageHeader, SectionCard, StatGrid, toastError, toastSuccess
 } from '../../components/ui';
 import { formatDateTime } from '../../lib/format';
 import ProjectFormModal from './project-form';
@@ -33,6 +41,7 @@ async function loadProjects() {
 
 export default function ProjectsPage() {
     const t = useT();
+    const confirmAction = useFluidConfirmation();
     const { hasPermission } = useAuth();
     const canWrite = hasPermission('project:write');
     const canDelete = hasPermission('project:delete');
@@ -41,6 +50,7 @@ export default function ProjectsPage() {
     const selectedId = searchParams.get('id') || '';
     const activeTab = searchParams.get('tab') || 'facts';
 
+    const searchInput = useRef(null);
     const [search, setSearch] = useState('');
     const debounced = useDebounced(search, 250);
     const [statusFilter, setStatusFilter] = useState('all');
@@ -70,7 +80,8 @@ export default function ProjectsPage() {
             return [item.name, item.description, item.id].join(' ').toLowerCase().includes(keyword);
         });
     }, [projects, debounced, statusFilter]);
-    const currentPage = Math.min(listPage, Math.max(1, Math.ceil(filtered.length / PROJECT_PAGE_SIZE)));
+    const pageCount = Math.max(1, Math.ceil(filtered.length / PROJECT_PAGE_SIZE));
+    const currentPage = Math.min(listPage, pageCount);
     const pageProjects = filtered.slice((currentPage - 1) * PROJECT_PAGE_SIZE, currentPage * PROJECT_PAGE_SIZE);
 
     // 首次进入且没有指定项目时，默认选中第一个可见项目，避免右侧面板空白。
@@ -151,10 +162,10 @@ export default function ProjectsPage() {
                 <div className="project-list-name">
                     <div className="project-list-name-row">
                         <span className={`project-list-name-text${record.id === selectedId ? ' is-active' : ''}`}>{value || record.id}</span>
-                        {record.pinned ? <Tag size="small" color="blue" type="light">{t('projects.pinned', null, '置顶')}</Tag> : null}
+                        {record.pinned ? <DisplayBadge className="project-list-badge" tone="blue">{t('projects.pinned', null, '置顶')}</DisplayBadge> : null}
                     </div>
                     {record.description
-                        ? <Text type="tertiary" size="small" className="project-list-desc">{record.description}</Text>
+                        ? <span className="project-list-secondary project-list-desc">{record.description}</span>
                         : null}
                 </div>
             )
@@ -166,9 +177,9 @@ export default function ProjectsPage() {
             render: value => {
                 const archived = (value || 'active') === 'archived';
                 return (
-                    <Tag size="small" color={archived ? 'grey' : 'green'}>
+                    <DisplayBadge className="project-list-badge" tone={archived ? 'gray' : 'green'}>
                         {archived ? t('projects.statusArchived', null, '已归档') : t('projects.statusActive', null, '进行中')}
-                    </Tag>
+                    </DisplayBadge>
                 );
             }
         },
@@ -176,26 +187,26 @@ export default function ProjectsPage() {
             title: t('projects.updated', null, '更新'),
             dataIndex: 'updated_at',
             width: 150,
-            render: value => <Text type="tertiary" size="small">{formatDateTime(value)}</Text>
+            render: value => <span className="project-list-secondary">{formatDateTime(value)}</span>
         },
         {
             title: t('common.actions', null, '操作'),
             dataIndex: 'id',
             width: 176,
             render: (value, record) => (
-                <Space spacing={2} onClick={event => event.stopPropagation()}>
-                    <Button size="small" theme="borderless" onClick={() => setModal({ visible: true, project: record })} disabled={!canWrite}>
+                <span className="project-list-row-actions" onClick={event => event.stopPropagation()}>
+                    <FluidButton size="compact" variant="ghost" onClick={() => setModal({ visible: true, project: record })} disabled={!canWrite}>
                         {t('common.edit', null, '编辑')}
-                    </Button>
-                    <Button size="small" theme="borderless" onClick={() => toggleArchive(record)} disabled={!canWrite}>
+                    </FluidButton>
+                    <FluidButton size="compact" variant="ghost" onClick={() => toggleArchive(record)} disabled={!canWrite}>
                         {(record.status || 'active') === 'archived'
                             ? t('projects.restore', null, '恢复')
                             : t('projects.archiveProject', null, '归档')}
-                    </Button>
-                    <Button size="small" theme="borderless" type="danger" onClick={() => removeProject(record)} disabled={!canDelete}>
+                    </FluidButton>
+                    <FluidButton size="compact" variant="destructive" onClick={() => removeProject(record)} disabled={!canDelete}>
                         {t('common.delete', null, '删除')}
-                    </Button>
-                </Space>
+                    </FluidButton>
+                </span>
             )
         }
     ];
@@ -206,14 +217,14 @@ export default function ProjectsPage() {
                 title={t('projects.title', null, '项目管理')}
                 description={t('projects.selectOrCreateHint', null, '项目用于跨对话共享「事实黑板」：目标、环境、认证等信息会在绑定项目的对话中自动注入。')}
                 extra={(
-                    <Space>
-                        <Button icon={<IconRefresh />} theme="borderless" loading={overview.loading} onClick={() => overview.reload()}>
+                    <span className="project-list-header-actions">
+                        <RefreshButton className="project-list-refresh" variant="ghost" busy={overview.loading} onClick={() => overview.reload()}>
                             {t('common.refresh', null, '刷新')}
-                        </Button>
-                        <Button type="primary" icon={<IconPlus />} disabled={!canWrite} onClick={() => setModal({ visible: true, project: null })}>
+                        </RefreshButton>
+                        <FluidButton leadingIcon={Plus} variant="secondary" disabled={!canWrite} onClick={() => setModal({ visible: true, project: null })}>
                             {t('projects.newProjectCta', null, '+ 新建项目')}
-                        </Button>
-                    </Space>
+                        </FluidButton>
+                    </span>
                 )}
             />
 
@@ -225,29 +236,32 @@ export default function ProjectsPage() {
                     title={t('projects.projectList', null, '项目列表')}
                     className="project-list-card"
                     bodyClassName="project-list-body"
-                    extra={<Text type="tertiary" size="small">{filtered.length} / {projects.length}</Text>}
+                    extra={<span className="project-list-secondary">{filtered.length} / {projects.length}</span>}
                 >
                     <div className="project-toolbar project-toolbar--stack">
-                        <Input
-                            prefix={<IconSearch />}
-                            value={search}
-                            showClear
-                            placeholder={t('projects.searchProjectsPlaceholder', null, '搜索项目…')}
-                            onChange={value => { setSearch(value); setListPage(1); }}
-                            style={{ width: '100%' }}
-                        />
-                        <Select
-                            value={statusFilter}
-                            onChange={value => { setStatusFilter(value); setListPage(1); }}
-                            style={{ width: '100%' }}
-                            optionList={[
-                                { value: 'all', label: t('projects.all', null, '全部') },
-                                { value: 'active', label: t('projects.statusActive', null, '进行中') },
-                                { value: 'archived', label: t('projects.statusArchived', null, '已归档') }
-                            ]}
-                        />
+                        <div className="project-list-search">
+                            <Search className="project-list-search-icon" size={16} aria-hidden="true" />
+                            <Input ref={searchInput} value={search}
+                                placeholder={t('projects.searchProjectsPlaceholder', null, '搜索项目…')}
+                                onChange={event => { setSearch(event.target.value); setListPage(1); }} />
+                            {search && <FluidButton variant="ghost" size="icon-compact" className="project-list-clear"
+                                aria-label={t('common.clearSearch', null, '清除搜索')}
+                                onClick={() => { setSearch(''); setListPage(1); searchInput.current?.focus(); }}>
+                                <X size={14} aria-hidden="true" />
+                            </FluidButton>}
+                        </div>
+                        <span className="cs-fluid-scope">
+                            <Select value={statusFilter} onValueChange={value => { setStatusFilter(value); setListPage(1); }}>
+                                <SelectTrigger className="project-list-status" aria-label={t('projects.status', null, '状态')} />
+                                <SelectContent className="project-list-status-menu">
+                                    <SelectItem value="all">{t('projects.all', null, '全部')}</SelectItem>
+                                    <SelectItem value="active">{t('projects.statusActive', null, '进行中')}</SelectItem>
+                                    <SelectItem value="archived">{t('projects.statusArchived', null, '已归档')}</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </span>
                     </div>
-                    <DataTable
+                    <FluidDataTable label={t('projects.projectList', null, '项目列表')}
                         columns={columns}
                         dataSource={pageProjects}
                         rowKey="id"
@@ -263,13 +277,8 @@ export default function ProjectsPage() {
                     />
                     {filtered.length > 0 && (
                         <div className="project-list-pagination">
-                            <Pagination
-                                size="small"
-                                currentPage={currentPage}
-                                pageSize={PROJECT_PAGE_SIZE}
-                                total={filtered.length}
-                                onPageChange={setListPage}
-                            />
+                            <CompactPagination label={t('projects.projectList', null, '项目列表')}
+                                currentPage={currentPage} pageCount={pageCount} onPageChange={setListPage} />
                         </div>
                     )}
                 </SectionCard>
@@ -292,18 +301,16 @@ export default function ProjectsPage() {
                         <>
                             <SectionCard
                                 title={t('projects.selectOrCreateTitle', null, '选择或创建项目')}
-                                extra={canWrite ? null : <Text type="tertiary" size="small">{t('projects.writePermissionDenied', null, '当前账号仅有只读权限，无法创建或修改项目')}</Text>}
+                                extra={canWrite ? null : <span className="project-list-secondary">{t('projects.writePermissionDenied', null, '当前账号仅有只读权限，无法创建或修改项目')}</span>}
                             >
                                 <div className="project-empty-state">
-                                    <Empty
-                                        title={t('projects.noProjectsClickCreate', null, '暂无项目，点击下方「新建项目」')}
-                                        description={t('projects.selectOrCreateHint', null, '项目用于跨对话共享「事实黑板」：目标、环境、认证等信息会在绑定项目的对话中自动注入。')}
-                                        style={{ padding: 24 }}
-                                    >
-                                        <Button type="primary" disabled={!canWrite} onClick={() => setModal({ visible: true, project: null })}>
+                                    <div className="project-empty-content">
+                                        <h6>{t('projects.noProjectsClickCreate', null, '暂无项目，点击下方「新建项目」')}</h6>
+                                        <p>{t('projects.selectOrCreateHint', null, '项目用于跨对话共享「事实黑板」：目标、环境、认证等信息会在绑定项目的对话中自动注入。')}</p>
+                                        <FluidButton variant="secondary" disabled={!canWrite} onClick={() => setModal({ visible: true, project: null })}>
                                             {t('projects.createFirstProject', null, '创建第一个项目')}
-                                        </Button>
-                                    </Empty>
+                                        </FluidButton>
+                                    </div>
                                 </div>
                             </SectionCard>
 

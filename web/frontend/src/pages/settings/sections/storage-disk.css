@@ -1,0 +1,31 @@
+.settings-disk-reading {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 4px;
+    margin-block: 4px;
+}
+.settings-disk-reading progress {
+    flex: 1;
+    min-width: 0;
+    height: 4px;
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--tint);
+    color: var(--storage-disk-fill);
+}
+.settings-disk-reading progress::-webkit-progress-bar { background: transparent; }
+.settings-disk-reading progress::-webkit-progress-value { background: var(--storage-disk-fill); border-radius: 999px; }
+.settings-disk-reading progress::-moz-progress-bar { background: var(--storage-disk-fill); border-radius: 999px; }
+.settings-disk-reading > span { min-width: 45px; font-weight: 600; color: var(--semi-color-text-0); }
+
+.settings-storage-refresh.cs-fluid-control {
+    height: 32px;
+    padding-inline: 12px;
+    gap: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+}

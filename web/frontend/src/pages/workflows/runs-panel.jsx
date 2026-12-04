@@ -1,11 +1,12 @@
 /** 运行历史：待审批运行列表 + 运行详情（replay）抽屉。 */
 import { useSearchParams } from 'react-router-dom';
 import { Button, Space, Tag, Typography } from '@douyinfe/semi-ui';
-import { IconRefresh } from '@douyinfe/semi-icons';
+import { IconRefresh } from '../../components/icons';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useInterval, useResource } from '../../components/hooks';
-import { DataTable, ErrorBanner, SectionCard } from '../../components/ui';
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
+import { ErrorBanner, SectionCard } from '../../components/ui';
 import { formatDateTime } from '../../lib/format';
 import { RUN_STATUS, errorProp, shortHash } from './helpers';
 import RunDetailDrawer from './run-detail';
@@ -75,6 +76,7 @@ export default function RunsPanel({ canExecute }) {
         },
         {
             title: t('common.actions', null, '操作'),
+            key: 'actions',
             dataIndex: 'id',
             width: 120,
             render: value => (
@@ -99,12 +101,15 @@ export default function RunsPanel({ canExecute }) {
                 )}
             >
                 <ErrorBanner error={errorProp(pending.error)} onRetry={() => pending.reload()} />
-                <DataTable
+                <FluidDataTable
+                    role="grid"
+                    className="workflow-runs-table"
+                    scroll={{ x: columns.reduce((width, column) => width + column.width, 0) }}
                     columns={columns}
                     dataSource={runs}
                     rowKey="id"
                     loading={pending.loading}
-                    pagination={{ pageSize: 10 }}
+                    pagination={{ client: true, pageSize: 10, showRange: true, hideOnEmpty: true, resetOnDataChange: true }}
                     emptyText="当前没有等待审批的工作流运行"
                 />
             </SectionCard>

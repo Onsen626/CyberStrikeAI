@@ -1,0 +1,47 @@
+/* Fluid Typography: display for page headings, body for descriptive paragraphs.
+   https://www.fluidfunctionalism.com/r/typography.json */
+.cs-page-header .cs-page-header-main {
+    flex: 1 1 16rem;
+    overflow-wrap: anywhere;
+}
+
+.cs-page-header .cs-page-title {
+    /* app.css sets both properties with !important on the retained test class. */
+    font-size: var(--fs-display, 28px) !important;
+    font-weight: 700 !important;
+    line-height: var(--lh-display, 34px);
+    letter-spacing: normal;
+    color: var(--foreground);
+}
+
+.cs-page-header .cs-page-desc {
+    margin: 0;
+    font-size: var(--fs-body, 13px);
+    line-height: var(--lh-body, 20px);
+    color: var(--muted-foreground);
+}
+
+.cs-page-header .cs-page-header-extra {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-inline-size: 100%;
+}
+
+/* Pages can supply either individual actions or one horizontal Semi Space. */
+.cs-page-header-extra > .semi-space-horizontal {
+    max-inline-size: 100%;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+    .cs-page-header .cs-page-header-main { flex: none; }
+    .cs-page-header .cs-page-title {
+        font-size: var(--fs-display-compact, 24px) !important;
+        line-height: var(--lh-display-compact, 30px);
+    }
+    .cs-page-header .cs-page-desc {
+        font-size: var(--fs-body-compact, 12px);
+        line-height: var(--lh-body-compact, 18px);
+    }
+}

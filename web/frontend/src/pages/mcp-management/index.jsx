@@ -1,7 +1,7 @@
 /** MCP 管理：外部 MCP 配置 + 工具启用状态。 */
 import { useCallback, useState } from 'react';
 import { Button, Space } from '@douyinfe/semi-ui';
-import { IconRefresh } from '@douyinfe/semi-icons';
+import { IconRefresh } from '../../components/icons';
 import { ErrorBanner, PageHeader, StatGrid } from '../../components/ui';
 import { useResource } from '../../components/hooks';
 import { api } from '../../lib/http';

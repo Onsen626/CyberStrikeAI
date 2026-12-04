@@ -1,27 +1,60 @@
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
+import { ProgressTrack } from '../../components/fluid/ProgressTrack';
+import { ArrowRight, RefreshCw } from '../../components/icons';
+import { Button as FluidButton } from '../../components/fluid/Button';
+import { ReadOnlyWarning } from '../../components/fluid/ReadOnlyWarning';
+import { typeClass } from '../../components/fluid/vendor/type-scale';
 /** 资产概览：统计卡、协议分布、扫描覆盖、最近资产。 */
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Banner, Button, Empty, Progress, RadioGroup, Space, Typography } from '@douyinfe/semi-ui';
-import { IconArrowRight, IconRefresh, IconSearch } from '@douyinfe/semi-icons';
+import { Button, Space } from '@douyinfe/semi-ui';
+import { DirectionProvider } from '@base-ui/react/direction-provider';
+import { RadioGroup } from '@base-ui/react/radio-group';
+import { Radio } from '@base-ui/react/radio';
+import { IconSearch } from '../../components/icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { formatNumber, relativeTime } from '../../lib/format';
-import { useT } from '../../lib/i18n';
+import { useI18n, useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
 import {
-    DataTable, ErrorBanner, PageHeader, SectionCard, StatGrid
+    ErrorBanner, PageHeader, SectionCard, StatGrid
 } from '../../components/ui';
 import { ProtocolTag, RiskTag, TooltipText } from '../asset-library/components/AssetBits';
 import { assetTargetLabel } from '../asset-library/components/assetTarget';
 import './page.css';
 
-const { Text } = Typography;
+function OverviewText({ children, muted = false, strong = false, className = '' }) {
+    const tone = muted ? ' asset-overview-text-muted' : '';
+    const size = strong ? ' asset-overview-text-emphasis' : '';
+    return (
+        <span className={`asset-overview-text${tone}${size}${className ? ` ${className}` : ''}`}>
+            {strong ? <strong>{children}</strong> : children}
+        </span>
+    );
+}
 
 const PERIODS = [
     { value: 7, label: '7 天' },
     { value: 30, label: '30 天' },
     { value: 90, label: '90 天' }
 ];
+
+function PeriodSelector({ value, onChange }) {
+    const { lang } = useI18n();
+    return (
+        <DirectionProvider direction={lang === 'ar-SA' ? 'rtl' : 'ltr'}>
+            <RadioGroup className="asset-overview-period" value={value}
+                onValueChange={value => onChange({ target: { value } })}>
+                {PERIODS.map(({ value, label }) => (
+                    <Radio.Root className="asset-overview-period-option" key={value} value={value}>
+                        <span>{label}</span>
+                    </Radio.Root>
+                ))}
+            </RadioGroup>
+        </DirectionProvider>
+    );
+}
 
 function percentOf(count, total) {
     const value = Number(count || 0);
@@ -110,7 +143,7 @@ export default function AssetOverviewPage() {
             render: (_, record) => (
                 <div className="asset-overview-target">
                     <TooltipText text={assetTargetLabel(record)} max={34} />
-                    <Text type="tertiary" size="small">{[record.ip, record.domain].filter(Boolean).join(' · ') || '—'}</Text>
+                    <OverviewText muted>{[record.ip, record.domain].filter(Boolean).join(' · ') || '—'}</OverviewText>
                 </div>
             )
         },
@@ -136,16 +169,16 @@ export default function AssetOverviewPage() {
             title: t('assets.lastSeen', null, '最近发现'),
             dataIndex: 'last_seen_at',
             width: 130,
-            render: value => <Text size="small">{relativeTime(value, t)}</Text>
+            render: value => <OverviewText>{relativeTime(value, t)}</OverviewText>
         },
         {
             title: t('common.actions', null, '操作'),
             dataIndex: 'id',
             width: 100,
             render: (_, record) => (
-                <Button theme="borderless" size="small" onClick={() => goLibrary(record)}>
+                <FluidButton variant="ghost" size="compact" onClick={() => goLibrary(record)}>
                     {t('common.view', null, '查看')}
-                </Button>
+                </FluidButton>
             )
         }
     ];
@@ -164,18 +197,16 @@ export default function AssetOverviewPage() {
                 description="汇总资产规模、服务类型、扫描覆盖与最近发现情况。"
                 extra={(
                     <Space>
-                        <RadioGroup
-                            type="button"
+                        <PeriodSelector
                             value={days}
-                            options={PERIODS}
                             onChange={event => setDays(Number(event.target.value) || 30)}
                         />
-                        <Button icon={<IconRefresh />} onClick={() => { statsRes.reload(); recentRes.reload(); }}>
+                        <FluidButton variant="secondary" leadingIcon={RefreshCw} onClick={() => { statsRes.reload(); recentRes.reload(); }}>
                             {t('common.refresh', null, '刷新')}
-                        </Button>
-                        <Button icon={<IconArrowRight />} onClick={() => navigate('/asset-library')}>
+                        </FluidButton>
+                        <FluidButton variant="secondary" leadingIcon={ArrowRight} onClick={() => navigate('/asset-library')}>
                             {t('assets.viewLibrary', null, '查看资产库')}
-                        </Button>
+                        </FluidButton>
                         {canCollect && (
                             <Button theme="solid" type="primary" icon={<IconSearch />} onClick={() => navigate('/info-collect')}>
                                 {t('nav.infoCollect', null, '信息收集')}
@@ -185,12 +216,9 @@ export default function AssetOverviewPage() {
                 )}
             />
             {!canRead && (
-                <Banner
-                    type="warning"
-                    bordered
-                    closeIcon={null}
-                    description={t('assets.readDenied', null, '当前账号没有 asset:read 权限，无法读取资产统计；请联系管理员授权。')}
-                />
+                <ReadOnlyWarning className="asset-overview-warning">
+                    {t('assets.readDenied', null, '当前账号没有 asset:read 权限，无法读取资产统计；请联系管理员授权。')}
+                </ReadOnlyWarning>
             )}
             {canRead && <ErrorBanner error={statsRes.error} onRetry={() => statsRes.reload()} />}
             {canRead && <StatGrid metrics={metrics} columns={6} />}
@@ -200,23 +228,27 @@ export default function AssetOverviewPage() {
                     className="asset-overview-card"
                     title={t('assets.protocolDistribution', null, '协议分布')}
                     description={t('assets.protocolDistributionHint', null, '按已识别服务查看资产暴露构成')}
-                    extra={<Text type="tertiary" size="small">{t('assets.protocolKinds', { count: protocols.length }, `${protocols.length} 种协议`)}</Text>}
+                    extra={<OverviewText muted>{t('assets.protocolKinds', { count: protocols.length }, `${protocols.length} 种协议`)}</OverviewText>}
                 >
                     {protocols.length === 0 ? (
-                        <Empty title={t('common.noData', null, '暂无数据')} description={null} style={{ padding: 24 }} />
+                        <div className="cs-fluid-scope">
+                            <div className="asset-overview-empty" role="status">
+                                <h6 className={typeClass('title')}>{t('common.noData', null, '暂无数据')}</h6>
+                            </div>
+                        </div>
                     ) : (
                         <div className="asset-overview-bars">
                             {protocols.map(item => {
                                 const percent = percentOf(item.count, stats.total || protocolTotal);
                                 return (
                                     <div className="asset-overview-bar-row" key={item.name}>
-                                        <Text size="small" className="asset-overview-bar-label">
+                                        <OverviewText className="asset-overview-bar-label">
                                             {item.name || 'unknown'}
-                                        </Text>
-                                        <Progress percent={percent} showInfo={false} stroke="var(--semi-color-primary)" />
-                                        <Text type="tertiary" size="small" className="asset-overview-bar-value">
+                                        </OverviewText>
+                                        <ProgressTrack value={percent} label={item.name || 'unknown'} fill="var(--semi-color-primary)" />
+                                        <OverviewText muted className="asset-overview-bar-value">
                                             {formatNumber(item.count || 0)} · {percent}%
-                                        </Text>
+                                        </OverviewText>
                                     </div>
                                 );
                             })}
@@ -228,22 +260,19 @@ export default function AssetOverviewPage() {
                     className="asset-overview-card"
                     title={t('assets.scanCoverage', null, '扫描覆盖')}
                     description={t('assets.scanCoverageHint', null, '识别未扫描与长期未复查的资产缺口')}
-                    extra={<Text type="tertiary" size="small">{t('assets.coverageMeta', { scanned: coverage.scanned || 0, total: stats.total || 0 }, `${coverage.scanned || 0} / ${stats.total || 0} 已覆盖`)}</Text>}
+                    extra={<OverviewText muted>{t('assets.coverageMeta', { scanned: coverage.scanned || 0, total: stats.total || 0 }, `${coverage.scanned || 0} / ${stats.total || 0} 已覆盖`)}</OverviewText>}
                 >
                     <div className="asset-overview-coverage">
                         <div className="asset-overview-coverage-main">
-                            <Text type="tertiary" size="small">{t('assets.overallCoverage', null, '总体覆盖率')}</Text>
-                            <Progress
-                                percent={Number(coverage.rate || 0)}
-                                stroke={Number(coverage.rate || 0) >= 80 ? 'var(--semi-color-success)' : undefined}
-                                format={percent => `${percent}%`}
-                            />
+                            <OverviewText muted>{t('assets.overallCoverage', null, '总体覆盖率')}</OverviewText>
+                            <ProgressTrack value={coverage.rate}
+                                label={t('assets.overallCoverage', null, '总体覆盖率')} />
                         </div>
                         <div className="asset-overview-coverage-grid">
                             {coverageItems.map(item => (
                                 <div key={item.label} className="asset-overview-coverage-item">
-                                    <Text type="tertiary" size="small">{item.label}</Text>
-                                    <Text strong>{item.value}</Text>
+                                    <OverviewText muted>{item.label}</OverviewText>
+                                    <OverviewText strong>{item.value}</OverviewText>
                                 </div>
                             ))}
                         </div>
@@ -253,14 +282,11 @@ export default function AssetOverviewPage() {
                     className="asset-overview-card"
                     title="观察覆盖"
                     description="有成功回执的测评观察，或带成功工具回执的已确认项目事实。同一资产只计一次，不替代上面的扫描覆盖。"
-                    extra={<Text type="tertiary" size="small">{`${stats.observation?.observed || 0} / ${stats.observation?.total || stats.total || 0}`}</Text>}
+                    extra={<OverviewText muted>{`${stats.observation?.observed || 0} / ${stats.observation?.total || stats.total || 0}`}</OverviewText>}
                 >
                     <div className="asset-overview-coverage">
-                        <Text type="tertiary" size="small">已有观察证据</Text>
-                        <Progress
-                            percent={Number(stats.observation?.rate || 0)}
-                            format={percent => `${percent}%`}
-                        />
+                        <OverviewText muted>已有观察证据</OverviewText>
+                        <ProgressTrack value={stats.observation?.rate} label="已有观察证据" />
                     </div>
                 </SectionCard>
             </div>)}
@@ -269,13 +295,13 @@ export default function AssetOverviewPage() {
                 title={t('assets.recentAssets', null, '最近资产')}
                 description="按最近发现时间排列的前 10 条资产。"
                 extra={(
-                    <Button theme="borderless" onClick={() => navigate('/asset-library')}>
+                    <FluidButton variant="ghost" onClick={() => navigate('/asset-library')}>
                         {t('assets.viewLibrary', null, '查看资产库')}
-                    </Button>
+                    </FluidButton>
                 )}
             >
                 <ErrorBanner error={recentRes.error} onRetry={() => recentRes.reload()} />
-                <DataTable
+                <FluidDataTable label={t('assets.recentAssets', null, '最近资产')}
                     columns={columns}
                     dataSource={recentAssets}
                     loading={recentRes.loading}

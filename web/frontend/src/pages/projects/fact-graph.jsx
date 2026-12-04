@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Button, Checkbox, Empty, Input, Select, Space, Spin, Tag, Typography } from '@douyinfe/semi-ui';
-import { IconMinus, IconPlus, IconRefresh, IconSearch } from '@douyinfe/semi-icons';
+import { IconMinus, IconPlus, IconRefresh, IconSearch } from '../../components/icons';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';

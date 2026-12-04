@@ -2,7 +2,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Button, Modal, Space, TextArea } from '@douyinfe/semi-ui';
-import { IconRefresh } from '@douyinfe/semi-icons';
+import { IconRefresh } from '../../components/icons';
 import { PageHeader, SectionCard, toastError, toastSuccess, toastWarning, confirmAction } from '../../components/ui';
 import { useDebounced, useInterval, useLocalStorage, useResource } from '../../components/hooks';
 import { useAuth } from '../../lib/auth';

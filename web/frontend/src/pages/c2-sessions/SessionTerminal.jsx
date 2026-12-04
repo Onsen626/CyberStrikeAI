@@ -3,7 +3,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Input, Space, Tag } from '@douyinfe/semi-ui';
-import { IconSend } from '@douyinfe/semi-icons';
+import { IconSend } from '../../components/icons';
 import { useT } from '../../lib/i18n';
 import { toastError, toastWarning } from '../../components/ui';
 import * as c2 from './components/c2-api';

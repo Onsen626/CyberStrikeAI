@@ -2,13 +2,14 @@
  * 附件预览 Drawer：文本走 /chat-uploads/content，图片走 /chat-uploads/download 二进制。
  */
 import { useEffect, useState } from 'react';
-import { Button, SideSheet, Spin, Typography } from '@douyinfe/semi-ui';
+import { Button } from '../../components/fluid/Button';
+import { FluidDrawer } from '../../components/fluid/Drawer';
+import { Loading } from '../../components/fluid/PageFeedback';
+import { typeClass } from '../../components/fluid/vendor/type-scale';
 import { useT } from '../../lib/i18n';
 import { CopyButton, ErrorBanner, toastError } from '../../components/ui';
 import { formatBytes } from '../../lib/format';
 import { downloadFileByPath, fetchBlobUrl, getContent } from './api';
-
-const { Text } = Typography;
 
 const IMAGE_EXT = /\.(png|jpe?g|gif|webp|bmp|svg|ico)$/i;
 const TEXT_EXT = /\.(txt|log|md|markdown|json|ya?ml|csv|tsv|xml|html?|css|jsx?|tsx?|py|go|java|c|h|cpp|sh|sql|ini|conf|toml|env|pem)$/i;
@@ -86,26 +87,27 @@ export default function PreviewDrawer({ item, onClose }) {
     };
 
     return (
-        <SideSheet
+        <FluidDrawer
             visible={Boolean(item)}
             title={item?.name || t('chatFilesPage.previewTitle', null, '文件预览')}
             width={720}
             onCancel={onClose}
+            closeOnEsc={false}
             footer={(
-                <Button onClick={download}>{t('chatFilesPage.download', null, '下载')}</Button>
+                <Button className="chat-files-standard-action" variant="secondary" onClick={download}>{t('chatFilesPage.download', null, '下载')}</Button>
             )}
         >
             {item && (
                 <div className="chat-files-preview">
                     <div className="chat-files-preview-meta">
-                        <Text type="tertiary" size="small">{formatBytes(item.size)}</Text>
-                        <Text type="tertiary" size="small" className="chat-files-mono">{item.relativePath}</Text>
+                        <span className={typeClass('caption')}>{formatBytes(item.size)}</span>
+                        <span className={`chat-files-mono ${typeClass('caption')}`}>{item.relativePath}</span>
                         <CopyButton text={item.relativePath} label={t('chatFilesPage.copyPath', null, '复制路径')} size="small" />
                     </div>
 
                     <ErrorBanner error={mode === 'binary' ? null : error} />
 
-                    {loading && <div className="chat-files-preview-loading"><Spin /></div>}
+                    {loading && <div className="chat-files-preview-loading"><Loading /></div>}
 
                     {!loading && mode === 'image' && imageUrl && (
                         <img className="chat-files-preview-image" src={imageUrl} alt={item.name} />
@@ -114,12 +116,12 @@ export default function PreviewDrawer({ item, onClose }) {
                         <pre className="chat-files-preview-text">{text}</pre>
                     )}
                     {!loading && mode === 'binary' && (
-                        <Text type="tertiary">
+                        <span className={`chat-files-preview-hint ${typeClass('subtitle')}`}>
                             {t('chatFilesPage.editBinaryHint', null, '图片、压缩包等二进制文件无法在此以文本方式编辑，请使用「下载」后在本地查看或处理。')}
-                        </Text>
+                        </span>
                     )}
                 </div>
             )}
-        </SideSheet>
+        </FluidDrawer>
     );
 }

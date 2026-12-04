@@ -1,11 +1,29 @@
 /** 批量绑定项目：PUT /assets/project-binding，支持解绑（project_id 置空）。 */
-import { useEffect, useMemo, useState } from 'react';
-import { Banner, Select, Space, Switch, Typography } from '@douyinfe/semi-ui';
+import { useEffect, useId, useMemo, useState } from 'react';
+import { CompactSwitch } from '../../../components/fluid/forms/CompactSwitch';
+import {
+    Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList
+} from '../../../components/fluid/vendor/base/combobox';
+import { Banner, BannerTitle } from '../../../components/fluid/vendor/banner';
+import { typeClass } from '../../../components/fluid/vendor/type-scale';
 import { api, errorMessage } from '../../../lib/http';
 import { useT } from '../../../lib/i18n';
-import { Drawer, toastSuccess } from '../../../components/ui';
+import { FluidDrawer } from '../../../components/fluid/Drawer';
+import { toastSuccess } from '../../../components/ui';
 
-const { Text } = Typography;
+const caption = typeClass('caption');
+
+function openProjectMenuOnEnter(event) {
+    const input = event.currentTarget;
+    if (event.key !== 'Enter' || input.getAttribute('aria-expanded') !== 'false' ||
+        event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+    // Use the combobox's existing open button; Base UI still handles Enter when the list is open.
+    const trigger = input.parentElement?.querySelector('button[aria-haspopup="listbox"]');
+    if (!trigger || trigger.disabled) return;
+    event.preventDefault();
+    trigger.click();
+}
 
 export default function AssetProjectModal({ visible, projects, assetIds, onClose, onDone }) {
     const t = useT();
@@ -13,6 +31,8 @@ export default function AssetProjectModal({ visible, projects, assetIds, onClose
     const [unbind, setUnbind] = useState(false);
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
+    const toggleLabelId = useId();
+    const chooser = t('assets.chooseProject', null, '请选择项目');
 
     const ids = useMemo(() => (Array.isArray(assetIds) ? assetIds : []), [assetIds]);
     const projectOptions = useMemo(
@@ -53,7 +73,7 @@ export default function AssetProjectModal({ visible, projects, assetIds, onClose
     };
 
     return (
-        <Drawer
+        <FluidDrawer
             visible={visible}
             title={t('assets.bindProjectTitle', null, '绑定项目')}
             width={520}
@@ -62,27 +82,32 @@ export default function AssetProjectModal({ visible, projects, assetIds, onClose
             okText={unbind ? t('assets.unbindProject', null, '解除绑定') : t('assets.confirmBinding', null, '确认绑定')}
             confirmLoading={busy}
         >
-            <Space vertical align="start" spacing={10} style={{ width: '100%' }}>
-                <Text type="tertiary">
+            <div className="asset-library-project-form">
+                <span className={`${typeClass('subtitle')} asset-library-project-muted`}>
                     {t('assets.bindProjectCount', { count: ids.length }, `将更新 ${ids.length} 个资产`)}
-                </Text>
-                <Select
-                    value={projectId || undefined}
-                    optionList={projectOptions}
-                    filter
-                    showClear
-                    disabled={unbind}
-                    placeholder={t('assets.chooseProject', null, '请选择项目')}
-                    onChange={value => setProjectId(value || '')}
-                    style={{ width: '100%' }}
-                />
-                <Space>
-                    <Switch checked={unbind} onChange={setUnbind} size="small" />
-                    <Text size="small">{t('assets.unbindProject', null, '解除项目绑定')}</Text>
-                </Space>
-                <Text type="tertiary" size="small">{t('assets.bindProjectHint', null, '所选资产将统一更新为该项目归属。')}</Text>
-            </Space>
-            {error && <Banner type="danger" bordered closeIcon={null} description={error} className="asset-library-form-error" />}
-        </Drawer>
+                </span>
+                <div style={{ width: '100%' }}>
+                    <Combobox items={projectOptions} value={projectId} disabled={unbind} onValueChange={value => setProjectId(value || '')}>
+                        <ComboboxInput className="w-full min-w-0" placeholder={chooser} aria-label={chooser} clearable
+                            clearLabel={t('assets.clearSelection', null, '清除选择')} openLabel={t('common.expandPanel')}
+                            onKeyDown={openProjectMenuOnEnter} />
+                        <ComboboxContent className="asset-filter-menu">
+                            <ComboboxEmpty>{t('common.noData', null, '暂无数据')}</ComboboxEmpty>
+                            <ComboboxList>{item => <ComboboxItem key={item.value} value={item.value}>{item.label}</ComboboxItem>}</ComboboxList>
+                        </ComboboxContent>
+                    </Combobox>
+                </div>
+                <div className="asset-library-project-toggle">
+                    <CompactSwitch checked={unbind} onCheckedChange={setUnbind} labelledBy={toggleLabelId} />
+                    <span id={toggleLabelId} className={caption}>{t('assets.unbindProject', null, '解除项目绑定')}</span>
+                </div>
+                <span className={`${caption} asset-library-project-muted`}>{t('assets.bindProjectHint', null, '所选资产将统一更新为该项目归属。')}</span>
+            </div>
+            {error && (
+                <Banner status="error" contrast="high" role="alert" className="asset-library-form-error">
+                    <BannerTitle>{error}</BannerTitle>
+                </Banner>
+            )}
+        </FluidDrawer>
     );
 }

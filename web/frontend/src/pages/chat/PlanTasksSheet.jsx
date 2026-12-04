@@ -1,6 +1,7 @@
-import { Button, Empty, Progress, SideSheet, Tag, Typography } from '@douyinfe/semi-ui';
-import { IconRefresh } from '@douyinfe/semi-icons';
+import { Button, Empty, SideSheet, Tag, Typography } from '@douyinfe/semi-ui';
+import { IconRefresh } from '../../components/icons';
 import { useT } from '../../lib/i18n';
+import { ProgressTrack } from '../../components/fluid/ProgressTrack';
 
 const { Text } = Typography;
 
@@ -20,6 +21,7 @@ function PlanTasksPanel({ plan, loading, onRefresh }) {
     const total = Number(plan?.total) || tasks.length;
     const completed = Number(plan?.completed) || tasks.filter(task => task.status === 'completed').length;
     const percent = total ? Math.round((completed / total) * 100) : 0;
+    const summary = t('chat.planSummary', { total, done: completed }, `共 ${total} 项，已完成 ${completed} 项`);
 
     return (
         <div className="chat-plan">
@@ -31,9 +33,9 @@ function PlanTasksPanel({ plan, loading, onRefresh }) {
                     {t('common.refresh', null, '刷新')}
                 </Button>
             </div>
-            <Progress percent={percent} showInfo />
+            <ProgressTrack value={percent} label={t('chat.planTasks', null, '执行计划')} valueText={summary} showPercent />
             <Text type="tertiary" size="small">
-                {t('chat.planSummary', { total, done: completed }, `共 ${total} 项，已完成 ${completed} 项`)}
+                {summary}
             </Text>
             {!tasks.length && (
                 <Empty

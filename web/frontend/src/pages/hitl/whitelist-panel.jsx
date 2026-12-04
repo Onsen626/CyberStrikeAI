@@ -1,7 +1,7 @@
 /** 工具白名单：GET/PUT/POST /hitl/tool-whitelist（PUT 整表替换，POST 合并追加）。 */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button, Space, Tag, TextArea, Typography } from '@douyinfe/semi-ui';
-import { IconRefresh } from '@douyinfe/semi-icons';
+import { IconRefresh } from '../../components/icons';
 import { ErrorBanner, SectionCard, toastError, toastSuccess } from '../../components/ui';
 import { useResource } from '../../components/hooks';
 import { api } from '../../lib/http';

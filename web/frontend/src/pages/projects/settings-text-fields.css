@@ -1,0 +1,58 @@
+/* The settings panel keeps the original field box and description counter geometry. */
+.project-settings-text-frame {
+    --project-settings-text-font: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    box-sizing: border-box;
+    min-width: 0;
+    border: 1px solid transparent;
+    border-radius: var(--semi-border-radius-small);
+    background: var(--semi-color-fill-0);
+}
+.project-settings-text-frame:hover { background: var(--semi-color-fill-1); }
+.project-settings-text-frame:focus-within {
+    border-color: var(--semi-color-focus-border);
+    background: var(--semi-color-fill-0);
+}
+.project-settings-text-frame:has(:disabled) {
+    background: var(--semi-color-disabled-fill);
+    cursor: not-allowed;
+}
+.project-settings-text-frame .cs-fluid-text-field {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--semi-color-text-0);
+    font-family: var(--project-settings-text-font);
+    font-size: 14px;
+}
+.project-settings-text-frame .cs-fluid-text-field:focus-visible { outline: none; }
+.project-settings-text-frame .cs-fluid-text-field::placeholder { color: var(--semi-color-text-2); }
+.project-settings-text-frame .cs-fluid-text-field:disabled {
+    opacity: 1;
+    color: var(--semi-color-disabled-text);
+}
+.project-settings-text-frame .cs-fluid-text-field:disabled::placeholder { color: var(--semi-color-disabled-text); }
+.project-settings-text-frame .project-settings-name {
+    height: 30px;
+    line-height: 30px;
+    padding: 1px 12px;
+}
+.project-settings-text-frame .project-settings-description {
+    field-sizing: fixed;
+    min-height: 0;
+    max-height: none;
+    resize: none;
+    line-height: 20px;
+    padding: 5px 12px;
+}
+.project-settings-description-count {
+    display: block;
+    box-sizing: border-box;
+    min-height: 24px;
+    padding: 3px 12px 5px;
+    color: var(--semi-color-text-2);
+    font: 12px/16px var(--project-settings-text-font);
+    text-align: end;
+}
+.project-settings-description-count[data-exceeded="true"] { color: var(--semi-color-danger); }

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
     Banner, Button, Checkbox, Empty, Input, Pagination, Radio, RadioGroup, Select, Space, Spin, Switch, Tag, TextArea, Typography
 } from '@douyinfe/semi-ui';
-import { IconSearch } from '@douyinfe/semi-icons';
+import { IconSearch } from '../../components/icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useDebounced } from '../../components/hooks';

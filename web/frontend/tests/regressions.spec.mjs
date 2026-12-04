@@ -1,3 +1,4 @@
+import { openHistoryDrawer, closeHistoryDrawer, historyDrawer } from './chat-history-helpers.mjs';
 import { conversationListFixture, test, expect, visit, ready, label, UI_PERMISSIONS, PROJECT, CONVERSATION, ASSESSMENT, STAMP } from './fixtures.mjs';
 
 test('token usage: summary values render with daily rows and update to zero after filtering', async ({ page, mockApi }, testInfo) => {
@@ -14,16 +15,18 @@ test('token usage: summary values render with daily rows and update to zero afte
     } }));
     const main = await visit(page, 'settings?section=token-usage');
     const grid = main.locator('.cs-stat-grid');
-    const daily = main.locator('.cs-section-card').filter({ hasText: label('tokenUsageUI.trendTitle', '每日用量') });
-    await expect(daily.getByRole('gridcell', { name: '2026-11-01', exact: true })).toBeVisible();
+    const daily = main.getByRole('table', { name: label('tokenUsageUI.trendTitle', '每日用量'), exact: true });
+    await expect(daily.getByRole('cell', { name: '2026-11-01', exact: true })).toBeVisible();
+    await expect(daily.getByRole('columnheader', { name: label('dashboard.usageTotal', '总令牌数'), exact: true })).toHaveCSS('text-align', 'right');
+    await expect(daily.getByRole('cell', { name: '1,200', exact: true })).toHaveCSS('text-align', 'right');
     await expect(grid.locator('.cs-stat-value')).toHaveText(['1,200', '800', '400', '600', '100', '50', '4', '75.0%']);
-    await expect(grid.locator('.semi-skeleton-title')).toHaveCount(0);
+    await expect(grid.locator('.cs-stat-skeleton')).toHaveCount(0);
     await page.screenshot({ path: testInfo.outputPath('token-usage-populated.png'), fullPage: true });
 
     await main.getByRole('combobox').filter({ hasText: '7 天' }).click();
     await page.getByRole('option', { name: /30 天$/ }).click();
     await expect(grid.locator('.cs-stat-value')).toHaveText(['0', '0', '0', '0', '0', '0', '0', '—']);
-    await expect(grid.locator('.semi-skeleton-title')).toHaveCount(0);
+    await expect(grid.locator('.cs-stat-skeleton')).toHaveCount(0);
     await expect(daily.getByText(label('tokenUsageUI.noDailyData', '暂无每日用量记录'), { exact: true })).toBeVisible();
     expect(mockApi.writes()).toEqual([]);
 });
@@ -37,11 +40,11 @@ test('token usage: explicit dashboard loading still resolves and links to visibl
     });
     await page.goto('/static/app/#/dashboard');
     const metric = page.getByRole('button', { name: label('dashboard.tokenUsage', 'Token 用量（7 天）'), exact: true });
-    await expect(metric.locator('.semi-skeleton-title')).toBeVisible();
+    await expect(metric.locator('.cs-stat-skeleton')).toBeVisible();
     await expect(metric.locator('.cs-stat-value')).toHaveCount(0);
     releaseUsage();
     await expect(metric.locator('.cs-stat-value')).toHaveText('1,200');
-    await expect(metric.locator('.semi-skeleton-title')).toHaveCount(0);
+    await expect(metric.locator('.cs-stat-skeleton')).toHaveCount(0);
     await metric.click();
     await expect(page).toHaveURL(/#\/settings\?section=token-usage$/);
     const main = await ready(page);
@@ -66,7 +69,7 @@ test.describe('token usage with conversation access only', () => {
         )).toBe(true);
         await page.getByRole('option', { name: new RegExp(CONVERSATION.title) }).click();
         await expect(main.locator('.cs-stat-grid .cs-stat-value').first()).toHaveText('5,432');
-        await expect(main.getByRole('gridcell', { name: 'fixture-model', exact: true })).toHaveCount(2);
+        await expect(main.getByRole('cell', { name: 'fixture-model', exact: true })).toHaveCount(2);
         expect(new URLSearchParams(mockApi.calls('GET', path)[0].query).get('days')).toBe('365');
         expect(mockApi.calls('GET', '/api/usage/tokens')).toHaveLength(0);
     });
@@ -170,12 +173,14 @@ test.describe('chat composer projects', () => {
             const project = context.getByRole('combobox').filter({ hasText: new RegExp(`${noProject}|${PROJECT.name}`) });
             const input = main.getByRole('textbox', { name: label('chat.composerLabel', '对话内容') });
             const send = main.getByRole('button', { name: /发送$/ });
-            const sidebar = main.locator('.chat-sidebar');
+            const sidebar = historyDrawer(page);
             const projectGroup = sidebar.getByRole('button', { name: PROJECT.name + ' 1', exact: true });
             const workspace = sidebar.getByRole('button', { name: label('chat.defaultWorkspace') + ' 1', exact: true });
             await expect(context.getByRole('combobox')).toHaveCount(3);
             await expect(project).toHaveText(noProject);
+            await openHistoryDrawer(page);
             await expect(workspace).toHaveAttribute('aria-expanded', 'true');
+            await closeHistoryDrawer(page);
             await input.fill(draft);
             await expect(send).toBeEnabled();
             await expect.poll(() => mockApi.calls('GET', '/api/conversations').some(call => call.fulfilled)).toBe(true);
@@ -194,7 +199,9 @@ test.describe('chat composer projects', () => {
             releaseSave();
             await expect(project).toBeEnabled();
             await expect(project).toHaveText(PROJECT.name);
+            await openHistoryDrawer(page);
             await expect(projectGroup).toHaveAttribute('aria-expanded', 'true');
+            await closeHistoryDrawer(page);
             await expect(main.getByRole('heading', { name: conversation.title, exact: true })).toBeVisible();
             await expect.poll(() => mockApi.calls('GET', '/api/conversations').length).toBeGreaterThan(initialListReads);
             await expect(input).toHaveValue(draft);
@@ -204,7 +211,9 @@ test.describe('chat composer projects', () => {
             await page.getByRole('listbox').getByText(noProject, { exact: true }).click();
             await expect(project).toBeEnabled();
             await expect(project).toHaveText(noProject);
+            await openHistoryDrawer(page);
             await expect(workspace).toHaveAttribute('aria-expanded', 'true');
+            await closeHistoryDrawer(page);
             await expect(send).toBeEnabled();
             await expect(input).toHaveValue(draft);
             await expect.poll(() => mockApi.calls('GET', '/api/conversations').length).toBeGreaterThan(boundListReads);
@@ -226,16 +235,20 @@ test.describe('chat composer projects', () => {
         const context = main.locator('.chat-composer-context');
         const project = context.getByRole('combobox').filter({ hasText: PROJECT.name });
         const input = main.getByRole('textbox', { name: label('chat.composerLabel', '对话内容') });
-        const projectGroup = main.locator('.chat-sidebar').getByRole('button', { name: PROJECT.name + ' 1', exact: true });
+        const projectGroup = historyDrawer(page).getByRole('button', { name: PROJECT.name + ' 1', exact: true });
         await expect(project).toHaveText(PROJECT.name);
+        await openHistoryDrawer(page);
         await expect(projectGroup).toHaveAttribute('aria-expanded', 'true');
+        await closeHistoryDrawer(page);
         await input.fill(draft);
         await project.click();
         await page.getByRole('listbox').getByText(label('chat.defaultWorkspace', '默认工作区'), { exact: true }).click();
         await expect(page.getByText('fixture 项目保存失败', { exact: false })).toBeVisible();
         await expect(project).toBeEnabled();
         await expect(project).toHaveText(PROJECT.name);
+        await openHistoryDrawer(page);
         await expect(projectGroup).toHaveAttribute('aria-expanded', 'true');
+        await closeHistoryDrawer(page);
         await expect(input).toHaveValue(draft);
         await expect(main.getByRole('button', { name: /发送$/ })).toBeEnabled();
         expect(mockApi.writes().map(({ method, path, body }) => ({ method, path, body }))).toEqual([
@@ -379,7 +392,7 @@ test.describe('chat composer roles', () => {
 test.describe('chat composer settings', () => {
     test.use({ appPermissions: [...UI_PERMISSIONS, 'hitl:write'] });
 
-    test('restores legacy model preferences, saves changes, and sends them with a new message', async ({ page, mockApi }) => {
+    test('restores legacy model preferences, saves changes, and sends them with a new message', { tag: '@mobile' }, async ({ page, mockApi }) => {
         await page.setViewportSize({ width: 390, height: 844 });
         mockApi.respond('GET', '/api/config', { json: { ai: {
             default_channel: 'demo-primary',
@@ -1136,11 +1149,13 @@ test('switching conversation hides the previous approval and keeps each draft se
         await expect(card).toBeVisible();
         await expect(card.getByRole('button', { name: /批准/ })).toBeDisabled();
         await composer.fill('仅属于第一个示例会话的草稿');
-        await main.getByRole('button', { name: new RegExp('^' + second.title) }).click();
+        await openHistoryDrawer(page);
+        await historyDrawer(page).getByRole('button', { name: new RegExp('^' + second.title) }).click();
         await expect(main.getByRole('heading', { name: second.title, exact: true })).toBeVisible();
         await expect(card).toHaveCount(0);
         await expect(composer).toHaveValue('');
-        await main.getByRole('button', { name: new RegExp('^' + CONVERSATION.title) }).click();
+        await openHistoryDrawer(page);
+        await historyDrawer(page).getByRole('button', { name: new RegExp('^' + CONVERSATION.title) }).click();
         await expect(composer).toHaveValue('仅属于第一个示例会话的草稿');
         expect(mockApi.writes()).toEqual([]);
     } finally {
@@ -1254,6 +1269,7 @@ test.describe('sign-in integration', () => {
         await form.getByRole('button', { name: /登录$/ }).click();
         await ready(page);
         await expect(form).toHaveCount(0);
-        await expect(page.locator('.cs-sider').getByText(version, { exact: true })).toBeVisible();
+        await expect(page).toHaveURL(/#\/chat$/);
+        await expect(page.locator('.cs-sider').getByRole('button', { name: 'Chat', exact: true })).toHaveAttribute('aria-current', 'page');
     });
 });

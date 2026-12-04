@@ -2,6 +2,37 @@
 
 .mcp-monitor-page { display: flex; flex-direction: column; }
 
+.mcp-monitor-filter-input { position: relative; width: 220px; max-width: 100%; }
+.mcp-monitor-filter-input .cs-fluid-text-field {
+    padding-inline-end: 12px;
+    border-color: transparent;
+    border-radius: var(--semi-border-radius-small);
+    background: var(--semi-color-fill-0);
+    color: var(--semi-color-text-0);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 30px;
+}
+.mcp-monitor-filter-input .cs-fluid-text-field::placeholder { color: var(--semi-color-text-2); }
+.mcp-monitor-filter-input .cs-fluid-text-field:hover { background: var(--semi-color-fill-1); }
+.mcp-monitor-filter-input .cs-fluid-text-field:focus {
+    outline: none;
+    border-color: var(--semi-color-focus-border);
+    background: var(--semi-color-fill-0);
+}
+.mcp-monitor-filter-input .cs-record-search > svg { inset-inline-start: 9px; }
+.mcp-monitor-filter-input .mcp-monitor-filter-clear {
+    position: absolute;
+    inset-inline-end: 1px;
+    inset-block-start: 1px;
+    width: 32px;
+    height: 30px;
+    padding: 0;
+    visibility: hidden;
+}
+.mcp-monitor-filter-input:has(.mcp-monitor-filter-clear):is(:hover, :focus-within) .cs-fluid-text-field { padding-inline-end: 32px; }
+.mcp-monitor-filter-input:is(:hover, :focus-within) .mcp-monitor-filter-clear { visibility: visible; }
+
 .mcp-monitor-timeline-summary {
     display: grid;
     grid-template-columns: 200px 200px minmax(0, 1fr);
@@ -93,7 +124,7 @@
 .mcp-monitor-tool-link {
     border: none;
     background: transparent;
-    color: var(--semi-color-primary);
+    color: var(--cs-action-text);
     cursor: pointer;
     padding: 0;
     font-size: 13px;
@@ -102,12 +133,42 @@
 .mcp-monitor-tool-link:hover { text-decoration: underline; }
 .mcp-monitor-tool-link.mcp-monitor-link-active { font-weight: 600; }
 .mcp-monitor-danger { color: var(--semi-color-danger); }
+.mcp-monitor-execution-table :is(th, td) {
+    box-sizing: border-box;
+    padding-inline: 16px;
+    overflow-wrap: break-word;
+    vertical-align: middle;
+    border-bottom-color: var(--semi-color-border);
+}
+.mcp-monitor-execution-table thead th {
+    color: var(--semi-color-text-2);
+    background-color: var(--semi-color-fill-0);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 20px;
+    border-bottom-width: 2px;
+}
+.mcp-monitor-execution-table tbody tr:not([data-slot="table-empty"]) > td {
+    padding-block: 16px;
+    color: var(--semi-color-text-0);
+    font-size: 13px;
+    line-height: 20px;
+}
 .mcp-monitor-cell-tool { font-family: "SFMono-Regular", Consolas, monospace; font-size: 12.5px; word-break: break-all; }
+span.mcp-monitor-list-badge,
+span.mcp-monitor-rank-badge {
+    border-radius: var(--semi-border-radius-small);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    user-select: none;
+    vertical-align: bottom;
+}
+.mcp-monitor-list-badge > span,
+.mcp-monitor-rank-badge > span { text-box-trim: none; }
 .mcp-monitor-mono { font-family: "SFMono-Regular", Consolas, monospace; font-size: 12px; word-break: break-all; }
 .mcp-monitor-selected { font-size: 12px; color: var(--semi-color-text-2); }
 
 .mcp-monitor-detail { display: flex; flex-direction: column; gap: 14px; }
-.mcp-monitor-detail-loading { display: flex; justify-content: center; padding: 48px 0; }
+.mcp-monitor-detail-loading { padding: 48px 0; }
 .mcp-monitor-detail-error { margin-top: 4px; }
 .mcp-monitor-detail-section { display: flex; flex-direction: column; gap: 6px; }
 .mcp-monitor-detail-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }

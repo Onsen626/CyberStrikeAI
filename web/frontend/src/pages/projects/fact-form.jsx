@@ -1,9 +1,10 @@
 /** 事实新增 / 编辑弹窗：fact_key 与 summary 必填，body 存攻击链与 POC，links 维护入边。 */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Checkbox, Input, Select, TextArea, Typography } from '@douyinfe/semi-ui';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
-import { Drawer, toastError, toastSuccess } from '../../components/ui';
+import { FluidDrawer } from '../../components/fluid/Drawer';
+import { toastError, toastSuccess } from '../../components/ui';
 import {
     CONFIDENCE_OPTIONS, EDGE_TYPE_HINTS, FACT_CATEGORIES, errText, formatIncomingLinks
 } from './helpers';
@@ -29,6 +30,8 @@ export default function FactFormModal({ visible, projectId, factKey, onCancel, o
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
     const [factId, setFactId] = useState('');
+    const formGrid = useRef(null);
+    const getPopupContainer = () => formGrid.current?.closest('.cs-fluid-drawer') || document.body;
 
     const editing = Boolean(factKey);
 
@@ -117,7 +120,7 @@ export default function FactFormModal({ visible, projectId, factKey, onCancel, o
     };
 
     return (
-        <Drawer
+        <FluidDrawer
             visible={visible}
             title={editing ? t('projects.editFact', null, '编辑事实') : t('projects.addFact', null, '添加事实')}
             onCancel={onCancel}
@@ -132,7 +135,7 @@ export default function FactFormModal({ visible, projectId, factKey, onCancel, o
                 {t('projects.factModalSubtitle', null, '摘要注入黑板索引；body 沉淀攻击链与 POC，供审计复现（与漏洞记录分工）')}
             </Text>
 
-            <div className="project-form-grid">
+            <div ref={formGrid} className="project-form-grid">
                 <div className="project-form-field">
                     <Text strong size="small">fact_key</Text>
                     <Input
@@ -147,6 +150,7 @@ export default function FactFormModal({ visible, projectId, factKey, onCancel, o
                     <Select
                         value={form.category}
                         optionList={categoryOptions}
+                        getPopupContainer={getPopupContainer}
                         onChange={value => update({ category: value })}
                         style={{ width: '100%' }}
                     />
@@ -168,6 +172,7 @@ export default function FactFormModal({ visible, projectId, factKey, onCancel, o
                     <Select
                         value={form.confidence}
                         optionList={CONFIDENCE_OPTIONS}
+                        getPopupContainer={getPopupContainer}
                         onChange={value => update({ confidence: value })}
                         style={{ width: '100%' }}
                     />
@@ -223,6 +228,6 @@ export default function FactFormModal({ visible, projectId, factKey, onCancel, o
             <Checkbox checked={form.pinned} onChange={event => update({ pinned: event.target.checked })}>
                 {t('projects.pinFact', null, '置顶事实（列表与黑板索引优先）')}
             </Checkbox>
-        </Drawer>
+        </FluidDrawer>
     );
 }

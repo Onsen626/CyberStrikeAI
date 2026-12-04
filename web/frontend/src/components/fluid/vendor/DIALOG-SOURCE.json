@@ -1,0 +1,11 @@
+{
+  "origin": "https://github.com/mickadesign/fluid-functionalism",
+  "commit": "6c7bfa596c272fdbacf49bb9bda64d6c5b22ad2f",
+  "retrieved": "2026-12-03",
+  "registry": "https://www.fluidfunctionalism.com/r/dialog.json",
+  "registrySha256": "eda54642ebf28c49dbbd6f1a68f3d33989a11206d3c6c1989665b0bd13dd6eba",
+  "originalFile": "registry/radix/dialog.tsx",
+  "originalFileSha256": "d68c2f859e801e67e32ad3bc22164bbbcbf86fea6a7e2afce358019e6eecee92",
+  "license": "MIT (see adjacent LICENSE)",
+  "localChanges": "Retains the Fluid Dialog state adapter, header and footer. Drops the provider used only by its centered animated content. The desktop Drawer composes Radix Overlay, Content and Title directly to retain right-edge placement and dismissal rules."
+}

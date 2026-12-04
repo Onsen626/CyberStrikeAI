@@ -2,7 +2,7 @@ import { test, expect, visit, label, UI_PERMISSIONS } from './fixtures.mjs';
 
 test.use({ appPermissions: [...UI_PERMISSIONS, 'config:write'] });
 
-test('model channel tests native image input while audit settings start collapsed', async ({ page, mockApi }) => {
+test('model channel tests native image input while audit settings start collapsed', { tag: '@mobile' }, async ({ page, mockApi }) => {
     mockApi.respond('GET', '/api/config', { json: {
         ai: { default_channel: 'deepseek', channels: {
             deepseek: { name: 'DeepSeek', model: 'deepseek-flash', base_url: 'https://api.deepseek.com', api_key: '********' }

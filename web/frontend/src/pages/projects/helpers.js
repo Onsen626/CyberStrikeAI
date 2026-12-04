@@ -48,16 +48,16 @@ export const PROJECT_STATUS = [
 
 /** 图谱节点配色：与后端 GraphNodeType 对齐。 */
 export const NODE_COLORS = {
-    target: '#2563eb',
-    auth: '#0891b2',
+    target: '#7c3aed',
+    auth: '#6941c6',
     infra: '#0d9488',
     finding: '#d97706',
     chain: '#db2777',
     exploit: '#7c3aed',
     poc: '#7c3aed',
     vulnerability: '#dc2626',
-    note: '#64748b',
-    missing: '#94a3b8'
+    note: '#71717a',
+    missing: '#a1a1aa'
 };
 
 export const NODE_TYPE_LABEL = {

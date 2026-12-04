@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Button, Form, Space, Tag, Typography } from '@douyinfe/semi-ui';
-import { IconPlus } from '@douyinfe/semi-icons';
+import { IconPlus } from '../../components/icons';
 import { Link } from 'react-router-dom';
 import { useResource } from '../../components/hooks';
 import { DataTable, Drawer, ErrorBanner, SectionCard, toastSuccess } from '../../components/ui';

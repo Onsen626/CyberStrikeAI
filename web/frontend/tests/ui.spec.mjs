@@ -1,8 +1,10 @@
+import { desktopCi } from './ci-scope.mjs';
+import { openHistoryDrawer, closeHistoryDrawer, historyDrawer } from './chat-history-helpers.mjs';
 import { readFileSync } from 'node:fs';
 import {
     test, expect, visit, ready, screenshot, label, conversationListFixture,
     READ_PERMISSIONS, UI_PERMISSIONS, PROJECT, FACT, VULNERABILITY, ASSESSMENT,
-    CONVERSATION, STREAM_REPLY, APP_VERSION
+    CONVERSATION, STREAM_REPLY
 } from './fixtures.mjs';
 
 // Read the real registry without importing lazy JSX into Node. New pages join the sweep automatically.
@@ -15,7 +17,6 @@ const PAGE_READS = {
     chat: ['/api/conversations', '/api/projects', '/api/roles'],
     'deep-assessments': ['/api/deep-assessments', `/api/deep-assessments/${ASSESSMENT.id}`],
     hitl: ['/api/hitl/pending'],
-    'tool-guard': ['/api/tool-guard'],
     projects: ['/api/projects', `/api/projects/${PROJECT.id}`, `/api/projects/${PROJECT.id}/facts`],
     'asset-overview': ['/api/assets/stats', '/api/assets'],
     'asset-library': ['/api/projects', '/api/assets'],
@@ -31,7 +32,6 @@ const PAGE_READS = {
     'c2-events': ['/api/c2/events'],
     'c2-profiles': ['/api/c2/profiles'],
     'chat-files': ['/api/chat-uploads'],
-    'mcp-monitor': ['/api/monitor', '/api/monitor/calls-timeline'],
     'mcp-management': ['/api/external-mcp', '/api/config/tools'],
     'knowledge-retrieval-logs': ['/api/knowledge/retrieval-logs'],
     'knowledge-management': ['/api/knowledge/items', '/api/knowledge/index-status'],
@@ -154,7 +154,7 @@ test('dashboard: exact populated metrics and anonymous records', async ({ page }
     const metricCards = main.locator('.cs-stat-grid .cs-stat-card');
     await expect(metricCards).toHaveCount(metrics.length);
     for (const [name, value] of metrics) {
-        await expect(button(main, name).locator('.cs-stat-value')).toHaveText(value);
+        await expect(metricCards.filter({ has: page.getByText(name, { exact: true }) }).locator('.cs-stat-value')).toHaveText(value);
     }
     expect((await metricCards.last().boundingBox()).y).toBeCloseTo((await metricCards.first().boundingBox()).y, 0);
     await expect(button(main, PROJECT.name)).toBeVisible();
@@ -178,7 +178,7 @@ test('dashboard: feed cards align above full-width facts that stack on small scr
     const recentVulnerabilities = await card('最近漏洞').boundingBox();
     const capabilities = await card('能力与运行态').boundingBox();
     const recentFacts = card('近期事实');
-    const factItems = recentFacts.locator('.semi-list-item');
+    const factItems = recentFacts.getByRole('listitem');
     await expect(factItems).toHaveCount(2);
     const factsBox = await recentFacts.boundingBox();
     const [left, right] = await Promise.all([factItems.nth(0).boundingBox(), factItems.nth(1).boundingBox()]);
@@ -192,11 +192,13 @@ test('dashboard: feed cards align above full-width facts that stack on small scr
     await recentFacts.scrollIntoViewIfNeeded();
     await screenshot(page, testInfo, 'dashboard-facts-desktop');
 
-    await page.setViewportSize({ width: 390, height: 844 });
-    const [first, second] = await Promise.all([factItems.nth(0).boundingBox(), factItems.nth(1).boundingBox()]);
-    expect(first.x).toBeCloseTo(second.x, 0);
-    expect(second.y).toBeGreaterThan(first.y + first.height);
-    await assertNoOverflow(page);
+    if (!desktopCi) {
+        await page.setViewportSize({ width: 390, height: 844 });
+        const [first, second] = await Promise.all([factItems.nth(0).boundingBox(), factItems.nth(1).boundingBox()]);
+        expect(first.x).toBeCloseTo(second.x, 0);
+        expect(second.y).toBeGreaterThan(first.y + first.height);
+        await assertNoOverflow(page);
+    }
     await factItems.first().getByRole('button', { name: '查看所属项目' }).click();
     await expect(page).toHaveURL(new RegExp(`#/projects\\?id=${PROJECT.id}$`));
 });
@@ -250,8 +252,6 @@ test('dashboard: severity segment and legend carry the active status into the vu
 for (const [key, fallback, target] of [
     ['dashboard.runningConversations', '运行中任务', 'tasks'],
     ['dashboard.vulnTotal', '漏洞总数', 'vulnerabilities'],
-    ['dashboard.toolCalls', '工具调用', 'mcp-monitor'],
-    ['dashboard.successRate', '执行成功率', 'mcp-monitor'],
     ['dashboard.tokenUsage', 'Token 用量（7 天）', 'settings?section=token-usage']
 ]) {
     test(`dashboard: metric navigates to ${target} (${key})`, async ({ page }) => {
@@ -262,45 +262,52 @@ for (const [key, fallback, target] of [
     });
 }
 
-test('navigation: four Semi groups, parent expansion, child selection and collapse persistence', async ({ page }) => {
+test('navigation: one unlabelled list, direct page selection and collapse persistence', async ({ page }) => {
     await visit(page, 'asset-library');
     const sidebar = page.locator('.cs-sider');
-    const version = sidebar.getByText(APP_VERSION, { exact: true });
-    await expect(version).toBeVisible();
-    await expect(sidebar.locator('.cs-nav-section')).toHaveCount(4);
-    await expect(sidebar.getByRole('menu')).toHaveCount(4);
-    for (const [key, fallback] of [
-        ['groupWorkspace', '工作台'], ['groupOperations', '安全作业'],
-        ['groupCapabilities', '能力中心'], ['groupPlatform', '平台管理']
-    ]) {
-        const section = sidebar.getByRole('region', { name: label(`nav.${key}`, fallback), exact: true });
-        await expect(section).toBeVisible();
-        await expect(section.getByRole('menu')).toHaveCount(1);
+    const wordmark = sidebar.locator('img.is-wordmark');
+    await expect(wordmark).toBeVisible();
+    const nav = sidebar.getByRole('navigation');
+    await expect(nav.getByRole('region')).toHaveCount(0);
+    const icon = nav.getByRole('button', { name: 'Chat', exact: true }).locator('svg');
+    const content = await wordmark.evaluate(async img => {
+        await img.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const firstColumn = ctx.getImageData(0, 0, 1, canvas.height).data;
+        return [canvas.width, canvas.height, firstColumn.some((v, i) => i % 4 === 3 && v >= 8)];
+    });
+    expect(content).toEqual([1286, 453, true]);
+    expect((await wordmark.boundingBox()).x).toBe(24);
+    expect((await icon.boundingBox()).x).toBe((await wordmark.boundingBox()).x);
+    for (const key of ['nav.assets', 'nav.assetLibrary', 'nav.infoCollect']) {
+        await expect(sidebar.getByRole('button', { name: label(key), exact: true })).toHaveCount(0);
     }
-    const parent = sidebar.getByRole('menuitem', { name: label('nav.assets', '资产管理'), exact: true });
-    const selected = sidebar.getByRole('menuitem', { name: label('nav.assetLibrary', '资产库'), exact: true });
-    await expect(parent).toHaveAttribute('aria-expanded', 'true');
-    await expect(selected).toHaveClass(/semi-navigation-item-selected/);
-    await expect(sidebar.locator('.semi-navigation-item-selected')).toHaveCount(1);
-    const overview = sidebar.getByRole('menuitem', { name: label('nav.assetOverview', '资产概览'), exact: true });
-    await overview.click();
-    await expect(page).toHaveURL(/#\/asset-overview$/);
-    await expect(overview).toHaveClass(/semi-navigation-item-selected/);
-    await expect(selected).not.toHaveClass(/semi-navigation-item-selected/);
+    await expect(sidebar.locator('[aria-current="page"]')).toHaveCount(0);
+    const vulnerabilities = sidebar.getByRole('button', { name: label('nav.vulnerabilities', '漏洞管理'), exact: true });
+    await vulnerabilities.click();
+    await expect(page).toHaveURL(/#\/vulnerabilities$/);
+    await expect(vulnerabilities).toHaveAttribute('aria-current', 'page');
 
     const wide = await sidebar.boundingBox();
     await button(sidebar, label('nav.collapse', '收起菜单')).click();
     await expect(page.locator('.cs-shell')).toHaveClass(/is-collapsed/);
-    await expect(version).toBeHidden();
+    await expect(wordmark).toBeHidden();
+    const mark = sidebar.locator('img.is-mark');
+    await expect.poll(async () => {
+        const box = await mark.boundingBox(), rail = await sidebar.boundingBox();
+        return Math.abs(box.x + box.width / 2 - rail.x - rail.width / 2);
+    }).toBeLessThanOrEqual(1);
     await expect.poll(async () => (await sidebar.boundingBox()).width).toBeLessThan(wide.width);
     await page.reload();
     await ready(page);
     await expect(page.locator('.cs-shell')).toHaveClass(/is-collapsed/);
     await button(sidebar, label('nav.expand', '展开菜单')).click();
     await expect(page.locator('.cs-shell')).not.toHaveClass(/is-collapsed/);
-    await expect(version).toBeVisible();
-    await expect(parent).toHaveAttribute('aria-expanded', 'true');
-    await expect(overview).toHaveClass(/semi-navigation-item-selected/);
+    await expect(wordmark).toBeVisible();
+    await expect(vulnerabilities).toHaveAttribute('aria-current', 'page');
     await expect.poll(() => page.evaluate(() => localStorage.getItem('csai-nav-collapsed'))).toBe('0');
 });
 
@@ -329,7 +336,7 @@ test.describe('asset library project scope', () => {
         await readsCompleted(mockApi, ['/api/projects']);
         await expect(page).toHaveURL(/#\/asset-library$/);
         const scope = main.getByRole('combobox', { name: label('assets.scopeLabel') });
-        await expect(scope).toHaveText(label('assets.scopeAll'));
+        await expect(scope).toHaveValue(label('assets.scopeAll'));
         const search = main.getByPlaceholder(label('assets.searchPlaceholder'));
         expect(Math.abs((await scope.boundingBox()).y - (await search.boundingBox()).y)).toBeLessThan(10);
         for (const row of rows) {
@@ -377,6 +384,7 @@ test.describe('asset library project scope', () => {
         await selectAll(3).click();
         await expect(main.getByText(label('assets.mixedProjectSelection'), { exact: true })).toBeVisible();
         await expect(bulkDelete).toBeDisabled();
+        await expect(button(main, label('assets.mergeDuplicates', '合并重复资产'))).toBeDisabled();
         expect(mockApi.writes()).toEqual([]);
         expect(mockApi.unexpected).toEqual([]);
     });
@@ -410,58 +418,36 @@ test('navigation: collapsed submenus fit their labels and center beside the pare
     await button(sidebar, label('nav.collapse', '收起菜单')).click();
     await expect(page.locator('.cs-shell')).toHaveClass(/is-collapsed/);
 
-    const mcp = sidebar.getByRole('menuitem', { name: 'MCP', exact: true });
-    const monitor = page.getByRole('menuitem', { name: label('nav.mcpMonitor', 'MCP状态监控'), exact: true });
-    const mcpMenu = page.locator('.semi-navigation-popover').filter({ has: monitor });
+    const mcp = sidebar.getByRole('button', { name: 'MCP', exact: true });
+    const management = page.getByRole('menuitem', { name: label('nav.mcpManagement', 'MCP管理'), exact: true });
+    const mcpMenu = page.getByRole('menu', { name: 'MCP', exact: true });
     await mcp.hover();
-    await expect(monitor).toBeVisible();
+    await expect(management).toBeVisible();
     const mcpBox = await mcp.boundingBox();
     await expect.poll(async () => {
         const menu = await mcpMenu.boundingBox();
         return Math.abs(menu.y + menu.height / 2 - (mcpBox.y + mcpBox.height / 2));
     }).toBeLessThanOrEqual(1);
-    const menuBox = await mcpMenu.boundingBox();
-    const monitorText = await monitor.locator('.semi-navigation-item-text').boundingBox();
-    const leftPadding = monitorText.x - menuBox.x;
-    const rightPadding = menuBox.x + menuBox.width - monitorText.x - monitorText.width;
-    expect(Math.abs(leftPadding - rightPadding)).toBeLessThanOrEqual(1);
+    // Read both boxes in the same frame: the portal may still be animating on entry.
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await expect.poll(() => management.locator('.truncate:not([aria-hidden])').evaluate(text => {
+        const menu = text.closest('[role=menu]').getBoundingClientRect();
+        const box = text.getBoundingClientRect();
+        return Math.abs((box.left - menu.left) - (menu.right - box.right));
+    })).toBeLessThanOrEqual(1);
     await screenshot(page, testInfo, 'collapsed-mcp-menu');
-
-    const c2 = sidebar.getByRole('menuitem', { name: 'C2', exact: true });
-    const profiles = page.getByRole('menuitem', { name: label('nav.c2Profiles', '流量伪装'), exact: true });
-    const c2Menu = page.locator('.semi-navigation-popover').filter({ has: profiles });
-    await c2.hover();
-    await expect(c2Menu.getByRole('menuitem')).toHaveCount(6);
-    const c2Box = await c2.boundingBox();
-    const c2Center = c2Box.y + c2Box.height / 2;
-    await expect.poll(async () => {
-        const menu = await c2Menu.boundingBox();
-        return Math.abs(menu.y + menu.height / 2 - c2Center);
-    }).toBeLessThanOrEqual(1);
-    const tallMenu = await c2Menu.boundingBox();
-    expect(tallMenu.width).toBeLessThan(menuBox.width);
-
-    // Put the trigger near the lower edge so the menu no longer fits at its centered position.
-    const height = Math.ceil(c2Box.y + c2Box.height + 60);
-    expect(c2Center + tallMenu.height / 2).toBeGreaterThan(height);
-    await page.setViewportSize({ width: 1440, height });
-    await expect.poll(async () => {
-        const menu = await c2Menu.boundingBox();
-        return menu.y >= 0 && menu.y + menu.height <= height && menu.y <= c2Center;
-    }).toBe(true);
-    await profiles.click();
-    await expect(page).toHaveURL(/#\/c2-profiles$/);
+    await expect(sidebar.getByRole('button', { name: 'C2', exact: true })).toHaveCount(0);
 });
 
 test('theme: menu switches dark/light, actual primary colors, reload preserves preference', async ({ page }, testInfo) => {
     await visit(page, 'dashboard');
     let current = label('theme.system', '跟随系统');
     for (const [theme, name, hex, rgb] of [
-        ['dark', label('theme.dark', '暗色'), '#81a7ff', 'rgb(129, 167, 255)'],
-        ['light', label('theme.light', '浅色'), '#3266e3', 'rgb(50, 102, 227)']
+        ['dark', label('theme.dark', '暗色'), '#7c3aed', 'rgb(124, 58, 237)'],
+        ['light', label('theme.light', '浅色'), '#7c3aed', 'rgb(124, 58, 237)']
     ]) {
         await button(page.locator('.cs-header'), current).click();
-        await page.getByRole('menuitem', { name, exact: true }).click();
+        await page.getByRole('menuitemradio', { name, exact: true }).click();
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
         await expect(page.locator('body')).toHaveAttribute('theme-mode', theme);
         await expect.poll(() => page.evaluate(() => localStorage.getItem('cyberstrike-theme'))).toBe(theme);
@@ -585,12 +571,12 @@ for (const width of [1440, 1024, 390]) {
             expect(projectBounds.x + projectBounds.width).toBeLessThan(contextBox.x + contextBox.width - 16);
             const box = await card.boundingBox();
             const inputBox = await input.boundingBox();
-            expect(contextBox.y).toBeCloseTo(box.y + 1, 0);
-            expect(contextBox.y + contextBox.height).toBeLessThan(inputBox.y);
+            expect(inputBox.y).toBeGreaterThan(box.y);
+            expect(inputBox.y + inputBox.height).toBeLessThanOrEqual(contextBox.y);
             for (const control of await context.getByRole('combobox').all()) {
                 await expect(control).toBeInViewport({ ratio: 1 });
                 const bounds = await control.boundingBox();
-                expect(bounds.y + bounds.height).toBeLessThanOrEqual(inputBox.y);
+                expect(bounds.y).toBeGreaterThanOrEqual(inputBox.y + inputBox.height);
             }
             const attachment = button(composer, label('chat.attachmentsLabel', '附件'));
             const hitl = button(composer, label('chat.hitlTitle'));
@@ -790,7 +776,7 @@ test('chat: create a project from the composer and select it for the current dra
     await projectSelect.click();
     await expect(page.getByRole('option', { name: PROJECT.name })).toBeVisible();
     await createOption.click();
-    await expect(dialog).toHaveClass(/semi-sidesheet-inner/);
+    await expect(dialog).toHaveClass(/cs-fluid-drawer/);
     await button(dialog, label('common.cancel', '取消')).click();
     await expect(projectSelect).toBeVisible();
     expect(mockApi.writes()).toEqual([]);
@@ -819,7 +805,9 @@ test.describe('chat: read-only permissions', () => {
         await expect(button(main, label('chat.attachmentsLabel', '附件'))).toBeDisabled();
         await expect(main.getByText(label('chat.noWritePermission', '当前账号没有对话写入权限（chat:write），发送已禁用。'), { exact: true })).toBeVisible();
         await readsCompleted(mockApi, ['/api/projects', '/api/conversations']);
-        await expect(button(main, label('chat.batchManage', '批量管理'))).toHaveCount(0);
+        await openHistoryDrawer(page);
+        await expect(button(historyDrawer(page), label('chat.batchManage', '批量管理'))).toHaveCount(0);
+        await closeHistoryDrawer(page);
         await expect(main.locator('.chat-composer-context').getByRole('combobox').filter({ hasText: label('chat.defaultWorkspace', '默认工作区') })).toBeDisabled();
         await expect(main.locator('.chat-composer-mode')).toBeDisabled();
         // Send real keyboard events, without force-enabling a disabled application control.
@@ -843,11 +831,13 @@ test.describe('chat: execution permission boundary', () => {
 
 test('chat: select stored conversation and restore it after reload', async ({ page, mockApi }) => {
     const main = await visit(page, 'chat');
-    await main.getByRole('button', { name: new RegExp(`^${CONVERSATION.title}`) }).click();
+    await openHistoryDrawer(page);
+    await historyDrawer(page).getByRole('button', { name: new RegExp(`^${CONVERSATION.title}`) }).click();
     await expect(page).toHaveURL(new RegExp(`#/chat\\?conversation=${CONVERSATION.id}$`));
     await expect(main.getByRole('heading', { name: CONVERSATION.title, exact: true })).toBeVisible();
     for (const message of CONVERSATION.messages) await expect(main.getByText(message.content, { exact: true })).toBeVisible();
-    const row = main.locator('.chat-conv-main').filter({ hasText: CONVERSATION.title });
+    await openHistoryDrawer(page);
+    const row = historyDrawer(page).locator('.chat-conv-main').filter({ hasText: CONVERSATION.title });
     await expect(row).toHaveAttribute('aria-current', 'true');
     await page.reload();
     await ready(page);
@@ -921,42 +911,50 @@ test.describe('chat: batch selection', () => {
         test(`select, clear and delete only the current page at ${width}px`, async ({ page, mockApi }, testInfo) => {
             await page.setViewportSize({ width, height: 1000 });
             const main = await visit(page, 'chat');
-            if (width < 900) await button(main, label('chat.conversations', '会话')).click();
+            await openHistoryDrawer(page);
             const sidebar = page.locator('.chat-sidebar-inner:visible');
             await expect(sidebar.locator('.chat-conv-item')).toHaveCount(20);
             await button(sidebar, label('chat.batchManage', '批量管理')).click();
             const bar = sidebar.locator('.chat-batch-bar');
             const selectPage = bar.getByRole('checkbox', { name: label('chat.selectPage') });
+            const rowLabel = new RegExp('^' + label('chat.selectConversation', '选择对话') + '：');
             const rows = sidebar.locator('.chat-conv-check');
+            const checked = sidebar.getByRole('checkbox', { name: rowLabel, checked: true });
             const deleteButton = button(bar, label('chat.batchDelete', '批量删除'));
             await expect(selectPage).not.toBeChecked();
             await expect(deleteButton).toBeDisabled();
 
             await bar.getByText(label('chat.selectPage'), { exact: true }).click();
-            await expect(sidebar.locator('.chat-conv-check input:checked')).toHaveCount(20);
+            await expect(checked).toHaveCount(20);
             await expect(bar).toContainText('已选 20');
             await bar.getByText(label('chat.selectPage'), { exact: true }).click();
-            await expect(sidebar.locator('.chat-conv-check input:checked')).toHaveCount(0);
+            await expect(checked).toHaveCount(0);
             await expect(deleteButton).toBeDisabled();
 
             await rows.first().click();
-            await expect(bar.locator('.chat-batch-select-all')).toHaveClass(/semi-checkbox-indeterminate/);
+            await expect(selectPage).toHaveAttribute('aria-checked', 'mixed', { timeout: 3000 });
             await bar.getByText(label('chat.selectPage'), { exact: true }).click();
             await rows.last().click();
             await expect(bar).toContainText('已选 19');
-            await expect(bar.locator('.chat-batch-select-all')).toHaveClass(/semi-checkbox-indeterminate/);
+            await expect(selectPage).toHaveAttribute('aria-checked', 'mixed');
             await rows.last().click();
             await expect(selectPage).toBeChecked();
-            await expect(bar.locator('.chat-batch-select-all')).not.toHaveClass(/semi-checkbox-indeterminate/);
+            await expect(selectPage).toHaveAttribute('aria-checked', 'true');
             await selectPage.focus();
             await page.keyboard.press('Space');
-            await expect(sidebar.locator('.chat-conv-check input:checked')).toHaveCount(0);
+            await expect(checked).toHaveCount(0);
             await bar.getByText(label('chat.selectPage'), { exact: true }).click();
             await expect(deleteButton).toBeInViewport({ ratio: 1 });
             await expect(selectPage).toBeInViewport({ ratio: 1 });
             const sizes = await bar.evaluate(element => ({ width: element.clientWidth, scroll: element.scrollWidth }));
             expect(sizes.scroll).toBeLessThanOrEqual(sizes.width);
-            await screenshot(page, testInfo, `chat-batch-selection-${width}`);
+            // Capture the tested viewport without the resize used by a full-page capture.
+            await testInfo.attach(`chat-batch-selection-${width}`, {
+                body: await page.screenshot({ animations: 'disabled' }),
+                contentType: 'image/png'
+            });
+            await expect(selectPage).toBeChecked();
+            await expect(deleteButton).toBeEnabled();
             expect(mockApi.writes()).toEqual([]);
 
             await deleteButton.click();
@@ -968,9 +966,57 @@ test.describe('chat: batch selection', () => {
         });
     }
 
+    for (const width of [1440, 390]) {
+        test(`compact pager announces the current list page at ${width}px`, async ({ page, mockApi }) => {
+            await page.setViewportSize({ width, height: 900 });
+            const main = await visit(page, 'chat');
+            await openHistoryDrawer(page);
+            const sidebar = page.locator('.chat-sidebar-inner:visible');
+            const pager = sidebar.locator('.chat-sidebar-pager');
+            const previous = button(pager, 'Previous');
+            const next = button(pager, 'Next');
+            const current = pager.getByRole('status');
+            const records = sidebar.locator('.chat-conv-item');
+            await expect(records).toHaveCount(20);
+            await expect(pager).toContainText('1/2');
+            await expect(pager.getByRole('button')).toHaveCount(2);
+            await expect(previous).toBeDisabled();
+            await expect(pager).toBeInViewport({ ratio: 0.99 });
+            const box = await pager.evaluate(el => {
+                const bounds = el.firstElementChild.getBoundingClientRect();
+                return { width: bounds.width, height: bounds.height, left: bounds.left, right: bounds.right };
+            });
+            console.log('chat compact pager layout', width, JSON.stringify(box));
+            const named = await pager.getByRole('navigation', { name: label('chat.conversations', '会话'), exact: true }).count();
+            const firstMessage = await current.count() ? await current.textContent() : null;
+            const calls = mockApi.calls('GET', '/api/conversations');
+            const before = calls.length;
+            await next.press('Enter');
+            await expect(records).toHaveCount(3);
+            await expect(pager).toContainText('2/2');
+            await expect(next).toBeDisabled();
+            expect(mockApi.calls('GET', '/api/conversations').slice(before).map(call => {
+                const query = new URLSearchParams(call.query);
+                return [query.get('limit'), query.get('offset')];
+            })).toEqual([['20', '20']]);
+            const secondMessage = await current.count() ? await current.textContent() : null;
+            await previous.press('Space');
+            await expect(records).toHaveCount(20);
+            await expect(pager).toContainText('1/2');
+            await expect(previous).toBeDisabled();
+            expect(mockApi.writes()).toEqual([]);
+            expect(named).toBe(1);
+            expect([firstMessage, secondMessage]).toEqual(['1/2', '2/2']);
+            expect(box).toMatchObject({ width: 124, height: 32 });
+            expect(box.left).toBeGreaterThanOrEqual(0);
+            expect(box.right).toBeLessThanOrEqual(width);
+        });
+    }
+
     test('keeps default workspace and project conversations in their own collapsible pages', async ({ page }) => {
         const main = await visit(page, 'chat');
-        const sidebar = main.locator('.chat-sidebar-inner');
+        await openHistoryDrawer(page);
+        const sidebar = historyDrawer(page).locator('.chat-sidebar-inner');
         const workspace = button(sidebar, label('chat.defaultWorkspace') + ' 23');
         const project = button(sidebar, PROJECT.name + ' 21');
         await expect(workspace).toHaveAttribute('aria-expanded', 'true');
@@ -992,6 +1038,7 @@ test.describe('chat: batch selection', () => {
 
     test('resets selections on pagination, search, project filtering and cancel', async ({ page, mockApi }) => {
         await visit(page, 'chat');
+        await openHistoryDrawer(page);
         const sidebar = page.locator('.chat-sidebar-inner:visible');
         const manage = button(sidebar, label('chat.batchManage', '批量管理'));
         const bar = sidebar.locator('.chat-batch-bar');
@@ -1131,7 +1178,7 @@ test('deep assessment: archive filter stays horizontal and switches the list wit
     await expect(unarchived).toBeChecked();
     await expect(draft).toBeVisible();
     await expect(filter).toBeInViewport({ ratio: 1 });
-    await page.setViewportSize({ width: 390, height: 844 });
+    if (!desktopCi) await page.setViewportSize({ width: 390, height: 844 });
     await expect(filter).toBeInViewport({ ratio: 1 });
     expect((await unarchivedLabel.boundingBox()).y).toBe((await archivedLabel.boundingBox()).y);
 
@@ -1205,13 +1252,13 @@ test('deep assessment: graph label color follows the theme with the graph open',
     await page.goto(`/static/app/#/deep-assessments?id=${ASSESSMENT.id}&tab=graph`);
     const main = await ready(page);
     const nodeLabel = main.getByRole('group', { name: '探索图' }).getByRole('button', { name: title });
-    await expect(nodeLabel).toHaveCSS('color', 'rgb(25, 36, 56)');
+    await expect(nodeLabel).toHaveCSS('color', 'rgb(24, 23, 27)');
     const reads = mockApi.calls('GET', `${path}/graph`).length;
 
     await button(page.locator('.cs-header'), label('theme.system', '跟随系统')).click();
-    await page.getByRole('menuitem', { name: label('theme.dark', '暗色'), exact: true }).click();
+    await page.getByRole('menuitemradio', { name: label('theme.dark', '暗色'), exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(nodeLabel).toHaveCSS('color', 'rgb(232, 237, 246)');
+    await expect(nodeLabel).toHaveCSS('color', 'rgb(255, 255, 255)');
     expect(mockApi.calls('GET', `${path}/graph`)).toHaveLength(reads);
     await screenshot(page, testInfo, 'assessment-graph-dark');
     expect(mockApi.writes()).toEqual([]);
@@ -1304,15 +1351,17 @@ test('deep assessment: dense graph keeps labels readable and locates a cross-pag
 
     await button(main, '关闭详情').click();
     await expect(main.locator('.assessment-node-panel')).toHaveCount(0);
-    await page.setViewportSize({ width: 390, height: 844 });
-    await button(main, '适应画布').click();
-    await expect(graph.getByRole('button', { name: goal.title, exact: true })).toBeVisible();
-    await assertNoOverflow(page);
-    await graph.screenshot({ path: testInfo.outputPath('assessment-graph-dense-mobile.png') });
+    if (!desktopCi) {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await button(main, '适应画布').click();
+        await expect(graph.getByRole('button', { name: goal.title, exact: true })).toBeVisible();
+        await assertNoOverflow(page);
+        await graph.screenshot({ path: testInfo.outputPath('assessment-graph-dense-mobile.png') });
+    }
     expect(mockApi.writes()).toEqual([]);
 });
 
-test('deep assessment: graph brief reflects saved intents and the current task summary', async ({ page, mockApi }) => {
+test('deep assessment: graph brief reflects saved intents and the current task summary', { tag: '@mobile' }, async ({ page, mockApi }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const path = `/api/deep-assessments/${ASSESSMENT.id}`;
     const first = { id: 'notes', title: '整理已有记录', status: 'completed' };
@@ -1454,7 +1503,7 @@ test('deep assessment: focused text fields use a complete border without a secon
     const name = drawer.getByRole('textbox', { name: label('deepAssessments.name', '测评名称'), exact: true });
     const objective = drawer.getByRole('textbox', { name: /目标/ });
     const concurrency = drawer.getByRole('spinbutton', { name: label('deepAssessments.concurrency', '并行步骤') });
-    const focusBorder = 'rgb(50, 102, 227)';
+    const focusBorder = 'rgb(63, 63, 70)';
 
     await name.click();
     await expect(name).toBeFocused();
@@ -1500,7 +1549,7 @@ test('deep assessment: new-draft drawer retries options, validates and saves wit
     await expect(drawer).toHaveCount(0);
     await expect(button(main, ASSESSMENT.name)).toBeVisible();
 
-    await page.setViewportSize({ width: 390, height: 650 });
+    if (!desktopCi) await page.setViewportSize({ width: 390, height: 650 });
     await create.click();
     await expect(save).toBeInViewport({ ratio: 1 });
     await drawer.locator('.assessment-form-note').scrollIntoViewIfNeeded();
@@ -1570,14 +1619,17 @@ test('deep assessment: create and select a new project without losing the draft'
     expect(mockApi.calls('GET', '/api/assets/collections')).toEqual([]);
     await createProject.click();
     await expect(projectDrawer).toBeVisible();
-    await expect(saveAssessment).toBeDisabled();
+    // The front dialog also hides the draft from the accessibility tree.
+    const draftDialog = page.getByRole('dialog', { name: label('deepAssessments.create', '新建测评'), includeHidden: true });
+    await expect(draftDialog.getByRole('button', { name: /保存草稿$/, includeHidden: true })).toBeDisabled();
+    await expect(saveAssessment).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expect(projectDrawer).not.toBeVisible();
     await expect(createProject).toBeFocused();
 
     await createProject.click();
     await expect(projectDrawer).toBeVisible();
-    await page.locator('.semi-sidesheet-mask').last().click({ position: { x: 32, y: 300 } });
+    await page.locator('.cs-fluid-drawer-backdrop').click({ position: { x: 32, y: 300 } });
     await expect(projectDrawer).not.toBeVisible();
     await expect(createProject).toBeFocused();
     await expect(saveAssessment).toBeEnabled();
@@ -1585,7 +1637,7 @@ test('deep assessment: create and select a new project without losing the draft'
     await expect(objective).toHaveValue(ASSESSMENT.objective);
     expect(mockApi.writes()).toEqual([]);
 
-    await page.setViewportSize({ width: 390, height: 650 });
+    if (!desktopCi) await page.setViewportSize({ width: 390, height: 650 });
     await createProject.click();
     await assertDrawerFits(page, projectDrawer);
     const projectName = projectDrawer.getByLabel(label('projects.projectName', '项目名称'), { exact: true });
@@ -1736,8 +1788,8 @@ test('vulnerability: dashboard deep link, detail retry, evidence and close; new 
     await expect(page).toHaveURL(/#\/vulnerabilities$/);
     await button(page.locator('#main-content'), label('vulnerability.addVuln', '添加漏洞')).click();
     const editor = page.getByRole('dialog');
-    await expect(editor).toHaveClass(/semi-sidesheet-inner/);
-    await button(editor.locator('.semi-sidesheet-footer'), label('common.save', '保存')).click();
+    await expect(editor).toHaveClass(/cs-fluid-drawer/);
+    await button(editor.locator('.cs-fluid-drawer-footer'), label('common.save', '保存')).click();
     await expect(editor.getByText(label('vulnerabilityModal.titleRequired', '请填写漏洞标题'), { exact: true })).toBeVisible();
     expect(mockApi.writes()).toEqual([]);
     await button(editor, label('common.cancel', '取消')).click();
@@ -1751,18 +1803,18 @@ for (const width of [1440, 1024, 390]) {
         await readsCompleted(mockApi, PAGE_READS.projects);
         const list = main.locator('.project-list-card');
         const pager = list.locator('.project-list-pagination');
-        await expect(list.locator('.semi-table-tbody > tr')).toHaveCount(1);
+        await expect(list.getByRole('table', { name: '项目列表', exact: true }).locator('tbody > tr')).toHaveCount(1);
         await expect(pager).toContainText('1/1');
         await expect(pager.getByRole('button', { name: 'Previous', exact: true })).toBeDisabled();
         await expect(pager.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
-        await expect(list.locator('.semi-table-pagination-info, .semi-page-total, .semi-page-switch')).toHaveCount(0);
+        await expect(list.locator('.cs-fluid-table-pagination, .semi-page-total, .semi-page-switch')).toHaveCount(0);
         await assertNoOverflow(page);
 
         const listBox = await list.boundingBox();
         const detailBox = await main.locator('.project-detail').boundingBox();
-        const detailBottom = await main.locator('.project-detail .cs-section-card').last().boundingBox();
+        const detailBottom = await main.getByRole('tabpanel').locator('.cs-section-card').last().boundingBox();
         const pagerBox = await pager.boundingBox();
-        const controlsBox = await pager.locator('.semi-page').boundingBox();
+        const controlsBox = await pager.getByRole('navigation', { name: label('projects.projectList', '项目列表') }).boundingBox();
         expect(controlsBox.height).toBeLessThanOrEqual(36);
         expect(controlsBox.x).toBeGreaterThanOrEqual(listBox.x);
         expect(controlsBox.x + controlsBox.width).toBeLessThanOrEqual(listBox.x + listBox.width);
@@ -1774,7 +1826,7 @@ for (const width of [1440, 1024, 390]) {
             expect(detailBox.y).toBeGreaterThanOrEqual(listBox.y + listBox.height);
         }
 
-        const tableBody = list.locator('.semi-table-body');
+        const tableBody = list.locator('.cs-table-scroll');
         const scrollLeft = await tableBody.evaluate(element => {
             element.scrollLeft = element.scrollWidth;
             return element.scrollLeft;
@@ -1796,7 +1848,7 @@ test('project: list height follows the active detail tab', async ({ page, mockAp
         await main.getByRole('tab', { name, exact: true }).click();
         await ready(page);
         const listBox = await main.locator('.project-list-card').boundingBox();
-        const detailBottom = await main.locator('.project-detail .cs-section-card').last().boundingBox();
+        const detailBottom = await main.getByRole('tabpanel').locator('.cs-section-card').last().boundingBox();
         expect(Math.abs(listBox.y + listBox.height - detailBottom.y - detailBottom.height)).toBeLessThanOrEqual(1);
     }
     expect(mockApi.writes()).toEqual([]);
@@ -1817,13 +1869,13 @@ test('project: compact pagination supports selection, filtering and a shrinking 
     const main = await visit(page, 'projects');
     const list = main.locator('.project-list-card');
     const pager = list.locator('.project-list-pagination');
-    const rows = list.locator('.semi-table-tbody > tr');
+    const rows = list.getByRole('table', { name: '项目列表', exact: true }).locator('tbody > tr');
     const next = pager.getByRole('button', { name: 'Next', exact: true });
     const previous = pager.getByRole('button', { name: 'Previous', exact: true });
     await expect(rows).toHaveCount(10);
     await expect(pager).toContainText('1/2');
     const listBox = await list.boundingBox();
-    const detailBottom = await main.locator('.project-detail .cs-section-card').last().boundingBox();
+    const detailBottom = await main.getByRole('tabpanel').locator('.cs-section-card').last().boundingBox();
     expect(Math.abs(listBox.y + listBox.height - detailBottom.y - detailBottom.height)).toBeLessThanOrEqual(1);
     await next.click();
     await expect(rows).toHaveCount(1);
@@ -1843,14 +1895,16 @@ test('project: compact pagination supports selection, filtering and a shrinking 
     await expect(rows).toHaveCount(10);
     await expect(pager).toContainText('1/2');
     await next.click();
-    const status = list.locator('.project-toolbar .semi-select');
+    const status = list.locator('.project-toolbar').getByRole('combobox');
     await status.click();
     await page.getByRole('option').filter({ hasText: label('projects.statusActive', '进行中') }).click();
     await expect(rows).toHaveCount(10);
     await expect(pager).toContainText('1/1');
     await expect(next).toBeDisabled();
-    await status.click();
-    await page.getByRole('option').filter({ hasText: label('projects.all', '全部') }).click();
+    await expect(page.getByRole('listbox')).toBeHidden();
+    await status.press('Enter');
+    await status.press('Home');
+    await page.getByRole('option', { name: label('projects.all', '全部'), exact: true }).press('Enter');
     await next.click();
     mockApi.respond('GET', '/api/projects', { json: { projects: [PROJECT], total: 1 } });
     await button(main.locator('.cs-page-header'), label('common.refresh', '刷新')).click();
@@ -1923,32 +1977,40 @@ test('project: dashboard jump, fact detail opens/closes and create validates the
     await button(page.locator('#main-content'), PROJECT.name).click();
     await expect(page).toHaveURL(new RegExp(`#/projects\\?id=${PROJECT.id}$`));
     const main = await ready(page);
-    await button(main, FACT.summary).click();
+    const fact = button(main, FACT.summary);
+    await fact.click();
     const drawer = page.getByRole('dialog');
+    await expect(drawer).toHaveClass(/cs-fluid-drawer/);
     await expect(drawer.getByText(FACT.body, { exact: true })).toBeVisible();
-    const backdrop = page.locator('.semi-sidesheet-mask');
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeVisible();
+    const backdrop = page.locator('.cs-fluid-drawer-backdrop');
     const outside = { position: { x: 32, y: 300 } };
     await backdrop.click(outside);
     await expect(drawer).toHaveCount(0);
+    await expect(fact).toBeFocused();
 
     const projectRow = main.getByRole('row').filter({ hasText: PROJECT.name });
     await button(projectRow, label('projects.archiveProject', '归档')).click();
     const confirmation = page.getByRole('dialog');
     await expect(confirmation).toContainText(label('projects.confirmArchiveProject'));
-    await page.locator('.semi-modal-wrap').click(outside);
+    const dialogBox = await confirmation.boundingBox();
+    expect(dialogBox.x).toBeGreaterThan(outside.position.x);
+    await page.mouse.click(outside.position.x, outside.position.y);
     await expect(confirmation).toHaveCount(0);
     expect(mockApi.writes()).toEqual([]);
 
     const openProject = button(main, label('projects.newProjectCta', '+ 新建项目'));
     await openProject.click();
     const dialog = page.getByRole('dialog');
-    const create = button(dialog.locator('.semi-sidesheet-footer'), label('projects.createProject', '创建项目'));
+    const editorBackdrop = page.locator('.cs-fluid-drawer-backdrop');
+    const create = button(dialog.locator('.cs-fluid-drawer-footer'), label('projects.createProject', '创建项目'));
     await expect(dialog).toBeFocused();
     await page.keyboard.press('Shift+Tab');
     await expect(create).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(dialog.locator('button.semi-sidesheet-close')).toBeFocused();
-    await backdrop.click(outside);
+    await expect(dialog.getByRole('button', { name: '关闭', exact: true })).toBeFocused();
+    await editorBackdrop.click(outside);
     await expect(dialog).toHaveCount(0);
     await expect(openProject).toBeFocused();
     await openProject.click();
@@ -1964,7 +2026,7 @@ test('project: dashboard jump, fact detail opens/closes and create validates the
     await create.click();
     try {
         await expect(create).toBeDisabled();
-        await backdrop.click(outside);
+        await editorBackdrop.click(outside);
         await expect(dialog).toBeVisible();
     } finally {
         finishSave({ status: 503, json: { error: '示例保存失败，可重试' } });
@@ -1993,9 +2055,10 @@ test.describe('import drawers on a narrow screen', () => {
             const open = button(main, trigger);
             await open.click();
             const drawer = page.getByRole('dialog', { name: title });
-            await expect(drawer).toHaveClass(/semi-sidesheet-inner/);
+            const fluid = id === 'asset-library';
+            await expect(drawer).toHaveClass(fluid ? /cs-fluid-drawer/ : /semi-sidesheet-inner/);
             await assertDrawerFits(page, drawer);
-            const submit = drawer.locator('.semi-sidesheet-footer').getByRole('button', { name: action });
+            const submit = drawer.locator(fluid ? '.cs-fluid-drawer-footer' : '.semi-sidesheet-footer').getByRole('button', { name: action });
             await expect(submit).toBeDisabled();
             await expect(submit).toBeInViewport({ ratio: 1 });
             await page.keyboard.press('Escape');
@@ -2005,7 +2068,7 @@ test.describe('import drawers on a narrow screen', () => {
             await page.setViewportSize({ width: 1440, height: 1000 });
             await open.click();
             await expect(drawer).toBeVisible();
-            await page.locator('.semi-sidesheet-mask').click({ position: { x: 32, y: 300 } });
+            await page.locator(fluid ? '.cs-fluid-drawer-backdrop' : '.semi-sidesheet-mask').click({ position: { x: 32, y: 300 } });
             await expect(drawer).toHaveCount(0);
             expect(mockApi.writes()).toEqual([]);
         });
@@ -2030,29 +2093,27 @@ test('shared JsonViewer: real settings response expands and collapses', async ({
 test.describe('mobile @mobile', () => {
     test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
-    test('navigation opens, closes and selects a nested page without horizontal overflow', async ({ page }) => {
+    test('navigation opens, closes and selects vulnerabilities without horizontal overflow', async ({ page }) => {
         await visit(page, 'dashboard');
         await expect(page.locator('.cs-sider')).toHaveCount(0);
         const open = button(page.locator('.cs-header'), label('common.expandPanel', '展开面板'));
         await open.click();
         const nav = page.getByRole('dialog').filter({ has: page.locator('.cs-sidebar-inner') });
         await expect(nav).toBeVisible();
-        await expect(nav.getByText(APP_VERSION, { exact: true })).toBeVisible();
+        await expect(nav.getByRole('button', { name: 'Penny' })).toBeVisible();
         await assertDrawerFits(page, nav);
-        // Semi v2's built-in close icon has no accessible name; scope it to this dialog.
-        await nav.locator('button.semi-sidesheet-close').click();
+        await button(nav, label('common.close', '关闭')).click();
         await expect(nav).toHaveCount(0);
         await open.click();
-        await nav.getByRole('menuitem', { name: label('nav.assets', '资产管理'), exact: true }).click();
-        await nav.getByRole('menuitem', { name: label('nav.assetLibrary', '资产库'), exact: true }).click();
-        await expect(page).toHaveURL(/#\/asset-library$/);
+        await nav.getByRole('button', { name: label('nav.vulnerabilities', '漏洞管理'), exact: true }).click();
+        await expect(page).toHaveURL(/#\/vulnerabilities$/);
         await expect(nav).toHaveCount(0);
         const main = await ready(page);
-        await expect(main.getByRole('combobox', { name: label('assets.scopeLabel') })).toHaveText(label('assets.scopeAll'));
+        await expect(main.getByRole('heading', { name: label('nav.vulnerabilities', '漏洞管理') })).toBeVisible();
         await assertNoOverflow(page);
         await open.click();
-        await expect(nav.getByRole('menuitem', { name: label('nav.assetLibrary', '资产库'), exact: true })).toHaveClass(/semi-navigation-item-selected/);
-        await nav.locator('button.semi-sidesheet-close').click();
+        await expect(nav.getByRole('button', { name: label('nav.vulnerabilities', '漏洞管理'), exact: true })).toHaveAttribute('aria-current', 'page');
+        await button(nav, label('common.close', '关闭')).click();
     });
 
     for (const id of ['dashboard', 'deep-assessments', 'projects', 'vulnerabilities']) {
@@ -2067,7 +2128,7 @@ test.describe('mobile @mobile', () => {
     test('info collection: the results title and actions fit in the card header', async ({ page }) => {
         const main = await visit(page, 'info-collect');
         const titleText = label('infoCollectPage.queryResults', '查询结果');
-        const header = main.locator('.semi-card-header-wrapper').filter({ hasText: titleText });
+        const header = main.locator('.cs-card-heading').filter({ hasText: titleText });
         const title = header.getByText(titleText, { exact: true });
         const importButton = button(header, label('assets.importSelected', '入库所选'));
 

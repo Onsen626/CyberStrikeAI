@@ -1,0 +1,50 @@
+.dn-items { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; padding-inline: 12px; }
+.is-compact .dn-items { padding-inline: 8px; }
+.dn-navigation .dn-row {
+    box-sizing: border-box; width: 100%; height: 36px; min-width: 0;
+    display: flex; align-items: center; justify-content: flex-start;
+    padding-inline: 12px; border: 0; border-radius: 7px; background: transparent;
+    color: var(--semi-color-text-0); font: inherit; font-size: 13px; cursor: pointer;
+}
+.dn-navigation .dn-row svg[data-penny-icon] { width: 18px; height: 18px; flex-shrink: 0; stroke-width: 1.5; }
+.dn-navigation .dn-label { display: flex; align-items: center; gap: 10px; text-align: start; }
+.dn-navigation .dn-row[aria-current="page"] { color: var(--foreground); font-weight: 600; background: var(--cs-nav-selected); box-shadow: none; }
+.is-compact .dn-navigation .dn-row { padding-inline: 0; justify-content: center; }
+.dn-navigation .dn-row[data-current-group] { color: var(--foreground); background: var(--cs-nav-selected); box-shadow: none; }
+.dn-popup.cs-shell-popover { width: max-content; min-width: 0; max-width: min(280px, var(--available-width)); background-color: var(--cs-shell-elevated); }
+.dn-popup [role="menuitem"] { height: auto; min-height: 36px; }
+.dn-popup [role="menuitem"] .truncate { white-space: normal; overflow-wrap: anywhere; }
+.dn-navigation { position: relative; isolation: isolate; }
+.dn-highlight { position: absolute; inset: 0 auto auto 0; pointer-events: none; border-radius: 7px; background: var(--semi-color-fill-0); }
+
+/* Match the phone menu's original row boxes and nested spacing. */
+.dn-mobile .dn-items { padding-block-start: 12px; }
+.dn-mobile .dn-group { padding-block-end: 3px; }
+.dn-mobile .dn-group:last-child { padding-block-end: 0; }
+.dn-mobile .dn-child-list > div {
+    display: grid;
+    gap: 3px;
+    padding: 11px 0 0;
+}
+.dn-mobile .dn-row {
+    line-height: 20px;
+    font-weight: 450;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.dn-mobile .dn-row[aria-current="page"] { font-weight: 600; }
+.dn-mobile .dn-child-row { padding-inline-start: 40px; }
+.dn-mobile:dir(rtl) .dn-child-row { padding-inline-start: 52px; }
+.dn-mobile:dir(rtl) .dn-label { gap: 22px; }
+.dn-mobile .dn-label { min-width: 0; }
+.dn-mobile .dn-label-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variation-settings: normal; }
+.dn-mobile .dn-label-icon {
+    display: inline-flex;
+    flex: 0 0 20px;
+    color: var(--semi-color-text-2);
+}
+.dn-mobile .dn-group-trigger > span:first-child { min-width: 0; color: inherit; }
+.dn-mobile .dn-group-trigger > span:first-child > span { color: inherit; }
+.dn-mobile .dn-group-trigger > span:last-child { rotate: 90deg; }
+.dn-mobile .dn-group-trigger[aria-expanded="true"] > span:last-child { rotate: 180deg; }
+.dn-mobile .dn-group-trigger[data-selected-child] .dn-label-icon,
+.dn-mobile .dn-row[aria-current="page"] .dn-label-icon { color: var(--foreground); }

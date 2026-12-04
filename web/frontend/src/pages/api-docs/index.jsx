@@ -1,18 +1,44 @@
-import { useEffect, useMemo, useState } from 'react';
+import { RefreshCw } from '../../components/icons';
+import { DisplayBadge } from '../../components/fluid/DisplayBadge';
+import { Button as FluidButton } from '../../components/fluid/Button';
+import { SectionSeparator } from '../../components/fluid/SectionSeparator';
+import { Tabs, TabsItem, TabsPanel } from '../../components/fluid/vendor/base/tabs';
+import { useEffect, useId, useMemo, useState } from 'react';
 import {
-    Button, Card, Divider, Input, Select, Space, Tabs, Tag, TextArea, Typography
+    Button, Input, Space, Tag, TextArea, Typography
 } from '@douyinfe/semi-ui';
-import { IconRefresh, IconSearch, IconSend } from '@douyinfe/semi-icons';
+import { SearchField } from '../../components/fluid/forms/SearchField';
+import { Select, SelectContent, SelectItem, SelectTrigger } from '../../components/fluid/vendor/base/select';
+import { IconSend } from '../../components/icons';
 import { api, errorMessage, request } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { PageHeader, SectionCard, JsonViewer, toastError } from '../../components/ui';
 import './page.css';
 
-const { Text, Paragraph } = Typography;
+const { Text } = Typography;
 
 const METHOD_COLOR = {
     get: 'blue', post: 'green', put: 'orange', delete: 'red', patch: 'violet', head: 'grey', options: 'grey'
 };
+
+const catalogFont = '"Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif';
+const catalogText = { fontFamily: catalogFont, fontSize: 14, lineHeight: '20px', color: 'var(--semi-color-text-0)' };
+const catalogMuted = { ...catalogText, color: 'var(--semi-color-text-2)' };
+
+function MethodBadge({ method }) {
+    const tone = METHOD_COLOR[method.toLowerCase()] || 'grey';
+    return <DisplayBadge tone={tone} style={{
+        color: `rgb(var(--semi-${tone}-8))`,
+        backgroundColor: `rgba(var(--semi-${tone}-5), 0.15)`,
+        borderRadius: 'var(--semi-border-radius-small)',
+        boxSizing: 'border-box',
+        fontFamily: catalogFont,
+        fontSize: 12,
+        lineHeight: '16px',
+        height: 20,
+        padding: '2px 8px'
+    }}>{method}</DisplayBadge>;
+}
 
 function buildOperations(spec) {
     const paths = spec?.paths || {};
@@ -101,7 +127,7 @@ function TryPanel({ operation, spec }) {
 
     return (
         <div className="api-docs-try">
-            <Divider margin="12px 0" />
+            <SectionSeparator compact decorative />
             <Text strong>在线调试</Text>
             {pathParams.length > 0 && (
                 <div className="api-docs-try-fields">
@@ -144,6 +170,31 @@ function TryPanel({ operation, spec }) {
                     <JsonViewer value={result.payload} title="响应" />
                 </div>
             )}
+        </div>
+    );
+}
+
+function ReferenceTabs({ operation }) {
+    const idPrefix = useId();
+    const [tab, setTab] = useState(0);
+    const sections = [
+        { label: '参数', title: 'Request Parameters', value: operation.parameters || [] },
+        { label: '请求体', title: 'Request Body', value: operation.requestBody || {} },
+        { label: '响应', title: 'Responses', value: operation.responses || {} }
+    ];
+    return (
+        <div className="cs-fluid-scope">
+            <Tabs className="api-docs-reference-tabs" selectedIndex={tab} onSelect={setTab} idPrefix={idPrefix}>
+                {sections.map(({ label }, index) => <TabsItem key={label} index={index} label={label} />)}
+            </Tabs>
+            <div className="api-docs-reference-content">
+                {sections.map(({ title, value }, index) => (
+                    <TabsPanel key={title} className="api-docs-reference-panel" keepMounted index={index}
+                        selectedIndex={tab} idPrefix={idPrefix} tabIndex={0}>
+                        <JsonViewer value={value} title={title} collapsed />
+                    </TabsPanel>
+                ))}
+            </div>
         </div>
     );
 }
@@ -195,26 +246,29 @@ export default function ApiDocsPage() {
             <PageHeader
                 title={t('apiDocs.title', null, 'API 文档')}
                 description={spec?.info?.description || 'CyberStrikeAI 开放接口'}
-                extra={<Button icon={<IconRefresh />} onClick={load} loading={loading}>重新加载</Button>}
+                extra={<FluidButton variant="secondary" leadingIcon={RefreshCw} onClick={load} loading={loading}>重新加载</FluidButton>}
             />
             <div className="api-docs-layout">
-                <Card className="api-docs-sidebar" bordered={false}>
-                    <Space vertical style={{ width: '100%' }} spacing={8}>
-                        <Input prefix={<IconSearch />} value={keyword} onChange={setKeyword} placeholder="搜索路径或说明" />
-                        <Select
-                            value={method}
-                            onChange={setMethod}
-                            style={{ width: '100%' }}
-                            optionList={[
-                                { value: 'all', label: '全部方法' },
-                                ...['GET', 'POST', 'PUT', 'DELETE', 'PATCH'].map(item => ({ value: item, label: item }))
-                            ]}
-                        />
-                    </Space>
+                <SectionCard className="api-docs-sidebar">
+                    <div className="api-docs-filters">
+                        <SearchField width="100%" value={keyword} onChange={event => setKeyword(event.currentTarget.value)}
+                            placeholder="搜索路径或说明" aria-label="搜索路径或说明" />
+                        <div className="cs-fluid-scope">
+                            <Select value={method} onValueChange={setMethod}>
+                                <SelectTrigger aria-label="请求方法" />
+                                <SelectContent>
+                                    <SelectItem index={0} value="all">全部方法</SelectItem>
+                                    {['GET', 'POST', 'PUT', 'DELETE', 'PATCH'].map((name, index) => (
+                                        <SelectItem key={name} index={index + 1} value={name}>{name}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    </div>
                     <div className="api-docs-list">
                         {grouped.map(([tag, items]) => (
                             <div className="api-docs-group" key={tag}>
-                                <Text type="tertiary" className="api-docs-group-title">{tag}</Text>
+                                <span className="api-docs-group-title" style={{ ...catalogMuted, fontSize: 11 }}>{tag}</span>
                                 {items.map(op => (
                                     <button
                                         type="button"
@@ -222,39 +276,29 @@ export default function ApiDocsPage() {
                                         className={`api-docs-item ${selected?.id === op.id ? 'is-active' : ''}`}
                                         onClick={() => setSelectedId(op.id)}
                                     >
-                                        <Tag size="small" color={METHOD_COLOR[op.method.toLowerCase()]}>{op.method}</Tag>
+                                        <MethodBadge method={op.method} />
                                         <span className="api-docs-item-path">{op.path}</span>
                                     </button>
                                 ))}
                             </div>
                         ))}
-                        {!loading && grouped.length === 0 && <Text type="tertiary">没有匹配的接口</Text>}
+                        {!loading && grouped.length === 0 && <span style={catalogMuted}>没有匹配的接口</span>}
                     </div>
-                </Card>
+                </SectionCard>
                 <div className="api-docs-detail">
-                    {error && <Card bordered={false}><Text type="danger">{errorMessage(error)}</Text></Card>}
+                    {error && <SectionCard><span style={{ ...catalogText, color: 'var(--semi-color-danger)' }}>{errorMessage(error)}</span></SectionCard>}
                     {selected ? (
-                        <Card bordered={false}>
+                        <SectionCard>
                             <div className="api-docs-detail-head">
-                                <Tag color={METHOD_COLOR[selected.method.toLowerCase()]}>{selected.method}</Tag>
+                                <MethodBadge method={selected.method} />
                                 <code className="api-docs-detail-path">{selected.path}</code>
                             </div>
-                            <Paragraph>{selected.summary || '无说明'}</Paragraph>
-                            <Tabs type="line">
-                                <Tabs.TabPane itemKey="params" tab="参数">
-                                    <JsonViewer value={selected.operation.parameters || []} title="Request Parameters" collapsed />
-                                </Tabs.TabPane>
-                                <Tabs.TabPane itemKey="body" tab="请求体">
-                                    <JsonViewer value={selected.operation.requestBody || {}} title="Request Body" collapsed />
-                                </Tabs.TabPane>
-                                <Tabs.TabPane itemKey="responses" tab="响应">
-                                    <JsonViewer value={selected.operation.responses || {}} title="Responses" collapsed />
-                                </Tabs.TabPane>
-                            </Tabs>
+                            <p style={{ ...catalogText, margin: 0 }}>{selected.summary || '无说明'}</p>
+                            <ReferenceTabs operation={selected.operation} />
                             <TryPanel operation={selected} spec={spec} />
-                        </Card>
+                        </SectionCard>
                     ) : (
-                        <Card bordered={false}><Text type="tertiary">{loading ? '加载中…' : '选择左侧接口查看详情'}</Text></Card>
+                        <SectionCard><span style={catalogMuted}>{loading ? '加载中…' : '选择左侧接口查看详情'}</span></SectionCard>
                     )}
                 </div>
             </div>

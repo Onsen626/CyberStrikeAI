@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
     Button, Input, Radio, RadioGroup, Select, Space, Tag, TextArea, Typography
 } from '@douyinfe/semi-ui';
-import { IconRefresh, IconSearch } from '@douyinfe/semi-icons';
+import { IconRefresh, IconSearch } from '../../components/icons';
 import {
     ErrorBanner, KeyValueList, SectionCard, toastError, toastSuccess
 } from '../../components/ui';

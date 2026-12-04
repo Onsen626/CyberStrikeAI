@@ -12,9 +12,15 @@
 .api-docs-item.is-active { background: var(--semi-color-primary-light-default); }
 .api-docs-item-path { font-size: 12px; font-family: "SFMono-Regular", Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .api-docs-detail { display: flex; flex-direction: column; gap: 12px; }
-.api-docs-detail > .semi-card { border-radius: 12px; border: 1px solid var(--semi-color-border); }
+.api-docs-layout > .cs-section-card, .api-docs-detail > .cs-section-card { margin-bottom: 0; }
+.api-docs-detail > .cs-section-card { border-radius: 12px; }
 .api-docs-detail-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
 .api-docs-detail-path { font-size: 13px; background: var(--semi-color-fill-0); padding: 3px 8px; border-radius: 6px; }
+.api-docs-reference-tabs { border-bottom: 1px solid var(--semi-color-border); }
+.api-docs-reference-content { padding-block: 5px; }
+.api-docs-reference-panel { width: 100%; overflow: hidden; color: var(--semi-color-text-0); }
+.api-docs-reference-panel:focus-visible { outline: 2px solid var(--focus-ring); }
+
 .api-docs-try { display: flex; flex-direction: column; gap: 10px; }
 .api-docs-try-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
 .api-docs-try-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--semi-color-text-2); }
@@ -26,3 +32,6 @@
     .api-docs-sidebar { position: static; }
     .api-docs-list { max-height: 320px; }
 }
+
+.api-docs-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.api-docs-filters [role="combobox"] { width: 100%; height: 32px; }

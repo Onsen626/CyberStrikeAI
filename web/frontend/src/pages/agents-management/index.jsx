@@ -1,13 +1,31 @@
 import { useState } from 'react';
-import { Button, Form, Input, Select, Space, Switch, Tag, Typography } from '@douyinfe/semi-ui';
-import { IconDelete, IconEdit, IconPlus, IconRefresh, IconSearch } from '@douyinfe/semi-icons';
+import { Button, Form, Select, Space, Switch, Typography } from '@douyinfe/semi-ui';
+import { IconDelete, IconEdit, IconPlus } from '../../components/icons';
+import { DisplayBadge } from '../../components/fluid/DisplayBadge';
+import { FluidDrawer } from '../../components/fluid/Drawer';
+import { FluidDataTable } from '../../components/fluid/FluidDataTable';
+import { OverflowText } from '../../components/fluid/OverflowText';
+import { RefreshButton } from '../../components/fluid/RefreshButton';
+import { SearchField } from '../../components/fluid/forms/SearchField';
+import { typeClass } from '../../components/fluid/vendor/type-scale';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
-import { DataTable, ErrorBanner, JsonViewer, KeyValueList, MarkdownView, PageHeader, SectionCard, confirmAction, toastError, toastSuccess, Drawer } from '../../components/ui';
+import { ErrorBanner, JsonViewer, KeyValueList, MarkdownView, PageHeader, SectionCard, confirmAction, toastError, toastSuccess, Drawer } from '../../components/ui';
+import './catalog-table.css';
 
 const { Text } = Typography;
+
+function AgentCatalogBadge({ tone = 'gray', children }) {
+    const palette = tone === 'purple' ? 'purple' : 'grey';
+    return (
+        <DisplayBadge tone={tone} className={`agent-catalog-badge ${typeClass('caption')}`}
+            style={{ color: `rgb(var(--semi-${palette}-8))`, backgroundColor: `rgba(var(--semi-${palette}-5), 0.15)` }}>
+            {children}
+        </DisplayBadge>
+    );
+}
 
 export default function AgentsManagementPage() {
     const t = useT();
@@ -71,14 +89,21 @@ export default function AgentsManagementPage() {
                 <Space vertical spacing={0} align="start">
                     <Space>
                         <Text strong>{value || record.id}</Text>
-                        {record.is_orchestrator && <Tag size="small" color="purple">编排器</Tag>}
+                        {record.is_orchestrator && <AgentCatalogBadge tone="purple">编排器</AgentCatalogBadge>}
                     </Space>
-                    <Text type="tertiary">{record.filename}</Text>
+                    <span className={`agent-catalog-filename ${typeClass('subtitle')}`}>{record.filename}</span>
                 </Space>
             )
         },
-        { title: '类型', dataIndex: 'kind', width: 110, render: value => <Tag size="small">{value || 'sub'}</Tag> },
-        { title: '描述', dataIndex: 'description', render: value => <Text type="tertiary" ellipsis={{ showTooltip: true }} style={{ maxWidth: 460 }}>{value || '—'}</Text> },
+        { title: '类型', dataIndex: 'kind', width: 110, render: value => <AgentCatalogBadge>{value || 'sub'}</AgentCatalogBadge> },
+        {
+            title: '描述', dataIndex: 'description', render: value => (
+                <OverflowText className={`agent-catalog-description ${typeClass('subtitle')}`}
+                    tooltipClassName="agent-catalog-description-tooltip" focusableWhenClipped>
+                    {value || '—'}
+                </OverflowText>
+            )
+        },
         {
             title: '操作', width: 180, render: (_, record) => (
                 <Space>
@@ -97,7 +122,7 @@ export default function AgentsManagementPage() {
                 description={agents.data?.dir ? `目录：${agents.data.dir}` : '以 Markdown 文件定义的子智能体与编排器。'}
                 extra={(
                     <Space>
-                        <Button icon={<IconRefresh />} onClick={() => agents.reload()} loading={agents.loading}>刷新</Button>
+                        <RefreshButton appearance="legacy-light" onClick={() => agents.reload()} busy={agents.loading}>刷新</RefreshButton>
                         {canWrite && <Button theme="solid" type="primary" icon={<IconPlus />} onClick={() => setEditor({ record: null, form: {} })}>新建智能体</Button>}
                     </Space>
                 )}
@@ -105,13 +130,16 @@ export default function AgentsManagementPage() {
             {agents.data?.error && <ErrorBanner error={agents.data.error} />}
             <SectionCard title={`智能体（${rows.length}）`}>
                 <ErrorBanner error={agents.error} onRetry={() => agents.reload()} />
-                <DataTable
+                <FluidDataTable
+                    role="grid"
+                    className="agent-catalog-data"
                     columns={columns}
                     dataSource={rows}
                     rowKey="filename"
                     loading={agents.loading}
-                    pagination={{ pageSize: 20 }}
-                    toolbar={<Input prefix={<IconSearch />} value={search} onChange={setSearch} placeholder="搜索名称或文件名" style={{ width: 280 }} />}
+                    pagination={{ client: true, pageSize: 20, showRange: true, hideOnEmpty: true }}
+                    toolbar={<SearchField width={280} value={search} onChange={event => setSearch(event.currentTarget.value)}
+                        aria-label="搜索名称或文件名" placeholder="搜索名称或文件名" />}
                 />
             </SectionCard>
 
@@ -146,7 +174,7 @@ export default function AgentsManagementPage() {
                 </Form>
             </Drawer>
 
-            <Drawer title={detail?.name || '智能体详情'} visible={Boolean(detail)} onCancel={() => setDetail(null)} width={720}>
+            <FluidDrawer title={detail?.name || '智能体详情'} visible={Boolean(detail)} onCancel={() => setDetail(null)} width={720} footer={null}>
                 {detail && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                         <KeyValueList items={[
@@ -161,7 +189,7 @@ export default function AgentsManagementPage() {
                         <JsonViewer value={detail.raw || detail} title="原始 Markdown" collapsed />
                     </div>
                 )}
-            </Drawer>
+            </FluidDrawer>
         </div>
     );
 }

@@ -1,7 +1,7 @@
 /** 内联 HITL 审批卡：显示待审批工具与参数，支持批准 / 拒绝 / 忽略。 */
 import { useMemo, useState } from 'react';
 import { Button, Card, Collapse, Input, Space, Tag, Typography } from '@douyinfe/semi-ui';
-import { IconTick, IconClose } from '@douyinfe/semi-icons';
+import { IconTick, IconClose } from '../../components/icons';
 import { useT } from '../../lib/i18n';
 import { formatDateTime } from '../../lib/format';
 import { prettyJson } from './stream';

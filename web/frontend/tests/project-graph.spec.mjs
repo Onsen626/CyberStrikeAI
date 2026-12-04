@@ -122,7 +122,7 @@ test('project graph: readable fit, full overview previews and search work with a
 
     await side.getByRole('button', { name: '详情', exact: true }).click();
     await expect(page.getByText(detail.body)).toBeVisible();
-    await page.locator('.semi-sidesheet').getByRole('button', { name: '关闭', exact: true }).click();
+    await page.getByRole('dialog', { name: '事实详情' }).locator('.cs-fluid-drawer-header').getByRole('button', { name: '关闭', exact: true }).click();
 
     await side.getByRole('button', { name: '关联问题 1', exact: true }).click();
     await expect(side.getByText('vuln:sample-0')).toBeVisible();

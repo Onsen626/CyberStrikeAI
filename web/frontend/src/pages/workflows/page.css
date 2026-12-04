@@ -9,7 +9,64 @@
     margin-bottom: 10px;
 }
 
-.workflow-tabs { margin-bottom: 12px; }
+.workflow-catalog-table {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.workflow-catalog-table .cs-table-scroll { container-type: inline-size; }
+.workflow-catalog-table :is(th, td) {
+    box-sizing: border-box;
+    overflow-wrap: break-word;
+    vertical-align: middle;
+    border-bottom-color: var(--semi-color-border);
+}
+.workflow-catalog-table thead th {
+    padding: 8px 16px;
+    background-color: var(--semi-color-bg-1);
+    color: var(--semi-color-text-2);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 20px;
+    border-bottom-width: 2px;
+}
+/* Keep the fixed columns from shrinking; the name column sizes from its content. */
+.workflow-catalog-table th:nth-child(2) { --catalog-column-width: 150px; }
+.workflow-catalog-table th:nth-child(3) { --catalog-column-width: 80px; }
+.workflow-catalog-table th:nth-child(4) { --catalog-column-width: 165px; }
+.workflow-catalog-table th:nth-child(5) { --catalog-column-width: 260px; }
+.workflow-catalog-table th:not(:first-child) {
+    width: var(--catalog-column-width);
+    min-width: var(--catalog-column-width);
+}
+.workflow-catalog-table tbody tr:not([data-slot="table-empty"]) > td {
+    padding: 16px;
+    color: var(--semi-color-text-0);
+    font-size: 13px;
+    line-height: 20px;
+}
+.workflow-catalog-table [data-slot="table-empty"] { --table-view-w: 100cqi; }
+.workflow-catalog-table .cs-fluid-table-pagination { min-height: 60px; padding-block-start: 0; }
+
+.workflow-runs-table :is(th, td) {
+    box-sizing: border-box;
+    padding-inline: 16px;
+    overflow-wrap: break-word;
+    vertical-align: middle;
+    border-bottom-color: var(--semi-color-border);
+}
+.workflow-runs-table thead th {
+    background-color: var(--semi-color-fill-0);
+    color: var(--semi-color-text-2);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 20px;
+    border-bottom-width: 2px;
+}
+.workflow-runs-table tbody tr:not([data-slot="table-empty"]) > td {
+    padding-block: 16px;
+    color: var(--semi-color-text-0);
+    font-size: 13px;
+    line-height: 21px;
+}
 
 .workflow-name-button {
     display: flex;
@@ -34,7 +91,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-.workflow-name-button:hover .workflow-name-text { color: var(--semi-color-primary); }
+.workflow-name-button:hover .workflow-name-text { color: var(--cs-accent-text); }
 .workflow-name-sub {
     font-size: 11px;
     color: var(--semi-color-text-3);
@@ -56,12 +113,38 @@
 .workflow-detail-stack { display: flex; flex-direction: column; gap: 16px; }
 .workflow-detail-tags { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
+.workflow-node-table :is(th, td) { border-bottom-color: var(--semi-color-border); }
+.workflow-node-table :is(thead th, tbody tr:not([data-slot="table-empty"]) > td) {
+    box-sizing: border-box;
+    padding: 8px 16px;
+    overflow-wrap: break-word;
+    vertical-align: middle;
+    font-size: 14px;
+    line-height: 20px;
+}
+.workflow-node-table thead th {
+    color: var(--semi-color-text-2);
+    background-color: var(--semi-color-bg-1);
+    border-bottom-width: 2px;
+    font-weight: 600;
+}
+.workflow-node-table th:first-child { min-inline-size: 160px; }
+.workflow-node-table th:nth-child(2) { min-inline-size: 90px; }
+.workflow-node-table tbody td { color: var(--semi-color-text-0); }
+.workflow-node-table [data-slot="table-empty"] td > div { min-block-size: 0; }
+.workflow-node-empty {
+    color: var(--semi-color-text-2);
+    font-size: 12px;
+    line-height: 20px;
+    font-variation-settings: normal;
+}
+
 .workflow-edge-list { display: flex; flex-direction: column; gap: 4px; }
 .workflow-link-list { margin: 4px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.8; }
 .workflow-link-list code { font-size: 11px; }
 .workflow-edge-label { margin-left: 8px; color: var(--semi-color-text-2); font-size: 11px; }
 
-.workflow-timeline { margin-top: 8px; max-height: 420px; overflow: auto; padding-right: 6px; }
+.cs-record-timeline.workflow-timeline { margin-top: 8px; max-height: 420px; overflow: auto; padding-right: 6px; }
 .workflow-timeline-item { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .workflow-timeline-item code { font-size: 11px; }
 

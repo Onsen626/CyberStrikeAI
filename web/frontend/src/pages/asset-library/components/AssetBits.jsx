@@ -1,8 +1,19 @@
 /** 资产相关的轻量展示原子：截断文本、风险/状态/协议标签、标签列表。 */
-import { Space, Tag, Tooltip, Typography } from '@douyinfe/semi-ui';
+import { Tooltip, Typography } from '@douyinfe/semi-ui';
+import { Tooltip as FluidTooltip } from '../../../components/fluid/vendor/base/tooltip';
+import './asset-labels.css';
+import { DisplayBadge } from '../../../components/fluid/DisplayBadge';
 import { RISK_COLORS, riskLevelOf, riskLabel, STATUS_LABELS } from './assetConstants';
 
 const { Text } = Typography;
+
+function AssetBadge({ pill = false, ...props }) {
+    return <DisplayBadge
+        className="asset-display-badge"
+        style={{ borderRadius: pill ? '999px' : 'var(--semi-border-radius-small, 4px)' }}
+        {...props}
+    />;
+}
 
 export function TooltipText({ text, max = 42, className = '', placeholder = '—' }) {
     const value = String(text ?? '').trim();
@@ -19,46 +30,46 @@ export function TooltipText({ text, max = 42, className = '', placeholder = '—
 export function RiskTag({ asset, size = 'small' }) {
     const level = riskLevelOf(asset);
     return (
-        <Tag size={size} color={RISK_COLORS[level] || 'grey'} shape="circle">
+        <AssetBadge size={size} tone={RISK_COLORS[level] || 'grey'} pill>
             {riskLabel(level)}
-        </Tag>
+        </AssetBadge>
     );
 }
 
 export function AssetStatusTag({ status, size = 'small' }) {
     const value = String(status || 'active').toLowerCase();
     return (
-        <Tag size={size} color={value === 'inactive' ? 'grey' : 'green'} shape="square">
+        <AssetBadge size={size} tone={value === 'inactive' ? 'grey' : 'green'}>
             {STATUS_LABELS[value] || status || '—'}
-        </Tag>
+        </AssetBadge>
     );
 }
 
 export function ProtocolTag({ protocol, port, size = 'small' }) {
     const value = String(protocol || '').trim();
     const suffix = Number(port || 0) > 0 ? `:${port}` : '';
-    if (!value && !suffix) return <Text type="tertiary">—</Text>;
+    if (!value && !suffix) return <span className="asset-label-empty">—</span>;
     return (
-        <Space spacing={4}>
-            {value ? <Tag size={size} color="blue" shape="square">{value}</Tag> : null}
-            {suffix ? <Text type="tertiary" size="small">{suffix}</Text> : null}
-        </Space>
+        <span className="asset-label-group">
+            {value ? <AssetBadge size={size} tone="blue">{value}</AssetBadge> : null}
+            {suffix ? <span className="asset-label-port">{suffix}</span> : null}
+        </span>
     );
 }
 
 export function TagList({ tags, max = 3 }) {
     const list = Array.isArray(tags) ? tags.filter(Boolean) : [];
-    if (!list.length) return <Text type="tertiary">—</Text>;
+    if (!list.length) return <span className="asset-label-empty">—</span>;
     const visible = list.slice(0, max);
     const rest = list.slice(max);
     return (
-        <Space spacing={4} wrap>
-            {visible.map(tag => <Tag key={tag} size="small" color="violet" shape="square">{tag}</Tag>)}
+        <span className="asset-label-group asset-label-wrap">
+            {visible.map(tag => <AssetBadge key={tag} tone="violet">{tag}</AssetBadge>)}
             {rest.length ? (
-                <Tooltip content={rest.join('、')}>
-                    <span><Tag size="small" shape="square">+{rest.length}</Tag></span>
-                </Tooltip>
+                <FluidTooltip content={rest.join('、')}><span className="asset-label-more">
+                    <AssetBadge>+{rest.length}</AssetBadge>
+                </span></FluidTooltip>
             ) : null}
-        </Space>
+        </span>
     );
 }

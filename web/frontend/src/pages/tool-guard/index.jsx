@@ -6,12 +6,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
     Button, Collapse, Space, Switch, Tag, Typography
 } from '@douyinfe/semi-ui';
-import { IconPlus, IconRefresh, IconTick } from '@douyinfe/semi-icons';
+import { IconPlus, IconRefresh, IconTick } from '../../components/icons';
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import {
-    ErrorBanner, PageHeader, SectionCard, confirmAction, toastError, toastSuccess
+    ErrorBanner, SectionCard, confirmAction, toastError, toastSuccess
 } from '../../components/ui';
 import RuleCard from './RuleCard';
 import TestPanel from './TestPanel';
@@ -22,7 +22,7 @@ import './page.css';
 
 const { Text } = Typography;
 
-export default function ToolGuardPage() {
+export default function ToolGuardSection() {
     const t = useT();
     const { hasPermission } = useAuth();
     const canRead = hasPermission('config:read');
@@ -178,21 +178,16 @@ export default function ToolGuardPage() {
         setConflict(false);
     };
 
-    if (!canRead) {
-        return (
-            <div className="tool-guard-page">
-                <PageHeader title={t('toolGuard.title', null, '调用拦截')} />
-                <ErrorBanner error={new Error(t('toolGuard.noPermission', null, '当前账号缺少 config:read 权限，无法读取拦截配置。'))} />
-            </div>
-        );
-    }
+    if (!canRead) return null;
 
     return (
         <div className="tool-guard-page">
-            <PageHeader
-                title={t('toolGuard.title', null, '调用拦截')}
-                description={t('toolGuard.description', null, '在 MCP 工具执行前检查工具名称和参数，命中规则立即阻止调用。人机协同审批和工具白名单不会跳过此检查。')}
-                extra={(
+            <header className="cs-page-header">
+                <div className="cs-page-header-main">
+                    <h2 className="tool-guard-heading">{t('toolGuard.title', null, '调用拦截')}</h2>
+                    <p className="cs-page-desc">{t('toolGuard.description', null, '在 MCP 工具执行前检查工具名称和参数，命中规则立即阻止调用。人机协同审批和工具白名单不会跳过此检查。')}</p>
+                </div>
+                <div className="cs-page-header-extra">
                     <Space>
                         <Tag size="small" color={dirty ? 'amber' : 'green'}>
                             {saving
@@ -218,8 +213,8 @@ export default function ToolGuardPage() {
                             {t('toolGuard.save', null, '保存并生效')}
                         </Button>
                     </Space>
-                )}
-            />
+                </div>
+            </header>
 
             {loading && !config && <SectionCard title={t('toolGuard.loading', null, '处理中…')}><Text type="tertiary">…</Text></SectionCard>}
             <ErrorBanner error={loadError} onRetry={load} />

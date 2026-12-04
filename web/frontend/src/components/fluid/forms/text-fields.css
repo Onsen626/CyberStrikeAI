@@ -1,0 +1,12 @@
+.cs-fluid-field-required { color: var(--semi-color-danger); margin-inline-start: 2px; }
+.cs-fluid-text-field {
+    font-family: inherit;
+    overflow: auto;
+}
+.cs-fluid-text-field:focus-visible {
+    outline: 2px solid var(--semi-color-focus-border);
+    outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .cs-fluid-text-field { transition: none; }
+}
