@@ -1,4 +1,4 @@
-import { test, expect, visit, label } from './fixtures.mjs';
+import { test, expect, visit, label, paginationLabel } from './fixtures.mjs';
 
 const list = '/api/assets';
 const book = { id: 'catalog-a', host: '珍本馆藏目录', domain: 'catalog.example.test',
@@ -73,7 +73,7 @@ for (const [width, permissions] of [[1440, []], [390, ['asset:write', 'asset:del
             await expect(view).toBeFocused();
             await expect(check).toBeChecked();
             const classes = await actions.evaluateAll(nodes => nodes.map(el => el.className));
-            await main.getByRole('button', { name: 'Page 2', exact: true }).click();
+            await main.getByRole('button', { name: paginationLabel('page', 2), exact: true }).click();
             await expect(table.getByRole('checkbox', { name: next.host, exact: true })).not.toBeChecked();
             await expect(check).toHaveCount(0);
             const nextRow = table.getByRole('row').last();

@@ -1,4 +1,4 @@
-import { expect, test, visit } from './fixtures.mjs';
+import { expect, test, visit, paginationLabel } from './fixtures.mjs';
 
 const endpoint = '/api/agent-loop/tasks';
 const allowed = new Set(['/api/auth/validate', '/api/notifications/summary', '/api/batch-tasks', endpoint]);
@@ -49,7 +49,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         const view = item => item.getByRole('button', { name: '查看对话', exact: true });
         const range = (first, last) => main.getByText(`显示第 ${first} 条-第 ${last} 条，共 23 条`, { exact: true });
         const reads = () => mockApi.calls('GET', endpoint);
-        const next = main.getByRole('button', { name: 'Next', exact: true });
+        const next = main.getByRole('button', { name: paginationLabel('next'), exact: true });
         await expect(view(grid)).toHaveCount(10);
         await expect(grid).toHaveRole('grid');
         await expect(row(1).getByText('执行中', { exact: true })).toBeVisible();
@@ -107,7 +107,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
 test('empty task records show their message without pagination controls', async ({ page, mockApi }) => {
     const main = await open(page, mockApi, []);
     await expect(main.getByText('当前没有符合条件的任务', { exact: true })).toBeVisible();
-    await expect(main.getByRole('button', { name: 'Next', exact: true })).toHaveCount(0);
+    await expect(main.getByRole('button', { name: paginationLabel('next'), exact: true })).toHaveCount(0);
     await expect(main.getByText('每页条数：10', { exact: true })).toHaveCount(0);
     expect(mockApi.writes()).toEqual([]);
 });

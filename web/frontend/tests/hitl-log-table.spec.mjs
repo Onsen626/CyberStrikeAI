@@ -1,4 +1,4 @@
-import { expect, label, test, visit } from './fixtures.mjs';
+import { expect, label, test, visit, paginationLabel } from './fixtures.mjs';
 
 const logPath = '/api/hitl/logs';
 const allowed = new Set([logPath, '/api/auth/validate', '/api/notifications/summary']);
@@ -81,7 +81,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
             await expect(range(first, last)).toBeVisible();
         };
         const observations = {};
-        const selectPage = number => panel.getByRole('button', { name: 'Page ' + number, exact: true }).click();
+        const selectPage = number => panel.getByRole('button', { name: paginationLabel('page', number), exact: true }).click();
         const selectSize = async (current, next) => {
             await expect(size).toHaveText('每页条数：' + current);
             await size.click();
@@ -171,8 +171,8 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         await expect(panel.getByText(label('hitl.logsEmpty'), { exact: true })).toBeVisible();
         await expect(details).toHaveCount(0);
         await expect(size).toHaveCount(0);
-        await expect(panel.getByRole('button', { name: 'Next', exact: true })).toHaveCount(0);
-        observations.empty = { size: await size.count(), next: await panel.getByRole('button', { name: 'Next', exact: true }).count() };
+        await expect(panel.getByRole('button', { name: paginationLabel('next'), exact: true })).toHaveCount(0);
+        observations.empty = { size: await size.count(), next: await panel.getByRole('button', { name: paginationLabel('next'), exact: true }).count() };
         observations.requests = requests();
         expect(mockApi.writes()).toEqual([]);
         await expect(page).toHaveURL(/#\/hitl\?tab=logs$/);

@@ -1,4 +1,4 @@
-import { expect, test, visit } from './fixtures.mjs';
+import { expect, test, visit, paginationLabel } from './fixtures.mjs';
 
 const path = '/api/chat-uploads';
 const books = Array.from({ length: 42 }, (_, i) => {
@@ -34,7 +34,7 @@ test('page reset, immediate identifiers, delayed filename and clearing', async (
     // Install before loading React so the scheduler and the test share a clock.
     await page.clock.install({ time: new Date('2026-12-04T10:00:00Z') });
     const { main, id, project, name } = await open(page, mockApi);
-    await main.getByRole('button', { name: 'Page 2', exact: true }).click();
+    await main.getByRole('button', { name: paginationLabel('page', 2), exact: true }).click();
     await expect.poll(() => params(mockApi)).toEqual({ ...first, page: '2' });
     await expect(main.getByRole('cell', { name: '诗集目录-21.pdf', exact: true })).toBeVisible();
     await id.fill('  book-club  ');

@@ -1,9 +1,9 @@
-import { useState } from 'react';
-import { Button, Form, Input, Select, Space, Typography } from '@douyinfe/semi-ui';
+import { useId, useState } from 'react';
+import { Button, Form, Input, Space, Typography } from '@douyinfe/semi-ui';
 import { api } from '../../lib/http';
 import { useDebounced, useResource } from '../../components/hooks';
 import { FluidDrawer } from '../../components/fluid/Drawer';
-import { useDrawerForm } from './useDrawerForm';
+import { DrawerFormSelect, DrawerSelect } from '../../components/fluid/forms/DrawerSelect';
 import { ErrorBanner, toastSuccess } from '../../components/ui';
 
 const types = [
@@ -12,7 +12,7 @@ const types = [
 ];
 
 export default function ResourceGrant({ users, onCancel, onSaved }) {
-    const { formId, getPopupContainer } = useDrawerForm();
+    const formId = useId();
     const [type, setType] = useState(types[0][0]);
     const [query, setQuery] = useState('');
     const [offset, setOffset] = useState(0);
@@ -66,10 +66,10 @@ export default function ResourceGrant({ users, onCancel, onSaved }) {
             cancelButtonProps={{ disabled: saving }}
         >
             <Form id={formId} onSubmit={submit} initValues={{ resource_type: type }}>
-                <Form.Select getPopupContainer={getPopupContainer} field="user_id" label="用户" filter
+                <DrawerFormSelect field="user_id" label="用户" filter
                     optionList={users.map(user => ({ value: user.id, label: user.display_name || user.username }))}
                     rules={[{ required: true, message: '请选择用户' }]} />
-                <Form.Select getPopupContainer={getPopupContainer} field="resource_type" label="资源类型"
+                <DrawerFormSelect field="resource_type" label="资源类型"
                     optionList={types.map(([value, label]) => ({ value, label }))}
                     onChange={value => { setType(value); setPicked([]); setQuery(''); setOffset(0); }} />
                 <Form.Slot label="按名称或 ID 搜索">
@@ -81,7 +81,7 @@ export default function ResourceGrant({ users, onCancel, onSaved }) {
                         <Typography.Text type="tertiary">{offset + resources.length} / {data?.total ?? '—'}</Typography.Text>
                         <Button size="small" disabled={!data?.has_more || result.loading} onClick={() => setOffset(value => value + 20)}>下一页</Button>
                     </Space>
-                    <Select getPopupContainer={getPopupContainer} multiple style={{ width: '100%', marginTop: 8 }} loading={result.loading}
+                    <DrawerSelect multiple style={{ width: '100%', marginTop: 8 }} loading={result.loading}
                         value={picked.map(([id]) => id)}
                         aria-label="选择资源"
                         optionList={[...optionMap].map(([value, label]) => ({ value, label }))}

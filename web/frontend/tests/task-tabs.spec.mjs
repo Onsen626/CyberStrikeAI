@@ -1,4 +1,4 @@
-import { expect, label, test, visit } from './fixtures.mjs';
+import { expect, label, test, visit, paginationLabel } from './fixtures.mjs';
 
 const queuePath = '/api/batch-tasks';
 const livePath = '/api/agent-loop/tasks';
@@ -74,7 +74,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         await search.fill('馆藏');
         const lastPageRead = () => Object.fromEntries(new URLSearchParams(mockApi.calls('GET', queuePath).at(-1).query));
         await expect.poll(lastPageRead).toEqual({ keyword: '馆藏', limit: '10', page: '1' });
-        const next = main.getByRole('button', { name: 'Next', exact: true });
+        const next = main.getByRole('button', { name: paginationLabel('next'), exact: true });
         await next.press('Enter');
         await expect(range(11, 15, 15)).toBeVisible();
         await expect.poll(lastPageRead).toEqual({ keyword: '馆藏', limit: '10', page: '2' });

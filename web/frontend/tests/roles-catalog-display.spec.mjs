@@ -1,4 +1,4 @@
-import { expect, label, test, visit } from './fixtures.mjs';
+import { expect, label, test, visit, paginationLabel } from './fixtures.mjs';
 
 const roleName = number => '馆藏角色 ' + String(number).padStart(2, '0');
 const catalogRoles = [
@@ -141,7 +141,7 @@ for (const [width, colorScheme] of [[1440, 'light'], [390, 'dark']]) {
         await expect(tooltip).toBeHidden();
         await expect(long).toBeFocused();
         await page.keyboard.press('Tab');
-        await expect(main.getByRole('button', { name: 'Page 1', exact: true })).toBeFocused();
+        await expect(main.getByRole('button', { name: paginationLabel('page', 1), exact: true })).toBeFocused();
         await expect(tooltip).toBeHidden();
         expect(rolesReads()).toBe(initialReads);
     });
@@ -253,12 +253,12 @@ for (const width of [1440, 390]) {
         await expect.soft(main.getByText('显示第 1 条-第 20 条，共 23 条', { exact: true })).toBeVisible({ timeout: 1000 });
         await expect(main.getByText('总页数：2', { exact: true })).toBeVisible();
         await expect(main.getByText('每页条数：20', { exact: true })).toBeVisible();
-        await main.getByRole('button', { name: 'Page 2', exact: true }).press('Enter');
+        await main.getByRole('button', { name: paginationLabel('page', 2), exact: true }).press('Enter');
         await expect(rows).toHaveCount(3);
         await expect(rows.first().getByText(roleName(20), { exact: true })).toBeVisible();
         await expect(rows.last().getByText(roleName(22), { exact: true })).toBeVisible();
         await expect.soft(main.getByText('显示第 21 条-第 23 条，共 23 条', { exact: true })).toBeVisible({ timeout: 1000 });
-        await main.getByRole('button', { name: 'Previous', exact: true }).click();
+        await main.getByRole('button', { name: paginationLabel('previous'), exact: true }).click();
         await expect(rows).toHaveCount(20);
         expect(rolesReads()).toBe(initialReads);
     });
@@ -275,7 +275,7 @@ for (const width of [1440, 390]) {
         await expect(toolbar.getByRole('button', { name: /刷新/ })).toHaveCount(0);
         await expect(main.getByRole('button', { name: /刷新/ })).toBeVisible();
 
-        await main.getByRole('button', { name: 'Page 2', exact: true }).click();
+        await main.getByRole('button', { name: paginationLabel('page', 2), exact: true }).click();
         await expect(rows).toHaveCount(3);
         await search.fill('馆藏角色 07');
         await expect(rows).toHaveCount(1);
@@ -289,7 +289,7 @@ for (const width of [1440, 390]) {
         await expect(main.getByText('角色（0）', { exact: true })).toBeVisible();
         await expect(main.getByText(label('common.noData', '暂无数据'), { exact: true })).toBeVisible();
         await expect.soft(main.getByText('每页条数：20', { exact: true })).toHaveCount(0, { timeout: 1000 });
-        await expect.soft(main.getByRole('button', { name: 'Next', exact: true })).toHaveCount(0, { timeout: 1000 });
+        await expect.soft(main.getByRole('button', { name: paginationLabel('next'), exact: true })).toHaveCount(0, { timeout: 1000 });
 
         const clear = toolbar.locator('.semi-input-clearbtn, .roles-catalog-search-clear');
         await clear.click();

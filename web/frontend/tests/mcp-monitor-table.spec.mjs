@@ -1,4 +1,4 @@
-import { expect, label, test, visit } from './fixtures.mjs';
+import { expect, label, test, visit, paginationLabel } from './fixtures.mjs';
 
 const list = '/api/monitor', stats = list + '/stats', timeline = list + '/calls-timeline';
 const allowed = new Set([list, stats, timeline, '/api/auth/validate', '/api/notifications/summary']);
@@ -55,7 +55,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         const batch = main.getByRole('button', { name: '批量删除', exact: true });
         const selected = number => main.getByText(`已选择 ${number} 项`, { exact: true });
         const requests = () => mockApi.calls('GET', list).map(call => Object.fromEntries(new URLSearchParams(call.query)));
-        const go = n => main.getByRole('button', { name: 'Page ' + n, exact: true }).click();
+        const go = n => main.getByRole('button', { name: paginationLabel('page', n), exact: true }).click();
         const range = (first, last) => main.getByText(`显示第 ${first} 条-第 ${last} 条，共 67 条`, { exact: true });
         await expect(range(1, 20)).toBeVisible();
         await expect(main.getByText('总页数：4', { exact: true })).toBeVisible();
@@ -140,7 +140,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         await expect(main.getByText(label('mcpMonitor.noExecutions'), { exact: true })).toBeVisible();
         await expect(selected(1)).toHaveCount(0);
         await expect(size).toHaveCount(0);
-        await expect(main.getByRole('button', { name: 'Next', exact: true })).toHaveCount(0);
+        await expect(main.getByRole('button', { name: paginationLabel('next'), exact: true })).toHaveCount(0);
         expect(mockApi.writes()).toEqual([]);
         await expect(page).toHaveURL(/#\/mcp-monitor\?source=library$/);
     });

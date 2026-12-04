@@ -1,4 +1,4 @@
-import { expect, label, PROJECT, READ_PERMISSIONS, test, visit } from './fixtures.mjs';
+import { expect, label, PROJECT, READ_PERMISSIONS, test, visit, paginationLabel } from './fixtures.mjs';
 
 test.use({ appPermissions: READ_PERMISSIONS });
 
@@ -48,7 +48,7 @@ test.describe('asset records with existing edit permission', () => {
         await expect(count(0)).toBeVisible();
         await expect(mixed).toBeHidden();
         await header.check();
-        await main.getByRole('button', { name: 'Page 2', exact: true }).click();
+        await main.getByRole('button', { name: paginationLabel('page', 2), exact: true }).click();
         await expect(table.getByText(nextPage[0].host, { exact: true })).toBeVisible();
         await expect(count(0)).toBeVisible();
         await expect(header).not.toBeChecked();

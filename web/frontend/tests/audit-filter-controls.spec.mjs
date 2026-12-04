@@ -40,6 +40,7 @@ test.describe('audit reader', () => {
         test(width + ' ' + lang + ': draft, apply, page and reset with library fixtures', async ({ page, mockApi }) => {
             const messages = JSON.parse(readFileSync(new URL('../../static/i18n/' + lang + '.json', import.meta.url)));
             const t = messages.settingsAudit;
+            const pageLabel = pageNumber => messages.pagination.page.replace('{{page}}', String(pageNumber));
             if (lang === 'ar-SA') await page.addInitScript(() => {
                 const get = Storage.prototype.getItem;
                 Storage.prototype.getItem = function (key) {
@@ -119,14 +120,14 @@ test.describe('audit reader', () => {
             const filters = { category: 'knowledge', action: 'item_delete', result: 'success', q: '河岸图书馆' };
             await expect.poll(() => last(mockApi, logs)).toEqual({ ...filters, page: '1', page_size: '20' });
             await expect.poll(() => last(mockApi, summary)).toEqual(filters);
-            await main.getByRole('button', { name: 'Page 2', exact: true }).click();
+            await main.getByRole('button', { name: pageLabel(2), exact: true }).click();
             await expect.poll(() => last(mockApi, logs)).toEqual({ ...filters, page: '2', page_size: '20' });
             await reset.press('Enter');
             await expect.poll(() => last(mockApi, logs)).toEqual({ page: '1', page_size: '20' });
             await expect.poll(() => last(mockApi, summary)).toEqual({});
             await expect(action).toBeDisabled();
             await expect(input).toHaveValue('');
-            await expect(main.getByRole('button', { name: 'Page 1', exact: true })).toHaveAttribute('aria-current', 'page');
+            await expect(main.getByRole('button', { name: pageLabel(1), exact: true })).toHaveAttribute('aria-current', 'page');
         });
     }
 

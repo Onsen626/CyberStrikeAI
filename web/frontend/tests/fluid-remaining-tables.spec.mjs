@@ -1,4 +1,4 @@
-import { test, expect, label, visit } from './fixtures.mjs';
+import { test, expect, label, visit, paginationLabel } from './fixtures.mjs';
 
 test('skills statistics keep the existing row order and paginate the loaded list in Fluid', async ({ page, mockApi }) => {
     const stats = Array.from({ length: 25 }, (_, index) => ({
@@ -10,7 +10,7 @@ test('skills statistics keep the existing row order and paginate the loaded list
     await expect(table.getByRole('row')).toHaveCount(21);
     await expect(table.getByText('统计示例 01', { exact: true })).toBeVisible();
     const before = mockApi.calls('GET', '/api/skills/stats').length;
-    await main.getByRole('button', { name: 'Page 2', exact: true }).click();
+    await main.getByRole('button', { name: paginationLabel('page', 2), exact: true }).click();
     await expect(table.getByRole('row')).toHaveCount(6);
     await expect(table.getByText('统计示例 21', { exact: true })).toBeVisible();
     await expect(table.getByText('统计示例 01', { exact: true })).toHaveCount(0);
@@ -18,7 +18,7 @@ test('skills statistics keep the existing row order and paginate the loaded list
     const size = main.getByRole('combobox').filter({ hasText: /^每页条数：/ });
     await size.click();
     await page.getByRole('option', { name: /每页条数：10$/ }).click();
-    await expect(main.getByRole('button', { name: 'Page 3', exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect(main.getByRole('button', { name: paginationLabel('page', 3), exact: true })).toHaveAttribute('aria-current', 'page');
     await expect(table.getByRole('row')).toHaveCount(6);
     await expect(table.getByText('统计示例 21', { exact: true })).toBeVisible();
     const refresh = main.getByRole('button', { name: '刷新', exact: true });
@@ -28,7 +28,7 @@ test('skills statistics keep the existing row order and paginate the loaded list
     await expect(table.getByRole('row')).toHaveCount(6);
     mockApi.respond('GET', '/api/skills/stats', { json: { stats, total_skills: 25 } });
     await refresh.click();
-    await expect(main.getByRole('button', { name: 'Page 1', exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect(main.getByRole('button', { name: paginationLabel('page', 1), exact: true })).toHaveAttribute('aria-current', 'page');
     await expect(table.getByRole('row')).toHaveCount(11);
     expect(mockApi.writes()).toEqual([]);
 });
@@ -45,7 +45,7 @@ test('audit table retains server pages and row detail without writes', async ({ 
     const main = await visit(page, 'settings?section=audit');
     const table = main.getByRole('table', { name: label('settingsAudit.title', '日志审计'), exact: true });
     await expect(table.getByRole('cell', { name: first.message, exact: true })).toBeVisible();
-    await main.getByRole('button', { name: 'Page 2', exact: true }).click();
+    await main.getByRole('button', { name: paginationLabel('page', 2), exact: true }).click();
     const log = table.getByRole('cell', { name: second.message, exact: true });
     await expect(log).toBeVisible();
     await expect(table.getByRole('cell', { name: first.message, exact: true })).toHaveCount(0);

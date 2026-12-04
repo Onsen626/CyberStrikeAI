@@ -1,4 +1,4 @@
-import { expect, test, visit } from './fixtures.mjs';
+import { expect, test, visit, paginationLabel } from './fixtures.mjs';
 
 const endpoint = '/api/multi-agent/markdown-agents';
 const permitted = new Set(['/api/auth/validate', '/api/notifications/summary', endpoint]);
@@ -56,27 +56,27 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         await detail().first().focus();
         await page.keyboard.press('Tab');
         await expect(detail().nth(1)).toBeFocused();
-        await main.getByRole('button', { name: 'Next', exact: true }).press('Enter');
+        await main.getByRole('button', { name: paginationLabel('next'), exact: true }).press('Enter');
         await expect(detail()).toHaveCount(3);
         await expect(grid.getByText(title(21), { exact: true })).toBeVisible();
         await expect.soft(main.getByText('显示第 21 条-第 23 条，共 23 条', { exact: true })).toBeVisible({ timeout: 900 });
 
-        const size = main.getByRole('combobox', { name: 'Page size selector', exact: true });
+        const size = main.getByRole('combobox', { name: paginationLabel('pageSize'), exact: true });
         const sizeMenu = page.getByRole('listbox');
         await size.press('Enter');
         await page.getByRole('option', { name: '每页条数：10', exact: true }).click();
-        await expect(main.getByRole('button', { name: 'Page 3', exact: true })).toHaveAttribute('aria-current', 'page');
+        await expect(main.getByRole('button', { name: paginationLabel('page', 3), exact: true })).toHaveAttribute('aria-current', 'page');
         await expect(detail()).toHaveCount(3);
         await expect(grid.getByText(title(21), { exact: true })).toBeVisible();
         await expect(sizeMenu).toBeHidden();
         await size.press('Enter');
         await page.getByRole('option', { name: '每页条数：20', exact: true }).click();
-        await expect(main.getByRole('button', { name: 'Page 2', exact: true })).toHaveAttribute('aria-current', 'page');
+        await expect(main.getByRole('button', { name: paginationLabel('page', 2), exact: true })).toHaveAttribute('aria-current', 'page');
 
         const search = main.getByRole('textbox', { name: '搜索名称或文件名', exact: true });
         await search.fill('没有对应馆藏');
         await expect(main.getByText('暂无数据', { exact: true })).toBeVisible();
-        await expect.soft(main.getByRole('button', { name: 'Next', exact: true })).toHaveCount(0, { timeout: 900 });
+        await expect.soft(main.getByRole('button', { name: paginationLabel('next'), exact: true })).toHaveCount(0, { timeout: 900 });
         await expect.soft(main.getByText('每页条数：20', { exact: true })).toHaveCount(0, { timeout: 900 });
         await search.press('ControlOrMeta+a');
         await search.press('Backspace');

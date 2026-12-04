@@ -1,4 +1,4 @@
-import { expect, test, visit } from './fixtures.mjs';
+import { expect, test, visit, paginationLabel } from './fixtures.mjs';
 
 async function openDirectory(page) {
     await visit(page, 'knowledge-management');
@@ -46,15 +46,15 @@ test('directory pager jumps across 25 local pages and keeps the same record on p
     const scope = await openDirectory(page);
     await scope.getByRole('button', { name: 'ready' }).click();
     const table = scope.getByRole('table');
-    await expect(scope.getByRole('button', { name: 'Page 25', exact: true })).toBeVisible();
-    await expect(scope.getByRole('button', { name: 'Page 19', exact: true })).toHaveCount(0);
+    await expect(scope.getByRole('button', { name: paginationLabel('page', 25), exact: true })).toBeVisible();
+    await expect(scope.getByRole('button', { name: paginationLabel('page', 19), exact: true })).toHaveCount(0);
     const jump = scope.getByRole('spinbutton', { name: /跳至/ });
     await jump.fill('19');
     await jump.press('Enter');
     await expect(table.getByText('目录条目 181', { exact: true })).toBeVisible();
     await scope.getByRole('combobox').click();
     await page.getByRole('option').filter({ hasText: /20$/ }).click();
-    await expect(scope.getByRole('button', { name: 'Page 10', exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect(scope.getByRole('button', { name: paginationLabel('page', 10), exact: true })).toHaveAttribute('aria-current', 'page');
     await expect(table.getByText('目录条目 181', { exact: true })).toBeVisible();
     await expect(table.getByRole('row')).toHaveCount(21);
     expect(mockApi.writes()).toEqual([]);

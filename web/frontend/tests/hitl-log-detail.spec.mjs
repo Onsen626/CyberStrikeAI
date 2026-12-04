@@ -1,4 +1,4 @@
-import { expect, label, test, visit } from './fixtures.mjs';
+import { expect, label, test, visit, paginationLabel } from './fixtures.mjs';
 
 const list = '/api/hitl/logs';
 const record = {
@@ -200,7 +200,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
             footer: [80, '24px', '24px', '24px']
         });
         expect.soft(observations.openFocus).toBe('row:查看');
-        expect.soft(observations.beforeHeader).toBe('outside:Page size selector');
+        expect.soft(observations.beforeHeader).toBe('outside:' + paginationLabel('pageSize'));
         expect.soft(observations.afterFooter).toBe('body');
         expect.soft(observations.deepLinkFocus).toBe('body');
         for (const { method, initial, focus, bodyScrollLock } of observations.closes) {

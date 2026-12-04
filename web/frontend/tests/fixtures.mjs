@@ -31,6 +31,11 @@ export function label(key, fallback) {
     return fallback;
 }
 
+export function paginationLabel(key, pageNumber) {
+    const text = label('pagination.' + key);
+    return pageNumber === undefined ? text : text.replace('{{page}}', String(pageNumber));
+}
+
 export const STAMP = '2026-11-01T08:00:00Z';
 export const PROJECT = {
     id: 'fixture-project', name: '示例项目', description: '仅用于本地浏览器回归的匿名项目',

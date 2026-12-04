@@ -1,4 +1,4 @@
-import { expect, label, test, visit } from './fixtures.mjs';
+import { expect, label, test, visit, paginationLabel } from './fixtures.mjs';
 
 const book = { id: 'library-discussions', name: '河岸图书馆书目', description: '图书讨论目录', status: 'active' };
 const detail = `/api/projects/${book.id}`;
@@ -98,11 +98,11 @@ for (const [width, theme, writeProject, writeChat] of [[1440, 'light', true, fal
 
             await expect(table.locator('tbody tr')).toHaveCount(10);
             const before = mockApi.calls('GET', list).length;
-            await card.getByRole('button', { name: 'Next', exact: true }).press('Enter');
+            await card.getByRole('button', { name: paginationLabel('next'), exact: true }).press('Enter');
             await expect(table.locator('tbody tr')).toHaveCount(2);
             await expect(row(rows[11]).getByRole('cell').nth(2)).toHaveText('—');
             await expect(badge).toHaveText('12');
-            await card.getByRole('button', { name: 'Previous', exact: true }).press('Enter');
+            await card.getByRole('button', { name: paginationLabel('previous'), exact: true }).press('Enter');
             await expect(table.locator('tbody tr')).toHaveCount(10);
             await expect(link).toBeVisible();
             expect(mockApi.calls('GET', list)).toHaveLength(before);

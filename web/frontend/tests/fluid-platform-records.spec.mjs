@@ -1,4 +1,4 @@
-import { expect, test, visit } from './fixtures.mjs';
+import { expect, test, visit, paginationLabel } from './fixtures.mjs';
 
 test.use({ appPermissions: ['auth:self', 'rbac:read'] });
 
@@ -17,7 +17,7 @@ test('platform summaries give each read-only table a name and retain loaded reco
     const roleList = main.getByRole('table', { name: '角色权限', exact: true });
     await expect(roleList.getByText('阅读角色 1', { exact: true })).toBeVisible();
     const roleReads = mockApi.calls('GET', '/api/rbac/roles').length;
-    await main.getByRole('button', { name: 'Page 2', exact: true }).click();
+    await main.getByRole('button', { name: paginationLabel('page', 2), exact: true }).click();
     await expect(roleList.getByText('阅读角色 21', { exact: true })).toBeVisible();
     await expect(roleList.getByText('阅读角色 35', { exact: true })).toBeVisible();
     await expect(roleList.getByText('阅读角色 1', { exact: true })).toHaveCount(0);

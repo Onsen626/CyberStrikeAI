@@ -1,4 +1,4 @@
-import { test, expect, visit } from './fixtures.mjs';
+import { test, expect, visit, paginationLabel } from './fixtures.mjs';
 
 test.use({ appPermissions: ['auth:self', 'project:read'] });
 const books = Array.from({ length: 24 }, (_, i) => ({
@@ -28,14 +28,14 @@ test('project list pages ten at a time and keeps selection and read permissions'
     const { main, card, table, pager, select } = await open(page, mockApi);
     await expect(table.getByRole('row')).toHaveCount(11);
     await expect(pager).toContainText('1/3');
-    await expect(pager.getByRole('button', { name: 'Previous' })).toBeDisabled();
-    await pager.getByRole('button', { name: 'Next' }).click();
+    await expect(pager.getByRole('button', { name: paginationLabel('previous') })).toBeDisabled();
+    await pager.getByRole('button', { name: paginationLabel('next') }).click();
     await expect(pager).toContainText('2/3');
     await expect(card.getByText('图书项目 11', { exact: true })).toBeVisible();
-    await pager.getByRole('button', { name: 'Next' }).click();
+    await pager.getByRole('button', { name: paginationLabel('next') }).click();
     await expect(pager).toContainText('3/3');
     await expect(table.getByRole('row')).toHaveCount(5);
-    await expect(pager.getByRole('button', { name: 'Next' })).toBeDisabled();
+    await expect(pager.getByRole('button', { name: paginationLabel('next') })).toBeDisabled();
     await select.click();
     await page.getByRole('option').filter({ hasText: '已归档' }).click();
     await expect(table.getByRole('row')).toHaveCount(3);
@@ -51,7 +51,7 @@ test('local search waits 250 ms; clearing restores records without changing an e
     const reads = mockApi.calls('GET', '/api/projects').length;
     await page.clock.install({ time: new Date('2026-12-04T10:00:00Z') });
     await page.clock.pauseAt(new Date('2026-12-04T10:01:00Z'));
-    await pager.getByRole('button', { name: 'Next' }).click();
+    await pager.getByRole('button', { name: paginationLabel('next') }).click();
     await search.fill('  ATLAS  ');
     await expect(pager).toContainText('1/3');
     await page.clock.runFor(249);
@@ -109,8 +109,8 @@ test('narrow project filters support the keyboard and restore focus after cleari
 test('compact pager has two keyboard stops, a read-only count and a bounded mobile footprint', async ({ page, mockApi }, testInfo) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const { pager, select, table } = await open(page, mockApi);
-    const previous = pager.getByRole('button', { name: 'Previous', exact: true });
-    const next = pager.getByRole('button', { name: 'Next', exact: true });
+    const previous = pager.getByRole('button', { name: paginationLabel('previous'), exact: true });
+    const next = pager.getByRole('button', { name: paginationLabel('next'), exact: true });
     const count = pager.getByText('1/3', { exact: true });
     await expect(pager.getByRole('button')).toHaveCount(2);
     const getSize = () => pager.evaluate(el => {

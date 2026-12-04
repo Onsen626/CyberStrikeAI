@@ -1,4 +1,4 @@
-import { expect, label, test, visit } from './fixtures.mjs';
+import { expect, label, test, visit, paginationLabel } from './fixtures.mjs';
 
 const catalog = '/api/workflows';
 const pending = catalog + '/runs/pending';
@@ -94,7 +94,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
             /catalog-start → catalog-note.*纸本资料/,
             'catalog-note → catalog-end'
         ]);
-        await expect(panel.getByRole('button', { name: 'Next', exact: true })).toHaveCount(0);
+        await expect(panel.getByRole('button', { name: paginationLabel('next'), exact: true })).toHaveCount(0);
         await expect(panel.getByRole('button', { name: '编辑', exact: true })).toBeDisabled();
         await expect(panel.getByRole('button', { name: '删除工作流', exact: true })).toBeDisabled();
         await expect(panel.getByRole('button', { name: '导出', exact: true })).toBeEnabled();

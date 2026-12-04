@@ -14,6 +14,4 @@
 ./node_modules/.bin/playwright test tests/skill-document-row-actions.spec.mjs tests/fluid-confirmation-default.spec.mjs --reporter=list
 ```
 
-本次对照使用基线 `a03b9ae6` 与独立端口 5213，静态验证构建输出至临时目录，未改仓库中的发布包。全部业务请求在浏览器内由测试夹具响应。
-
-基线：目录八项、默认模式一项通过。迁移后：开发模式九项、临时静态包九项通过。独立端口日志分别为 `/tmp/document-confirm-baseline-full.log`、`/tmp/document-confirm-late-baseline.log`、`/tmp/confirmation-default-baseline.log`、`/tmp/document-confirm-final.log`、`/tmp/confirmation-default-final.log`、`/tmp/document-confirm-static.log` 和 `/tmp/confirmation-default-static.log`。
+测试请求均由浏览器夹具响应；不会连接后台。为核对生产包，可将构建输出放入独立目录，再让 Playwright 测试配置指向该目录。

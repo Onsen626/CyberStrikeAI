@@ -67,6 +67,8 @@ function collect(entry, sharedSource = false) {
             const importedPath = specifier.startsWith('.') ? relative(srcRoot, resolve(dirname(file), specifier)) : '';
             const classified = specifier === '@douyinfe/semi-ui' ? semi
                 : /^components\/(?:ui|graph-card)(?:\.jsx)?$/.test(importedPath) ? shared
+                // DrawerSelect supplies a portal host to Semi; it does not replace the widget.
+                : /^components\/fluid\/forms\/DrawerSelect(?:\.jsx)?$/.test(importedPath) ? shared
                 : importedPath.startsWith('components/fluid/') ? fluid
                 : specifier.startsWith('@base-ui/react/') ? base
                 : specifier.startsWith('@radix-ui/') ? radix : null;

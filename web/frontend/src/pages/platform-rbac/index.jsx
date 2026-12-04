@@ -19,7 +19,7 @@ import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import './record-lists.css';
 import { Tabs, TabsItem, TabsPanel } from '../../components/fluid/vendor/base/tabs';
 import { FluidDrawer } from '../../components/fluid/Drawer';
-import { useDrawerForm } from './useDrawerForm';
+import { DrawerFormSelect } from '../../components/fluid/forms/DrawerSelect';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import ResourceGrant from './ResourceGrant';
 import { formatDateTime } from '../../lib/format';
@@ -83,8 +83,8 @@ export default function PlatformRbacPage() {
     const [roleEditor, setRoleEditor] = useState(null);
     const [userEditor, setUserEditor] = useState(null);
     const [grantOpen, setGrantOpen] = useState(false);
-    const roleForm = useDrawerForm();
-    const userForm = useDrawerForm();
+    const roleFormId = useId();
+    const userFormId = useId();
     const [saving, setSaving] = useState(false);
     const UserIdentityInput = userEditor?.user ? RoleTextInput : Form.Input;
 
@@ -296,7 +296,7 @@ export default function PlatformRbacPage() {
             >
                 {roleEditor && (
                     <Form
-                        id={roleForm.formId}
+                        id={roleFormId}
                         getFormApi={form => setRoleEditor(current => (current ? { ...current, form } : current))}
                         initValues={roleEditor.role ? {
                             name: roleEditor.role.name,
@@ -306,9 +306,8 @@ export default function PlatformRbacPage() {
                     >
                         <RoleTextInput field="name" label="角色名称" rules={[{ required: true, message: '请输入角色名称' }]} />
                         <RoleTextInput field="description" label="描述" />
-                        <Form.Select
+                        <DrawerFormSelect
                             field="scope"
-                            getPopupContainer={roleForm.getPopupContainer}
                             label="数据范围"
                             optionList={(metadata.data?.scopes || ['all', 'assigned', 'own']).map(item => ({ value: item, label: item }))}
                         />
@@ -334,7 +333,7 @@ export default function PlatformRbacPage() {
             >
                 {userEditor && (
                     <Form
-                        id={userForm.formId}
+                        id={userFormId}
                         getFormApi={form => setUserEditor(current => (current ? { ...current, form } : current))}
                         initValues={userEditor.user ? {
                             username: userEditor.user.username,
@@ -346,7 +345,7 @@ export default function PlatformRbacPage() {
                         <UserIdentityInput field="username" label="用户名" disabled={Boolean(userEditor.user)} rules={[{ required: true, message: '请输入用户名' }]} />
                         <UserIdentityInput field="display_name" label="显示名称" />
                         <Form.Input field="password" label={userEditor.user ? '重置密码（留空不修改）' : '密码'} mode="password" rules={userEditor.user ? [] : [{ required: true, min: 8, message: '至少 8 位' }]} />
-                        <Form.Select getPopupContainer={userForm.getPopupContainer} field="roles" label="角色" multiple optionList={roleOptions} />
+                        <DrawerFormSelect field="roles" label="角色" multiple optionList={roleOptions} />
                         <Form.Slot label="启用"><Form.Switch field="enabled" /></Form.Slot>
                     </Form>
                 )}

@@ -15,7 +15,7 @@ for (const width of [1440, 390]) {
             mockApi.unexpected.push('Blocked non-GET: ' + request.method() + ' ' + request.url());
             return route.abort('blockedbyclient');
         });
-        mockApi.respond('GET', '/api/rbac/metadata', { json: { permissions: {}, scopes: ['own'] } });
+        mockApi.respond('GET', '/api/rbac/metadata', { json: { permissions: {}, scopes: ['own', 'assigned'] } });
         mockApi.respond('GET', '/api/rbac/roles', { json: { roles: [role] } });
         mockApi.respond('GET', '/api/rbac/users', { json: { users: [] } });
         const main = await visit(page, 'platform-rbac');
@@ -34,6 +34,12 @@ for (const width of [1440, 390]) {
             await expect(description).toHaveAttribute('id', 'description');
             await expect(name).toHaveValue(initialName);
             await expect(description).toHaveValue(initialDescription);
+            const scope = dialog.getByRole('combobox', { name: '数据范围', exact: true });
+            await scope.click();
+            const option = dialog.getByRole('option', { name: /\bassigned$/ });
+            await expect(option).toBeVisible();
+            await option.click();
+            await expect(scope).toHaveText('assigned');
             await name.focus();
             await page.keyboard.press('Tab');
             await expect(description).toBeFocused();

@@ -1,4 +1,4 @@
-import { expect, label, PROJECT, READ_PERMISSIONS, test, visit } from './fixtures.mjs';
+import { expect, label, PROJECT, READ_PERMISSIONS, test, visit, paginationLabel } from './fixtures.mjs';
 
 test.use({ appPermissions: READ_PERMISSIONS });
 
@@ -101,7 +101,7 @@ test('project notes page locally and open a record without writing', async ({ pa
     const first = table.getByRole('button', { name: notes[0].summary, exact: true });
     await expect(first).toBeVisible();
     const before = mockApi.calls('GET', path).length;
-    const pager = main.getByRole('button', { name: 'Page 2', exact: true });
+    const pager = main.getByRole('button', { name: paginationLabel('page', 2), exact: true });
     await pager.click();
     const next = table.getByRole('button', { name: notes[20].summary, exact: true });
     await expect(next).toBeVisible();

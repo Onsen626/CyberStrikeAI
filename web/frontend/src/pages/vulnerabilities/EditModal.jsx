@@ -1,8 +1,9 @@
 /** 新建/编辑漏洞：字段与 CreateVulnerabilityRequest / UpdateVulnerabilityRequest 对齐。 */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Form, Spin, Typography } from '@douyinfe/semi-ui';
 import { api, errorMessage } from '../../lib/http';
 import { FluidDrawer } from '../../components/fluid/Drawer';
+import { DrawerFormSelect } from '../../components/fluid/forms/DrawerSelect';
 import { toastError } from '../../components/ui';
 import { severityOptions, statusOptions } from './shared';
 
@@ -59,9 +60,6 @@ export default function EditModal({ visible, vulnId, t, projectOptions, onClose,
     const [saving, setSaving] = useState(false);
     const [loadError, setLoadError] = useState(null);
     const [initial, setInitial] = useState({ ...EMPTY_VALUES });
-    const formGrid = useRef(null);
-    // Semi places menus in document.body by default, outside the modal's focus scope.
-    const getPopupContainer = () => formGrid.current?.closest('.cs-fluid-drawer') || document.body;
     // 记录 initial 属于哪条记录：切换记录时先渲染 Spin，避免旧表单值闪现。
     const [loadedFor, setLoadedFor] = useState('');
 
@@ -151,7 +149,7 @@ export default function EditModal({ visible, vulnId, t, projectOptions, onClose,
                     labelPosition="top"
                     onSubmit={submit}
                 >
-                    <div ref={formGrid} className="vulnerability-form-grid">
+                    <div className="vulnerability-form-grid">
                         <div className="vulnerability-field vulnerability-field--full">
                             <Form.Input
                                 field="title"
@@ -162,23 +160,21 @@ export default function EditModal({ visible, vulnId, t, projectOptions, onClose,
                             />
                         </div>
                         <div className="vulnerability-field">
-                            <Form.Select
+                            <DrawerFormSelect
                                 field="severity"
                                 label={t('vulnerabilityModal.severity', null, '严重程度')}
                                 placeholder={t('vulnerabilityModal.pleaseSelect', null, '请选择')}
                                 style={{ width: '100%' }}
                                 optionList={severityOptions(t)}
-                                getPopupContainer={getPopupContainer}
                                 rules={[{ required: true, message: t('vulnerabilityModal.severityRequired', null, '请选择严重程度') }]}
                             />
                         </div>
                         <div className="vulnerability-field">
-                            <Form.Select
+                            <DrawerFormSelect
                                 field="status"
                                 label={t('vulnerabilityModal.status', null, '状态')}
                                 style={{ width: '100%' }}
                                 optionList={statusOptions(t)}
-                                getPopupContainer={getPopupContainer}
                             />
                         </div>
                         <div className="vulnerability-field">
@@ -196,14 +192,13 @@ export default function EditModal({ visible, vulnId, t, projectOptions, onClose,
                             />
                         </div>
                         <div className="vulnerability-field">
-                            <Form.Select
+                            <DrawerFormSelect
                                 field="project_id"
                                 label={t('vulnerabilityModal.project', null, '所属项目')}
                                 placeholder={t('vulnerabilityModal.projectNone', null, '（未绑定）')}
                                 style={{ width: '100%' }}
                                 filter
                                 optionList={[{ value: '', label: t('vulnerabilityModal.projectNone', null, '（未绑定）') }, ...projectOptions]}
-                                getPopupContainer={getPopupContainer}
                             />
                         </div>
                         <div className="vulnerability-field">

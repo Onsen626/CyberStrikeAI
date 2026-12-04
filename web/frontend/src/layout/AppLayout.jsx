@@ -120,7 +120,7 @@ function UserMenu({ navigate, mobile }) {
     const t = useT();
     const [passwordOpen, setPasswordOpen] = useState(false);
     const passwordFormId = useId();
-    const userMenuId = useId();
+    const userMenuRef = useRef(null);
     const initial = (user?.display_name || user?.username || 'A').slice(0, 1).toUpperCase();
     const PasswordFields = mobile ? Fragment : FormFields;
     const PasswordInput = mobile ? MobilePasswordInput : FormInput;
@@ -145,7 +145,7 @@ function UserMenu({ navigate, mobile }) {
         <>
             <DropdownMenu size="compact">
                 <DropdownTrigger
-                    id={userMenuId}
+                    ref={userMenuRef}
                     render={<FluidButton variant="ghost" size="compact" className="cs-user-trigger"
                         aria-label={t('auth.userMenu', null, '用户菜单')}>
                         <span className="cs-user-avatar" role="img" aria-label={initial}>{initial}</span>
@@ -164,7 +164,7 @@ function UserMenu({ navigate, mobile }) {
                 </DropdownContent>
             </DropdownMenu>
             <FluidDrawer
-                returnFocusId={userMenuId}
+                returnFocusRef={userMenuRef}
                 title={t('auth.changePassword', null, '修改密码')}
                 visible={passwordOpen}
                 onCancel={() => setPasswordOpen(false)}

@@ -1,4 +1,4 @@
-import { test, expect, visit, label, UI_PERMISSIONS } from './fixtures.mjs';
+import { test, expect, visit, label, UI_PERMISSIONS, paginationLabel } from './fixtures.mjs';
 
 const overall = '/api/usage/tokens';
 const list = '/api/conversations';
@@ -30,7 +30,7 @@ for (const theme of ['light', 'dark']) test(theme + ': filters, scopes and local
     await expect.poll(() => latest(mockApi, overall)).toEqual({ days: '7', limit: '20' });
     await expect(main.getByRole('cell', { name: '阅读笔记 1', exact: true })).toBeVisible();
     const requests = mockApi.calls('GET', overall).length;
-    await main.getByRole('button', { name: 'Page 2' }).click();
+    await main.getByRole('button', { name: paginationLabel('page', 2) }).click();
     await expect(main.getByRole('cell', { name: '阅读笔记 11', exact: true })).toBeVisible();
     expect(mockApi.calls('GET', overall)).toHaveLength(requests);
     await days.focus();

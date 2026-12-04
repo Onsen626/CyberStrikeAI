@@ -1,4 +1,4 @@
-import { expect, test, visit } from './fixtures.mjs';
+import { expect, test, visit, paginationLabel } from './fixtures.mjs';
 
 test.use({ appPermissions: ['auth:self', 'skills:read'] });
 const path = '/api/skills';
@@ -17,7 +17,7 @@ for (const width of [390, 1440]) {
         const table = main.getByRole('table', { name: '技能列表' });
         const search = main.getByPlaceholder('搜索技能名称或描述');
         await expect(main.getByRole('button', { name: '新建技能' })).toHaveCount(0);
-        await main.getByRole('button', { name: 'Page 2', exact: true }).click();
+        await main.getByRole('button', { name: paginationLabel('page', 2), exact: true }).click();
         await expect(table.getByText('书目-21', { exact: true })).toBeVisible();
         const box = await search.boundingBox();
         // Semi's original outer box was 280 × 32 including icon, padding and border.

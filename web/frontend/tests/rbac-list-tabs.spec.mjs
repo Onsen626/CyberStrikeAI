@@ -1,4 +1,4 @@
-import { test, expect, visit } from './fixtures.mjs';
+import { test, expect, visit, paginationLabel } from './fixtures.mjs';
 
 test.use({ appPermissions: ['rbac:read'] });
 for (const [width,theme] of [[1440,'light'],[390,'dark']]) {
@@ -23,7 +23,7 @@ for (const [width,theme] of [[1440,'light'],[390,'dark']]) {
         );
         const names = ['角色权限（23）','平台用户（22）','资源授权（21）'];
         const tabs = names.map(name => main.getByRole('tab',{ name, exact: true }));
-        const pageTwo = () => main.getByRole('button',{ name: 'Page 2', exact: true }).click();
+        const pageTwo = () => main.getByRole('button',{ name: paginationLabel('page', 2), exact: true }).click();
         const table = main.getByRole('table');
         await expect(tabs[0]).toHaveAttribute('aria-selected','true');
         const panel = main.getByRole('tabpanel', { name: names[0], exact: true });
@@ -62,7 +62,7 @@ for (const [width,theme] of [[1440,'light'],[390,'dark']]) {
         await expect(tabs[0]).toBeFocused();
         for (const [i, name] of ['阅读组','读者','馆藏'].entries()) {
             await tabs[i].click();
-            await expect(main.getByRole('button', { name: 'Page 2', exact: true })).toHaveAttribute('aria-current', 'page');
+            await expect(main.getByRole('button', { name: paginationLabel('page', 2), exact: true })).toHaveAttribute('aria-current', 'page');
             await expect(table.getByText(name + ' 21',{ exact:true })).toBeVisible();
         }
         expect(counts()).toEqual(initial);

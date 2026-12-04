@@ -25,6 +25,13 @@
     "newChat": "New chat",
     "chatModuleMissing": "Chat module not loaded yet"
   },
+  "pagination": {
+    "previous": "Previous",
+    "next": "Next",
+    "morePages": "More pages",
+    "page": "Page {{page}}",
+    "pageSize": "Page size selector"
+  },
   "common": {
     "expandPanel": "Expand panel",
     "selectAllOnPage": "Select all on this page",

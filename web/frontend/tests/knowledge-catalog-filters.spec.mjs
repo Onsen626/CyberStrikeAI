@@ -1,4 +1,4 @@
-import { test, expect, visit } from './fixtures.mjs';
+import { test, expect, visit, paginationLabel } from './fixtures.mjs';
 
 test.use({ appPermissions: ['auth:self', 'knowledge:read'] });
 const books = Array.from({ length: 66 }, (_, i) => ({
@@ -28,13 +28,13 @@ test('catalog requests each edit immediately and resets both filters to page one
     const { main, search, select, latest } = await open(page, mockApi);
     const first = { limit: '20', offset: '0' };
     await expect.poll(latest).toEqual(first);
-    await main.getByRole('button', { name: 'Page 2', exact: true }).click();
+    await main.getByRole('button', { name: paginationLabel('page', 2), exact: true }).click();
     await expect.poll(latest).toEqual({ ...first, offset: '20' });
     await search.pressSequentially('L');
     await expect.poll(latest).toEqual({ ...first, search: 'L' });
     await search.pressSequentially('&');
     await expect.poll(latest).toEqual({ ...first, search: 'L&' });
-    await main.getByRole('button', { name: 'Page 2', exact: true }).click();
+    await main.getByRole('button', { name: paginationLabel('page', 2), exact: true }).click();
     await expect.poll(latest).toEqual({ ...first, offset: '20', search: 'L&' });
     await select.click();
     await page.getByRole('option').filter({ hasText: '图集' }).click();
@@ -66,7 +66,7 @@ test('catalog filters fit narrow screens and allow keyboard selection and cleari
     await page.keyboard.press('Enter');
     await expect.poll(latest).toEqual({ limit: '20', offset: '0', category: '图集' });
     await expect(page.getByRole('listbox')).toBeHidden();
-    await main.getByRole('button', { name: 'Page 2', exact: true }).click();
+    await main.getByRole('button', { name: paginationLabel('page', 2), exact: true }).click();
     await expect.poll(latest).toEqual({ limit: '20', offset: '20', category: '图集' });
     await select.focus();
     await page.keyboard.press('Tab');

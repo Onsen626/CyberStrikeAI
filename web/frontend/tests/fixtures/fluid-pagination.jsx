@@ -1,6 +1,8 @@
 import { createRoot } from 'react-dom/client';
 import { useState } from 'react';
 import { FluidPagination } from '../../src/components/fluid/FluidPagination';
+import { CompactPagination } from '../../src/components/fluid/CompactPagination';
+import { I18nProvider } from '../../src/lib/i18n';
 
 function Directory() {
     const [page, setPage] = useState(1);
@@ -24,4 +26,10 @@ function Knowledge() {
     </section>;
 }
 
-export function mount(host) { createRoot(host).render(<><Directory /><Knowledge /></>); }
+export function mount(host) {
+    createRoot(host).render(<I18nProvider>
+        <Directory />
+        <Knowledge />
+        <CompactPagination label="紧凑分页测试" currentPage={2} pageCount={4} />
+    </I18nProvider>);
+}

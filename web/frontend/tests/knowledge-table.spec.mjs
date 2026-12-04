@@ -1,4 +1,4 @@
-import { test, expect, visit } from './fixtures.mjs';
+import { test, expect, visit, paginationLabel } from './fixtures.mjs';
 
 function mockKnowledgeList(mockApi) {
     const docs = Array.from({ length: 35 }, (_, index) => ({
@@ -29,7 +29,7 @@ test('knowledge list shows the server total on page two and resets when page siz
     await page.getByRole('option', { name: /每页条数：10$/ }).click();
     await expect(table.getByRole('row')).toHaveCount(11);
 
-    await main.getByRole('button', { name: 'Page 2', exact: true }).click();
+    await main.getByRole('button', { name: paginationLabel('page', 2), exact: true }).click();
     await expect(table.getByText('参考资料 11', { exact: true })).toBeVisible();
     await expect(table.getByText('参考资料 01', { exact: true })).toHaveCount(0);
     await expect(main.getByText('总知识项：35', { exact: true })).toBeVisible();

@@ -1,4 +1,4 @@
-import { expect, test, visit } from './fixtures.mjs';
+import { expect, test, visit, paginationLabel } from './fixtures.mjs';
 
 const catalog = '/api/workflows';
 const pending = '/api/workflows/runs/pending';
@@ -43,7 +43,7 @@ async function open(page, mockApi, width, theme, query) {
 }
 
 const range = (main, start, end, total) => main.getByText(`显示第 ${start} 条-第 ${end} 条，共 ${total} 条`, { exact: true });
-const next = main => main.getByRole('button', { name: 'Next', exact: true });
+const next = main => main.getByRole('button', { name: paginationLabel('next'), exact: true });
 
 async function size20ThenSecondPage(page, main, total) {
     await main.getByText('每页条数：10', { exact: true }).click();

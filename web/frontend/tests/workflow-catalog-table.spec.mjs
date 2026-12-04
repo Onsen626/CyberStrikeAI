@@ -1,4 +1,4 @@
-import { expect, label, test, visit } from './fixtures.mjs';
+import { expect, label, test, visit, paginationLabel } from './fixtures.mjs';
 
 const catalog = '/api/workflows';
 const pending = '/api/workflows/runs/pending';
@@ -155,7 +155,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
 test('catalog filters locally, hides empty pagination and follows the existing refresh reset', async ({ page, mockApi }) => {
     const { main, rows, search, refresh } = await openCatalog(page, mockApi, 1440, 'light');
     await expect(range(main, 1, 10, 26)).toBeVisible();
-    const next = main.getByRole('button', { name: 'Next', exact: true });
+    const next = main.getByRole('button', { name: paginationLabel('next'), exact: true });
     const reads = () => mockApi.calls('GET', catalog).length;
     const initial = reads();
     await next.press('Enter');
@@ -236,6 +236,6 @@ test('an empty catalog shows the existing message without pagination', async ({ 
     });
     console.log('workflow catalog empty text fits viewport', fits);
     expect(fits).toBe(true);
-    await expect(main.getByRole('button', { name: 'Next', exact: true })).toHaveCount(0);
+    await expect(main.getByRole('button', { name: paginationLabel('next'), exact: true })).toHaveCount(0);
     await expect(main.getByText('每页条数：10', { exact: true })).toHaveCount(0);
 });

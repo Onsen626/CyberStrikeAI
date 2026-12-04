@@ -8,6 +8,7 @@ import { Input as FluidInput } from '../../../components/fluid/forms/TextFields'
 import { Button as FluidButton } from '../../../components/fluid/Button';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '../../../components/fluid/vendor/base/select';
 import { FluidDrawer } from '../../../components/fluid/Drawer';
+import { DrawerFormSelect } from '../../../components/fluid/forms/DrawerSelect';
 import { toastSuccess, toastWarning } from '../../../components/ui';
 import {
     CRITICALITY_OPTIONS, ENVIRONMENT_OPTIONS, STATUS_OPTIONS
@@ -90,8 +91,6 @@ export default function AssetEditorModal({ visible, asset, defaultProjectId = ''
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const parsedTarget = useRef(targetInputFromAsset(asset));
-    const formFields = useRef(null);
-    const getPopupContainer = () => formFields.current?.closest('.cs-fluid-drawer') || document.body;
 
     const values = useMemo(() => initialValues(asset, defaultProjectId), [asset, defaultProjectId, visible]);
     const editing = Boolean(asset?.id);
@@ -264,7 +263,7 @@ export default function AssetEditorModal({ visible, asset, defaultProjectId = ''
                 onSubmit={submit}
             >
                 {!editing ? (
-                    <div ref={formFields}>
+                    <div>
                         <Form.TextArea
                             field="targets"
                             label={t('assets.assetAddress', null, '资产地址')}
@@ -291,11 +290,10 @@ export default function AssetEditorModal({ visible, asset, defaultProjectId = ''
                                 }
                             }]}
                         />
-                        <Form.Select
+                        <DrawerFormSelect
                             field="project_id"
                             label={t('assets.project', null, '所属项目')}
                             optionList={projectOptions}
-                            getPopupContainer={getPopupContainer}
                             disabled={fixedProject}
                             filter
                             showClear={!fixedProject}
@@ -305,7 +303,7 @@ export default function AssetEditorModal({ visible, asset, defaultProjectId = ''
                     </div>
                 ) : (
                     <>
-                        <div ref={formFields} className="asset-library-form-grid asset-library-form-grid--full">
+                        <div className="asset-library-form-grid asset-library-form-grid--full">
                             <Form.Input
                                 field="target"
                                 label={t('assets.assetAddress', null, '资产地址')}
@@ -368,22 +366,20 @@ export default function AssetEditorModal({ visible, asset, defaultProjectId = ''
                             />
                             <AssetTextInput field="title" label={t('assets.pageTitle', null, '页面标题')} />
                             <Form.Input field="server" label={t('assets.serverProduct', null, '服务 / 产品')} />
-                            <Form.Select
+                            <DrawerFormSelect
                                 field="project_id"
                                 label={t('assets.project', null, '所属项目')}
                                 optionList={projectOptions}
-                                getPopupContainer={getPopupContainer}
                                 filter
                                 showClear
                                 placeholder={t('assets.unboundProject', null, '暂不绑定')}
                             />
                             <AssetClassificationSelect field="status" label={t('assets.status', null, '状态')} optionList={STATUS_OPTIONS} />
                             {/* Keep the keyboard highlight after clearing; Base UI Select has no initial-highlight option. */}
-                            <Form.Select
+                            <DrawerFormSelect
                                 field="environment"
                                 label={t('assets.environment', null, '环境')}
                                 optionList={ENVIRONMENT_OPTIONS}
-                                getPopupContainer={getPopupContainer}
                                 showClear
                                 placeholder="—"
                             />

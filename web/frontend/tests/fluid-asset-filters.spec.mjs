@@ -1,4 +1,4 @@
-import { test, expect, visit, READ_PERMISSIONS, label } from './fixtures.mjs';
+import { test, expect, visit, READ_PERMISSIONS, label, paginationLabel } from './fixtures.mjs';
 
 test.use({ appPermissions: READ_PERMISSIONS });
 
@@ -108,7 +108,7 @@ test.describe('asset filter changes with an existing selection', () => {
         });
         const main = await visit(page, 'asset-library');
         const table = main.getByRole('table', {name:label('nav.assetLibrary')});
-        await main.getByRole('button', {name:'Page 2',exact:true}).click();
+        await main.getByRole('button', {name:paginationLabel('page', 2),exact:true}).click();
         await expect(table.getByText('second.example.test')).toBeVisible();
         await table.getByRole('checkbox', {name:label('common.selectAllOnPage')}).check();
         await main.getByPlaceholder(label('assets.tagsLabel'),{exact:true}).fill('records');

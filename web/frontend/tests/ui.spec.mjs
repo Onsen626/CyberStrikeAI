@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import {
     test, expect, visit, ready, screenshot, label, conversationListFixture,
     READ_PERMISSIONS, UI_PERMISSIONS, PROJECT, FACT, VULNERABILITY, ASSESSMENT,
-    CONVERSATION, STREAM_REPLY, APP_VERSION
+    CONVERSATION, STREAM_REPLY, APP_VERSION, paginationLabel
 } from './fixtures.mjs';
 
 // Read the real registry without importing lazy JSX into Node. New pages join the sweep automatically.
@@ -990,8 +990,8 @@ test.describe('chat: batch selection', () => {
             if (width < 900) await button(main, label('chat.conversations', '会话')).click();
             const sidebar = page.locator('.chat-sidebar-inner:visible');
             const pager = sidebar.locator('.chat-sidebar-pager');
-            const previous = button(pager, 'Previous');
-            const next = button(pager, 'Next');
+            const previous = button(pager, paginationLabel('previous'));
+            const next = button(pager, paginationLabel('next'));
             const current = pager.getByRole('status');
             const records = sidebar.locator('.chat-conv-item');
             await expect(records).toHaveCount(20);
@@ -1043,7 +1043,7 @@ test.describe('chat: batch selection', () => {
         await expect(project).toHaveAttribute('aria-expanded', 'true');
         await expect(sidebar.getByText('批量示例 01', { exact: true })).toHaveCount(0);
         await expect(sidebar.getByText('项目示例 01', { exact: true })).toBeVisible();
-        await sidebar.getByRole('button', { name: 'Next', exact: true }).click();
+        await sidebar.getByRole('button', { name: paginationLabel('next'), exact: true }).click();
         await expect(sidebar.getByText('项目示例 21', { exact: true })).toBeVisible();
         await expect(sidebar.getByText(PROJECT.id.slice(0, 8), { exact: true })).toHaveCount(0);
         await project.click();
@@ -1060,7 +1060,7 @@ test.describe('chat: batch selection', () => {
         const selectPage = bar.getByRole('checkbox', { name: label('chat.selectPage') });
         await manage.click();
         await bar.getByText(label('chat.selectPage'), { exact: true }).click();
-        await sidebar.getByRole('button', { name: 'Next', exact: true }).click();
+        await sidebar.getByRole('button', { name: paginationLabel('next'), exact: true }).click();
         await expect(bar).toHaveCount(0);
         await expect(sidebar.locator('.chat-conv-item')).toHaveCount(3);
         await manage.click();
@@ -1818,8 +1818,8 @@ for (const width of [1440, 1024, 390]) {
         const pager = list.locator('.project-list-pagination');
         await expect(list.getByRole('table', { name: '项目列表', exact: true }).locator('tbody > tr')).toHaveCount(1);
         await expect(pager).toContainText('1/1');
-        await expect(pager.getByRole('button', { name: 'Previous', exact: true })).toBeDisabled();
-        await expect(pager.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
+        await expect(pager.getByRole('button', { name: paginationLabel('previous'), exact: true })).toBeDisabled();
+        await expect(pager.getByRole('button', { name: paginationLabel('next'), exact: true })).toBeDisabled();
         await expect(list.locator('.cs-fluid-table-pagination, .semi-page-total, .semi-page-switch')).toHaveCount(0);
         await assertNoOverflow(page);
 
@@ -1883,8 +1883,8 @@ test('project: compact pagination supports selection, filtering and a shrinking 
     const list = main.locator('.project-list-card');
     const pager = list.locator('.project-list-pagination');
     const rows = list.getByRole('table', { name: '项目列表', exact: true }).locator('tbody > tr');
-    const next = pager.getByRole('button', { name: 'Next', exact: true });
-    const previous = pager.getByRole('button', { name: 'Previous', exact: true });
+    const next = pager.getByRole('button', { name: paginationLabel('next'), exact: true });
+    const previous = pager.getByRole('button', { name: paginationLabel('previous'), exact: true });
     await expect(rows).toHaveCount(10);
     await expect(pager).toContainText('1/2');
     const listBox = await list.boundingBox();

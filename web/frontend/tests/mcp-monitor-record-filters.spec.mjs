@@ -1,4 +1,4 @@
-import { expect, label, test, visit } from './fixtures.mjs';
+import { expect, label, test, visit, paginationLabel } from './fixtures.mjs';
 
 const list = '/api/monitor', stats = list + '/stats', timeline = list + '/calls-timeline';
 const allowed = new Set([list, stats, timeline, '/api/auth/validate', '/api/notifications/summary']);
@@ -37,7 +37,7 @@ async function open(page, mockApi, width) {
     const requests = () => mockApi.calls('GET', list).map(call => Object.fromEntries(new URLSearchParams(call.query)));
     const sideReads = () => [stats, timeline].map(path => mockApi.calls('GET', path).length);
     const nextPage = async () => {
-        await main.getByRole('button', { name: 'Page 2', exact: true }).click();
+        await main.getByRole('button', { name: paginationLabel('page', 2), exact: true }).click();
         await expect.poll(() => requests().at(-1)?.page).toBe('2');
     };
     return { toolbar, input, status, requests, nextPage, sideReads };

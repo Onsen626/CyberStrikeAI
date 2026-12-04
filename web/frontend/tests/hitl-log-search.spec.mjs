@@ -1,4 +1,4 @@
-import { expect, label, test, visit } from './fixtures.mjs';
+import { expect, label, test, visit, paginationLabel } from './fixtures.mjs';
 
 const logsPath = '/api/hitl/logs';
 const allowed = new Set([logsPath, '/api/auth/validate', '/api/notifications/summary']);
@@ -84,7 +84,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
             [[228, 0, 120, 32], width === 390 ? [0, 40, 150, 32] : [356, 0, 150, 32]]
         );
         await info.attach('search-idle', { body: await wrapper.screenshot(), contentType: 'image/png' });
-        await panel.getByRole('button', { name: 'Page 2', exact: true }).click();
+        await panel.getByRole('button', { name: paginationLabel('page', 2), exact: true }).click();
         await expect.poll(() => requests().at(-1)).toEqual(query(2));
         await expect(rows).toHaveCount(4);
 
@@ -133,7 +133,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         await input.fill('library');
         await page.clock.runFor(350);
         await expect.poll(() => requests().at(-1)).toEqual(query(1, 'library'));
-        await panel.getByRole('button', { name: 'Page 2', exact: true }).click();
+        await panel.getByRole('button', { name: paginationLabel('page', 2), exact: true }).click();
         await expect.poll(() => requests().at(-1)).toEqual(query(2, 'library'));
         await input.focus();
         await expect(clear).toBeVisible();

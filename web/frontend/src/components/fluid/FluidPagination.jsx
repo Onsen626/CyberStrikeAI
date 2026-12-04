@@ -23,7 +23,7 @@ function visiblePages(page, pages) {
 // Five visible rows plus one spare at each end, independent of the server total.
 const rowHeight = 32;
 const visibleRows = 5;
-function MorePages({ first, last, onChange }) {
+function MorePages({ first, last, onChange, label }) {
     const [open, setOpen] = useState(false);
     const [top, setTop] = useState(0);
     const [active, setActive] = useState(first);
@@ -55,10 +55,10 @@ function MorePages({ first, last, onChange }) {
         if (value) { setTop(0); setActive(first); }
         setOpen(value);
     }}>
-        <Popover.Trigger openOnHover render={<Button size="compact" variant="ghost" aria-label="More" />}>…</Popover.Trigger>
+        <Popover.Trigger openOnHover render={<Button size="compact" variant="ghost" aria-label={label} />}>…</Popover.Trigger>
         <Popover.Portal><Popover.Positioner sideOffset={4} className="cs-pager-position">
-            <Popover.Popup aria-label="More" initialFocus={type => type === 'keyboard' ? viewport.current : false}>
-                <div role="listbox" aria-label="More" tabIndex={0} ref={viewport} className="cs-pager-list"
+            <Popover.Popup aria-label={label} initialFocus={type => type === 'keyboard' ? viewport.current : false}>
+                <div role="listbox" aria-label={label} tabIndex={0} ref={viewport} className="cs-pager-list"
                     aria-activedescendant={rows.includes(active) ? id + '-' + active : undefined}
                     onKeyDown={handleKey} onScroll={event => {
                         const offset = Math.floor(event.currentTarget.scrollTop / rowHeight);
@@ -81,7 +81,7 @@ function MorePages({ first, last, onChange }) {
 export function FluidPagination({ currentPage = 1, pageSize = 10, total = 0,
     onPageChange, onPageSizeChange, preserveFirstRecord = true, pageSizeOpts = [10, 20, 50, 100],
     showSizeChanger, showQuickJumper, showTotal, showRange }) {
-    const { lang } = useI18n();
+    const { lang, t } = useI18n();
     const messages = locales[lang] || zhCN;
     const locale = messages.Pagination;
     const [jump, setJump] = useState('');
@@ -115,18 +115,19 @@ export function FluidPagination({ currentPage = 1, pageSize = 10, total = 0,
     {range && <span className="cs-pager-range" aria-live="polite">{range}</span>}
     <div className="cs-pager">
         {showTotal && <span>{locale.total.replace('${total}', pages)}</span>}
-        <Button size="icon-compact" variant="ghost" aria-label="Previous" disabled={currentPage <= 1}
+        <Button size="icon-compact" variant="ghost" aria-label={t('pagination.previous', null, '上一页')} disabled={currentPage <= 1}
             onClick={() => change(currentPage - 1)}><Previous /></Button>
         {visible.flatMap((n, index) => {
             const prev = visible[index - 1];
             return [
-                prev && n > prev + 1 ? <MorePages key={prev + ':' + n} first={prev + 1} last={n - 1} onChange={change} /> : null,
+                prev && n > prev + 1 ? <MorePages key={prev + ':' + n} first={prev + 1} last={n - 1}
+                    label={t('pagination.morePages', null, '更多页码')} onChange={change} /> : null,
                 <Button key={n} ref={n === currentPage ? activeButton : undefined} size="compact" variant={n === currentPage ? 'secondary' : 'ghost'}
-                    aria-current={n === currentPage ? 'page' : undefined} aria-label={'Page ' + n}
+                    aria-current={n === currentPage ? 'page' : undefined} aria-label={t('pagination.page', { page: n }, '第 ' + n + ' 页')}
                     onClick={() => change(n)}>{n}</Button>
             ];
         })}
-        <Button size="icon-compact" variant="ghost" aria-label="Next" disabled={currentPage >= pages}
+        <Button size="icon-compact" variant="ghost" aria-label={t('pagination.next', null, '下一页')} disabled={currentPage >= pages}
             onClick={() => change(currentPage + 1)}><Next /></Button>
         {showSizeChanger && <Select size="compact" value={String(pageSize)} onValueChange={value => {
             const size = Number(value);
@@ -136,7 +137,7 @@ export function FluidPagination({ currentPage = 1, pageSize = 10, total = 0,
             const anchor = Math.floor((currentPage - 1) * pageSize / size) + 1;
             if (preserveFirstRecord && anchor !== currentPage) onPageChange?.(anchor);
         }}>
-            <SelectTrigger aria-label="Page size selector" />
+            <SelectTrigger aria-label={t('pagination.pageSize', null, '选择每页条数')} />
             <SelectContent>{sizes.map((size, index) => <SelectItem key={size} index={index} value={String(size)}>
                 {locale.pageSize.replace('${pageSize}', size)}</SelectItem>)}</SelectContent>
         </Select>}

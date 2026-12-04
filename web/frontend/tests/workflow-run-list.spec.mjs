@@ -1,4 +1,4 @@
-import { expect, label, test, visit } from './fixtures.mjs';
+import { expect, label, test, visit, paginationLabel } from './fixtures.mjs';
 
 const list = '/api/workflows/runs/pending';
 const stamp = '2026-05-02T08:00:00Z';
@@ -62,7 +62,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
 
         const reads = () => mockApi.calls('GET', list);
         const initialReads = reads().length;
-        await main.getByRole('button', { name: 'Next', exact: true }).press('Enter');
+        await main.getByRole('button', { name: paginationLabel('next'), exact: true }).press('Enter');
         await expect(actions).toHaveCount(3);
         await expect(row('catalog-11').getByText('catalog_review', { exact: true })).toBeVisible();
         await expect.soft(main.getByText('显示第 11 条-第 13 条，共 13 条', { exact: true })).toBeVisible({ timeout: 900 });
@@ -77,7 +77,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         await expect.poll(() => reads().length).toBe(initialReads + 1);
         await expect(actions).toHaveCount(10, { timeout: 1500 });
         await expect(main.getByText('显示第 1 条-第 10 条，共 13 条', { exact: true })).toBeVisible();
-        await main.getByRole('button', { name: 'Next', exact: true }).press('Enter');
+        await main.getByRole('button', { name: paginationLabel('next'), exact: true }).press('Enter');
         await expect(actions).toHaveCount(3);
         await view.press('Enter');
         await expect(page).toHaveURL(/tab=runs&run=catalog-12$/);
@@ -95,7 +95,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
 test('empty runs show their message without pagination controls', async ({ page, mockApi }) => {
     const main = await open(page, mockApi, []);
     await expect(main.getByText('当前没有等待审批的工作流运行', { exact: true })).toBeVisible();
-    await expect(main.getByRole('button', { name: 'Next', exact: true })).toHaveCount(0, { timeout: 900 });
+    await expect(main.getByRole('button', { name: paginationLabel('next'), exact: true })).toHaveCount(0, { timeout: 900 });
     await expect(main.getByText('每页条数：10', { exact: true })).toHaveCount(0);
     expect(mockApi.writes()).toEqual([]);
 });

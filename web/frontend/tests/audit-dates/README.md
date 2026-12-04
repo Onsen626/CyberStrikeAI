@@ -6,8 +6,10 @@
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
-curl -fsSL https://www.fluidfunctionalism.com/r/base/date-picker.json -o /tmp/fluid-5211-date.json
-node tests/audit-dates/check-fluid-time.mjs /tmp/fluid-5211-date.json
+date_picker_json="$(mktemp)"
+curl -fsSL https://www.fluidfunctionalism.com/r/base/date-picker.json -o "$date_picker_json"
+node tests/audit-dates/check-fluid-time.mjs "$date_picker_json"
+rm "$date_picker_json"
 # 当前官方版本预期退出码为 1：不满足秒数输入要求。文件摘要改变会单独报错。
 npx playwright test -c tests/audit-dates/playwright.config.mjs --repeat-each=2
 ```
@@ -31,12 +33,12 @@ npx playwright test -c tests/audit-dates/playwright.config.mjs --repeat-each=2
 
 候选示例在内存中构建，加载参考项目的 Input 与 Calendar；测试核对当前项目的 Input 源码及官方 Calendar 文件内容，仅允许指定的导入路径差异。该示例用于检查组件实际具备的输入和选择行为，未连接业务接口，未测试手机系统键盘。原页面的无效日期行为维持上文记录。
 
-在本工作区的 `web/frontend` 中执行（本机需安装 Chrome，参考项目需已安装依赖）：
+在仓库的 `web/frontend` 目录运行。需要 Chrome 和已安装依赖的 Fluid 参考项目。先将 `FLUID_REFERENCE` 设置为自己的参考项目路径：
 
 ```sh
-curl -fsSL https://www.fluidfunctionalism.com/r/base/calendar.json -o /tmp/calendar-5211.json
-FLUID_REFERENCE=/Users/jennifer/orca/workspaces/cyberstrikeai-fluid \
-FLUID_CALENDAR_JSON=/tmp/calendar-5211.json \
+export FLUID_REFERENCE="/path/to/fluid-reference"
+export FLUID_CALENDAR_JSON="$(mktemp)"
+curl -fsSL https://www.fluidfunctionalism.com/r/base/calendar.json -o "$FLUID_CALENDAR_JSON"
 npx playwright test -c tests/audit-dates/playwright.config.mjs --repeat-each=2
 ```
 
@@ -59,11 +61,9 @@ npx playwright test -c tests/audit-dates/playwright.config.mjs --repeat-each=2
 
 **依赖范围。** 用项目自身的模块解析器检查，`@base-ui/react/select` 和 `@base-ui/react/scroll-area` 均可解析，`@daypicker/react` 返回 `MODULE_NOT_FOUND`。官方 Calendar 依赖 `@daypicker/react@~10.0.2`，仅在独立参考工作区安装。测试在内存中连接经摘要核对的参考 Calendar 与本项目的 Input、Select、ScrollArea；没有将参考工作区路径写入业务代码。要发布该组合还需要引入日历依赖，并实现年份导航、日期提交规则，再验证两端的弹层与清除按钮。本次未改动依赖、业务代码或读取接口。
 
-**复现。** 在 `web/frontend` 中运行下面的命令。需要前文注明的本地参考工作区及 Calendar 注册文件。命令排除此前的 Input + 单独 Calendar 实验。
+**复现。** 在 `web/frontend` 中运行下面的命令。继续使用上文设置的 `FLUID_REFERENCE` 和 `FLUID_CALENDAR_JSON`。命令排除此前的 Input + 单独 Calendar 实验。
 
 ```sh
-FLUID_REFERENCE=/Users/jennifer/orca/workspaces/cyberstrikeai-fluid \
-FLUID_CALENDAR_JSON=/tmp/calendar-5211.json \
 npx playwright test -c tests/audit-dates/playwright.config.mjs --grep-invert 'official Input \+ Calendar'
 ```
 

@@ -1,4 +1,4 @@
-import { expect, label, test, visit } from './fixtures.mjs';
+import { expect, label, test, visit, paginationLabel } from './fixtures.mjs';
 
 const endpoint = '/api/batch-tasks';
 const permitted = new Set(['/api/auth/validate', '/api/notifications/summary', endpoint]);
@@ -66,11 +66,11 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         await page.keyboard.press('Tab');
         await expect(row(2).getByRole('button', { name: title(2), exact: true })).toBeFocused();
 
-        await main.getByRole('button', { name: 'Next', exact: true }).press('Enter');
+        await main.getByRole('button', { name: paginationLabel('next'), exact: true }).press('Enter');
         await expect.poll(last).toEqual({ limit: '10', page: '2' });
         await expect(row(11).getByText('catalog_review', { exact: true })).toBeVisible();
         await expect.soft(main.getByText('显示第 11 条-第 20 条，共 27 条', { exact: true })).toBeVisible({ timeout: 900 });
-        await main.getByRole('button', { name: 'Next', exact: true }).press('Enter');
+        await main.getByRole('button', { name: paginationLabel('next'), exact: true }).press('Enter');
         await expect.poll(last).toEqual({ limit: '10', page: '3' });
         await expect(row(21)).toBeVisible();
         const size = main.getByRole('combobox').filter({ hasText: '每页条数：10' });
@@ -86,7 +86,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         await search.fill('不存在的书目');
         await expect.poll(last).toEqual({ limit: '20', page: '1', keyword: '不存在的书目' });
         await expect(main.getByText('当前没有符合条件的任务', { exact: true })).toBeVisible();
-        await expect.soft(main.getByRole('button', { name: 'Next', exact: true })).toHaveCount(0, { timeout: 900 });
+        await expect.soft(main.getByRole('button', { name: paginationLabel('next'), exact: true })).toHaveCount(0, { timeout: 900 });
         await expect(page).toHaveURL(/#\/tasks\?tab=queues$/);
         expect(mockApi.writes()).toEqual([]);
     });
