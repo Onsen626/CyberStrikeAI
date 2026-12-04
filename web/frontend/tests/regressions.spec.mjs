@@ -39,11 +39,11 @@ test('token usage: explicit dashboard loading still resolves and links to visibl
     });
     await page.goto('/static/app/#/dashboard');
     const metric = page.getByRole('button', { name: label('dashboard.tokenUsage', 'Token 用量（7 天）'), exact: true });
-    await expect(metric.locator('.semi-skeleton-title')).toBeVisible();
+    await expect(metric.locator('[data-slot="skeleton"]')).toBeVisible();
     await expect(metric.locator('.cs-stat-value')).toHaveCount(0);
     releaseUsage();
     await expect(metric.locator('.cs-stat-value')).toHaveText('1,200');
-    await expect(metric.locator('.semi-skeleton-title')).toHaveCount(0);
+    await expect(metric.locator('[data-slot="skeleton"]')).toHaveCount(0);
     await metric.click();
     await expect(page).toHaveURL(/#\/settings\?section=token-usage$/);
     const main = await ready(page);

@@ -93,7 +93,7 @@ test.describe('with knowledge edit permission', () => {
 
         const main = await visit(page, 'knowledge-management');
         const row = main.getByRole('row').filter({ hasText: item.title });
-        await row.getByRole('button', { name: 'edit', exact: true }).click();
+        await row.getByRole('button', { name: label('common.edit', '编辑'), exact: true }).click();
         const dialog = page.getByRole('dialog', { name: '编辑知识项', exact: true });
         await expect(dialog).toHaveClass(/cs-fluid-drawer/);
         await expect(dialog.getByRole('textbox', { name: /分类/ })).toHaveValue(item.category);

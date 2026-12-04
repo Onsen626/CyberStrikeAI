@@ -178,7 +178,7 @@ test('dashboard: feed cards align above full-width facts that stack on small scr
     const recentVulnerabilities = await card('最近漏洞').boundingBox();
     const capabilities = await card('能力与运行态').boundingBox();
     const recentFacts = card('近期事实');
-    const factItems = recentFacts.locator('.semi-list-item');
+    const factItems = recentFacts.getByRole('listitem');
     await expect(factItems).toHaveCount(2);
     const factsBox = await recentFacts.boundingBox();
     const [left, right] = await Promise.all([factItems.nth(0).boundingBox(), factItems.nth(1).boundingBox()]);
@@ -1908,14 +1908,16 @@ test('project: compact pagination supports selection, filtering and a shrinking 
     await expect(rows).toHaveCount(10);
     await expect(pager).toContainText('1/2');
     await next.click();
-    const status = list.locator('.project-toolbar .semi-select');
+    const status = list.getByRole('combobox', { name: label('projects.status', '状态'), exact: true });
     await status.click();
     await page.getByRole('option').filter({ hasText: label('projects.statusActive', '进行中') }).click();
     await expect(rows).toHaveCount(10);
     await expect(pager).toContainText('1/1');
     await expect(next).toBeDisabled();
+    await expect(page.locator('.project-list-status-menu')).toBeHidden();
     await status.click();
-    await page.getByRole('option').filter({ hasText: label('projects.all', '全部') }).click();
+    await expect(status).toHaveAttribute('aria-expanded', 'true');
+    await page.getByRole('option', { name: label('projects.all', '全部'), exact: true }).click();
     await next.click();
     mockApi.respond('GET', '/api/projects', { json: { projects: [PROJECT], total: 1 } });
     await button(main.locator('.cs-page-header'), label('common.refresh', '刷新')).click();

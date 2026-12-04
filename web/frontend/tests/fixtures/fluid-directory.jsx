@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { FluidDataTable } from '../../src/components/fluid/FluidDataTable';
+import { I18nProvider } from '../../src/lib/i18n';
 
 const entries = Array.from({ length: 241 }, (_, i) => ({ id: i + 1, name: '目录条目 ' + (i + 1) }));
 function Directory() {
@@ -19,5 +20,5 @@ function Directory() {
 }
 
 export function mount(host) {
-    createRoot(host).render(<Directory />);
+    createRoot(host).render(<I18nProvider><Directory /></I18nProvider>);
 }

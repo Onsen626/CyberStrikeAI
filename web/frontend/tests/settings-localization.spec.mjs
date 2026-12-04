@@ -39,7 +39,7 @@ test.describe('model probe localization', () => {
         await expect(probe.getByText('图片读取成功', { exact: true })).toBeVisible();
         await expect(probe.getByText('994 毫秒', { exact: true })).toBeVisible();
         await probe.getByRole('button', { name: '测试连接', exact: true }).click();
-        await expect(probe.getByRole('cell', { name: /响应耗时.*961 毫秒/ })).toBeVisible();
+        await expect(probe.getByRole('term').filter({ hasText: /^响应耗时$/ }).locator('..').getByRole('definition')).toHaveText('961 毫秒');
         await expect(probe.getByText('连接成功', { exact: true })).toBeVisible();
         await expect(probe.getByText('961 毫秒', { exact: true })).toBeVisible();
         await expect(probe.getByText('未检测到上下文窗口，请手动填写', { exact: true })).toBeVisible();
@@ -53,8 +53,8 @@ test.describe('model probe localization', () => {
         });
 
         await page.getByRole('button', { name: 'zh-CN', exact: true }).click();
-        await page.getByText('English', { exact: true }).click();
-        await expect(probe.getByRole('cell', { name: /Response latency.*961 ms/ })).toBeVisible();
+        await page.getByRole('menuitemradio', { name: 'English', exact: true }).click();
+        await expect(probe.getByRole('term').filter({ hasText: /^Response latency$/ }).locator('..').getByRole('definition')).toHaveText('961 ms');
         await expect(probe.getByText('961 ms', { exact: true })).toBeVisible();
         await expect(probe.getByText('Context notices', { exact: true })).toBeVisible();
     });

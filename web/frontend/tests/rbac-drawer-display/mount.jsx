@@ -1,8 +1,8 @@
 import '@douyinfe/semi-ui/react19-adapter';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Form, Select } from '@douyinfe/semi-ui';
-import { useDrawerForm } from '../../src/pages/platform-rbac/useDrawerForm';
+import { DrawerFormSelect, DrawerSelect } from '../../src/components/fluid/forms/DrawerSelect';
 import { Drawer } from '../../src/components/ui';
 import { FluidDrawer } from '../../src/components/fluid/Drawer';
 import { I18nProvider } from '../../src/lib/i18n';
@@ -19,15 +19,17 @@ function Example() {
     const [submits, setSubmits] = useState(0);
     const [busy, setBusy] = useState(false);
     const grant = width === 560;
-    const { formId, getPopupContainer } = useDrawerForm();
-    const menuProps = Panel === FluidDrawer && params.get('bodyMenu') !== '1' ? { getPopupContainer } : {};
+    const formId = useId();
+    const useDrawerHost = Panel === FluidDrawer && params.get('bodyMenu') !== '1';
+    const KindSelect = useDrawerHost ? DrawerFormSelect : Form.Select;
+    const MarkSelect = useDrawerHost ? DrawerSelect : Select;
     const panel = <Panel key={entry === 'another' ? 'another' : 'new'} visible={open} title="普通资料" onCancel={() => setEntry('')}
         width={width} confirmLoading={busy} closable={!busy} maskClosable={!busy} closeOnEsc={!busy}
         cancelButtonProps={{ disabled: busy }} {...(grant ? { formId } : { onOk: () => setSubmits(n => n + 1) })}>
         {open && <Form id={formId} initValues={{ title: '原始标题' }} onSubmit={() => setSubmits(n => n + 1)}>
             <Form.Input field="title" label="标题" />
-            <Form.Select {...menuProps} field="kind" label="类别" filter={grant} multiple={width === 620} optionList={choices} />
-            {grant && <Select {...menuProps} aria-label="标记" multiple optionList={choices} />}
+            <KindSelect field="kind" label="类别" filter={grant} multiple={width === 620} optionList={choices} />
+            {grant && <MarkSelect aria-label="标记" multiple optionList={choices} />}
             {grant && <button type="button" onClick={() => setBusy(!busy)}>模拟等待</button>}
         </Form>}
     </Panel>;
