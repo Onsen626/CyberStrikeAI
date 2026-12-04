@@ -93,8 +93,8 @@ body:has(.cs-mobile-nav[data-state="open"]) { overflow: hidden; }
     height: 24px;
     flex-shrink: 0;
     border-radius: 50%;
-    background-color: var(--penny-deep);
-    color: rgb(var(--semi-white));
+    background-color: var(--cs-muted-surface);
+    color: var(--cs-text);
     font: 600 10px/15px "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
     user-select: none;
 }

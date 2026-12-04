@@ -56,7 +56,7 @@ body:has(.cs-chat-history-drawer) { overflow: hidden; }
     height: 24px;
     padding-inline: 12px;
     border-radius: var(--semi-border-radius-small);
-    color: var(--cs-accent-text);
+    color: var(--cs-action-text);
     font-size: 14px;
     font-weight: 600;
 }
@@ -65,12 +65,9 @@ body:has(.cs-chat-history-drawer) { overflow: hidden; }
     outline-offset: 3px;
 }
 .chat-sidebar-action.chat-batch-toggle[aria-expanded="true"] {
-    --foreground: var(--semi-color-primary);
-    --background: rgb(var(--semi-white));
-    color: var(--background);
-}
-html[data-theme="dark"] .chat-sidebar-action.chat-batch-toggle[aria-expanded="true"] {
-    --background: var(--semi-color-bg-0);
+    --tint: var(--cs-selected);
+    --tint-hover: var(--cs-selected-hover);
+    color: var(--cs-text);
 }
 .chat-sidebar-action.chat-batch-delete {
     --tint: var(--semi-color-fill-0);
@@ -172,7 +169,7 @@ html[data-theme="dark"] .chat-sidebar-action.chat-batch-toggle[aria-expanded="tr
 .chat-conv-item:hover,
 .chat-conv-item:focus-within { background: var(--semi-color-fill-0); }
 .chat-conv-item.is-active { background: var(--cs-selected); box-shadow: var(--cs-selection-shadow); }
-.chat-conv-item.is-active .chat-conv-title { color: var(--cs-accent-text); }
+.chat-conv-item.is-active .chat-conv-title { color: var(--cs-action-text); }
 .chat-conv-check {
     display: flex;
     align-items: center;
@@ -228,7 +225,7 @@ html[data-theme="dark"] .chat-sidebar-action.chat-batch-toggle[aria-expanded="tr
     --active: var(--semi-color-fill-1);
     inline-size: 24px;
     block-size: 24px;
-    color: var(--cs-accent-text);
+    color: var(--cs-action-text);
     border-radius: var(--semi-border-radius-small);
 }
 .chat-conv-action[data-tone="tertiary"] { color: var(--semi-color-text-1); }
@@ -316,7 +313,7 @@ html[data-theme="dark"] .chat-sidebar-action.chat-batch-toggle[aria-expanded="tr
 .chat-header-actions .chat-header-history {
     --tint: var(--semi-color-fill-0);
     --tint-hover: var(--semi-color-fill-1);
-    color: var(--cs-accent-text);
+    color: var(--cs-action-text);
 }
 .chat-header-actions .chat-header-refresh { color: var(--semi-color-text-1); }
 .chat-header-actions .cs-fluid-control:focus-visible {

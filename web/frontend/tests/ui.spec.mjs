@@ -1498,7 +1498,7 @@ test('deep assessment: focused text fields use a complete border without a secon
     const name = drawer.getByRole('textbox', { name: label('deepAssessments.name', '测评名称'), exact: true });
     const objective = drawer.getByRole('textbox', { name: /目标/ });
     const concurrency = drawer.getByRole('spinbutton', { name: label('deepAssessments.concurrency', '并行步骤') });
-    const focusBorder = 'rgb(102, 1, 229)';
+    const focusBorder = 'rgb(63, 63, 70)';
 
     await name.click();
     await expect(name).toBeFocused();

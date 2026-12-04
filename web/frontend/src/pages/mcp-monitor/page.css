@@ -124,7 +124,7 @@
 .mcp-monitor-tool-link {
     border: none;
     background: transparent;
-    color: var(--cs-accent-text);
+    color: var(--cs-action-text);
     cursor: pointer;
     padding: 0;
     font-size: 13px;

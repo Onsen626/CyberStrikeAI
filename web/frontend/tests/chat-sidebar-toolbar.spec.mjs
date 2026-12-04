@@ -73,7 +73,7 @@ for (const [width, colorScheme, hasTouch] of [[1440, 'light', false], [390, 'dar
             const closedState = await manage.getAttribute('aria-expanded');
             const idle = { batch: await metrics(manage) };
             console.log('toolbar at rest', width, JSON.stringify(idle));
-            const primary = hasTouch ? 'rgb(167, 101, 247)' : 'rgb(102, 1, 229)';
+            const primary = hasTouch ? 'rgb(255, 255, 255)' : 'rgb(102, 1, 229)';
             expect(idle.batch).toEqual([80, 24, primary, '14px', '600', '6px']);
             await invoke(manage);
             if (!hasTouch) await expect(cancel).toBeFocused();
@@ -82,7 +82,7 @@ for (const [width, colorScheme, hasTouch] of [[1440, 'light', false], [390, 'dar
             const controlsId = await cancel.getAttribute('aria-controls');
             const managing = { cancel: await metrics(cancel), disabledDelete: await metrics(remove) };
             console.log('toolbar in batch', width, JSON.stringify(managing));
-            expect(managing.cancel).toEqual([52, 24, hasTouch ? 'rgb(6, 1, 10)' : 'rgb(255, 255, 255)', '14px', '600', '6px']);
+            expect(managing.cancel).toEqual([52, 24, hasTouch ? 'rgb(255, 255, 255)' : 'rgb(24, 23, 27)', '14px', '600', '6px']);
             expect(managing.disabledDelete).toEqual([80, 24,
                 hasTouch ? 'rgba(249, 249, 249, 0.35)' : 'rgba(28, 31, 35, 0.35)', '14px', '600', '6px']);
             if (hasTouch) await all.tap(); else await all.press('Space');

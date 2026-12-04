@@ -136,7 +136,7 @@ for (const [width, theme, motion] of [[1440, 'light', 'no-preference'], [390, 'd
         });
         expect(focused).toEqual({
             ...rest, focusVisible: true,
-            outline: ['solid', '2px', theme === 'dark' ? 'rgb(167, 101, 247)' : 'rgb(102, 1, 229)', '2px']
+            outline: ['solid', '2px', theme === 'dark' ? 'rgb(192, 192, 200)' : 'rgb(63, 63, 70)', '2px']
         });
         expect(pending).toEqual(focused);
         expect(settled).toEqual(focused);

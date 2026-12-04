@@ -207,7 +207,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         await page.keyboard.press('Shift+Tab');
         await expect(name).toBeFocused();
         await expect.poll(async () => (await name.evaluate(measure)).outline).toEqual([
-            'solid', '2px', theme === 'dark' ? 'rgb(167, 101, 247)' : 'rgb(102, 1, 229)', '3px'
+            'solid', '2px', theme === 'dark' ? 'rgb(192, 192, 200)' : 'rgb(63, 63, 70)', '3px'
         ]);
         console.log('project focus metrics', width, JSON.stringify(await name.evaluate(measure)));
         const target = '#/projects?id=' + encodeURIComponent(book.id);

@@ -91,7 +91,7 @@
     border: 0;
     border-radius: var(--semi-border-radius-small);
     background: transparent;
-    color: var(--cs-accent-text);
+    color: var(--cs-action-text);
     cursor: pointer;
 }
 .settings-tab-overflow:not(:disabled):hover { background: var(--semi-color-fill-0); }

@@ -78,7 +78,7 @@
     font-size: 14px;
     line-height: 20px;
     font-weight: 600;
-    color: var(--cs-accent-text);
+    color: var(--cs-action-text);
 }
 .asset-library-table-actions .asset-library-table-danger { color: var(--semi-color-danger); }
 
@@ -163,7 +163,7 @@
     font-size: 14px;
     line-height: 20px;
     font-weight: 600;
-    color: var(--cs-accent-text);
+    color: var(--cs-action-text);
     border-radius: var(--semi-border-radius-small);
 }
 @media (max-width: 900px) {

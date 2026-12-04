@@ -11,7 +11,7 @@ button.rbac-record-create, button.rbac-record-edit {
     font-size: 14px;
     line-height: 20px;
 }
-button.rbac-record-edit { height: 24px; color: var(--cs-accent-text); }
+button.rbac-record-edit { height: 24px; color: var(--cs-action-text); }
 button.rbac-record-delete { width: 24px; height: 24px; color: var(--semi-color-danger); }
 button.rbac-record-delete svg { width: 16px; height: 16px; }
 .rbac-record-name, .rbac-record-description {

@@ -346,7 +346,7 @@
     --hover: var(--semi-color-fill-0);
     --active: var(--semi-color-fill-1);
     border-radius: var(--semi-border-radius-small);
-    color: var(--cs-accent-text);
+    color: var(--cs-action-text);
     font: 600 14px/20px var(--dashboard-summary-font);
 }
 .dashboard-summary-list .dashboard-record-link.cs-fluid-control {

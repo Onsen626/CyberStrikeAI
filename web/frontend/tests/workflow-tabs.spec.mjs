@@ -128,7 +128,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
             return [style.outlineStyle, style.outlineWidth, style.outlineColor, style.outlineOffset];
         });
         console.log('workflow-tabs focus', width, JSON.stringify(focusOutline));
-        expect(focusOutline).toEqual(['solid', '2px', theme === 'dark' ? 'rgb(167, 101, 247)' : 'rgb(102, 1, 229)', '-1px']);
+        expect(focusOutline).toEqual(['solid', '2px', theme === 'dark' ? 'rgb(192, 192, 200)' : 'rgb(63, 63, 70)', '-1px']);
         await tabState(catalogTab, runsTab, 'list');
         await page.keyboard.press('Tab');
         await expect(search).toBeFocused();

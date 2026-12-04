@@ -11,8 +11,8 @@
     background: var(--semi-color-fill-0);
 }
 .cs-record-switch:hover { background: var(--semi-color-fill-1); }
-.cs-record-switch[aria-checked="true"] { background: var(--fluid-accent); }
-.cs-record-switch[aria-checked="true"]:hover { background: var(--fluid-accent); }
+.cs-record-switch[aria-checked="true"] { background: var(--cs-switch-on); }
+.cs-record-switch[aria-checked="true"]:hover { background: var(--cs-switch-on); }
 .cs-record-switch:focus-visible { outline: 2px solid var(--focus-ring); }
 .cs-record-switch-thumb {
     position: absolute;
@@ -59,7 +59,7 @@
     border: 1px solid var(--semi-color-border);
 }
 .cs-record-switch[data-size="default"]:disabled[aria-checked="true"] {
-    background: var(--semi-color-primary-disabled);
+    background: var(--cs-selected);
     border-color: transparent;
 }
 .cs-record-switch[data-size="default"]:disabled[aria-checked="true"] .cs-record-switch-thumb {

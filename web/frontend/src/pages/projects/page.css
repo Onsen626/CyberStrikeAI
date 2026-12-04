@@ -30,7 +30,7 @@
     block-size: 24px;
     padding-inline: 12px;
     border-radius: var(--semi-border-radius-small);
-    color: var(--cs-accent-text);
+    color: var(--cs-action-text);
     font-size: 14px;
     line-height: 20px;
     font-weight: 600;
@@ -65,7 +65,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-.project-list-name-text.is-active { color: var(--cs-accent-text); }
+.project-list-name-text.is-active { color: var(--cs-action-text); }
 .project-list-desc {
     display: block;
     margin-top: 2px;
@@ -315,7 +315,7 @@
 }
 .project-graph-footer .semi-button[aria-pressed="true"] {
     background: var(--semi-color-primary-light-default);
-    color: var(--cs-accent-text);
+    color: var(--cs-action-text);
 }
 .project-graph-legend {
     display: flex;

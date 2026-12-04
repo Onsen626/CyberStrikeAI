@@ -22,12 +22,13 @@ for (const width of [1440, 390]) for (const scheme of ['light', 'dark']) {
             const vars = await page.evaluate(() => {
                 const css = getComputedStyle(document.body);
                 return Object.fromEntries(['fluid-accent', 'semi-color-primary', 'focus-ring', 'semi-color-focus-border', 'cs-canvas',
-                    'cs-card', 'cs-inset', 'cs-body-text', 'cs-secondary', 'penny-on-primary'].map(key => [key, css.getPropertyValue('--' + key).trim()]));
+                    'cs-card', 'cs-inset', 'cs-selected', 'cs-body-text', 'cs-secondary', 'penny-on-primary'].map(key => [key, css.getPropertyValue('--' + key).trim()]));
             });
             expect(vars['fluid-accent']).toBe(scheme === 'dark' ? '#a765f7' : '#6601e5');
             expect(vars['semi-color-primary']).toBe('#7c3aed');
-            expect(vars['focus-ring']).toBe(vars['fluid-accent']);
+            expect(vars['focus-ring']).toBe(scheme === 'dark' ? '#c0c0c8' : '#3f3f46');
             expect(vars['semi-color-focus-border']).toBe(vars['focus-ring']);
+            expect(contrast(vars['focus-ring'], vars['cs-selected'])).toBeGreaterThanOrEqual(3);
             for (const bg of ['cs-canvas', 'cs-card', 'cs-inset']) {
                 expect(contrast(vars[bg], vars['cs-body-text'])).toBeGreaterThanOrEqual(7);
                 expect(contrast(vars[bg], vars['cs-secondary'])).toBeGreaterThanOrEqual(4.5);

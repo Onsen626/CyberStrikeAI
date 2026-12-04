@@ -19,8 +19,15 @@
     --cs-secondary: #595660;
     --cs-weak: #71717a;
     --cs-nav-selected: #e9e7ee;
-    --cs-selected: #efe8fb;
+    --cs-selected: #e4e4e7;
+    --cs-selected-hover: #dedce3;
+    --cs-selected-active: #d4d2da;
+    --cs-switch-on: var(--cs-selected-active);
+    --cs-muted-surface: var(--cs-selected-hover);
+    --cs-info-surface: rgb(0 0 0 / 4%);
+    --focus-ring: #3f3f46;
     --penny-accent: var(--penny-brand);
+    --cs-action-text: var(--penny-accent);
     --cs-accent-text: var(--penny-accent);
     --cs-selection-shadow: 0 0 0 1px rgb(0 0 0 / 8%), 0 4px 16px rgb(0 0 0 / 6%);
     --cs-card-shadow: 0 2px 8px rgb(0 0 0 / 5%);
@@ -36,8 +43,15 @@ html[data-theme="dark"] {
     --cs-body-text: #e4e4e7;
     --cs-secondary: #a1a1aa;
     --cs-nav-selected: #2f2d36;
-    --cs-selected: #271f3e;
+    --cs-selected: #3a3a44;
+    --cs-selected-hover: #44444f;
+    --cs-selected-active: #4d4d59;
+    --cs-switch-on: var(--cs-selected);
+    --cs-muted-surface: var(--cs-selected);
+    --cs-info-surface: rgb(255 255 255 / 6%);
+    --focus-ring: #c0c0c8;
     --penny-accent: #a765f7;
+    --cs-action-text: var(--cs-text);
     --cs-accent-text: var(--penny-accent);
     --cs-selection-shadow: 0 0 0 1px rgb(255 255 255 / 10%), 0 4px 16px rgb(0 0 0 / 24%);
     --cs-card-shadow: 0 2px 8px rgb(0 0 0 / 24%);
@@ -56,15 +70,14 @@ html[data-theme="dark"] {
     --cs-shell-elevated: var(--cs-card);
     --cs-accent: var(--penny-accent);
     --fluid-accent: var(--penny-accent);
-    --focus-ring: var(--penny-accent);
     --semi-shadow-elevated: var(--cs-elevation);
     --semi-color-primary: var(--penny-primary);
     --semi-color-primary-hover: var(--penny-deep);
     --semi-color-primary-active: var(--penny-brand);
     --semi-color-primary-disabled: color-mix(in srgb, var(--penny-primary) 32%, var(--cs-card));
     --semi-color-primary-light-default: var(--cs-selected);
-    --semi-color-primary-light-hover: color-mix(in srgb, var(--penny-primary) 18%, var(--cs-card));
-    --semi-color-primary-light-active: color-mix(in srgb, var(--penny-primary) 30%, var(--cs-card));
+    --semi-color-primary-light-hover: var(--cs-selected-hover);
+    --semi-color-primary-light-active: var(--cs-selected-active);
     --semi-color-focus-border: var(--focus-ring);
     --semi-color-link: var(--cs-accent-text);
     --semi-color-link-hover: var(--cs-accent-text);
@@ -101,4 +114,35 @@ body[theme-mode] {
 }
 body[theme-mode="dark"] { --semi-blue-8: 196, 167, 255; }
 
-body[theme-mode] .semi-switch-checked:not(.semi-switch-disabled) { background-color: var(--fluid-accent); }
+body[theme-mode] .semi-switch-checked:not(.semi-switch-disabled) { background-color: var(--cs-switch-on); }
+
+body[theme-mode] :is(.semi-checkbox, .semi-radio, .semi-switch-disabled) {
+    --semi-color-primary: var(--cs-selected);
+    --semi-color-primary-hover: var(--cs-selected-hover);
+    --semi-color-primary-active: var(--cs-selected-active);
+    --semi-color-primary-disabled: var(--cs-selected);
+}
+body[theme-mode] :is(.semi-checkbox-checked, .semi-checkbox-indeterminate) .semi-checkbox-inner-display,
+body[theme-mode] .semi-radio .semi-radio-inner-checked .semi-radio-inner-display {
+    --semi-color-white: var(--cs-text);
+    color: var(--cs-text);
+}
+body[theme-mode] .semi-banner-info {
+    --semi-color-info-light-default: var(--cs-info-surface);
+    --semi-color-info: var(--cs-secondary);
+    border-color: var(--cs-muted-surface);
+}
+
+body[theme-mode] .semi-radio:has(input:focus-visible) .semi-radio-inner-display {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+body[theme-mode] .semi-radio-addon-buttonRadio-checked {
+    color: var(--cs-action-text);
+    background: var(--cs-selected);
+    border-color: var(--cs-selected);
+}
+body[theme-mode="dark"] .semi-button-primary:not(.semi-button-disabled) {
+    color: var(--cs-text);
+}
+body[theme-mode] button.semi-button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }

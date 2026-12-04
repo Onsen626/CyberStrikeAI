@@ -98,7 +98,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         const desktop = width === 1440;
         const buttonFont = ['14px', '20px', '600', desktop ? 'rgb(54, 52, 60)' : 'rgb(228, 228, 231)'];
         const valueFont = [desktop ? '20px' : '18px', '20px', '600', desktop ? 'rgb(24, 23, 27)' : 'rgb(255, 255, 255)'];
-        const focus = ['solid', '2px', theme === 'dark' ? 'rgb(167, 101, 247)' : 'rgb(102, 1, 229)', '3px'];
+        const focus = ['solid', '2px', theme === 'dark' ? 'rgb(192, 192, 200)' : 'rgb(63, 63, 70)', '3px'];
         try {
             await expect(items).toHaveCount(8);
             await expect(buttons).toHaveCount(8);

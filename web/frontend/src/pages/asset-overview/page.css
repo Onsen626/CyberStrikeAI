@@ -26,7 +26,7 @@
 }
 .asset-overview-period-option:hover > span { background: var(--semi-color-fill-1); }
 .asset-overview-period-option[data-checked] > span {
-    color: var(--cs-accent-text);
+    color: var(--cs-action-text);
     background: var(--cs-selected);
     box-shadow: var(--cs-selection-shadow);
 }

@@ -244,7 +244,7 @@ export default function ConversationList({
                     {canDelete && list.length > 0 && (
                         <FluidButton
                             size="compact"
-                            variant={batchMode ? 'primary' : 'ghost'}
+                            variant={batchMode ? 'secondary' : 'ghost'}
                             className="chat-sidebar-action chat-batch-toggle"
                             aria-expanded={batchMode}
                             aria-controls={batchMode ? batchBarId : undefined}
