@@ -1,6 +1,7 @@
 import { RefreshCw } from '../../components/icons';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { Button as FluidButton } from '../../components/fluid/Button';
+import { LoadingStatus } from '../../components/fluid/InlineLoading';
 import { SectionSeparator } from '../../components/fluid/SectionSeparator';
 import { Tabs, TabsItem, TabsPanel } from '../../components/fluid/vendor/base/tabs';
 import { useEffect, useId, useMemo, useState } from 'react';
@@ -248,7 +249,8 @@ export default function ApiDocsPage() {
                 description={spec?.info?.description || 'CyberStrikeAI 开放接口'}
                 extra={<FluidButton variant="secondary" leadingIcon={RefreshCw} onClick={load} loading={loading}>重新加载</FluidButton>}
             />
-            <div className="api-docs-layout">
+            <LoadingStatus loading={loading} />
+            <div className="api-docs-layout" aria-busy={loading}>
                 <SectionCard className="api-docs-sidebar">
                     <div className="api-docs-filters">
                         <SearchField width="100%" value={keyword} onChange={event => setKeyword(event.currentTarget.value)}
@@ -273,6 +275,7 @@ export default function ApiDocsPage() {
                                     <button
                                         type="button"
                                         key={op.id}
+                                        aria-current={selected?.id === op.id || undefined}
                                         className={`api-docs-item ${selected?.id === op.id ? 'is-active' : ''}`}
                                         onClick={() => setSelectedId(op.id)}
                                     >
@@ -286,7 +289,7 @@ export default function ApiDocsPage() {
                     </div>
                 </SectionCard>
                 <div className="api-docs-detail">
-                    {error && <SectionCard><span style={{ ...catalogText, color: 'var(--semi-color-danger)' }}>{errorMessage(error)}</span></SectionCard>}
+                    {error && <SectionCard><span role="alert" style={{ ...catalogText, color: 'var(--semi-color-danger)' }}>{errorMessage(error)}</span></SectionCard>}
                     {selected ? (
                         <SectionCard>
                             <div className="api-docs-detail-head">
@@ -298,7 +301,7 @@ export default function ApiDocsPage() {
                             <TryPanel operation={selected} spec={spec} />
                         </SectionCard>
                     ) : (
-                        <SectionCard><span style={catalogMuted}>{loading ? '加载中…' : '选择左侧接口查看详情'}</span></SectionCard>
+                        <SectionCard><span style={catalogMuted} aria-hidden={loading || undefined}>{loading ? '加载中…' : '选择左侧接口查看详情'}</span></SectionCard>
                     )}
                 </div>
             </div>
