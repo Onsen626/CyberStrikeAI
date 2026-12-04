@@ -14,7 +14,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         expect(await size(open)).toEqual([80, 32]);
         await open.press('Enter');
         const dialog = page.getByRole('dialog', { name: '知识检索测试' });
-        const query = dialog.getByRole('textbox');
+        const query = dialog.getByRole('textbox', { name: '检索语句', exact: true });
         const submit = dialog.getByRole('button', { name: '检索', exact: true });
         await expect(query).toBeVisible();
         expect(await size(submit)).toEqual([52, 32]);
@@ -39,7 +39,12 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         expect(await size(query)).toEqual([formWidth, 32]);
         await page.keyboard.press('Tab');
         await submit.press('Space');
-        await expect(dialog.getByText('请输入检索语句')).toBeVisible();
+        const error = dialog.getByRole('alert').filter({ hasText: '请输入检索语句' });
+        await expect(error).toBeVisible();
+        const errorId = await error.getAttribute('id');
+        expect(errorId).toBeTruthy();
+        await expect(query).toHaveAttribute('aria-errormessage', errorId);
+        await expect(query).toHaveAccessibleErrorMessage('请输入检索语句');
         expect(mockApi.writes()).toEqual([]);
         await query.fill('图书目录');
         await query.press('Enter');

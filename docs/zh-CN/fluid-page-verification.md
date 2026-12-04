@@ -60,3 +60,56 @@
 | 只读目录、详情与结果列表 | `npx playwright test knowledge-readonly-records.spec.mjs --reporter=list`：详情 2 项通过，无需修改。两种视口的检索结果均已显示文字，但可访问列表项为 0，期望 2。 | 同一命令 4 项通过。只读详情保留文件路径、空值、正文提示与关闭后的焦点，不新增读取。检索结果可按顺序阅读，原字号、颜色、零分、缺失分数、空结果与检索参数保持。 |
 
 知识管理全组用例：开发环境 29 项通过；生产静态包 28 项页面测试通过。命令与下文相同，使用本批代码构建。差额为只在开发环境运行的 JSX 表格夹具。所有接口均由浏览器模拟，未实际构建索引。全站验收仍见逐页清单。
+
+#### 复现首次提交 fd4ca022 的失败与通过
+
+以下命令从仓库根目录执行，使用独立临时副本、本地 Chrome 和空闲的 5199 端口。使用 npm 锁文件安装依赖。保持 CI 和 FRONTEND_CI_SCOPE 未设置，以便两个视口都运行。
+
+```sh
+repo=$(git rev-parse --show-toplevel)
+work=$(mktemp -d)
+git clone --local --no-checkout "$repo" "$work/repro"
+cd "$work/repro"
+git checkout --detach 5d71b0f5
+spec=web/frontend/tests/knowledge-search-form.spec.mjs
+git restore --source=fd4ca022 --staged --worktree -- "$spec"
+cd web/frontend
+npm ci
+unset CI FRONTEND_CI_SCOPE
+npx playwright test knowledge-search-form.spec.mjs --workers=1 --reporter=list
+# 基线预期退出 1：两种视口的键盘焦点外边距均为 0px，期望 2px。
+cd ../..
+git checkout --detach fd4ca022
+cd web/frontend
+npx playwright test 'knowledge-.*\.spec\.mjs' --workers=2 --reporter=list
+# 知识目录与开发夹具共 22 项。
+```
+
+本次也在独立目录展开 5d71b0f5 的前端源码和静态文件，只加入 fd4ca022 版本的 knowledge-search-form.spec.mjs。相同命令再次得到 2 项失败，均为 0px 与 2px 的差异。当前检索用例通过中文名称“检索语句”定位字段；提交空表单时，同时检查可见错误提示、字段引用的错误提示 ID 和读屏错误文字。
+
+#### 复现 fd4ca022 的 21 项生产页面测试
+
+继续在上述临时副本的 web/frontend 目录执行。生产页面按 /static/app/ 访问；同源图片、字体和翻译文件正常加载。Playwright 使用仓库的浏览器、语言、时区、测试目录及 API 请求拦截配置，只将开发服务器替换为本地静态文件服务。后者仅提供 /static/ 下的文件，不连接后端。
+
+```sh
+export ISSUE10_STATIC=$(mktemp -d)
+mkdir -p "$ISSUE10_STATIC/static"
+cp -R ../static/i18n "$ISSUE10_STATIC/static/"
+cp ../static/logo.png ../static/penny-mark.png ../static/penny-wordmark.png ../static/favicon.ico ../static/site.webmanifest "$ISSUE10_STATIC/static/"
+npm run build -- --outDir "$ISSUE10_STATIC/static/app"
+cat > "$ISSUE10_STATIC/serve.mjs" <<'JS'
+import http from 'node:http'; import { readFile } from 'node:fs/promises'; import { resolve,extname,sep } from 'node:path';
+const base=resolve(process.env.ISSUE10_STATIC); const types={'.js':'text/javascript','.css':'text/css','.html':'text/html','.png':'image/png','.json':'application/json','.woff2':'font/woff2'};
+http.createServer(async(req,res)=>{let path=new URL(req.url,'http://localhost').pathname;if (path.endsWith('/')) path+='index.html';
+const file=resolve(base,'.'+path);if(!file.startsWith(base+'/static/')){res.writeHead(404);res.end();return}
+try{const buf=await readFile(file);res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream'});res.end(buf)}catch{res.writeHead(404);res.end()}}).listen(5199,'127.0.0.1');
+JS
+cat > "$ISSUE10_STATIC/node.config.mjs" <<JS
+import config from '$PWD/playwright.config.mjs';
+export default { ...config, webServer: {
+    command: 'node serve.mjs', cwd: process.env.ISSUE10_STATIC,
+    url: 'http://127.0.0.1:5199/static/app/', reuseExistingServer: false
+} };
+JS
+npx playwright test -c "$ISSUE10_STATIC/node.config.mjs" 'knowledge-.*\.spec\.mjs' --grep-invert 'an unpaged Fluid table' --workers=1 --reporter=list
+```
