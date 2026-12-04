@@ -464,3 +464,39 @@
 .assessment-question-form > button { justify-self: end; }
 .assessment-question-turn { padding: 12px 0; border-top: 1px solid var(--semi-color-border); }
 .assessment-question-turn p { margin: 4px 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.task-history-record {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(105px, 16%) minmax(135px, 15%) auto;
+    align-items: center;
+    gap: 16px;
+    padding-block: 5px;
+}
+.task-history-icon { color: var(--semi-color-text-2); }
+.task-history-icon[data-status="completed"] { color: var(--semi-color-success); }
+.task-history-icon[data-status="running"] { color: var(--semi-color-primary); }
+.task-history-icon[data-status="failed"] { color: var(--semi-color-danger); }
+.task-history-description, .task-history-meta { display: grid; min-width: 0; gap: 5px; }
+.task-history-name {
+    justify-self: start; max-width: 100%; text-align: start; padding: 0;
+    background: none; border: 0; cursor: pointer; color: var(--semi-color-text-0);
+    font: inherit; font-weight: 600; overflow-wrap: anywhere;
+}
+.task-history-name:hover { text-decoration: underline; }
+.task-history-summary { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.task-history-summary > span[title], .task-history-meta code {
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.task-history-summary, .task-history-meta, .task-history-record small {
+    color: var(--semi-color-text-2); font-size: 12px;
+}
+@media (max-width: 800px) {
+    .task-history-record { grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; }
+    .task-history-meta, .task-history-record .assessment-progress { grid-column: 2; }
+    .task-history-record > button:last-child { grid-column: 3; grid-row: 1; }
+}
+.task-draft-section {
+    margin: 0 0 16px; min-inline-size: 0; padding: 4px 16px 8px;
+    border: 1px solid var(--semi-color-border); border-radius: var(--semi-border-radius-large);
+}
+.task-draft-section legend { padding-inline: 6px; font-weight: 600; color: var(--semi-color-text-0); }

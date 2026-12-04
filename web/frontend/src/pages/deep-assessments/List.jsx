@@ -1,17 +1,19 @@
-/** 深度测评列表：筛选、进度、新建、删除与进入工作台。 */
+/** 深度任务列表：筛选、进度、新建、删除与进入工作台。 */
 import { useEffect, useMemo, useState } from 'react';
 import { Button, Input, RadioGroup, Select, Space, Typography } from '@douyinfe/semi-ui';
-import { IconDelete, IconPlus, IconRefresh, IconSearch } from '@douyinfe/semi-icons';
+import { Circle, CircleCheck, CircleX, CircleDot } from 'lucide-react';
+import { IconDelete, IconPlus, IconSearch } from '@douyinfe/semi-icons';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth';
 import { useDebounced, useResource } from '../../components/hooks';
+import { RefreshButton } from '../../components/fluid/RefreshButton';
 import { ProgressTrack } from '../../components/fluid/ProgressTrack';
 import {
     PageHeader, SectionCard, DataTable, ErrorBanner, StatusTag, confirmAction, toastError, toastSuccess
 } from '../../components/ui';
 import { formatDateTime, formatNumber } from '../../lib/format';
-import { PERM_DELETE, PERM_WRITE, STATUS_LABEL, canDeleteTask, countsProgress, needsReview, statusText } from './labels';
+import { PERM_DELETE, PERM_WRITE, canDeleteTask, countsProgress, needsReview, statusText } from './labels';
 import CreateAssessmentDrawer from './CreateDrawer';
 
 const { Text } = Typography;
@@ -19,8 +21,7 @@ const { Text } = Typography;
 const STATUS_OPTIONS = [
     'draft', 'running', 'paused', 'blocked', 'failed', 'waiting_input', 'waiting_retry',
     'recovering', 'uncertain', 'cleanup_unconfirmed', 'completed', 'cancelled'
-]
-    .map(value => ({ value, label: STATUS_LABEL[value] }));
+];
 
 export default function AssessmentList({ onOpen }) {
     const t = useT();
@@ -84,7 +85,7 @@ export default function AssessmentList({ onOpen }) {
     const removeTask = task => {
         confirmAction({
             title: t('deepAssessments.delete', null, '删除'),
-            content: `删除测评「${task.name || task.id}」？关联执行会话仍保留。`,
+            content: `删除任务「${task.name || task.id}」？关联执行会话仍保留。`,
             okText: t('deepAssessments.delete', null, '删除'),
             onOk: async () => {
                 try {
@@ -98,112 +99,62 @@ export default function AssessmentList({ onOpen }) {
         });
     };
 
-    const columns = [
-        {
-            title: t('deepAssessments.name', null, '测评名称'),
-            dataIndex: 'name',
-            width: 260,
-            render: (value, record) => (
-                <div className="assessment-list-name">
-                    <Button theme="borderless" className="assessment-link" onClick={() => onOpen?.(record.id)}>
-                        {value || record.id}
-                    </Button>
-                    <Text type="tertiary" size="small" className="assessment-ellipsis">{record.id}</Text>
-                </div>
-            )
-        },
-        {
-            title: t('deepAssessments.status', null, '状态'),
-            dataIndex: 'status',
-            width: 130,
-            render: (value, record) => (
-                <Space spacing={4}>
-                    <StatusTag status={value} label={statusText(t, value)} />
-                    {record.archived ? <StatusTag status="archived" label={statusText(t, 'archived')} /> : null}
-                    {needsReview(record) ? <StatusTag status="needs_review" label={statusText(t, 'needs_review')} /> : null}
-                </Space>
-            )
-        },
-        {
-            title: t('deepAssessments.objective', null, '目标'),
-            dataIndex: 'summary',
-            render: (value, record) => {
-                const summary = summaries[`${record.id}:${record.updated_at}`];
-                const text = summary?.objective || value || '—';
-                return <Text ellipsis={{ showTooltip: true }} className="assessment-ellipsis">{text}</Text>;
-            }
-        },
-        {
-            title: '进度',
-            width: 190,
-            align: 'left',
-            render: (_, record) => {
-                const summary = summaries[`${record.id}:${record.updated_at}`];
-                if (!summary) return <Text type="tertiary">—</Text>;
-                const progress = countsProgress(summary.counts, summary.total);
-                const count = `${progress.done} / ${progress.total} 意图`;
-                return (
-                    <div className="assessment-progress">
-                        <ProgressTrack value={progress.percent} valueText={count} showPercent
-                            label={`${t('deepAssessments.plan', null, '意图队列')} · ${record.name || record.id}`} />
-                        <Text type="tertiary" size="small">{count}</Text>
+    const columns = [{
+        title: t('deepAssessments.listTitle', null, '任务列表'),
+        dataIndex: 'name',
+        render: (value, record) => {
+            const summary = summaries[`${record.id}:${record.updated_at}`];
+            const progress = summary && !summary.failed && countsProgress(summary.counts, summary.total);
+            const count = progress && `${progress.done} / ${progress.total} 意图`;
+            const StatusIcon = { completed: CircleCheck, failed: CircleX, running: CircleDot }[record.status] || Circle;
+            const objective = summary?.objective || record.summary;
+            return (
+                <div className="task-history-record">
+                    <StatusIcon aria-hidden="true" className="task-history-icon" data-status={record.status} size={19} />
+                    <div className="task-history-description">
+                        <button className="task-history-name" onClick={() => onOpen?.(record.id)}>{value || record.id}</button>
+                        <div className="task-history-summary">
+                            <StatusTag status={record.status} label={statusText(t, record.status)} />
+                            {record.archived && <StatusTag status="archived" label={statusText(t, 'archived')} />}
+                            {needsReview(record) && <StatusTag status="needs_review" label={statusText(t, 'needs_review')} />}
+                            {objective && <span title={objective}>{objective}</span>}
+                        </div>
                     </div>
-                );
-            }
-        },
-        {
-            title: t('deepAssessments.rounds', null, '规划轮次'),
-            dataIndex: 'rounds',
-            width: 100,
-            render: value => formatNumber(value || 0)
-        },
-        {
-            title: t('deepAssessments.createdAt', null, '创建时间'),
-            dataIndex: 'created_at',
-            width: 170,
-            render: value => formatDateTime(value)
-        },
-        {
-            title: '操作',
-            width: 150,
-            render: (_, record) => (
-                <Space spacing={4}>
-                    <Button theme="borderless" size="small" onClick={() => onOpen?.(record.id)}>
-                        进入
-                    </Button>
-                    <Button
-                        theme="borderless"
-                        type="danger"
-                        size="small"
-                        icon={<IconDelete />}
-                        disabled={!canDelete || !canDeleteTask(record)}
-                        onClick={() => removeTask(record)}
-                    >
-                        {t('deepAssessments.delete', null, '删除')}
-                    </Button>
-                </Space>
-            )
+                    <div className="task-history-meta">
+                        <code title={record.id}>{record.id}</code>
+                        <time dateTime={record.created_at}>{formatDateTime(record.created_at)}</time>
+                    </div>
+                    <div className="assessment-progress">
+                        {progress && <ProgressTrack value={progress.percent} valueText={count} showPercent
+                            label={`${t('deepAssessments.plan', null, '意图队列')} · ${value || record.id}`} />}
+                        <small><span>{progress ? count : '—'}</span> · {t('deepAssessments.rounds', null, '规划轮次')} {formatNumber(record.rounds || 0)}</small>
+                    </div>
+                    <Button theme="borderless" size="small" type="danger" icon={<IconDelete />}
+                        aria-label={t('deepAssessments.delete', null, '删除')} title={t('deepAssessments.delete', null, '删除')}
+                        disabled={!canDelete || !canDeleteTask(record)} onClick={() => removeTask(record)} />
+                </div>
+            );
         }
-    ];
+    }];
 
     return (
         <div className="assessment-page">
             <PageHeader
-                title={t('deepAssessments.title', null, '深度测评')}
-                description={t('deepAssessments.subtitle', null, '围绕一个目标持续探索，保存证据与进度，跨会话继续执行。')}
+                title={t('deepAssessments.historyTitle', null, '任务')}
+                description={t('deepAssessments.subtitle', null, '查看任务记录、状态和进度。')}
                 extra={[
-                    <Button key="refresh" icon={<IconRefresh />} onClick={() => resource.reload()} loading={resource.loading}>
+                    <RefreshButton key="refresh" onClick={() => resource.reload()} busy={resource.loading}>
                         {t('deepAssessments.refresh', null, '刷新')}
-                    </Button>,
+                    </RefreshButton>,
                     <Button key="create" icon={<IconPlus />} theme="solid" type="primary" disabled={!canWrite} onClick={() => setCreateOpen(true)}>
-                        {t('deepAssessments.create', null, '新建测评')}
+                        {t('deepAssessments.create', null, '新建任务')}
                     </Button>
                 ]}
             />
             <ErrorBanner error={resource.error} onRetry={() => resource.reload()} />
             <SectionCard
                 className="assessment-list-card"
-                title={t('deepAssessments.listTitle', null, '测评列表')}
+                title={t('deepAssessments.listTitle', null, '任务列表')}
                 extra={(
                     <RadioGroup
                         className="assessment-view-options"
@@ -223,24 +174,25 @@ export default function AssessmentList({ onOpen }) {
                         prefix={<IconSearch />}
                         value={query}
                         onChange={setQuery}
-                        placeholder={t('deepAssessments.search', null, '搜索测评名称')}
+                        placeholder={t('deepAssessments.search', null, '搜索任务名称')}
                         style={{ width: 260 }}
                         showClear
                     />
                     <Select
                         value={status}
                         onChange={value => setStatus(value || '')}
-                        optionList={[{ value: '', label: t('deepAssessments.all', null, '全部状态') }, ...STATUS_OPTIONS]}
+                        optionList={[{ value: '', label: t('deepAssessments.all', null, '全部状态') }, ...STATUS_OPTIONS.map(value => ({ value, label: statusText(t, value) }))]}
                         style={{ width: 160 }}
                     />
                 </div>
                 <DataTable
+                    showHeader={false}
                     columns={columns}
                     dataSource={tasks}
                     rowKey="id"
                     loading={resource.loading}
                     pagination={false}
-                    emptyText={t('deepAssessments.empty', null, '暂无测评，先创建一个目标。')}
+                    emptyText={t('deepAssessments.empty', null, '暂无任务记录')}
                 />
                 <div className="assessment-pager">
                     <Space>
