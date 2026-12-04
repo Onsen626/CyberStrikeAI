@@ -1,7 +1,6 @@
-# 前端（React 19 + Semi Design）
+# 前端（React 19、Fluid 与 Semi Design）
 
-CyberStrikeAI 的 Web 界面是一个 Vite 构建的 React 单页应用，UI 组件统一来自
-[Semi Design](https://semi.design/zh-CN/)。页面不再使用 Go 模板、手写 HTML/CSS/JS 或全局 `window.*` 脚本。
+项目使用 Vite 构建 React 单页应用。页面同时使用 Fluid、Semi Design 和项目共享组件。查看实际控件、保留原因及颜色来源，见[组件替换与配色现状](../../docs/zh-CN/fork-architecture-review.html#components)。调整主题颜色和阴影请查阅[前端设计系统](../../docs/ui-design-system.md#颜色与主题)。
 
 ## 目录
 

@@ -1,5 +1,12 @@
+import { visitSectionFixture } from './retired-section.mjs';
 import { openHistoryDrawer, closeHistoryDrawer, historyDrawer } from './chat-history-helpers.mjs';
 import { conversationListFixture, test, expect, visit, ready, label, UI_PERMISSIONS, PROJECT, CONVERSATION, ASSESSMENT, STAMP } from './fixtures.mjs';
+
+// Start before the first conversation exists; the stream fixture populates history on send.
+function newConversationFixture(mockApi, message) {
+    mockApi.reads.set('/api/conversations', url => conversationListFixture([], url));
+    return mockApi.enableChatStream(message);
+}
 
 test('token usage: summary values render with daily rows and update to zero after filtering', async ({ page, mockApi }, testInfo) => {
     const summary = {
@@ -13,7 +20,7 @@ test('token usage: summary values render with daily rows and update to zero afte
         byDay: url.searchParams.get('days') === '7' ? [{ key: '2026-11-01', ...summary }] : [],
         byModel: [], byOrchestration: [], recent: []
     } }));
-    const main = await visit(page, 'settings?section=token-usage');
+    const main = await visitSectionFixture(page, 'token-usage');
     const grid = main.locator('.cs-stat-grid');
     const daily = main.getByRole('table', { name: label('tokenUsageUI.trendTitle', '每日用量'), exact: true });
     await expect(daily.getByRole('cell', { name: '2026-11-01', exact: true })).toBeVisible();
@@ -31,7 +38,7 @@ test('token usage: summary values render with daily rows and update to zero afte
     expect(mockApi.writes()).toEqual([]);
 });
 
-test('token usage: explicit dashboard loading still resolves and links to visible summary values', async ({ page, mockApi }) => {
+test('token usage: explicit dashboard loading still resolves and opens basic settings from the retired usage link', async ({ page, mockApi }) => {
     let releaseUsage;
     const pendingUsage = new Promise(resolve => { releaseUsage = resolve; });
     mockApi.respond('GET', '/api/usage/tokens', async () => {
@@ -46,9 +53,9 @@ test('token usage: explicit dashboard loading still resolves and links to visibl
     await expect(metric.locator('.cs-stat-value')).toHaveText('1,200');
     await expect(metric.locator('.cs-stat-skeleton')).toHaveCount(0);
     await metric.click();
-    await expect(page).toHaveURL(/#\/settings\?section=token-usage$/);
+    await expect(page).toHaveURL(/#\/settings\?section=basic$/);
     const main = await ready(page);
-    await expect(main.locator('.cs-stat-grid .cs-stat-value')).toHaveText(['1,200', '0', '0', '0', '0', '0', '0', '—']);
+    await expect(main.getByRole('tabpanel', { name: label('settings.nav.basic') })).toBeVisible();
     expect(mockApi.writes()).toEqual([]);
 });
 
@@ -60,7 +67,7 @@ test.describe('token usage with conversation access only', () => {
             summary: { totalTokens: 5432 }, byModel: [{ key: 'fixture-model', totalTokens: 5432 }],
             recent: [{ id: 'fixture-usage', conversationId: CONVERSATION.id, model: 'fixture-model', totalTokens: 5432 }]
         } });
-        const main = await visit(page, 'settings?section=token-usage');
+        const main = await visitSectionFixture(page, 'token-usage');
         const picker = main.getByRole('combobox', { name: label('tokenUsageUI.selectConversation') });
         await picker.click();
         await page.keyboard.type(CONVERSATION.title);
@@ -99,14 +106,12 @@ test('chat: shows active plan details and reloads the current conversation on re
     expect(mockApi.writes()).toEqual([]);
 });
 
-test('legacy update bookmark opens the current settings tab', async ({ page, mockApi }) => {
-    mockApi.respond('GET', '/api/system/update', { json: { status: {} } });
-    mockApi.respond('GET', '/api/storage/meta', { json: {} });
-    mockApi.respond('GET', '/api/storage/status', { json: {} });
-    // Storage and update share the current section shell.
+test('legacy update bookmark opens basic settings without loading the retired components', async ({ page, mockApi }) => {
     await page.goto('/static/app/#system-update');
-    await expect(page).toHaveURL(/#\/settings\?section=update$/);
-    await expect.poll(() => mockApi.calls('GET', '/api/system/update').length).toBeGreaterThan(0);
+    await expect(page).toHaveURL(/#\/settings\?section=basic$/);
+    await expect(page.getByRole('tabpanel', { name: label('settings.nav.basic') })).toBeVisible();
+    for (const path of ['/api/system/update', '/api/storage/meta', '/api/storage/status'])
+        expect(mockApi.calls('GET', path)).toHaveLength(0);
 });
 
 test('read notification does not add to unread count and its timestamp is shown', async ({ page, mockApi }) => {
@@ -191,10 +196,12 @@ test.describe('chat composer projects', () => {
             await expect.poll(() => mockApi.calls('PUT', path).length).toBe(1);
             expect(mockApi.calls('PUT', path)[0].body).toEqual({ projectId: PROJECT.id });
             await expect(project).toBeDisabled();
-            await expect(send).toBeDisabled();
             await input.press('Enter');
             await expect(input).toHaveValue(draft);
             expect(mockApi.writes().map(call => call.path)).toEqual([path]);
+            await expect(send).toBeDisabled();
+            await expect(main.getByRole('button', { name: '排队', exact: true })).toHaveCount(0);
+            await expect(main.getByRole('button', { name: '停止', exact: true })).toHaveCount(0);
 
             releaseSave();
             await expect(project).toBeEnabled();
@@ -260,7 +267,7 @@ test.describe('chat composer projects', () => {
     test('selects a new conversation project locally and includes it only in the first send', async ({ page, mockApi }) => {
         mockApi.respond('GET', '/api/agent-loop/tasks', { json: { tasks: [] } });
         const message = 'FAKE：整理这个示例项目的工作记录。';
-        const id = mockApi.enableChatStream(message);
+        const id = newConversationFixture(mockApi, message);
         const main = await visit(page, 'chat');
         const context = main.locator('.chat-composer-context');
         const input = main.getByRole('textbox', { name: label('chat.composerLabel', '对话内容') });
@@ -290,9 +297,9 @@ test.describe('chat composer projects', () => {
 const CHAT_ROLES = {
     roles: [
         { name: '默认', description: '不额外携带提示词', icon: '🔵', enabled: true },
-        { name: '渗透测试', description: '全面深入的漏洞检测', icon: '🎯', enabled: true },
-        { name: '后渗透测试', description: '权限维持与横向移动', icon: '🕵️', enabled: true },
-        { name: 'CTF', description: '解题和漏洞利用', icon: '🏆', enabled: true },
+        { name: '文档整理', description: '整理示例文档', icon: '🎯', enabled: true },
+        { name: '文字校对', description: '检查示例文字', icon: '🕵️', enabled: true },
+        { name: '翻译助手', description: '翻译示例段落', icon: '🏆', enabled: true },
         { name: '停用角色', description: '不应出现', enabled: false }
     ]
 };
@@ -302,7 +309,7 @@ test.describe('chat composer roles', () => {
         mockApi.respond('GET', '/api/roles', { json: CHAT_ROLES });
         mockApi.respond('GET', '/api/agent-loop/tasks', { json: { tasks: [] } });
         const message = 'FAKE：按所选角色整理 localhost 示例范围。';
-        const id = mockApi.enableChatStream(message);
+        const id = newConversationFixture(mockApi, message);
         const main = await visit(page, 'chat');
         const context = main.locator('.chat-composer-context');
         const project = context.locator('.chat-composer-project');
@@ -312,36 +319,38 @@ test.describe('chat composer roles', () => {
         await expect.poll(() => mockApi.calls('GET', '/api/roles').some(call => call.fulfilled)).toBe(true);
         await expect(role).toBeEnabled();
         await expect(role).toContainText(label('chat.defaultRole', '默认'));
-        const [projectBox, roleBox] = await Promise.all([project.boundingBox(), role.boundingBox()]);
-        expect(roleBox.x).toBeGreaterThan(projectBox.x + projectBox.width - 1);
-        expect(roleBox.y).toBeCloseTo(projectBox.y, 0);
+        await expect(async () => {
+            const [projectBox, roleBox] = await Promise.all([project.boundingBox(), role.boundingBox()]);
+            expect(roleBox.x).toBeGreaterThan(projectBox.x + projectBox.width - 1);
+            expect(roleBox.y).toBeCloseTo(projectBox.y, 0);
+        }).toPass({ timeout: 5000 });
 
         await role.click();
         const list = page.getByRole('listbox');
-        await expect(list.getByText('渗透测试', { exact: true })).toBeVisible();
-        await expect(list.getByText('全面深入的漏洞检测', { exact: true })).toBeVisible();
-        await expect(list.getByText('后渗透测试', { exact: true })).toBeVisible();
-        await expect(list.getByText('CTF', { exact: true })).toBeVisible();
+        await expect(list.getByText('文档整理', { exact: true })).toBeVisible();
+        await expect(list.getByText('整理示例文档', { exact: true })).toBeVisible();
+        await expect(list.getByText('文字校对', { exact: true })).toBeVisible();
+        await expect(list.getByText('翻译助手', { exact: true })).toBeVisible();
         await expect(list.getByText('停用角色')).toHaveCount(0);
-        await list.getByText('渗透测试', { exact: true }).click();
-        await expect(role).toContainText('渗透测试');
-        await expect.poll(() => page.evaluate(() => localStorage.getItem('csai-chat-role'))).toBe(JSON.stringify('渗透测试'));
+        await list.getByText('文档整理', { exact: true }).click();
+        await expect(role).toContainText('文档整理');
+        await expect.poll(() => page.evaluate(() => localStorage.getItem('csai-chat-role'))).toBe(JSON.stringify('文档整理'));
         expect(mockApi.writes()).toEqual([]);
 
         await input.fill(message);
         await input.press('Enter');
         await expect(page).toHaveURL(new RegExp(`#/chat\\?conversation=${id}$`));
         expect(mockApi.calls('POST', '/api/agent/stream')[0].body).toEqual({
-            message, conversationId: '', role: '渗透测试'
+            message, conversationId: '', role: '文档整理'
         });
-        await expect(role).toContainText('渗透测试');
+        await expect(role).toContainText('文档整理');
     });
 
     test('keeps an existing conversation role instead of the last draft selection', async ({ page, mockApi }) => {
         const conversation = {
             ...CONVERSATION,
             id: 'fixture-role-conversation',
-            roleName: '后渗透测试',
+            roleName: '文字校对',
             messages: []
         };
         mockApi.respond('GET', '/api/roles', { json: CHAT_ROLES });
@@ -356,29 +365,29 @@ test.describe('chat composer roles', () => {
             body: 'data: {"type":"done","data":{}}\n\n'
         });
         await page.addInitScript(() => {
-            localStorage.setItem('csai-chat-role', JSON.stringify('CTF'));
+            localStorage.setItem('csai-chat-role', JSON.stringify('翻译助手'));
         });
 
         const message = 'FAKE：沿用这个会话已经保存的角色。';
         const main = await visit(page, `chat?conversation=${conversation.id}`);
         const role = main.getByRole('combobox', { name: label('chat.selectRole', '选择角色') });
         const input = main.getByRole('textbox', { name: label('chat.composerLabel', '对话内容') });
-        await expect(role).toContainText('后渗透测试');
-        await expect(role).not.toContainText('CTF');
+        await expect(role).toContainText('文字校对');
+        await expect(role).not.toContainText('翻译助手');
 
-        await expect(main.getByRole('button', { name: /发送$/ })).toBeEnabled();
         await input.fill(message);
+        await expect(main.getByRole('button', { name: /发送$/ })).toBeEnabled();
         await input.press('Enter');
         await expect.poll(() => mockApi.calls('POST', '/api/agent/stream').length).toBe(1);
         expect(mockApi.calls('POST', '/api/agent/stream')[0].body).toEqual({
-            message, conversationId: conversation.id, role: '后渗透测试'
+            message, conversationId: conversation.id, role: '文字校对'
         });
 
-        await expect(main.getByRole('button', { name: /发送$/ })).toBeEnabled();
         await role.click();
         await page.getByRole('option').filter({ hasText: label('chat.defaultRole', '默认') }).click();
         await expect(role).toContainText(label('chat.defaultRole', '默认'));
         await input.fill(`${message} 再改回默认。`);
+        await expect(main.getByRole('button', { name: /发送$/ })).toBeEnabled();
         await input.press('Enter');
         await expect.poll(() => mockApi.calls('POST', '/api/agent/stream').length).toBe(2);
         expect(mockApi.calls('POST', '/api/agent/stream')[1].body).toEqual({
@@ -405,7 +414,7 @@ test.describe('chat composer settings', () => {
             defaultMode: 'off', defaultTimeoutSeconds: 120, conversationHumanApproval: true
         } });
         const message = 'FAKE：请翻译这句示例文本。';
-        const id = mockApi.enableChatStream(message);
+        const id = newConversationFixture(mockApi, message);
         const main = await visit(page, 'chat');
         await page.evaluate(() => {
             localStorage.setItem('cyberstrike-chat-ai-channel', 'DEMO_BACKUP');
@@ -554,7 +563,7 @@ test.describe('chat composer settings', () => {
             defaultMode: 'approval', defaultReviewer: 'audit_agent', defaultTimeoutSeconds: 180, conversationHumanApproval: true
         } });
         const message = 'FAKE：请润色这句示例文本。';
-        const id = mockApi.enableChatStream(message);
+        const id = newConversationFixture(mockApi, message);
         mockApi.respond('GET', `/api/hitl/config/${id}`, { json: {
             hitl: { enabled: true, mode: 'approval', reviewer: 'human', timeoutSeconds: 180 },
             defaultMode: 'approval', defaultReviewer: 'audit_agent', defaultTimeoutSeconds: 180, conversationHumanApproval: true
@@ -618,7 +627,7 @@ test.describe('chat composer settings', () => {
                 }
             } } });
             const message = `FAKE：使用推理 ${reasoningMode} 整理示例文本。`;
-            const id = mockApi.enableChatStream(message);
+            const id = newConversationFixture(mockApi, message);
             const main = await visit(page, 'chat');
             const openModel = main.getByRole('button', { name: label('chat.modelSettingsAria'), exact: true });
             await expect(openModel).toHaveClass(/chat-composer-model/);
@@ -784,7 +793,7 @@ test.describe('chat composer settings', () => {
             }
         } } });
         const message = 'FAKE：重置推理后仍使用所选示例通道。';
-        const id = mockApi.enableChatStream(message);
+        const id = newConversationFixture(mockApi, message);
         const main = await visit(page, 'chat');
         const openModel = main.getByRole('button', { name: label('chat.modelSettingsAria'), exact: true });
         await openModel.click();
@@ -847,7 +856,7 @@ test.describe('chat composer settings', () => {
             channels: { 'demo-primary': { name: '示例通道 A', model: 'fixture-a' } }
         } } });
         const message = 'FAKE：保留自动推理模式与示例强度。';
-        const id = mockApi.enableChatStream(message);
+        const id = newConversationFixture(mockApi, message);
         const main = await visit(page, 'chat');
         const openModel = main.getByRole('button', { name: label('chat.modelSettingsAria'), exact: true });
         await openModel.click();
@@ -926,7 +935,7 @@ test.describe('chat composer settings', () => {
             defaultMode: 'off', defaultReviewer: 'human', defaultTimeoutSeconds: 120, conversationHumanApproval: true
         } });
         const message = 'FAKE：保留草稿并使用人机协同整理示例文本。';
-        const id = mockApi.enableChatStream(message);
+        const id = newConversationFixture(mockApi, message);
         const hitl = {
             enabled: true, mode: 'approval', reviewer: 'audit_agent',
             sensitiveTools: ['fixture-read', 'fixture-write'], timeoutSeconds: 60
@@ -1270,7 +1279,7 @@ test.describe('sign-in integration', () => {
         await form.getByRole('button', { name: /登录$/ }).click();
         await ready(page);
         await expect(form).toHaveCount(0);
-        await expect(page).toHaveURL(/#\/chat$/);
+        await expect(page).toHaveURL(url => url.hash === `#/chat?conversation=${CONVERSATION.id}`);
         await expect(page.locator('.cs-sider').getByRole('button', { name: 'Chat', exact: true })).toHaveAttribute('aria-current', 'page');
     });
 });

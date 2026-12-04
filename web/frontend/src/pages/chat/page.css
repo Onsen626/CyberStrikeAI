@@ -212,13 +212,12 @@ body:has(.cs-chat-history-drawer) { overflow: hidden; }
     font: inherit;
     cursor: pointer;
 }
-.chat-conv-group-toggle:hover,
-.chat-conv-group-toggle[aria-expanded="true"] { background: var(--semi-color-fill-0); }
+.chat-conv-group-toggle:hover { background: var(--semi-color-fill-0); }
 .chat-conv-group-toggle > [data-penny-icon] { flex: none; }
 .chat-conv-group-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .chat-conv-group-count { flex: none; color: var(--semi-color-text-2); font-size: 12px; }
 .chat-conv-group-toggle[aria-expanded="true"] .chat-conv-group-chevron { transform: rotate(180deg); }
-.chat-conv-group-content { margin-inline-start: 8px; }
+.chat-conv-group-content { margin-block-start: 4px; margin-inline-start: 8px; }
 .chat-conv-actions { display: flex; gap: 2px; flex: 0 0 auto; }
 .chat-conv-action.cs-fluid-control {
     --hover: var(--semi-color-fill-0);
@@ -430,12 +429,7 @@ body:has(.cs-chat-history-drawer) { overflow: hidden; }
 .chat-live-error { background: var(--semi-color-danger-light-default); color: var(--semi-color-danger); }
 .chat-live-notice { background: var(--semi-color-warning-light-default); color: var(--semi-color-warning); }
 .chat-system-row { align-self: center; max-width: min(80%, 800px); padding: 6px 12px; border-radius: 12px; background: var(--semi-color-fill-0); text-align: center; font-size: 12px; overflow-wrap: anywhere; }
-.chat-scroll-bottom { position: absolute; right: 20px; bottom: 16px; z-index: 2; box-shadow: var(--semi-shadow-elevated); }
 .chat-retry-inline { align-self: flex-start; }
-
-.chat-events-strip { border-top: 1px solid var(--semi-color-border); background: var(--semi-color-bg-2); padding: 2px 14px; }
-.chat-events-strip .semi-collapse-header { padding: 6px 0; font-size: 12px; margin: 0; }
-.chat-events-strip .semi-collapse-content { padding: 0 0 8px; }
 
 /* ---------- HITL 审批停靠区 ---------- */
 
@@ -736,3 +730,42 @@ body:has(.cs-chat-history-drawer) { overflow: hidden; }
     .chat-reasoning-picker.is-max:not(.is-disabled) .semi-slider-track,
     .chat-reasoning-picker.is-max:not(.is-disabled) .semi-slider-track::after { animation: none; }
 }
+
+/* Fluid controls inherit the application palette inside the chat pane. */
+.chat-panel {
+    --focus-ring: var(--cs-secondary);
+    --fluid-accent: var(--cs-secondary);
+}
+.chat-message-wrap { flex-direction: column; }
+.chat-message-column { gap: 1.5rem; min-height: 100%; }
+.chat-messages { display: block; }
+.chat-draft-queue { position: relative; }
+.chat-composer-box {
+    color: var(--cs-text); background: var(--cs-card); border-color: var(--cs-line);
+}
+.chat-composer-box:focus-within { border-color: var(--cs-secondary); box-shadow: 0 0 0 1px var(--cs-secondary); }
+.chat-composer-box .chat-textarea {
+    width: 100%; box-sizing: border-box; font-family: inherit; border: 0;
+    background: transparent; color: var(--cs-text); outline: none;
+}
+.chat-input-left { flex-wrap: wrap; flex: 1 1 auto; }
+.chat-input-left .chat-composer-context { margin: 0; }
+.chat-context-select.semi-select:not(.semi-select-disabled):is(:hover,:focus-within) { background: var(--cs-selected); }
+.chat-context-select .semi-select-prefix { color: var(--cs-secondary); }
+.chat-composer button:focus-visible { outline: 2px solid var(--cs-secondary); }
+.chat-composer-model { max-width: 15rem; overflow: hidden; }
+.chat-composer-model > span span:has(> .chat-composer-model-name) { display: flex; align-items: center; gap: .25rem; }
+@media (max-width: 700px) {
+    .chat-composer-box > div:has(> .chat-input-left) { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+    .chat-composer-box .chat-input-left { display: contents; }
+    .chat-input-left .chat-composer-context { grid-column: 1 / -1; }
+    .chat-composer-context .chat-context-select { max-width: 42%; }
+    .chat-composer-context .chat-context-divider { display: none; }
+    .chat-composer-model { max-width: min(38vw, 12rem); }
+}
+.chat-composer-shell { width: 100%; max-width: var(--chat-content-width); margin-inline: auto; }
+:is(.chat-mode-dropdown, .chat-project-dropdown, .chat-role-dropdown) [aria-selected="true"] {
+    color: var(--cs-text); background: var(--cs-selected);
+}
+.chat-draft-queue button { appearance: none; border: 0; background-color: transparent; }
+.chat-draft-queue [tabindex]:focus-visible { outline: 2px solid var(--cs-secondary); }

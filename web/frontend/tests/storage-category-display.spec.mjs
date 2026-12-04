@@ -1,4 +1,5 @@
-import { test, expect, visit } from './fixtures.mjs';
+import { visitSectionFixture } from './retired-section.mjs';
+import { test, expect } from './fixtures.mjs';
 
 const root = '/fictional/library/' + 'bibliography-'.repeat(12) + 'volumes';
 const categories = [
@@ -13,7 +14,7 @@ async function open(page, mockApi) {
         { key: 'books', root, bytes: 4096, units: 12, reclaimable_bytes: 1024, reclaimable_units: 4, orphan_units: 2, skipped_active: 1 },
         { key: 'maps', missing: true, root: '/fictional/library/maps' }, { key: 'notes', reclaimable_bytes: 0, reclaimable_units: 0 }
     ] } });
-    return visit(page, 'settings?section=storage');
+    return visitSectionFixture(page, 'storage');
 }
 test.afterEach(async ({ mockApi }) => {
     expect(mockApi.writes()).toEqual([]);

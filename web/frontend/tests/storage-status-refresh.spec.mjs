@@ -1,10 +1,10 @@
-import { test, expect, visit } from './fixtures.mjs';
+import { visitSectionFixture } from './retired-section.mjs';
+import { test, expect } from './fixtures.mjs';
 
 const meta = '/api/storage/meta', status = '/api/storage/status';
 const book = { key: 'books', label: '图书目录' };
 const saved = pct => ({ filesystem: { available: true, used_percent: pct, free_bytes: 3072, total_bytes: 4096 },
     categories: [{ key: 'books', units: 4 }] });
-const route = 'settings?section=storage';
 const refresh = main => main.getByRole('button', { name: /重新扫描$/ });
 const calls = mock => mock.calls('GET', status).map(r => r.query);
 function setup(mock, response, books = [book]) {
@@ -21,7 +21,7 @@ test.describe('read-only library storage', () => {
     test.use({appPermissions: ['auth:self', 'config:read', 'storage:read']});
     test('refresh preserves the label, pointer suppression and keyboard focus while waiting', async ({page, mockApi}) => {
         setup(mockApi, {json:saved(25)});
-        const main = await visit(page, route), button = refresh(main);
+        const main = await visitSectionFixture(page, 'storage'), button = refresh(main);
         await expect(main.getByText('图书目录', {exact:true})).toBeVisible();
         await expect(main.locator('.settings-disk')).toContainText('25%');
         const initial = calls(mockApi);
@@ -53,7 +53,7 @@ test.describe('read-only library storage', () => {
     });
     test('refresh failure preserves data, reports the error, and clears it after retry', async ({page,mockApi}) => {
         setup(mockApi,{json:saved(25)});
-        const main = await visit(page,route), button = refresh(main);
+        const main = await visitSectionFixture(page, 'storage'), button = refresh(main);
         await expect(main.locator('.settings-disk')).toContainText('25%');
         const initial = calls(mockApi);
         mockApi.fail('GET',status,'图书目录状态读取失败');
@@ -70,7 +70,7 @@ test.describe('read-only library storage', () => {
     });
     test('empty refresh response clears old disk usage and leaves category metadata visible', async ({page, mockApi}) => {
         setup(mockApi, {json:saved(25)});
-        const main = await visit(page, route);
+        const main = await visitSectionFixture(page, 'storage');
         await expect(main.locator('.settings-disk')).toContainText('25%');
         const initial = calls(mockApi);
         mockApi.respond('GET', status, {json:{}});
@@ -83,7 +83,7 @@ test.describe('read-only library storage', () => {
     });
     test('initial read failure retries the ordinary GET and empty response hides the gauge', async ({page,mockApi}) => {
         setup(mockApi,{status:503,json:{error:'图书资料暂不可读'}},[]);
-        const main = await visit(page,route);
+        const main = await visitSectionFixture(page, 'storage');
         const alert = main.getByRole('alert').filter({hasText:'图书资料暂不可读'});
         await expect(alert).toBeVisible();
         const initial = calls(mockApi);
@@ -99,7 +99,7 @@ test.describe('read-only library storage', () => {
 test.describe('library user without storage access', () => {
     test.use({appPermissions:['auth:self','config:read']});
     test('no refresh button or storage request', async ({page,mockApi}) => {
-        const main = await visit(page,route);
+        const main = await visitSectionFixture(page, 'storage');
         await expect(main.getByRole('alert').filter({hasText:'storage:read'})).toBeVisible();
         await expect(refresh(main)).toHaveCount(0);
         expect(mockApi.requests.filter(r=>r.path.startsWith('/api/storage/'))).toEqual([]);

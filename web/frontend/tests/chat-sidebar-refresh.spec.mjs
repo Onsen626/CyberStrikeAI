@@ -15,6 +15,11 @@ for (const [width, colorScheme, hasTouch] of [[1440, 'light', false], [390, 'dar
         test.use({ viewport: { width, height: 900 }, colorScheme, hasTouch, reducedMotion: 'reduce' });
 
         test('keeps history and accepts a second activation while a read is pending', async ({ page, mockApi }) => {
+            const detailPath = '/api/conversations/' + initial.id;
+            allowed.add(detailPath);
+            allowed.add(detailPath + '/plan-tasks');
+            mockApi.respond('GET', detailPath, { json: { ...initial, messages: [] } });
+            mockApi.respond('GET', detailPath + '/plan-tasks', { json: { tasks: [] } });
             await page.route('**/api/**', route => {
                 const request = route.request(), path = new URL(request.url()).pathname;
                 if (request.method() === 'GET' && allowed.has(path)) return route.fallback();
@@ -86,7 +91,7 @@ for (const [width, colorScheme, hasTouch] of [[1440, 'light', false], [390, 'dar
                 ));
             } finally { release(); }
             await expect(sidebar.getByText(revised.title, { exact: true })).toBeVisible();
-            await expect(page).toHaveURL(url => url.hash === '#/chat');
+            await expect(page).toHaveURL(url => url.hash === '#/chat?conversation=' + initial.id);
             expect(mockApi.writes()).toEqual([]);
         });
     });

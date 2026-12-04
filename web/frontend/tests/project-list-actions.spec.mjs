@@ -49,6 +49,10 @@ test.describe('library project actions', () => {
         }
         expect(mockApi.calls('GET', '/api/projects/library-b')).toHaveLength(0);
         expect(mockApi.calls('GET', '/api/projects/library-c')).toHaveLength(0);
+        // The ordinary cell in the same row still selects that specific project.
+        await row('馆藏图鉴').getByText('馆藏图鉴', { exact: true }).click();
+        await expect(page).toHaveURL(/id=library-b&tab=facts/);
+        await expect.poll(() => mockApi.calls('GET', '/api/projects/library-b').length).toBeGreaterThan(0);
     });
 
     test('pending refresh retains pointer and keyboard behavior, dimensions and focus', async ({ page, mockApi }, testInfo) => {

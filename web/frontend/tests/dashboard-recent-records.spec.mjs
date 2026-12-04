@@ -104,6 +104,44 @@ test.afterEach(async ({ page, mockApi }) => {
 });
 
 for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
+    test(`${width}px ${theme}: directory header buttons navigate once per activation`, async ({ page, mockApi }) => {
+        const { findingCard } = await openDashboard(page, mockApi, {
+            factResponse: { json: { projects: [], recent_facts: [] } },
+            findingResponse: { json: { vulnerabilities: [] } }
+        }, width, theme);
+        const projectCard = page.locator('.cs-section-card').filter({
+            has: page.getByText(label('dashboard.projects', '项目概览'), { exact: true })
+        });
+        const expected = [];
+        for (const [card, name, hash] of [[findingCard, '查看全部', '#/vulnerabilities'], [projectCard, '全部项目', '#/projects']]) {
+            const button = card.getByRole('button', { name: name + ' arrow_right', exact: true });
+            await expect(button).toBeVisible();
+            const layout = await button.evaluate(el => {
+                const box = el.getBoundingClientRect(), icon = el.querySelector('svg').getBoundingClientRect();
+                const text = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode();
+                const range = document.createRange();
+                range.selectNodeContents(text);
+                const label = range.getBoundingClientRect();
+                return [box.height, label.left - box.left, icon.left - label.right, icon.width, icon.height,
+                    box.right - icon.right, (icon.top + icon.height / 2) - (box.top + box.height / 2)];
+            });
+            expect(layout).toEqual([24, 12, 8, 16, 16, 12, 0]);
+            await expect(button).toHaveCSS('font-size', '14px');
+            await expect(button).toHaveCSS('font-weight', '600');
+            await expect(button).toHaveCSS('color', theme === 'light' ? 'rgb(124, 58, 237)' : 'rgb(255, 255, 255)');
+            await button.focus();
+            await page.keyboard.press('Tab');
+            await page.keyboard.press('Shift+Tab');
+            await expect(button).toBeFocused();
+            for (const action of ['Enter', 'Space', 'click']) {
+                if (action === 'click') await button.click(); else await page.keyboard.press(action);
+                expected.push(hash);
+                expect(await redirects(page)).toEqual(expected);
+            }
+            await expect(button).toHaveClass(/cs-fluid-control/);
+        }
+    });
+
     test(`${width}px ${theme}: dashboard records preserve wrapping, focus and intercepted destinations`, async ({ page, mockApi }) => {
         let release;
         const pending = new Promise(resolve => { release = resolve; });

@@ -26,6 +26,7 @@ test('knowledge list shows the server total on page two and resets when page siz
     await expect(table.getByText('参考资料 01', { exact: true })).toBeVisible();
     await expect(table.getByRole('row')).toHaveCount(21); // header plus 20 default records
     await limiter.click();
+    await expect(page.getByRole('option')).toHaveText([10, 20, 50, 100].map(n => '每页条数：' + n));
     await page.getByRole('option', { name: /每页条数：10$/ }).click();
     await expect(table.getByRole('row')).toHaveCount(11);
 

@@ -1,7 +1,7 @@
 /** 对话工作台：会话列表、消息区、流式发送、审批和执行计划。 */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Button, Collapse, Typography } from '@douyinfe/semi-ui';
+import { useLocation, useSearchParams } from 'react-router-dom';
+import { Button, Typography } from '@douyinfe/semi-ui';
 
 import { api } from '../../lib/http';
 import { useAuth } from '../../lib/auth';
@@ -21,6 +21,7 @@ import HitlDock from './HitlDock';
 import PlanTasksSheet from './PlanTasksSheet';
 import { useAgentRun } from './useAgentRun';
 import { useConversationActions } from './useConversationActions';
+import { useHistoryRunStatuses } from './useHistoryRunStatuses';
 import { useModelPreferences } from './useModelPreferences';
 import './page.css';
 
@@ -75,12 +76,15 @@ export default function Page() {
     const boundByRun = useRef(null);
     useLayoutEffect(() => { conversationRef.current = conversationId; }, [conversationId]);
 
-    const [search, setSearch] = useState('');
+    // Restore the list view for this browser history entry; fetch its rows and messages afresh.
+    const historyView = useLocation().state?.historyView;
+    const selectedView = conversationId && historyView?.id === conversationId ? historyView : null;
+    const [search, setSearch] = useState(selectedView?.search ?? '');
     const debouncedSearch = useDebounced(search, 350);
-    const [projectFilter, setProjectFilter] = useState('');
-    const [projectGroup, setProjectGroup] = useState(DEFAULT_WORKSPACE);
+    const [projectFilter, setProjectFilter] = useState(selectedView?.projectFilter ?? '');
+    const [projectGroup, setProjectGroup] = useState(selectedView?.projectGroup ?? DEFAULT_WORKSPACE);
     const [groupOpen, setGroupOpen] = useState(true);
-    const [page, setPage] = useState(1);
+    const [page, setPage] = useState(selectedView?.page ?? 1);
     const [newProjectId, setNewProjectId] = useState('');
     const [projectSaving, setProjectSaving] = useState(false);
     const [projectFormOpen, setProjectFormOpen] = useState(false);
@@ -103,6 +107,15 @@ export default function Page() {
             return next;
         });
     }, []);
+    const [queues, setQueues] = useState(() => new Map());
+    const queue = queues.get(conversationId) || [];
+    const setQueue = items => setQueues(previous => new Map(previous).set(conversationId, items));
+    const restoreQueuedDraft = item => {
+        // Keep any current draft in the selected card's place.
+        setQueue(queue.flatMap(other => other.id !== item.id ? [other]
+            : (draft || attachments.length ? [{ ...item, text: draft, attachments, attachmentLabel: attachments.map(file => file.fileName).join(', '), files: [] }] : [])));
+        updateComposer(conversationId, () => ({draft: item.text, attachments: item.attachments || []}));
+    };
     const setDraft = value => updateComposer(conversationId, current => ({ ...current, draft: value }));
     const [approvalSnapshot, setApprovalSnapshot] = useState(null);
     const hitlPending = canReadHitl && approvalSnapshot?.id === conversationId ? approvalSnapshot.items : [];
@@ -111,6 +124,7 @@ export default function Page() {
     const [planLoading, setPlanLoading] = useState(false);
     const [planOpen, setPlanOpen] = useState(false);
     const [sidebarOpen, setSidebarOpen] = useState(false);
+    const historyRunStatuses = useHistoryRunStatuses(sidebarOpen && canReadTasks, canReadHitl);
     const narrow = useMediaQuery('(max-width: 900px)');
 
     const detailSeq = useRef(0);
@@ -170,6 +184,20 @@ export default function Page() {
     const currentGroup = conversations.data?.projectGroup === projectGroup && conversations.data?.search === debouncedSearch;
     const currentPage = currentGroup && conversations.data?.page === page;
     const listItems = currentPage && Array.isArray(conversations.data.conversations) ? conversations.data.conversations : [];
+    // Resolve entry only against the first default-workspace response.
+    const entryPending = useRef(!searchParams.has('conversation'));
+    useEffect(() => {
+        if (!entryPending.current) return;
+        if (searchParams.has('conversation') || search || page !== 1 || projectGroup !== DEFAULT_WORKSPACE) {
+            entryPending.current = false;
+            return;
+        }
+        if (!currentPage || conversations.loading || conversations.error) return;
+        entryPending.current = false;
+        const latest = conversations.data?.conversations?.[0]?.id;
+        if (latest) setSearchParams({ conversation: latest }, { replace: true });
+    }, [searchParams, search, page, projectGroup, currentPage, conversations.loading, conversations.error, conversations.data, setSearchParams]);
+
     const groupTotal = currentGroup ? conversations.data.total || 0 : 0;
 
     useEffect(() => {
@@ -272,7 +300,7 @@ export default function Page() {
         onPlanTool: refreshPlan,
         t
     });
-    const { live, sending, lastEvents, reset: resetRun, isStreaming } = run;
+    const { live, sending, reset: resetRun, isStreaming } = run;
 
     // 会话切换：清空流式状态并按需加载历史
     useEffect(() => {
@@ -321,9 +349,13 @@ export default function Page() {
 
     const selectConversation = useCallback(id => {
         if (!id) return;
-        if (id !== conversationRef.current) setSearchParams({ conversation: id });
+        const sameConversation = id === conversationRef.current;
+        setSearchParams(sameConversation ? searchParams : { conversation: id }, {
+            replace: sameConversation,
+            state: { historyView: { id, page, projectGroup, projectFilter, search: debouncedSearch } }
+        });
         setSidebarOpen(false);
-    }, [setSearchParams]);
+    }, [setSearchParams, searchParams, page, projectGroup, projectFilter, debouncedSearch]);
 
     const reloadList = useCallback(() => {
         reloadConversations.current?.({ silent: true });
@@ -604,6 +636,7 @@ export default function Page() {
             groups={workspaceGroups.filter(group => !projectFilter || group.id === projectFilter)}
             expandedGroup={groupOpen ? projectGroup : ''}
             groupTotal={groupTotal}
+            hasPage={currentPage}
             onToggleGroup={id => {
                 if (id === projectGroup && groupOpen) setGroupOpen(false);
                 else if (id === projectGroup) setGroupOpen(true);
@@ -611,7 +644,11 @@ export default function Page() {
             }}
             loading={conversations.loading || (!currentPage && !conversations.error)}
             error={conversations.error}
-            onRetry={() => conversations.reload()}
+            runStatuses={historyRunStatuses.statuses}
+            onRetry={() => {
+                historyRunStatuses.reload({ silent: true });
+                return conversations.reload();
+            }}
             search={search}
             onSearch={value => { setSearch(value); setPage(1); }}
             projectId={projectFilter}
@@ -648,7 +685,7 @@ export default function Page() {
                     hitlCount={hitlPending.length}
                     conversationId={conversationId}
                     canWrite={canWrite}
-                    onCreate={createConversation}
+                    onCreate={() => { entryPending.current = false; return createConversation(); }}
                     sidebarOpen={sidebarOpen}
                     onToggleSidebar={() => setSidebarOpen(true)}
                     onRefresh={() => {
@@ -694,15 +731,6 @@ export default function Page() {
                             </Button>
                         </div>
                     )}
-                    {lastEvents.length > 0 && !live && (
-                        <Collapse className="chat-events-strip">
-                            <Collapse.Panel itemKey="1" header={`${t('chat.rawEvents', null, '本轮原始事件')} · ${lastEvents.length}`}>
-                                <pre className="chat-pre">
-                                    {lastEvents.map((event, index) => `${index + 1}. ${JSON.stringify(event)}`).join('\n')}
-                                </pre>
-                            </Collapse.Panel>
-                        </Collapse>
-                    )}
                     <HitlDock
                         items={hitlPending}
                         readOnly={!canDecideHitl}
@@ -712,6 +740,8 @@ export default function Page() {
                         onDismiss={dismissHitl}
                     />
                     <Composer
+                        queue={queue} onQueueChange={setQueue} onRestoreDraft={restoreQueuedDraft}
+                        showSuggestions={!detail.loading && !detail.messages?.length && !live}
                         value={draft}
                         onChange={setDraft}
                         onSend={submit}

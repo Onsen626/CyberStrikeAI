@@ -1,4 +1,5 @@
-import { expect, label, test, visit } from './fixtures.mjs';
+import { visitSectionFixture } from './retired-section.mjs';
+import { expect, label, test } from './fixtures.mjs';
 
 const path = '/api/system/update';
 const stamp = '2026-11-01T08:12:34Z';
@@ -44,7 +45,7 @@ for (const [width, lang, theme] of [[1440, 'zh-CN', 'light'], [390, 'zh-CN', 'da
         await page.setViewportSize({ width, height: 900 });
         await page.emulateMedia({ colorScheme: theme });
         mockApi.respond('GET', path, { json: { status, job } });
-        const main = await visit(page, 'settings?section=update');
+        const main = await visitSectionFixture(page, 'update');
         const rtl = lang === 'ar-SA';
         await expect(page.locator('html')).toHaveAttribute('dir', rtl ? 'rtl' : 'ltr');
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
@@ -143,7 +144,7 @@ for (const [width, lang, theme] of [[1440, 'zh-CN', 'light'], [390, 'zh-CN', 'da
 for (const [name, value] of [['without a record', null], ['without steps', { ...job, steps: [] }]]) {
     test(name, async ({ page, mockApi }) => {
         mockApi.respond('GET', path, { json: { status, job: value } });
-        const main = await visit(page, 'settings?section=update');
+        const main = await visitSectionFixture(page, 'update');
         await expect(main.getByText(label(value ? 'update.stateFailed' : 'update.noJob'), { exact: true })).toBeVisible();
         await expect(main.locator('.settings-update-steps')).toHaveCount(0);
         expectReadOnly(mockApi);
@@ -152,7 +153,7 @@ for (const [name, value] of [['without a record', null], ['without steps', { ...
 
 test('the update history list takes its accessible name from the visible card title', async ({ page, mockApi }) => {
     mockApi.respond('GET', path, { json: { status, job } });
-    const main = await visit(page, 'settings?section=update');
+    const main = await visitSectionFixture(page, 'update');
     const titleText = label('update.jobTitle');
     const list = main.getByRole('list', { name: titleText, exact: true });
     await expect(list).toBeVisible();

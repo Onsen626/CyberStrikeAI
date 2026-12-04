@@ -1,8 +1,10 @@
 /** 事实新增 / 编辑弹窗：fact_key 与 summary 必填，body 存攻击链与 POC，links 维护入边。 */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Checkbox, Input, Select, TextArea, Typography } from '@douyinfe/semi-ui';
+import { Input, Select, TextArea, Typography } from '@douyinfe/semi-ui';
+import FactCheckbox from './fact-checkbox';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
+import { Input as FluidInput } from '../../components/fluid/forms/TextFields';
 import { FluidDrawer } from '../../components/fluid/Drawer';
 import { toastError, toastSuccess } from '../../components/ui';
 import {
@@ -159,10 +161,10 @@ export default function FactFormModal({ visible, projectId, factKey, onCancel, o
 
             <div className="project-form-field">
                 <Text strong size="small">{t('projects.summary', null, '摘要')}</Text>
-                <Input
+                <FluidInput className="project-fact-summary"
                     value={form.summary}
                     placeholder={t('projects.summary', null, '摘要') + '：什么 + 在哪 + 如何验证'}
-                    onChange={value => update({ summary: value })}
+                    onChange={event => update({ summary: event.currentTarget.value })}
                 />
             </div>
 
@@ -225,9 +227,9 @@ export default function FactFormModal({ visible, projectId, factKey, onCancel, o
                 </Text>
             </div>
 
-            <Checkbox checked={form.pinned} onChange={event => update({ pinned: event.target.checked })}>
+            <FactCheckbox checked={form.pinned} onChange={pinned => update({ pinned })}>
                 {t('projects.pinFact', null, '置顶事实（列表与黑板索引优先）')}
-            </Checkbox>
+            </FactCheckbox>
         </FluidDrawer>
     );
 }

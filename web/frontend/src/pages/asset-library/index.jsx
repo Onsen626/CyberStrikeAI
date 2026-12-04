@@ -191,10 +191,9 @@ function AssetLibraryWorkspace({ projectId, scope, projectResource, searchParams
 
     const closeDetail = () => {
         setDetailAsset(null);
-        if (deepId) {
-            resolvedDeep.current = '';
-            writeDeepLink('');
-        }
+        // A quick close can precede the router render that exposes the new id.
+        resolvedDeep.current = '';
+        writeDeepLink('');
     };
 
     const openEditor = asset => {

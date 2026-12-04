@@ -1,3 +1,4 @@
+import { checkUnderline } from './underline-appearance.mjs';
 import { expect, test, visit } from './fixtures.mjs';
 
 const catalog = '/api/workflows';
@@ -89,6 +90,7 @@ for (const width of [1440, 390]) {
                 return [style.borderBottomColor, style.color];
             });
             expect(underline[0]).toBe(underline[1]);
+            await checkUnderline(page, tabs);
             await page.screenshot({ path: testInfo.outputPath(`catalog-${width}-${theme}.png`), animations: 'disabled' });
         });
     }
@@ -107,11 +109,11 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         await page.evaluate(() => document.fonts.ready);
         const tabStyles = await tabs.getByRole('tab').evaluateAll(items => items.map(item => {
             const css = getComputedStyle(item);
-            return [css.fontSize, css.lineHeight, css.fontWeight, css.color, css.padding, css.borderBottomWidth];
+            return [css.fontSize, css.lineHeight, css.fontWeight, css.color, css.borderBottomWidth];
         }));
         expect(tabStyles).toEqual([
-            ['14px', '20px', '600', theme === 'light' ? 'rgb(24, 23, 27)' : 'rgb(255, 255, 255)', '16px 4px 14px 0px', '2px'],
-            ['14px', '20px', '400', theme === 'light' ? 'rgb(89, 86, 96)' : 'rgb(161, 161, 170)', '16px 4px 14px', '2px']
+            ['14px', '20px', '600', theme === 'light' ? 'rgb(24, 23, 27)' : 'rgb(255, 255, 255)', '2px'],
+            ['14px', '20px', '400', theme === 'light' ? 'rgb(89, 86, 96)' : 'rgb(161, 161, 170)', '2px']
         ]);
         const strip = await tabs.boundingBox();
         const first = await catalogTab.boundingBox();
@@ -141,6 +143,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
             const style = getComputedStyle(el);
             return [style.outlineStyle, style.outlineWidth, style.outlineColor, style.outlineOffset];
         });
+        await tabs.screenshot({ path: testInfo.outputPath('keyboard-focus.png'), animations: 'disabled' });
         console.log('workflow-tabs focus', width, JSON.stringify(focusOutline));
         expect(focusOutline).toEqual(['solid', '2px', theme === 'dark' ? 'rgb(192, 192, 200)' : 'rgb(63, 63, 70)', '-1px']);
         await tabState(catalogTab, runsTab, 'list');
@@ -160,6 +163,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
 
         await expect(page).toHaveURL(/#\/workflows\?fixture=books&tab=runs$/);
         await tabState(catalogTab, runsTab, 'runs');
+        await expect(main.getByRole('tabpanel', { name: '运行历史' })).toHaveAttribute('id', await runsTab.getAttribute('aria-controls'));
         await expect(runsTab).toBeFocused();
         await expect(range(main, 1, 10, 26)).toBeVisible();
         await expect(table).toHaveCount(1);

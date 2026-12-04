@@ -1,6 +1,6 @@
 {
-  "name": "CyberStrikeAI",
-  "short_name": "CyberStrikeAI",
+  "name": "Penny",
+  "short_name": "Penny",
   "description": "AI 安全测试平台 WebUI",
   "start_url": "/",
   "scope": "/",

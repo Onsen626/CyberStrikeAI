@@ -2,7 +2,7 @@ import { expect, label, PROJECT, READ_PERMISSIONS, test, visit } from './fixture
 
 test.use({ appPermissions: READ_PERMISSIONS });
 
-test('dashboard metric rows fit mobile width and keyboard opens the existing usage page', async ({ page, mockApi }) => {
+test('dashboard metric rows fit mobile width and keyboard follows the retired usage link to basic settings', async ({ page, mockApi }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const main = await visit(page, 'dashboard');
     const cards = main.locator('.cs-stat-grid .cs-stat-card');
@@ -20,7 +20,7 @@ test('dashboard metric rows fit mobile width and keyboard opens the existing usa
     await usage.focus();
     await expect(usage).toBeFocused();
     await usage.press('Enter');
-    await expect(page).toHaveURL(/#\/settings\?section=token-usage$/);
+    await expect(page).toHaveURL(/#\/settings\?section=basic$/);
     expect(mockApi.writes()).toEqual([]);
 });
 

@@ -18,7 +18,6 @@ export function useAgentRun({
 }) {
     const [live, setLive] = useState(null);
     const [sending, setSending] = useState(false);
-    const [lastEvents, setLastEvents] = useState([]);
 
     const liveRef = useRef(null);
     const runRef = useRef(null);
@@ -51,7 +50,6 @@ export function useAgentRun({
         flushLive(true);
         onSettled?.();
         setSending(false);
-        setLastEvents(run.live.events.slice(-80));
         const activeId = run.live.conversationId || conversationRef.current;
         if (!activeId) {
             runRef.current = null;
@@ -80,7 +78,6 @@ export function useAgentRun({
         liveRef.current = run.live;
         setLive({ ...run.live });
         setSending(true);
-        setLastEvents([]);
 
         const streaming = mode !== 'single';
         const body = {
@@ -177,7 +174,6 @@ export function useAgentRun({
         }
         setLive(null);
         setSending(false);
-        setLastEvents([]);
     }, []);
 
     const isStreaming = useCallback(id => {
@@ -185,5 +181,5 @@ export function useAgentRun({
         return Boolean(run && !run.markedFinished && id && run.live.conversationId === id);
     }, []);
 
-    return { live, sending, lastEvents, send, stop, reset, isStreaming };
+    return { live, sending, send, stop, reset, isStreaming };
 }

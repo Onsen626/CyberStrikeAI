@@ -7,7 +7,9 @@
 
 适用的 Fluid 官方组件（含组件组合）必须使用。项目公共接口保持等效，未通过行为验证的控件保留原实现并登记。主题偏好仍由现有 ThemeProvider 管理；使用本地字体及图标资源。见[架构决策 ARCH-002](../../docs/zh-CN/fork-architecture-review.html#arch-002)。
 
-### 仍在使用的 Semi 组件
+具体控件及保留原因见[组件替换与配色现状](../../docs/zh-CN/fork-architecture-review.html#components)。核对控件时，从页面 JSX 找到实际渲染组件；部分 Fluid 控件也使用 Semi 颜色变量。
+
+### Semi 组件导入示例
 
 ```js
 import { Button, Card, Table, Form, Modal, Select, Input, Tabs, Tag, Space, Typography,

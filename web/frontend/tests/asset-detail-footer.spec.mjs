@@ -25,7 +25,8 @@ for (const { width, theme, permissions, key, border } of [
                 projects: [{ id: catalog.project_id, name: catalog.project_name }], total: 1
             } });
             mockApi.respond('GET', factsPath, { json: { facts: [] } });
-            const main = await visit(page, 'asset-library');
+            const main = await visit(page, `asset-library?project_id=${catalog.project_id}`);
+            const projectRoute = /#\/asset-library\?project_id=reading-room$/;
             const view = main.getByRole('button', { name: label('common.view', '查看'), exact: true });
             await view.press('Enter');
             const dialog = page.getByRole('dialog', { name: label('assets.detailTitle', '资产详情') });
@@ -90,15 +91,30 @@ for (const { width, theme, permissions, key, border } of [
             await page.keyboard.press(key);
             await expect(dialog).toBeHidden();
             await expect(view).toBeFocused();
-            await expect(page).not.toHaveURL(/[?&]id=/);
+            await expect(page).toHaveURL(projectRoute);
 
             // Reopen and check the same close action with a pointer.
             await view.press('Enter');
             await close.click();
             await expect(dialog).toBeHidden();
             await expect(view).toBeFocused();
-            await expect(page).not.toHaveURL(/[?&]id=/);
+            await expect(page).toHaveURL(projectRoute);
             expect(mockApi.calls('GET', factsPath)).toHaveLength(2);
+            // Close at the first opportunity after reopening, before a later router render.
+            await page.evaluate(() => {
+                const observer = new MutationObserver(() => {
+                    const button = document.querySelector('.asset-library-detail-close');
+                    if (!button) return;
+                    observer.disconnect();
+                    button.click();
+                });
+                observer.observe(document.body, { childList: true, subtree: true });
+            });
+            await view.press('Enter');
+            await expect.poll(() => mockApi.calls('GET', factsPath).length).toBe(3);
+            await expect(dialog).toBeHidden();
+            await expect(view).toBeFocused();
+            await expect(page).toHaveURL(projectRoute);
             expect(mockApi.requests.every(r => r.method === 'GET' && reads.includes(r.path))).toBe(true);
 
             expect(decoration).toEqual(['true', 'true', 'true']);

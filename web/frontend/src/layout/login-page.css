@@ -36,8 +36,8 @@
     min-height: 40px;
 }
 
-.cs-login-headline, .cs-login-form-heading, .cs-login-support { font-family: var(--cs-font-sans); }
-.cs-login-headline, .cs-login-form-heading { color: var(--semi-color-text-0); font-weight: 600; }
+.cs-login-form-heading, .cs-login-support { font-family: var(--cs-font-sans); }
+.cs-login-form-heading { color: var(--semi-color-text-0); font-weight: 600; }
 .cs-login-form-heading { line-height: 40px; }
 .cs-login-support {
     color: var(--semi-color-text-2);
@@ -45,5 +45,4 @@
     line-height: 20px;
 }
 p.cs-login-support { margin: 0; }
-.cs-login-support.cs-login-note, .cs-login-tagline { font-size: 12px; }
-.cs-login-tagline { line-height: 16px; }
+.cs-login-support.cs-login-note { font-size: 12px; }

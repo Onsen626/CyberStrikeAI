@@ -471,3 +471,31 @@
 .project-list-header-actions .cs-fluid-control { height: 32px; gap: 8px; }
 .project-list-card .project-list-badge { height: 20px; padding-inline: 8px; font-size: 12px; }
 .project-list-secondary { font-size: 12px; line-height: 16px; font-weight: 400; color: var(--semi-color-text-2); }
+
+.project-recent-facts-status {
+    color: var(--semi-color-text-2);
+    font-size: var(--fs-subtitle, 14px);
+    line-height: 20px;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+.project-fact-checkbox.cs-fluid-scope {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+input.project-fact-summary { width: 100%; height: 32px; box-sizing: border-box; }
+
+.project-read-button.cs-fluid-control {
+    --tint: var(--semi-color-fill-0);
+    --tint-hover: var(--semi-color-fill-1);
+    height: 32px;
+    padding-inline: 12px;
+    border-radius: 6px;
+    color: var(--semi-color-primary);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+}
+html[data-theme="dark"] .project-read-button.cs-fluid-control { color: var(--semi-color-text-0); }

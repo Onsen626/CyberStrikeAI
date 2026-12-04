@@ -101,12 +101,34 @@ test('each inventory route has a verification disposition and auditable evidence
     const docPath = new URL('../../../docs/zh-CN/fluid-page-verification.md', import.meta.url);
     assert.ok(existsSync(docPath), 'the page-level verification ledger is missing');
     const ledger = readFileSync(docPath, 'utf8');
-    const rows = [...ledger.matchAll(/^\| `([^\x60]+)` \| (部分已验证|仅核对公共外壳|已验证普通控件) \| ([^|]+) \| ([^|]+) \|$/gm)];
+    const rows = [...ledger.matchAll(/^\| `([^\x60]+)` \| (部分已验证|仅核对公共外壳|已验证普通控件) \| ([^|]+) \| ([^|\n]+) \| ([^|\n]+) \|$/gm)];
+    assert.equal(new Set(routes).size, 29);
+    assert.equal(rows.length, 29);
     assert.deepEqual(rows.map(([, page]) => page), routes);
-    for (const [, page, status, evidence, gap] of rows) {
+    for (const [, page, status, evidence, gap, retained] of rows) {
         assert.ok(gap.trim(), page);
         const links = [...evidence.matchAll(/\]\(([^)]+)\)/g)];
         if (status !== '仅核对公共外壳') assert.ok(links.length, page);
-        for (const [, link] of links) assert.ok(existsSync(new URL(link, docPath)), page + ': ' + link);
+        assert.ok(retained.trim(), page);
+        const moreLinks = [...(gap + ' ' + retained).matchAll(/\]\(([^)]+)\)/g)];
+        for (const [, link] of [...links, ...moreLinks]) assert.ok(existsSync(new URL(link, docPath)), page + ': ' + link);
+    }
+});
+
+test('the four issue 10 criteria cover every original entry including both retired route IDs', () => {
+    const doc = new URL('../../../docs/zh-CN/fluid-page-verification.md', import.meta.url);
+    const ledger = readFileSync(doc, 'utf8');
+    const matrix = ledger.split('<!-- issue10-criteria-start -->')[1]?.split('<!-- issue10-criteria-end -->')[0] || '';
+    const rows = matrix.split('\n').filter(line => line.startsWith('| `'));
+    const registered = run(script).split('\n').filter(line => line.startsWith('| `')).map(line => line.split('`')[1]);
+    assert.equal(rows.length, 31);
+    assert.deepEqual(rows.map(line => line.split('`')[1]).sort(), [...registered, 'tool-guard', 'mcp-monitor'].sort());
+    for (const row of rows) {
+        const cells = row.slice(1, -1).split('|').map(cell => cell.trim());
+        assert.equal(cells.length, 5, row);
+        assert.ok(cells.every(Boolean), row);
+        const evidence = [...cells[1].matchAll(/\]\(([^)]+)\)/g)];
+        assert.ok(evidence.length, cells[0]);
+        for (const [, link] of evidence) assert.ok(existsSync(new URL(link, doc)), link);
     }
 });

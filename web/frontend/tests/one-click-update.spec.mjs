@@ -1,4 +1,5 @@
-import { expect, test, UI_PERMISSIONS, visit } from './fixtures.mjs';
+import { visitSectionFixture } from './retired-section.mjs';
+import { expect, test, UI_PERMISSIONS } from './fixtures.mjs';
 
 const statusPath = '/api/system/update';
 const checkPath = statusPath + '/check';
@@ -13,7 +14,7 @@ const running = { id: 'fixture-update', kind: 'apply', state: 'running' };
 test.use({ appPermissions: [...UI_PERMISSIONS, 'update:apply'] });
 
 async function openUpdate(page) {
-    const main = await visit(page, 'settings?section=update');
+    const main = await visitSectionFixture(page, 'update');
     await expect(main.getByRole('button', { name: '检查更新', exact: true })).toHaveCount(0);
     return main;
 }

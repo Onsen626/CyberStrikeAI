@@ -1,3 +1,4 @@
+import { checkUnderline } from './underline-appearance.mjs';
 import { ASSESSMENT, READ_PERMISSIONS, VULNERABILITY, expect, screenshot, test, visit } from './fixtures.mjs';
 
 const tabs = ['概览', '日志', '发现', '报告', '工具调用'];
@@ -98,3 +99,40 @@ for (const theme of ['light', 'dark']) test.describe(theme, () => {
         });
     }
 });
+
+for (const width of [1440, 390]) {
+    for (const theme of ['light', 'dark']) {
+        test(`任务详情页签 ${width}px ${theme}`, async ({ page, mockApi }, info) => {
+            await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+            await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+            sample(mockApi, 'alpha', 'completed');
+            const main = await visit(page, 'deep-assessments?id=alpha');
+            await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+            await expect(main.getByText('已保存的结论 alpha')).toBeVisible();
+            const list = main.getByRole('tablist');
+            await checkUnderline(page, list);
+            await screenshot(page, info, `detail-${width}-${theme}`);
+            const overview = list.getByRole('tab', { name: '概览' });
+            const log = list.getByRole('tab', { name: '日志' });
+            await overview.press('ArrowRight');
+            await expect(log).toBeFocused();
+            await expect(log).toHaveCSS('outline-style', 'solid');
+            await expect(log).toHaveCSS('outline-width', '2px');
+            await list.screenshot({ path: info.outputPath('keyboard-focus.png'), animations: 'disabled' });
+            await expect(overview).toHaveAttribute('aria-selected', 'true');
+            await expect(log).toHaveAttribute('aria-selected', 'false');
+            await log.press('Enter');
+            const panel = main.getByRole('tabpanel', { name: '日志' });
+            await expect(panel).toContainText('整理完成');
+            await expect(panel).toHaveAttribute('id', await log.getAttribute('aria-controls'));
+            await expect(log).toHaveAttribute('aria-selected', 'true');
+            await log.press('ArrowLeft');
+            await expect(overview).toBeFocused();
+            await expect(log).toHaveAttribute('aria-selected', 'true');
+            await overview.press('Space');
+            await expect(overview).toHaveAttribute('aria-selected', 'true');
+            await expect(main.getByRole('tabpanel', { name: '概览' })).toContainText('已保存的结论 alpha');
+            expect(mockApi.writes()).toEqual([]);
+        });
+    }
+}

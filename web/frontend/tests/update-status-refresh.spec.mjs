@@ -1,8 +1,8 @@
-import { expect, label, test, visit } from './fixtures.mjs';
+import { visitSectionFixture } from './retired-section.mjs';
+import { expect, label, test } from './fixtures.mjs';
 
 const path = '/api/system/update';
 const response = commit => ({ status: { installed: true, commit } });
-const route = 'settings?section=update';
 
 test.describe('installation information is read-only', () => {
     test.use({ appPermissions: ['auth:self', 'update:read'] });
@@ -15,7 +15,7 @@ test.describe('installation information is read-only', () => {
             return route.abort('blockedbyclient');
         });
         mockApi.respond('GET', path, { json: response('catalog-v1') });
-        const main = await visit(page, route);
+        const main = await visitSectionFixture(page, 'update');
         await expect(main.getByText('catalog-v1', { exact: true })).toBeVisible();
         const refresh = main.getByRole('button', { name: /刷新$/ });
         const count = () => mockApi.calls('GET', path).length;

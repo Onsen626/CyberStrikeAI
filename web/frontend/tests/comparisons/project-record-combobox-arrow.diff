@@ -1,0 +1,20 @@
+--- a/web/frontend/tests/project-record-edit-draft.spec.mjs
++++ b/web/frontend/tests/project-record-edit-draft.spec.mjs
+@@ -181,7 +181,7 @@
+             const initial = location === 'editor' ? ['catalog（自定义）', '已确认'][index] : '全部';
+             const chosen = (location === 'editor' ? ['auth（认证）', '已确认'] : ['target（目标）', '待确认'])[index];
+             await expect.poll(shown).toBe(initial);
+-            await select.press('Enter');
++            await select.press('ArrowDown');
+             await expect(popup.getByRole('option').first()).toBeVisible();
+             await expect(select).toBeFocused();
+             await page.keyboard.press('ArrowDown');
+@@ -193,7 +193,7 @@
+                 await expect.poll(() => new URLSearchParams(readQueries().at(-1)).get(field)).toBe(['target', 'tentative'][index]);
+             }
+             const beforeCancel = readQueries();
+-            await select.press('Enter');
++            await select.press('ArrowDown');
+             await expect(popup.getByRole('option').first()).toBeVisible();
+             await page.keyboard.press('ArrowDown');
+             await page.keyboard.press('Escape');

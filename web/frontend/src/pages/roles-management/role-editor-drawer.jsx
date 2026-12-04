@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
     Banner, Button, Checkbox, Empty, Input, Pagination, Radio, RadioGroup, Select, Space, Spin, Switch, Tag, TextArea, Typography
 } from '@douyinfe/semi-ui';
@@ -50,6 +50,7 @@ function normalizeTools(list) {
 const TOOL_PAGE_SIZE = 20;
 
 export default function RoleEditorDrawer({ visible, role, onCancel, onSaved }) {
+    const pagerRef = useRef(null);
     const { hasPermission } = useAuth();
     const canReadTools = hasPermission('mcp:read') || hasPermission('config:read');
     const canReadWorkflows = hasPermission('workflow:read');
@@ -475,14 +476,23 @@ export default function RoleEditorDrawer({ visible, role, onCancel, onSaved }) {
                                         </div>
                                     </Spin>
                                     {toolTotal > TOOL_PAGE_SIZE && (
-                                        <div className="cs-role-tools-footer">
+                                        <div className="cs-role-tools-footer" ref={pagerRef} tabIndex={-1}>
                                             <Text type="tertiary" size="small">共 {toolTotal} 个工具</Text>
                                             <Pagination
                                                 size="small"
                                                 total={toolTotal}
                                                 pageSize={TOOL_PAGE_SIZE}
                                                 currentPage={toolPage}
-                                                onPageChange={setToolPage}
+                                                onPageChange={page => {
+                                                    // The arrow becomes disabled at an endpoint; keep keyboard focus in the drawer.
+                                                    const pager = pagerRef.current;
+                                                    if ((page === 1 || page === Math.ceil(toolTotal / TOOL_PAGE_SIZE))
+                                                        && pager?.contains(document.activeElement)
+                                                        && document.activeElement.matches(':focus-visible')) {
+                                                        pager.focus({ preventScroll: true });
+                                                    }
+                                                    setToolPage(page);
+                                                }}
                                             />
                                         </div>
                                     )}

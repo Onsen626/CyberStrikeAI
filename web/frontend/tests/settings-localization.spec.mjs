@@ -1,3 +1,4 @@
+import { sectionFixtureUrl } from './retired-section.mjs';
 import { test, expect, ready, UI_PERMISSIONS } from './fixtures.mjs';
 
 const currentRepo = 'https://example.test/team/current.git';
@@ -65,7 +66,7 @@ test.describe('update source management', () => {
 
     test('save errors keep the draft and clearing the address restores the default without running an update', async ({ page, mockApi }) => {
         mockUpdateStatus(mockApi);
-        await page.goto('/static/app/#/settings?section=update');
+        await page.goto(sectionFixtureUrl('update'));
         const main = await ready(page);
         const address = main.getByRole('textbox', { name: '更新源仓库地址' });
         await expect(address).toHaveValue(currentRepo);
@@ -103,7 +104,7 @@ test.describe('update source management', () => {
 
 test('update viewers can read the source and see the server configuration location', async ({ page, mockApi }) => {
     mockUpdateStatus(mockApi);
-    await page.goto('/static/app/#/settings?section=update');
+    await page.goto(sectionFixtureUrl('update'));
     const main = await ready(page);
     const address = main.getByRole('textbox', { name: '更新源仓库地址' });
     await expect(address).toHaveValue(currentRepo);
