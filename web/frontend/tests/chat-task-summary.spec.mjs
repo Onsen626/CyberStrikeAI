@@ -55,7 +55,7 @@ for (const [width, colorScheme] of [[1440, 'light'], [390, 'dark']]) {
     });
 }
 
-test('Plan-Execute completion focuses the summary while reading earlier steps and survives history reconciliation', async ({ page, mockApi }) => {
+test('completion preserves the earlier reading position through history reconciliation', async ({ page, mockApi }) => {
     const path = `/api/conversations/${CONVERSATION.id}`;
     const previous = completedConversation('上一轮的总结');
     mockApi.respond('GET', '/api/agent-loop/tasks', { json: { tasks: [] } });
@@ -91,13 +91,14 @@ test('Plan-Execute completion focuses the summary while reading earlier steps an
         await main.locator('.chat-messages').evaluate(el => { el.scrollTop = 0; el.dispatchEvent(new Event('scroll')); });
         finishStream();
         const liveSummary = main.locator('.chat-msg-live [data-chat-summary]');
-        await expect(liveSummary.locator('summary')).toBeInViewport({ ratio: 1 });
-        await expect(liveSummary.getByText(summaryStart, { exact: true })).toBeInViewport();
+        await expect(liveSummary.getByText(summaryStart, { exact: true })).toBeAttached();
+        const offset = () => main.locator('.chat-messages').evaluate(el => el.scrollTop);
+        expect(await offset()).toBe(0);
         restoreHistory();
         await expect(main.locator('.chat-msg-live')).toHaveCount(0);
         const stored = main.locator('.chat-msg-assistant').last().locator('[data-chat-summary]');
-        await expect(stored.locator('summary')).toBeInViewport({ ratio: 1 });
-        await expect(stored.getByText(summaryStart, { exact: true })).toBeInViewport();
+        await expect(stored.getByText(summaryStart, { exact: true })).toBeAttached();
+        expect(await offset()).toBe(0);
         expect(mockApi.writes()).toHaveLength(1);
     } finally {
         finishStream();

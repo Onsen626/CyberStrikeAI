@@ -35,7 +35,7 @@ for (const [lang, theme] of [['zh-CN', 'light'], ['ar-SA', 'dark']]) {
                 ...entry, messages: [{ id: 'reading-note', role: 'user', content: '目录附页是一段模拟消息。' }]
             } });
             const main = await visit(page, 'chat');
-            const trigger = main.getByRole('button', { name: new RegExp((labels.chat.conversations || '会话') + '$') });
+            const trigger = main.getByRole('button', { name: labels.chat.historyTitle, exact: true });
             const panel = page.getByRole('dialog');
             const close = panel.locator('.semi-sidesheet-close, .cs-fluid-drawer-header button');
             const header = panel.locator('.semi-sidesheet-header, .cs-fluid-drawer-header');
@@ -44,7 +44,6 @@ for (const [lang, theme] of [['zh-CN', 'light'], ['ar-SA', 'dark']]) {
             const isRtl = lang === 'ar-SA';
             await expect(page.locator('html')).toHaveAttribute('dir', isRtl ? 'rtl' : 'ltr');
             await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-            const activeTag = () => page.evaluate(() => document.activeElement.tagName);
             const open = async key => {
                 if (key) await trigger.press(key); else await trigger.tap();
                 await expect(panel).toBeVisible();
@@ -64,23 +63,23 @@ for (const [lang, theme] of [['zh-CN', 'light'], ['ar-SA', 'dark']]) {
                 body: [left, 68, 300, 782], surface: isRtl ? 'rgb(32, 40, 55)' : 'rgb(249, 250, 254)'
             });
             await expect(close.locator('svg')).toBeVisible();
-            await expect(trigger).toBeFocused();
+            await expect(panel).toBeFocused();
             await page.keyboard.press('Escape');
-            await expect(panel).toBeVisible();
-            await close.press('Shift+Tab');
-            await expect.poll(() => panel.evaluate(el => el.contains(document.activeElement))).toBe(false);
+            await expect(panel).toBeHidden();
+            await expect(trigger).toBeFocused();
+            await open('Enter');
             await close.press('Enter');
             await expect(panel).toBeHidden();
-            await expect.poll(activeTag).toBe('BODY');
+            await expect(trigger).toBeFocused();
             await expect(page.locator('body')).not.toHaveCSS('overflow-y', 'hidden');
 
             await open('Space');
             await page.touchscreen.tap(isRtl ? 25 : 365, 420);
             await expect(panel).toBeHidden();
-            await expect.poll(activeTag).toBe('BODY');
+            await expect(trigger).toBeFocused();
             await open();
             const panelHasName = await page.getByRole('dialog', {
-                name: labels.chat.conversations || '会话列表', exact: true
+                name: labels.chat.historyTitle, exact: true
             }).count();
             const closeHasName = await panel.getByRole('button', { name: labels.common.close, exact: true }).count();
             await row.tap();

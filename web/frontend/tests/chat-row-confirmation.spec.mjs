@@ -1,3 +1,4 @@
+import { openHistoryDrawer } from './chat-history-helpers.mjs';
 import { conversationListFixture, expect, label, STAMP, test, visit } from './fixtures.mjs';
 
 const shelf = { id: 'library-shelf-chat', title: '河岸图书馆书目讨论', updatedAt: STAMP };
@@ -23,7 +24,7 @@ async function showHistory(page, mockApi, mayDelete, width) {
     mockApi.respond('GET', detail + '/plan-tasks', { json: { tasks: [], total: 0, completed: 0, running: false } });
     const main = await visit(page, `chat?conversation=${shelf.id}`);
     await expect(main.getByText('馆藏讨论仍在当前对话。', { exact: true })).toBeVisible();
-    if (width < 900) await main.getByRole('button', { name: /会话$/ }).tap();
+    await openHistoryDrawer(page);
     const history = page.locator('.chat-sidebar-inner:visible');
     await expect(history.getByText(shelf.title, { exact: true })).toBeVisible();
     return history;

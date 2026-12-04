@@ -1,3 +1,4 @@
+import { openHistoryDrawer } from './chat-history-helpers.mjs';
 import { conversationListFixture, expect, label, STAMP, test, visit } from './fixtures.mjs';
 
 const archive = { id: 'library-rename-record', title: '馆藏讨论初稿', updatedAt: STAMP };
@@ -32,7 +33,7 @@ async function openHistory(page, mockApi, canWrite, touch) {
     const main = await visit(page, 'chat?conversation=' + archive.id);
     const transcript = main.getByText('旧书目中的原始讨论。', { exact: true });
     await expect(transcript).toBeVisible();
-    if (touch) await main.getByRole('button', { name: /会话$/ }).tap();
+    await openHistoryDrawer(page);
     const sidebar = page.locator('.chat-sidebar-inner:visible');
     await expect(sidebar.getByText(archive.title, { exact: true })).toBeVisible();
     return { sidebar, transcript };

@@ -1,7 +1,7 @@
 /** 左侧会话列表：搜索、项目过滤、分页、新建/重命名/置顶/删除/批量删除。 */
 import { useEffect, useId, useMemo, useState } from 'react';
 import { IconChevronDown, IconFolder, IconStar } from '@douyinfe/semi-icons';
-import { PencilLine, Plus, Star, Trash2 } from 'lucide-react';
+import { PencilLine, Star, Trash2 } from 'lucide-react';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { CompactPagination } from '../../components/fluid/CompactPagination';
 import { ConfirmationPopover } from '../../components/fluid/ConfirmationPopover';
@@ -125,7 +125,7 @@ export default function ConversationList({
     items, groups, expandedGroup, groupTotal, onToggleGroup, loading, error, onRetry,
     search, onSearch, projectId, onProjectChange, projects,
     page, pageSize, onPageChange,
-    selectedId, onSelect, onCreate,
+    selectedId, onSelect,
     onRename, onPin, onDelete, onBatchDelete,
     canWrite, canDelete
 }) {
@@ -135,9 +135,7 @@ export default function ConversationList({
     const selectPageId = useId();
     const batchBarId = useId();
     const selectPageLabel = t('chat.selectPage', null, '全选本页');
-    const historyLabel = t('chat.conversations', null, '会话');
     const emptyLabel = t('chat.noHistoryConversations', null, '暂无历史对话');
-    const createLabel = t('chat.newChat', null, '新建对话');
     const refreshLabel = t('chat.refreshConversationList', null, '刷新会话列表');
     const [editingId, setEditingId] = useState('');
     const [editingTitle, setEditingTitle] = useState('');
@@ -212,14 +210,6 @@ export default function ConversationList({
 
     return (
         <div className="chat-sidebar-inner">
-            <div className="chat-sidebar-head">
-                <div className="cs-fluid-scope">
-                    <h2 className={`chat-sidebar-title ${typeClass('title', 'compact')}`}>{historyLabel}</h2>
-                </div>
-                <FluidButton variant="ghost" className="chat-sidebar-action chat-new-chat" onClick={onCreate} disabled={!canWrite}>
-                    <span className="chat-new-chat-label"><Plus size={16} aria-hidden="true" />{createLabel}</span>
-                </FluidButton>
-            </div>
             <div className="chat-sidebar-filters">
                 <SearchField
                     width="100%"

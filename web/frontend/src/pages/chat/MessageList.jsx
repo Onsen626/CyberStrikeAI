@@ -1,7 +1,7 @@
-/** 消息区：运行中跟随输出，结束后定位到最终总结的开头。 */
+/** 消息区：跟随最新回复，向上翻阅时保留阅读位置。 */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Avatar, Button, Empty, Tag, Tooltip, Typography } from '@douyinfe/semi-ui';
-import { IconArrowDown, IconComment, IconDelete, IconRefresh, IconUser } from '@douyinfe/semi-icons';
+import { IconArrowDown, IconDelete, IconRefresh, IconUser } from '@douyinfe/semi-icons';
 import { InlineLoading } from '../../components/fluid/InlineLoading';
 import { CopyButton, ErrorBanner } from '../../components/ui';
 import { useT } from '../../lib/i18n';
@@ -16,7 +16,7 @@ function ChatWelcome() {
     return (
         <div className="chat-welcome">
             <Empty
-                image={<span className="chat-welcome-mark" aria-hidden="true"><IconComment size="extra-large" /></span>}
+                image={null}
                 title={t('chat.welcomeHeading', null, '让安全探索，从对话开始')}
                 description={(
                     <Paragraph type="tertiary" className="chat-welcome-description">
@@ -137,15 +137,11 @@ export default function MessageList({
     const t = useT();
     const scrollRef = useRef(null);
     const stickRef = useRef(true);
-    const positionedSummaryRef = useRef('');
     const [atBottom, setAtBottom] = useState(true);
 
     const list = Array.isArray(messages) ? messages : [];
     const lastMessage = list[list.length - 1];
     const historySignature = `${list.length}:${lastMessage?.id || ''}:${lastMessage?.content || ''}:${lastMessage?.processDetails?.length || 0}`;
-    const summaryKey = live
-        ? (live.status !== 'streaming' && live.text.trim() ? `live:${conversationId}:${live.messageId || live.id}:${live.text}` : '')
-        : (!loading && lastMessage?.role === 'assistant' && String(lastMessage.content || '').trim() ? `history:${conversationId}:${lastMessage.id}:${lastMessage.content}` : '');
     const signature = useMemo(() => {
         if (!live) return historySignature;
         const blockSig = live.blocks.map(block => `${block.kind}:${block.id}:${block.text ? block.text.length : 0}:${block.status || ''}`).join('|');
@@ -184,7 +180,6 @@ export default function MessageList({
 
     useEffect(() => {
         stickRef.current = true;
-        positionedSummaryRef.current = '';
         setAtBottom(true);
         const timer = setTimeout(() => scrollToLatest(false), 30);
         return () => clearTimeout(timer);
@@ -195,11 +190,8 @@ export default function MessageList({
     }, [live?.id]);
 
     useEffect(() => {
-        if (loading) return;
-        const newlyCompleted = summaryKey && positionedSummaryRef.current !== summaryKey;
-        if (newlyCompleted) positionedSummaryRef.current = summaryKey;
-        if (newlyCompleted || stickRef.current) scrollToLatest(false);
-    }, [signature, summaryKey, loading, scrollToLatest]);
+        if (!loading && stickRef.current) scrollToLatest(false);
+    }, [signature, loading, scrollToLatest]);
 
     const hasContent = Boolean(conversationId || live || list.length);
 

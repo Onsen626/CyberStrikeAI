@@ -1,4 +1,4 @@
-import { Menu } from 'lucide-react';
+import { History, Plus } from 'lucide-react';
 import { Button } from '../../components/fluid/Button';
 import { DisplayBadge } from '../../components/fluid/DisplayBadge';
 import { RefreshButton } from '../../components/fluid/RefreshButton';
@@ -20,12 +20,12 @@ function HeaderBadge({ tone, children }) {
 }
 
 export default function ChatHeader({
-    conversation, mode, hitlCount, conversationId, narrow, sidebarOpen, onToggleSidebar, onRefresh
+    conversation, mode, hitlCount, conversationId, canWrite, onCreate, sidebarOpen, onToggleSidebar, onRefresh
 }) {
     const t = useT();
     const modeTag = MODE_TAG[mode] || MODE_TAG.single;
     const title = conversation?.title || t('chat.newChat', null, '新对话');
-    const historyLabel = t('chat.conversations', null, '会话');
+    const historyLabel = t('chat.historyTitle', null, '历史会话');
 
     return (
         <header className="chat-header">
@@ -51,12 +51,13 @@ export default function ChatHeader({
                 </div>
             </div>
             <div className="chat-header-actions">
-                {narrow && (
-                    <Button variant="secondary" leadingIcon={Menu} className="chat-header-history"
-                        aria-haspopup="dialog" aria-expanded={sidebarOpen} aria-label={historyLabel} onClick={onToggleSidebar}>
-                        {historyLabel}
-                    </Button>
-                )}
+                <Button variant="secondary" leadingIcon={Plus} onClick={onCreate} disabled={!canWrite}>
+                    {t('chat.createConversation', null, '新建对话')}
+                </Button>
+                <Button variant="secondary" id="chat-history-trigger" leadingIcon={History} className="chat-header-history"
+                    aria-haspopup="dialog" aria-expanded={sidebarOpen} aria-label={historyLabel} onClick={onToggleSidebar}>
+                    {historyLabel}
+                </Button>
                 {conversationId && (
                     <RefreshButton
                         variant="ghost"

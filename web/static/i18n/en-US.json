@@ -780,6 +780,8 @@
     "generatedFromFact": "Generated from project fact {{factKey}}"
   },
   "chat": {
+    "createConversation": "New conversation",
+    "historyTitle": "Conversation history",
     "chooseWorkspace": "Choose the conversation workspace",
     "reasoningOverrideBlocked": "This channel uses the reasoning effort from system settings.",
     "defaultWorkspace": "Default workspace",

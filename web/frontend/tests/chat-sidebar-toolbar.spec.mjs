@@ -1,8 +1,9 @@
+import { openHistoryDrawer, closeHistoryDrawer } from './chat-history-helpers.mjs';
 import { conversationListFixture, expect, label, STAMP, test, visit } from './fixtures.mjs';
 
 const list = '/api/conversations';
 const existing = { id: 'library-existing-record', title: '馆藏编目讨论', updatedAt: STAMP };
-const createLabel = label('chat.newChat', '新建对话');
+const createLabel = label('chat.createConversation', '新建对话');
 const created = { id: 'library-created-record', title: createLabel, updatedAt: STAMP };
 const createdDetail = list + '/' + created.id;
 const allowed = new Set(['/api/auth/validate', '/api/notifications/summary', '/api/projects',
@@ -31,7 +32,7 @@ async function openHistory(page, mockApi, canCreate, touch) {
         return { json: { id: created.id } };
     });
     const main = await visit(page, 'chat');
-    if (touch) await main.getByRole('button', { name: /会话$/ }).tap();
+    await openHistoryDrawer(page);
     const sidebar = page.locator('.chat-sidebar-inner:visible');
     await expect(sidebar.getByText(existing.title, { exact: true })).toBeVisible();
     return sidebar;
@@ -48,10 +49,11 @@ test.describe('read-only toolbar', () => {
     test.use({ appPermissions: ['auth:self', 'chat:read'] });
     test('disables creation and omits batch controls', async ({ page, mockApi }) => {
         const sidebar = await openHistory(page, mockApi, false, false);
-        await expect(createButton(sidebar)).toBeDisabled();
         await expect(button(sidebar, manageLabel)).toHaveCount(0);
+        await closeHistoryDrawer(page);
         expect(mockApi.writes()).toEqual([]);
-        await expect(createButton(sidebar)).toHaveAccessibleName(createLabel, { timeout: 1_000 });
+        await expect(createButton(page)).toBeDisabled();
+        await expect(createButton(page)).toHaveAccessibleName(createLabel, { timeout: 1_000 });
     });
 });
 
@@ -65,14 +67,13 @@ for (const [width, colorScheme, hasTouch] of [[1440, 'light', false], [390, 'dar
             const manage = button(sidebar, manageLabel);
             const cancel = button(sidebar, cancelLabel);
             const remove = button(sidebar, deleteLabel);
-            const newChat = createButton(sidebar);
+            const newChat = createButton(page);
             const all = sidebar.getByRole('checkbox', { name: label('chat.selectPage', '全选本页'), exact: true });
             const invoke = control => hasTouch ? control.tap() : control.press('Enter');
             const closedState = await manage.getAttribute('aria-expanded');
-            const idle = { create: await metrics(newChat), batch: await metrics(manage) };
+            const idle = { batch: await metrics(manage) };
             console.log('toolbar at rest', width, JSON.stringify(idle));
             const primary = hasTouch ? 'rgb(155, 184, 255)' : 'rgb(56, 95, 198)';
-            expect(idle.create).toEqual([82, 32, primary, '14px', '600', '6px']);
             expect(idle.batch).toEqual([80, 24, primary, '14px', '600', '6px']);
             await invoke(manage);
             if (!hasTouch) await expect(cancel).toBeFocused();
@@ -100,12 +101,13 @@ for (const [width, colorScheme, hasTouch] of [[1440, 'light', false], [390, 'dar
             await invoke(cancel);
             expect(mockApi.writes()).toEqual([]);
 
-            const accessibleCreateCount = await button(sidebar, createLabel).count();
+            await closeHistoryDrawer(page);
+            const accessibleCreateCount = await button(page, createLabel).count();
             await invoke(newChat);
             await expect(page).toHaveURL(url => url.hash === '#/chat?conversation=' + created.id);
             await expect.poll(() => mockApi.calls('GET', createdDetail).some(call => call.fulfilled)).toBe(true);
             expect(mockApi.writes().map(({ method, path, body }) => ({ method, path, body })))
-                .toEqual([{ method: 'POST', path: list, body: { title: createLabel } }]);
+                .toEqual([{ method: 'POST', path: list, body: { title: label('chat.newChat') } }]);
             expect([closedState, openState, linksSelection, accessibleCreateCount]).toEqual(['false', 'true', true, 1]);
         });
     });

@@ -1,3 +1,4 @@
+import { openHistoryDrawer } from './chat-history-helpers.mjs';
 import { conversationListFixture, expect, label, STAMP, test, visit } from './fixtures.mjs';
 
 const entry = { id: 'library-pin-record', title: '馆藏目录讨论', updatedAt: STAMP };
@@ -33,7 +34,7 @@ for (const [width, colorScheme, hasTouch] of [[1440, 'light', false], [390, 'dar
                 return { json: {} };
             });
             const main = await visit(page, 'chat');
-            if (hasTouch) await main.getByRole('button', { name: /会话$/ }).tap();
+            await openHistoryDrawer(page);
             const sidebar = page.locator('.chat-sidebar-inner:visible');
             const row = sidebar.getByRole('listitem').filter({ hasText: entry.title });
             const select = row.getByRole('button', { name: new RegExp('^' + entry.title) });
