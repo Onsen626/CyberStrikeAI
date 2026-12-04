@@ -1,0 +1,85 @@
+{
+  "origin": "https://github.com/mickadesign/fluid-functionalism",
+  "commit": "033f95e71ea0e03ddb926b8116b8ab2c39fc7882",
+  "retrieved": "2026-12-04",
+  "license": "MIT",
+  "licenseSha256": "3dc44f653f431ac7920c70f6f064a55a8852e6b7544499bb8506dfbfd351d2e1",
+  "registryItems": {
+    "base/input-message": {
+      "url": "https://www.fluidfunctionalism.com/r/base/input-message.json",
+      "sha256": "1e7d4fe5db727a0ca26da7919f1fc413e7d919e560e07c9dd716b028a8fd8541"
+    },
+    "message-scroller": {
+      "url": "https://www.fluidfunctionalism.com/r/message-scroller.json",
+      "sha256": "a30f76b7b478aa64e18fd69c7a17783ca4bb2be08b086912721c93f385cc5d8b"
+    },
+    "file-thumbnail": {
+      "url": "https://www.fluidfunctionalism.com/r/file-thumbnail.json",
+      "sha256": "356b1cc925ddc7ef520afd789367c8fc6141f023d328a41b73cf65b89a50c5cc"
+    },
+    "use-fluid-hover": {
+      "url": "https://www.fluidfunctionalism.com/r/use-fluid-hover.json",
+      "sha256": "47ba640894a51d838c2dced5f1148712aa6a934423218ce5913bab5b25c917b9"
+    },
+    "springs": {
+      "url": "https://www.fluidfunctionalism.com/r/springs.json",
+      "sha256": "25dba808aba95d87fe3924ae214084013b8718fc26a102db3fee9e55b201f781"
+    },
+    "tokens": {
+      "url": "https://www.fluidfunctionalism.com/r/tokens.json",
+      "sha256": "a2c732f51035e9ee85804393f8f8e394aea6db7ab247ffa94619965399336ae5"
+    },
+    "surface-context": {
+      "url": "https://www.fluidfunctionalism.com/r/surface-context.json",
+      "sha256": "f409608e96ccd0a583342fb03599687309fe0f0688ca888053cb55ab7903639c"
+    },
+    "surface-classes": {
+      "url": "https://www.fluidfunctionalism.com/r/surface-classes.json",
+      "sha256": "fb99bcd57f921ea90ab09aa7e1df023579fd6899b47b1b009f243dd02f31bed0"
+    },
+    "base/tooltip": {
+      "url": "https://www.fluidfunctionalism.com/r/base/tooltip.json",
+      "sha256": "44a89a43d1f9b97b19757e06e2de5b6473e5ccb8bd21e5d817499c9206ae9c84"
+    }
+  },
+  "originalFiles": {
+    "registry/default/input-message.tsx": "0cb97e346bedfc5a65121f9264b03342656130fd5e2ed93e8bfd9c8d69b7cf20",
+    "registry/default/message-scroller.tsx": "d65d2344bf6a0f0944fa7ba7e65815ae42c59c9c5ac22e64311325918ed3e87d",
+    "registry/default/file-thumbnail.tsx": "cd98da90951cba1322ca91ddbd262a25e30e04be62aaef76067f92c2e908eb09",
+    "registry/default/hooks/use-fluid-hover.ts": "28b6afe675fff485fd4137320fbc11474d708a434b548270bdfb71efc7a7baa9",
+    "registry/default/fluid-hover-highlight.tsx": "0a65bbf6fe18175efde2bd4661265271ac705fe20e991c2e22bd20c2775fe415",
+    "registry/default/lib/springs.ts": "b5d1c7c55ba4b865ac1156effc9ae41e95e4fdd08b42cefcda2854e93b817057",
+    "registry/default/lib/surface-context.tsx": "17352842c40d49bd6a90bf8ca21c789fdde8be8904d9e5d667c71f365c48c120",
+    "registry/default/lib/surface-classes.ts": "cb42a715b587950d9adecbb7994f8b67cdea101eed0852a732365549e7cdc896",
+    "registry/base/tooltip.tsx": "0da12a41fb72be3588824fb3e525e666cabe786006f9a9c1afeb6e118b428fcd",
+    "registry/blocks/queued-stack.tsx": "5db8687c2c538e21a97a1486569f07d3bd1481d3bdb2430d3369e8e8ebde207b"
+  },
+  "reused": [
+    "base/tooltip.tsx",
+    "base/surface-context.tsx",
+    "base/surface-classes.ts",
+    "button.tsx",
+    "size-context.tsx",
+    "shape-context.tsx",
+    "icon-context.tsx",
+    "key-cap.tsx",
+    "type-scale.ts",
+    "font-weight.ts",
+    "omit.ts",
+    "utils.ts"
+  ],
+  "localChanges": "Relative imports and existing icon map; PDF documents use the document icon without remote workers. Scoped palette, existing attachment records, independent submit and stop guards. Queued drafts are restored by explicit selection; no automatic execution. tokens registry contains CSS variables only; mapped to existing scoped palette.",
+  "version": "0.1.0",
+  "sourceFileUrls": {
+    "queued-stack.tsx": "https://github.com/mickadesign/fluid-functionalism/blob/033f95e71ea0e03ddb926b8116b8ab2c39fc7882/registry/blocks/queued-stack.tsx"
+  },
+  "localSha256": {
+    "file-thumbnail.tsx": "d2dd6321d826bffa2c6580055e375bee191a5fac30f31268d6f1ac1c4abe7bd2",
+    "fluid-hover-highlight.tsx": "c56cd805e20d8504eb73e9d6398f0a5e1843936195adbda7f0d8ed52c90b769e",
+    "input-message.tsx": "0c619516655608b5b9071ad0b43471ca454e61847bda15ec959870895af3c895",
+    "message-scroller.tsx": "d9963fd079035033abb8f6d64519726fb36610022b691fe55a2c380bd4fba326",
+    "queued-stack.tsx": "f9f5e2fa66a8adc103cbaf3e7268c27461669980ab9b6c66ecd6e0ea2d48037f",
+    "springs.ts": "b5d1c7c55ba4b865ac1156effc9ae41e95e4fdd08b42cefcda2854e93b817057",
+    "use-fluid-hover.ts": "28b6afe675fff485fd4137320fbc11474d708a434b548270bdfb71efc7a7baa9"
+  }
+}

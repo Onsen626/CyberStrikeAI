@@ -1,6 +1,10 @@
+import { Button } from '../../components/fluid/vendor/button';
+import { InputMessage } from '../../components/fluid/vendor/input-message';
+import { Tooltip } from '../../components/fluid/vendor/base/tooltip';
+import { QueuedStack, useQueueCardHeight, collapsedStackHeight } from '../../components/fluid/vendor/queued-stack';
 import { useId, useMemo, useRef } from 'react';
-import { Banner, Button, Popover, Select, Tag, TextArea, Tooltip, Typography } from '@douyinfe/semi-ui';
-import { IconArrowUp, IconChevronDown, IconDesktop, IconFolder, IconPaperclip, IconPlus, IconShield, IconStop, IconUser } from '../../components/icons';
+import { Banner, Popover, Select, Tag, Typography } from '@douyinfe/semi-ui';
+import { IconChevronDown, IconDesktop, IconFolder, IconPaperclip, IconPlus, IconShield, IconUser } from '../../components/icons';
 import { useT } from '../../lib/i18n';
 import { modelChannelName } from '../../lib/model-channel';
 import { ModelSettings } from './ChatSettings';
@@ -38,10 +42,11 @@ export default function Composer({
     attachments,
     onPickFiles,
     onRemoveAttachment,
-    uploading
+    uploading, queue, onQueueChange, onRestoreDraft, showSuggestions
 }) {
     const t = useT();
-    const fileRef = useRef(null);
+    const inputRef = useRef(null);
+    const cardHeight = useQueueCardHeight();
     const modeLabelId = useId();
     const projectLabelId = useId();
     const roleLabelId = useId();
@@ -140,14 +145,6 @@ export default function Composer({
         ? reasoningSummary(t, 'default', '')
         : reasoningSummary(t, model.mode, model.effort);
 
-    const handleKeyDown = event => {
-        if (event.key !== 'Enter' || event.shiftKey) return;
-        if (event.nativeEvent?.isComposing) return;
-        event.preventDefault();
-        if (busy || blocked || roleDisabled || uploadingCount > 0) return;
-        onSend();
-    };
-
     return (
         <div className="chat-composer">
             {blocked && (
@@ -161,20 +158,62 @@ export default function Composer({
                         : t('chat.noExecutePermission', null, '当前账号没有智能体执行权限（agent:execute），发送已禁用。')}
                 />
             )}
-            <div className="chat-composer-shell">
-                <div className="chat-composer-box">
-                    <TextArea
-                        className="chat-textarea"
-                        borderless
-                        value={value}
-                        onChange={onChange}
-                        onKeyDown={handleKeyDown}
-                        disabled={blocked}
-                        autosize={{ minRows: 2, maxRows: 8 }}
-                        aria-label={t('chat.composerLabel', null, '对话内容')}
-                        placeholder={t('chat.composerPlaceholder', null, '描述目标、授权范围与需求，或附上相关材料…')}
-                    />
-                    <div className="chat-composer-context">
+            <div className="cs-fluid-scope"><div className="chat-composer-shell">
+                {queue.length > 0 && (
+                    <div className="chat-draft-queue" style={{minHeight: collapsedStackHeight(queue.length, cardHeight)}}>
+                        <QueuedStack queue={queue} bottom={0} onQueueChange={onQueueChange}
+                            onEdit={item => {
+                                if (blocked || uploadingCount) return;
+                                onRestoreDraft(item);
+                                inputRef.current?.querySelector('textarea')?.focus();
+                            }}
+                            onRemove={item => onQueueChange(queue.filter(other => other.id !== item.id))} />
+                    </div>
+                )}
+                    {list.length > 0 && (
+                        <div className="chat-file-list">
+                            {list.map(file => (
+                                <Tag
+                                    key={file.id}
+                                    className={`chat-file-chip ${file.error ? 'is-error' : ''} ${file.uploading ? 'is-uploading' : ''}`}
+                                    size="large"
+                                    color={file.error ? 'red' : (file.uploading ? 'amber' : 'blue')}
+                                    closable
+                                    onClose={() => onRemoveAttachment(file.id)}
+                                >
+                                    <IconPaperclip size="small" />
+                                    <span className="chat-file-name" title={file.fileName}>{file.fileName}</span>
+                                    <span className="chat-file-state">
+                                        {file.uploading ? '上传中…' : (file.error ? '上传失败' : '已上传')}
+                                    </span>
+                                </Tag>
+                            ))}
+                        </div>
+                    )}
+                <InputMessage ref={inputRef} className="chat-composer-box"
+                    value={value} onValueChange={onChange} onSend={onSend}
+                    minRows={2} maxRows={8} disabled={blocked}
+                    status={sending ? 'streaming' : checkingRun ? 'submitted' : 'idle'}
+                    submitDisabled={checkingRun || roleDisabled || uploadingCount > 0}
+                    stopDisabled={!canStop} onStop={onStop}
+                    sendLabel={t('chat.send', null, '发送')} stopLabel={t('chat.stop', null, '停止')}
+                    queueLabel={t('chat.queueDraft', null, '排队')}
+                    queue={queue} onQueueChange={next => {
+                        if (next.length <= queue.length) return;
+                        const item = next[next.length - 1];
+                        onQueueChange([...queue, { ...item, attachmentLabel: list.map(file => file.fileName).join(', '), attachments: list }]);
+                        for (const file of list) onRemoveAttachment(file.id);
+                    }} showQueue={false}
+                    accept="" files={[]} hasAttachments={list.length > 0}
+                    onFilesChange={files => { if (files.length && !blocked) onPickFiles(files); }}
+                    suggestions={showSuggestions && !blocked && !busy && !list.length ? [
+                        t('chat.suggestSummary', null, '整理这份材料的要点'),
+                        t('chat.suggestChecklist', null, '帮我列出待确认的问题')
+                    ] : undefined}
+                    textareaProps={{'aria-label': t('chat.composerLabel', null, '对话内容'), className:'chat-textarea'}}
+                    placeholder={t('chat.composerPlaceholder', null, '描述目标、授权范围与需求，或附上相关材料…')}
+                    leftSlot={({openFilePicker}) => <>
+                        <div className="chat-composer-context">
                         <span id={modeLabelId} hidden>{t('chat.agentModeSelectAria', null, '选择对话执行模式')}</span>
                         <Select
                             value={mode}
@@ -231,61 +270,18 @@ export default function Composer({
                             </>
                         )}
                     </div>
-                    <input
-                        ref={fileRef}
-                        type="file"
-                        multiple
-                        hidden
-                        onChange={event => {
-                            if (event.target.files?.length) onPickFiles(Array.from(event.target.files));
-                            event.target.value = '';
-                        }}
-                    />
-                    {list.length > 0 && (
-                        <div className="chat-file-list">
-                            {list.map(file => (
-                                <Tag
-                                    key={file.id}
-                                    className={`chat-file-chip ${file.error ? 'is-error' : ''} ${file.uploading ? 'is-uploading' : ''}`}
-                                    size="large"
-                                    color={file.error ? 'red' : (file.uploading ? 'amber' : 'blue')}
-                                    closable
-                                    onClose={() => onRemoveAttachment(file.id)}
-                                >
-                                    <IconPaperclip size="small" />
-                                    <span className="chat-file-name" title={file.fileName}>{file.fileName}</span>
-                                    <span className="chat-file-state">
-                                        {file.uploading ? '上传中…' : (file.error ? '上传失败' : '已上传')}
-                                    </span>
-                                </Tag>
-                            ))}
-                        </div>
-                    )}
-                    <div className="chat-composer-toolbar">
                         <div className="chat-composer-controls">
                             <Tooltip content={t('chat.selectFile', null, '选择附件')}>
-                                <Button
-                                    icon={<IconPlus />}
-                                    theme="borderless"
-                                    type="tertiary"
-                                    aria-label={t('chat.attachmentsLabel', null, '附件')}
-                                    disabled={blocked}
-                                    onClick={() => fileRef.current?.click()}
-                                />
+                                <Button variant="ghost" size="icon-compact" className="cs-fluid-control" aria-label={t('chat.attachmentsLabel', null, '附件')}
+                                    disabled={blocked} onClick={() => openFilePicker()}><IconPlus /></Button>
                             </Tooltip>
-                            <Button
-                                icon={<IconShield />}
-                                theme="borderless"
-                                type="tertiary"
-                                className="chat-composer-hitl"
-                                aria-label={t('chat.hitlTitle', null, '人机协同')}
-                                disabled={!onOpenHitl}
-                                onClick={onOpenHitl}
-                            >
+                            <Button variant="ghost" size="compact" className="cs-fluid-control chat-composer-hitl" aria-label={t('chat.hitlTitle', null, '人机协同')}
+                                disabled={!onOpenHitl} onClick={onOpenHitl} leadingIcon={IconShield}>
                                 {t('chat.hitlTitle', null, '人机协同')}
                             </Button>
                         </div>
-                        <div className="chat-composer-submit">
+                    </>}
+                    rightSlot={
                             <Popover
                                 trigger="click"
                                 position="topRight"
@@ -294,9 +290,9 @@ export default function Composer({
                                 content={<ModelSettings model={model} busy={busy || blocked} canReadConfig={canReadConfig} />}
                             >
                                 <Button
-                                    theme="borderless"
-                                    type="tertiary"
-                                    className="chat-composer-model"
+                                    variant="ghost"
+                                    size="compact"
+                                    className="cs-fluid-control chat-composer-model"
                                     aria-label={t('chat.modelSettingsAria', null, '选择 AI 通道、模型与推理设置')}
                                     title={`${channelName} · ${reasoningLabel}`}
                                     disabled={busy}
@@ -306,36 +302,12 @@ export default function Composer({
                                     <IconChevronDown size="small" />
                                 </Button>
                             </Popover>
-                            {sending ? (
-                                <Button
-                                    type="danger"
-                                    className="chat-composer-send"
-                                    icon={<IconStop />}
-                                    aria-label={t('chat.stop', null, '停止')}
-                                    onClick={onStop}
-                                    disabled={!canStop}
-                                />
-                            ) : (
-                                <Tooltip content={t('chat.sendHint', null, 'Enter 发送 · Shift+Enter 换行')}>
-                                    <Button
-                                        theme="solid"
-                                        className="chat-composer-send"
-                                        icon={<IconArrowUp />}
-                                        aria-label={t('chat.send', null, '发送')}
-                                        disabled={blocked || checkingRun || roleDisabled || uploadingCount > 0}
-                                        onClick={onSend}
-                                    />
-                                </Tooltip>
-                            )}
-                        </div>
-                    </div>
-                    {uploadingCount > 0 && (
-                        <Text type="tertiary" size="small" role="status">
-                            {t('chat.waitingAttachmentsUpload', null, '附件上传中…')}
-                        </Text>
-                    )}
-                </div>
-            </div>
+                    }
+                />
+                {uploadingCount > 0 && <Text type="tertiary" size="small" role="status">
+                    {t('chat.waitingAttachmentsUpload', null, '附件上传中…')}
+                </Text>}
+            </div></div>
         </div>
     );
 }

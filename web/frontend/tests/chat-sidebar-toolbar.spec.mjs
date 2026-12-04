@@ -15,6 +15,11 @@ const cancelLabel = label('common.cancel', '取消');
 const deleteLabel = label('chat.batchDelete', '批量删除');
 
 async function openHistory(page, mockApi, canCreate, touch) {
+    const detailPath = '/api/conversations/' + existing.id;
+    allowed.add(detailPath);
+    allowed.add(detailPath + '/plan-tasks');
+    mockApi.respond('GET', detailPath, { json: { ...existing, messages: [] } });
+    mockApi.respond('GET', detailPath + '/plan-tasks', { json: { tasks: [] } });
     await page.route('**/api/**', route => {
         const request = route.request(), path = new URL(request.url()).pathname;
         if ((request.method() === 'GET' && allowed.has(path)) ||

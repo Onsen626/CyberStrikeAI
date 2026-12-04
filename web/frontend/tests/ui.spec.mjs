@@ -463,12 +463,18 @@ test('theme: menu switches dark/light, actual primary colors, reload preserves p
     }
 });
 
+function emptyChatHistory(mockApi) {
+    mockApi.respond('GET', '/api/conversations', (_, url) => ({ json: conversationListFixture([], url) }));
+}
+
 test('chat: empty state, blank Enter and Shift+Enter never send', async ({ page, mockApi }) => {
+    emptyChatHistory(mockApi);
     const main = await visit(page, 'chat');
     await expect(main.locator('.chat-welcome')).toBeVisible();
     const input = main.getByRole('textbox', { name: label('chat.composerLabel', '对话内容'), exact: true });
     await input.press('Enter');
-    await expect(page.getByText(label('chat.emptyMessage', '请输入内容或添加附件'), { exact: true })).toBeVisible();
+    await expect(button(main, label('chat.send', '发送'))).toBeDisabled();
+    expect(mockApi.writes()).toEqual([]);
     await input.fill('FAKE：仅整理 localhost 示例范围');
     await input.press('End');
     await input.press('Shift+Enter');
@@ -489,6 +495,7 @@ for (const uploadFails of [false, true]) {
                 ? { status: 503, json: { error: 'fixture 附件上传失败' } }
                 : { json: { absolutePath: '/tmp/fixture-attachment.txt' } };
         });
+        emptyChatHistory(mockApi);
         const main = await visit(page, 'chat');
         const composer = main.locator('.chat-composer');
         const input = composer.getByRole('textbox', { name: label('chat.composerLabel', '对话内容') });
@@ -539,6 +546,7 @@ for (const width of [1440, 1024, 390]) {
         mockApi.respond('GET', '/api/hitl/default-config', { json: { defaultMode: 'off' } });
         mockApi.respond('GET', `/api/hitl/config/${CONVERSATION.id}`, { json: { enabled: false, mode: 'off' } });
 
+        emptyChatHistory(mockApi);
         for (const stored of [false, true]) {
             const main = await visit(page, stored ? `chat?conversation=${CONVERSATION.id}` : 'chat');
             const header = main.locator('.chat-header');
@@ -622,6 +630,7 @@ for (const width of [1440, 390]) {
                 default_channel: 'fixture-model',
                 channels: { 'fixture-model': { name: '示例模型', model: 'fixture-model' } }
             } } });
+            emptyChatHistory(mockApi);
             const main = await visit(page, 'chat');
             const composer = main.locator('.chat-composer');
             const openModel = button(composer, label('chat.modelSettingsAria'));
@@ -720,6 +729,7 @@ for (const width of [1440, 390]) {
 test.describe('chat: composer settings permission boundary', () => {
     test.use({ appPermissions: READ_PERMISSIONS.filter(permission => !['config:read', 'hitl:read'].includes(permission)) });
     test('disables the approval shortcut without approval access', async ({ page, mockApi }) => {
+        emptyChatHistory(mockApi);
         const main = await visit(page, 'chat');
         await expect(button(main, label('chat.hitlTitle'))).toBeDisabled();
         expect(mockApi.writes()).toEqual([]);
@@ -729,9 +739,10 @@ test.describe('chat: composer settings permission boundary', () => {
 for (const width of [1440, 390]) {
     test(`chat: mode descriptions are readable at ${width}px and modes stay selectable`, async ({ page, mockApi }, testInfo) => {
         await page.setViewportSize({ width, height: 700 });
+        emptyChatHistory(mockApi);
         const main = await visit(page, 'chat');
         const select = main.locator('.chat-composer-mode');
-        const list = page.getByRole('listbox');
+        const list = page.getByRole('listbox').filter({has: page.locator('.chat-mode-option')});
         const modes = [
             ['agentModePiSingle', 'agentModePiSingleHint'],
             ['agentModeDeep', 'agentModeDeepHint'],
@@ -764,6 +775,7 @@ for (const width of [1440, 390]) {
 test('chat: create a project from the composer and select it for the current draft', async ({ page, mockApi }) => {
     const created = { ...PROJECT, id: 'fixture-new-chat-project', name: '对话中新建的项目' };
     mockApi.respond('POST', '/api/projects', { json: created });
+    emptyChatHistory(mockApi);
     const main = await visit(page, 'chat');
     const composer = main.locator('.chat-composer');
     const input = composer.getByRole('textbox', { name: label('chat.composerLabel', '对话内容') });
@@ -798,6 +810,7 @@ test('chat: create a project from the composer and select it for the current dra
 test.describe('chat: read-only permissions', () => {
     test.use({ appPermissions: READ_PERMISSIONS });
     test('no chat:write disables input, attachment and send', async ({ page, mockApi }) => {
+        emptyChatHistory(mockApi);
         const main = await visit(page, 'chat');
         const input = main.getByRole('textbox', { name: label('chat.composerLabel', '对话内容'), exact: true });
         await expect(input).toBeDisabled();
@@ -822,6 +835,7 @@ test.describe('chat: read-only permissions', () => {
 test.describe('chat: execution permission boundary', () => {
     test.use({ appPermissions: UI_PERMISSIONS.filter(permission => permission !== 'agent:execute') });
     test('chat:write without agent:execute must not send an agent request', async ({ page, mockApi }) => {
+        emptyChatHistory(mockApi);
         const main = await visit(page, 'chat');
         // Strict regression, not test.fail/skip: backend requires agent:execute for /agent/stream.
         await expect(button(main, label('chat.send', '发送'))).toBeDisabled();
@@ -899,6 +913,9 @@ test.describe('chat: batch selection', () => {
     test.beforeEach(async ({ mockApi }) => {
         let remaining = [...conversations, ...projectConversations];
         mockApi.respond('GET', '/api/conversations', (_, url) => ({ json: conversationListFixture(remaining, url) }));
+        const firstPath = '/api/conversations/' + conversations[0].id;
+        mockApi.respond('GET', firstPath, {json: conversations[0]});
+        mockApi.respond('GET', firstPath+'/plan-tasks', {json: {tasks:[]}});
         for (const item of conversations) {
             mockApi.respond('DELETE', `/api/conversations/${item.id}`, () => {
                 remaining = remaining.filter(row => row.id !== item.id);
@@ -1106,7 +1123,15 @@ test('chat: floating composer stays aligned and shows focus', async ({ page, moc
     expect(box.width).toBeLessThanOrEqual(footer.width);
     await expect(composer).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(composerBox).toHaveCSS('border-top-width', '1px');
-    await expect(composerBox).toHaveCSS('border-radius', '20px');
+    // The Fluid container uses the theme's XL radius.
+    expect(await composerBox.evaluate(el => {
+        const probe = document.createElement('div');
+        probe.style.borderRadius = 'var(--radius-xl)';
+        el.append(probe);
+        const expected = getComputedStyle(probe).borderTopLeftRadius;
+        probe.remove();
+        return expected !== '0px' && getComputedStyle(el).borderTopLeftRadius === expected;
+    })).toBe(true);
 
     const borderColor = await composerBox.evaluate(node => getComputedStyle(node).borderTopColor);
     await input.click();
@@ -1120,6 +1145,7 @@ test('chat: floating composer stays aligned and shows focus', async ({ page, moc
 test('chat: fake Enter send consumes finite SSE and reconciles stored history', async ({ page, mockApi }) => {
     const message = 'FAKE：只总结 localhost 匿名范围，不调用工具。';
     const id = mockApi.enableChatStream(message);
+    emptyChatHistory(mockApi);
     const main = await visit(page, 'chat');
     const input = main.getByRole('textbox', { name: label('chat.composerLabel', '对话内容'), exact: true });
     await input.fill(message);
@@ -1128,7 +1154,7 @@ test('chat: fake Enter send consumes finite SSE and reconciles stored history', 
     await expect(main.locator('.chat-msg-assistant').getByText(STREAM_REPLY, { exact: true })).toBeVisible();
     await expect(main.locator('.chat-msg-user').getByText(message, { exact: true })).toHaveCount(1);
     await expect(input).toHaveValue('');
-    await expect(button(main, label('chat.send', '发送'))).toBeEnabled();
+    await expect(button(main, label('chat.send', '发送'))).toBeDisabled();
     await readsCompleted(mockApi, [`/api/conversations/${id}`]);
     expect(mockApi.writes().map(({ method, path, body }) => ({ method, path, body }))).toEqual([
         { method: 'POST', path: '/api/agent/stream', body: { message, conversationId: '' } }
@@ -1829,6 +1855,7 @@ test.describe('mobile @mobile', () => {
     });
 
     test('chat: composer and send remain in viewport, multiline input does not send', async ({ page, mockApi }, testInfo) => {
+        emptyChatHistory(mockApi);
         const main = await visit(page, 'chat');
         const input = main.getByRole('textbox', { name: label('chat.composerLabel', '对话内容'), exact: true });
         const send = button(main, label('chat.send', '发送'));

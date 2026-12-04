@@ -17,6 +17,11 @@ for (const [width, colorScheme, hasTouch] of [[1440, 'light', false], [390, 'dar
             viewport: { width, height: 900 }, colorScheme, hasTouch, reducedMotion: 'reduce' });
 
         test('keeps row button sizes, visible labels and one read-backed pin toggle per activation', async ({ page, mockApi }) => {
+            const detailPath = '/api/conversations/' + entry.id;
+            allowed.add(detailPath);
+            allowed.add(detailPath + '/plan-tasks');
+            mockApi.respond('GET', detailPath, { json: { ...entry, messages: [] } });
+            mockApi.respond('GET', detailPath + '/plan-tasks', { json: { tasks: [] } });
             await page.route('**/api/**', route => {
                 const request = route.request(), path = new URL(request.url()).pathname;
                 if ((request.method() === 'GET' && allowed.has(path)) ||
@@ -69,7 +74,7 @@ for (const [width, colorScheme, hasTouch] of [[1440, 'light', false], [390, 'dar
                 { method: 'PUT', path: pinPath, body: { pinned: true } },
                 { method: 'PUT', path: pinPath, body: { pinned: false } }
             ]);
-            await expect(page).toHaveURL(url => url.hash === '#/chat');
+            await expect(page).toHaveURL(url => url.hash === '#/chat?conversation=' + entry.id);
         });
     });
 }

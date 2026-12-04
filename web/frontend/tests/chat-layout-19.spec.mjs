@@ -6,7 +6,8 @@ const button = (root, name) => root.getByRole('button', { name, exact: true });
 for (const width of [1440, 390]) {
     test.describe('chat workspace ' + width, () => {
         test.use({ viewport: { width, height: 850 }, reducedMotion: 'reduce' });
-        test('history overlays the full reading area and returns focus', async ({ page }, info) => {
+        test('history overlays the full reading area and returns focus', async ({ page, mockApi }, info) => {
+            mockApi.respond('GET','/api/conversations', {json:{conversations:[],total:0}});
             const main = await visit(page, 'chat');
             const header = main.locator('header.chat-header');
             const trigger = button(header, history);
@@ -80,6 +81,7 @@ test.describe('record management', () => {
 test('reading an earlier paragraph stays in place while later text arrives', async ({ page, mockApi }, info) => {
     const question = '请展示馆藏目录。';
     const id = mockApi.enableChatStream(question);
+    mockApi.respond('GET','/api/conversations', {json:{conversations:[],total:0}});
     const prefix = Array.from({ length: 80 }, (_, i) => '馆藏目录第 ' + (i + 1) + ' 行。').join('\n\n');
     const ending = '\n\n馆藏目录结束。';
     const detail = '/api/conversations/' + id;
@@ -119,6 +121,8 @@ test('reading an earlier paragraph stays in place while later text arrives', asy
     await pane.evaluate(el => { el.scrollTop = 480; });
     const top = () => pane.evaluate(el => el.scrollTop);
     await expect.poll(top).toBe(480);
+    await expect(main.getByRole('button', {name:/回到最新消息|回到底部/})).toHaveCount(0);
+    expect(await main.locator('.chat-message-wrap button').evaluateAll(buttons => buttons.every(button => button.closest('[role=log]')))).toBe(true);
     const paragraph = await output.elementHandle();
     await page.evaluate(() => window.appendFixture());
     await expect(output).toHaveText(prefix + ending);

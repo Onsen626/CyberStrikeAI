@@ -125,6 +125,14 @@ export function makeReads(session) {
         '/api/roles': { roles: [{ name: '示例只读角色', description: '匿名角色', tools: [], enabled: true }] },
         '/api/multi-agent/markdown-agents': { agents: [] },
         '/api/hitl/pending': { items: [], total: 0, page: 1, pageSize: 20 },
+        '/api/hitl/default-config': {
+            defaultMode: 'approval', defaultReviewer: 'audit_agent',
+            defaultTimeoutSeconds: 300, hitlGlobalToolWhitelist: []
+        },
+        [`/api/hitl/config/${CONVERSATION.id}`]: {
+            hitl: { mode: 'approval', enabled: true, reviewer: 'audit_agent', timeoutSeconds: 300, sensitiveTools: [] },
+            hitlGlobalToolWhitelist: []
+        },
         '/api/external-mcp/stats': { total: 0, enabled: 0, connected: 0, disabled: 0 },
         '/api/external-mcp': { servers: {} },
         '/api/config/tools': { tools: [], total: 0, page: 1, page_size: 20 },
