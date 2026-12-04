@@ -1,6 +1,8 @@
 # #10｜31 页验证记录与保留项
 
-当前路由清单共 29 页：`tool-guard` 已并入系统设置，公共监控页面 `mcp-monitor` 已在 #18 撤回；此前的验收记录保留原文。
+以 #4 页面表与 5d71b0f5 的 [PAGES 注册表](../../web/frontend/src/pages/registry.js) 逐项核对：规格 31 个、已注册 29 个，当前注册表没有规格以外的入口。`tool-guard` 的旧地址由 [App.jsx](../../web/frontend/src/App.jsx) 重定向至系统设置的同名分区，公共监控页面 `mcp-monitor` 已在 #18 撤回；此前的验收记录保留原文。
+
+按下表已有证据统计：2 页已验证所列普通控件，18 页有部分控件验证，9 页仅核对公共外壳。运行环境选择及资产标签输入有已记录的键盘或录入差异，保留原组件；其余尚无等效验证的控件仍待核对。此统计不代表 #10 全量验收通过。
 
 [控件源码清单](fluid-controls-inventory.md#页面清单)按页面列出控件和文件。下表记录已有的浏览器证据，以及需要继续处理或单独核对的控件。所有本地浏览器证据均来自模拟数据。只打开页面的用例不计入交互验收；四页的人工验收和统一远端 CI 另见[环 2 核查记录](fluid-status-text-review.md)。
 
@@ -27,7 +29,7 @@
 | `chat-files` | 已验证普通控件 | [筛选](../../web/frontend/tests/chat-files-filters.spec.mjs)、[文件名及预览](../../web/frontend/tests/chat-files-preview-name.spec.mjs)、[页头按钮](../../web/frontend/tests/chat-files-header-buttons.spec.mjs)、[文件夹导航](../../web/frontend/tests/chat-files-row-navigation.spec.mjs)、[新建文件夹草稿](../../web/frontend/tests/chat-files-folder-field.spec.mjs) | 文件输入保留原生；未执行真实上传、下载或新建文件夹。 |
 | `mcp-management` | 仅核对公共外壳 | 继承主题、公共卡片和反馈 | 接入启停、工具表格及权限操作保持原状。 |
 | `knowledge-retrieval-logs` | 已验证普通控件 | [筛选与行操作](../../web/frontend/tests/retrieval-history-controls.spec.mjs)、[详情、截断提示和刷新键盘操作](../../web/frontend/tests/retrieval-history-display.spec.mjs) | 自动检查包含等待期间按键刷新、鼠标防止重复点击及取消后焦点恢复；两种主题的人工验收待填写。 |
-| `knowledge-management` | 部分已验证 | [目录筛选](../../web/frontend/tests/knowledge-catalog-filters.spec.mjs)、[目录刷新](../../web/frontend/tests/knowledge-catalog-refresh.spec.mjs)、[正文及自适应高度](../../web/frontend/tests/knowledge-entry-body.spec.mjs) | 目录刷新保留等待时再次读取与键盘焦点；检索测试和索引操作保持原样。 |
+| `knowledge-management` | 部分已验证 | [目录筛选](../../web/frontend/tests/knowledge-catalog-filters.spec.mjs)、[目录刷新](../../web/frontend/tests/knowledge-catalog-refresh.spec.mjs)、[正文及自适应高度](../../web/frontend/tests/knowledge-entry-body.spec.mjs) | [检索表单](../../web/frontend/tests/knowledge-search-form.spec.mjs)已验证入口、键盘焦点、空值校验和模拟提交。表单校验沿用 Semi；构建索引和全量重建按钮仍使用原实现，本次未验证或更改索引操作。 |
 | `skills-monitor` | 部分已验证 | [统计表排序、分页](../../web/frontend/tests/fluid-remaining-tables.spec.mjs)、[名称、计数及空值](../../web/frontend/tests/skill-stats-text.spec.mjs)、[页头刷新](../../web/frontend/tests/skill-stats-refresh.md) | 清空统计的操作和原有工具栏排列保持原状。 |
 | `skills-management` | 部分已验证 | [资料表单](../../web/frontend/tests/fluid-skills.spec.mjs)、[只读目录与删除确认](../../web/frontend/tests/skill-document-row-actions.spec.mjs)、[页头刷新](../../web/frontend/tests/fluid-button.spec.mjs) | 刷新等待期间可使用回车和空格，鼠标重复点击不会再读取。保留原字段校验绑定；两种主题的人工验收待填写。 |
 | `agents-management` | 部分已验证 | [目录搜索](../../web/frontend/tests/agent-catalog-search.spec.mjs)、[只读详情抽屉](../../web/frontend/tests/agent-catalog-detail.spec.mjs)、[目录表格及分页](../../web/frontend/tests/agent-catalog-table.spec.mjs)、[页头刷新](../../web/frontend/tests/agent-catalog-refresh.md)、[目录标签和说明](../../web/frontend/tests/agent-catalog-display.spec.mjs) | Fluid 表格保留记录区间、空结果、窄屏滚动和键盘顺序。刷新保留等待期操作，目录说明使用共享截断提示；编辑器仍待核对。 |
@@ -35,3 +37,15 @@
 | `platform-rbac` | 部分已验证 | [列表页签](../../web/frontend/tests/rbac-list-tabs.spec.mjs)、[抽屉](../../web/frontend/tests/rbac-drawer-display/README.md)、[账户资料](../../web/frontend/tests/rbac-user-text.spec.mjs) | 只覆盖列表、普通字段和取消等路径；角色分配、密码和授权表单中仍有旧控件。 |
 | `settings` | 部分已验证 | [页签](../../web/frontend/tests/settings-tab-navigation.spec.mjs)、[外观](../../web/frontend/tests/fluid-appearance.spec.mjs)、[审计提示](../../web/frontend/tests/audit-disabled-notice.spec.mjs)、[安装状态](../../web/frontend/tests/update-status-badges.spec.mjs)、[更新任务时间线](../../web/frontend/tests/update-history.spec.mjs)、[加载占位](../../web/frontend/tests/fluid-settings-feedback.spec.mjs) | 更新任务与工作流共用时间线，保留窄屏键盘滚动。审计日期保留原组件；设置中的操作和专用表单仍需逐项核对，人工验收待填写。 |
 | `api-docs` | 部分已验证 | [只读目录](../../web/frontend/tests/api-docs-catalog.spec.mjs)、[只读详情标签页](../../web/frontend/tests/api-readonly-tabs.spec.mjs)、[分隔线](../../web/frontend/tests/api-docs-section-divider.spec.mjs) | 在线调试表单和请求执行保持原样。 |
+
+### 知识检索表单：本次对照（基线 5d71b0f5）
+
+测试入口为知识管理页的「检索测试」。使用只有读取权限的模拟账户，桌面宽度 1440、手机宽度 390。修改前两项原行为用例通过：空值显示校验提示，填写书目后按回车仅向模拟检索接口提交一次，关闭后焦点返回入口。入口尺寸为 80 × 32，提交按钮为 52 × 32，距表单顶部 80 像素。
+
+| 环境 | 命令（在 web/frontend 执行） | 结果 |
+| --- | --- | --- |
+| 修改前，新增键盘焦点检查 | `npx playwright test knowledge-search-form.spec.mjs --reporter=list` | 2 项失败。Shift+Tab 回到输入框后，outline-offset 为 0px，期望共享输入框的 2px。 |
+| 修改后，开发服务 | `npx playwright test 'knowledge-.*\.spec\.mjs' --workers=2 --reporter=list` | 22 项通过，含原行为、焦点、按钮大小和模拟检索参数。 |
+| 修改后，生产静态包 | `npm run build -- --outDir "$TEMP_ROOT/static/app"`；以本地静态服务提供此目录及仓库随附的图片、国际化文件；同组测试使用静态服务配置和 `--grep-invert 'an unpaged Fluid table' --workers=1` | 21 项实际页面测试通过。另 1 项直接导入开发专用 JSX 表格夹具，在开发服务验证通过；生产包不包含该测试文件。 |
+
+生产文件输出到独立临时目录。集成提交仍需统一构建仓库内的静态资源。以上结果限于本地模拟测试，不包含全站 CI 或人工验收。
