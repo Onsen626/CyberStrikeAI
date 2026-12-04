@@ -283,7 +283,7 @@ npx playwright test -c "$ISSUE10_STATIC/node.config.mjs" agent-catalog-editor-te
 | `deep-assessments` | [定向用例](../../web/frontend/tests/read-only-progress-surfaces.spec.mjs) | 列表进度已有验证；表单和其他图表待验。 | 只读覆盖；测评及任务行为未执行。 | 首访通过 |
 | `hitl` | [定向用例](../../web/frontend/tests/hitl-log-table.spec.mjs) | 日志列表、筛选和抽屉已有验证；审批面板其他控件待验。 | 日志分页及只读详情已有回归；审批策略未检查或修改。 | 首访通过 |
 | `tool-guard` | [定向用例](../../web/frontend/tests/settings-tab-navigation.spec.mjs) | 已合并至设置分区；不计独立页面替换。 | 原地址重定向至设置的调用拦截页签；只读账号保存入口禁用。 | 旧地址重定向，桌面与手机通过 |
-| `projects` | [定向用例](../../web/frontend/tests/project-record-edit-draft.spec.mjs) | 目录和详情摘要已验证；记录表单原行为通过，其他选择器组合待验。[设置状态选择器](../../web/frontend/tests/project-settings-status.md)因键盘高亮差异保留。 | 全表单正反向 Tab、关闭返回焦点；已有草稿、失败重试及分页证据。 | 首访通过 |
+| `projects` | [定向用例](../../web/frontend/tests/project-record-edit-draft.spec.mjs) | 目录和详情摘要已验证；[记录摘要、显示选项及置顶](#项目记录的八个控件)已验证；列表与编辑表单的四个选择器因展开后键盘焦点不同保留。[设置状态选择器](../../web/frontend/tests/project-settings-status.md)因键盘高亮差异保留。 | 全表单正反向 Tab、关闭返回焦点；已有草稿、失败重试及分页证据。 | 首访通过 |
 | `asset-overview` | [定向用例](../../web/frontend/tests/asset-overview-long-text.spec.mjs) | 只读字体、长文字提示、周期和进度条已验证；其他操作入口未验。 | 目标和来源列在桌面和窄屏均可悬停、聚焦、Escape 关闭。 | 首访通过 |
 | `asset-library` | [定向用例](../../web/frontend/tests/local-import-skill-cancel.spec.mjs) | 导入预览及取消已验证；[环境选择](../../web/frontend/tests/asset-editor-environment-keyboard.md)重开后的键盘高亮不同；[标签输入](../../web/frontend/tests/asset-editor-tags.md)在输入法回车、分隔和标签按键上有差异。其他表单待验。 | 页内菜单、预览、空态及焦点有证据；实际导入未执行。 | 首访通过 |
 | `info-collect` | [源码与外壳核对](../../web/frontend/tests/ui-inventory.test.mjs) | 仅外壳；查询表单及结果区域待验。 | 首次打开不启动查询；其他权限和手机交互待验。 | 首访通过 |
@@ -353,3 +353,30 @@ npx playwright test -c "$ISSUE10_STATIC/node.config.mjs" knowledge-table fluid-s
 从 `web/frontend` 运行 `npx playwright test dashboard-recent-records -g 'directory header' --reporter=list`。基线的两项用例在检查 Fluid 按钮时失败；替换后，开发服务和临时生产包各通过 2/2。生产包使用本文的静态服务配置，在命令的 `test` 后加入 `-c "$ISSUE10_STATIC/node.config.mjs"`。基线与修改版均未打开目的页面。
 
 开发服务回归：`npx playwright test dashboard-recent-records dashboard-recent-projects --workers=2 --reporter=list` 通过 18/18。仓库根目录运行 `node --test web/frontend/tests/*.test.mjs` 通过 19/19。
+
+### 项目记录的八个控件
+
+基线 `4f1b7866`，入口 `#/projects?id=fixture-project&tab=facts`。使用[馆藏记录用例](../../web/frontend/tests/project-record-edit-draft.spec.mjs)拦截接口。
+
+| 位置 | 控件和结论 | 可观察的行为 |
+| --- | --- | --- |
+| `facts-panel.jsx` | “隐藏废弃”“仅待补全”使用 Fluid Checkbox | 原名称保持；初始分别为选中、未选中。点击文字或按空格改变选项；请求保留 `limit=200`、`include_link_counts=true`、已选分类和置信度。取消隐藏时省略 `exclude_deprecated`；仅在勾选待补全时发送 `sparse_only=true`。 |
+| `fact-form.jsx` | 摘要使用 Fluid Input，置顶使用 Fluid Checkbox | 新增时摘要为空、未置顶；已有馆藏记录读回原值。读屏名称、空格切换、九字段正反向 Tab、取消后返回原按钮保持。模拟更新返回 503 时显示错误，保留编辑草稿；取消重开恢复原值。 |
+| 两个文件各两处 | 列表分类、列表置信度、编辑分类、编辑置信度保留 Semi Select | 同一页面逐项按回车展开并等待选项可见。原版四处均保持焦点在触发器，方向键后按回车可确认。直接替换为 Fluid Select 后四处触发器均失去焦点。编辑回显还验证了自定义分类；新增默认为备注、待确认。 |
+
+**复验命令**（在 `web/frontend` 运行，开发服务端口 5199，使用仓库浏览器模拟接口）：
+
+```sh
+# 在基线临时副本放入本提交的 tests/project-record-edit-draft.spec.mjs 后执行
+npx playwright test project-record-edit-draft -g 'catalog display|edit a catalog' --workers=2 --reporter=list
+# 替换后的分支
+npx playwright test project-record-edit-draft --reporter=list
+# 仅在此提交的临时副本中对照四处选择器
+(cd ../.. && git apply web/frontend/tests/comparisons/project-record-select.diff)
+npx playwright test project-record-edit-draft -g 'keeps focus on the expanded selector' --reporter=list --timeout=12000
+(cd ../.. && git apply -R web/frontend/tests/comparisons/project-record-select.diff)
+```
+
+基线两种视口的四项定向测试均在 Fluid 控件标记检查处失败。选择器候选四项均在展开后的焦点检查处失败，比较补丁仅供测试使用。生产包复验采用本文已有的 `ISSUE10_STATIC` 服务配置。
+
+开发服务及临时生产包各通过 13/13。生产包命令：`npx playwright test -c "$ISSUE10_STATIC/node.config.mjs" project-record-edit-draft --reporter=list`。从仓库根目录运行 `node --test web/frontend/tests/*.test.mjs`，19/19 通过。未运行远端 CI。

@@ -10,6 +10,36 @@ const button = (root, name) => root.getByRole('button', { name, exact: true });
 for (const [width, colorScheme] of [[1440, 'light'], [390, 'dark']]) {
     test.describe(width + ' ' + colorScheme, () => {
         test.use({ viewport: { width, height: 900 }, colorScheme, appPermissions: ['auth:self', 'project:read', 'project:write'] });
+        test('catalog display options preserve the full read query', async ({ page, mockApi }) => {
+            mockApi.respond('GET', facts, { json: [record] });
+            const main = await visit(page, 'projects?id=' + PROJECT.id + '&tab=facts');
+            const toolbar = main.locator('.project-toolbar').filter({ has: page.getByRole('checkbox', { name: label('projects.hideDeprecated') }) });
+            const hidden = toolbar.getByRole('checkbox', { name: label('projects.hideDeprecated'), exact: true });
+            const sparse = toolbar.getByRole('checkbox', { name: label('projects.sparseOnly'), exact: true });
+            const base = { limit: '200', include_link_counts: 'true' };
+            const query = () => Object.fromEntries(new URLSearchParams(mockApi.calls('GET', facts).at(-1)?.query));
+            await expect(hidden).toBeChecked();
+            await expect(sparse).not.toBeChecked();
+            await expect.poll(query).toEqual({ ...base, exclude_deprecated: 'true' });
+            for (const [index, value] of ['note（备注）', '已确认'].entries()) {
+                const select = toolbar.getByRole('combobox').nth(index);
+                await expect(select).toContainText('全部');
+                await select.press('Enter');
+                await expect(select).toBeFocused();
+                await page.getByRole('option').filter({ hasText: value }).click();
+            }
+            const filters = { ...base, category: 'note', confidence: 'confirmed' };
+            await expect.poll(query).toEqual({ ...filters, exclude_deprecated: 'true' });
+            await hidden.press('Space');
+            await expect.poll(query).toEqual(filters);
+            await toolbar.getByText(label('projects.sparseOnly'), { exact: true }).click();
+            await expect(sparse).toBeChecked();
+            await expect.poll(query).toEqual({ ...filters, sparse_only: 'true' });
+            await sparse.press('Space');
+            await expect.poll(query).toEqual(filters);
+            expect(mockApi.writes()).toEqual([]);
+            for (const option of [hidden, sparse]) await expect.soft(option).toHaveAttribute('data-slot', 'checkbox', { timeout: 250 });
+        });
         test('edit a catalog record, retain failed draft, cancel and reopen original values', async ({ page, mockApi }) => {
             mockApi.respond('GET', facts, (_, url) => ({ json: url.searchParams.has('fact_key') ? record : [record] }));
             mockApi.fail('PUT', facts + '/' + record.id, '模拟书目更新失败');
@@ -23,7 +53,7 @@ for (const [width, colorScheme] of [[1440, 'light'], [390, 'dark']]) {
             const body = drawer.getByPlaceholder(/^##/);
             const links = drawer.getByPlaceholder(label('projects.factLinksPlaceholder'));
             const related = drawer.getByPlaceholder(label('projects.optional'), { exact: true });
-            const pin = drawer.getByRole('checkbox');
+            const pin = drawer.getByRole('checkbox', { name: label('projects.pinFact'), exact: true });
             const save = button(drawer, label('projects.saveChanges'));
             async function original() {
                 await expect(key).toHaveValue(record.fact_key);
@@ -37,6 +67,9 @@ for (const [width, colorScheme] of [[1440, 'light'], [390, 'dark']]) {
                 await expect(pin).toBeChecked();
             }
             await original();
+            await expect(summary).toHaveAccessibleName('摘要：什么 + 在哪 + 如何验证');
+            await expect.soft(summary).toHaveAttribute('data-slot', 'input', { timeout: 250 });
+            await expect.soft(pin).toHaveAttribute('data-slot', 'checkbox', { timeout: 250 });
             await summary.fill('');
             await save.press('Enter');
             await expect(page.getByText(label('projects.factKeySummaryRequired'), { exact: true })).toBeVisible();
@@ -62,6 +95,7 @@ for (const [width, colorScheme] of [[1440, 'light'], [390, 'dark']]) {
             await page.keyboard.press('Escape');
             await expect(drawer).toBeHidden();
             expect(mockApi.writes().map(r => [r.method, r.path, r.status])).toEqual([['PUT', facts + '/' + record.id, 503]]);
+            expect(mockApi.writes()[0].body).toMatchObject({ summary: '馆藏版本二', category: 'catalog', confidence: 'confirmed', pinned: false });
             const details = mockApi.calls('GET', facts).map(r => new URLSearchParams(r.query)).filter(q => q.has('fact_key'));
             expect(details.map(q => [q.get('fact_key'), q.get('include_links')])).toEqual(Array(2).fill([record.fact_key, 'true']));
         });
@@ -105,3 +139,48 @@ for (const [width, colorScheme] of [[1440, 'light'], [390, 'dark']]) {
         });
     });
 }
+
+test.describe('record selector keyboard behavior', () => {
+    test.use({ appPermissions: ['auth:self', 'project:read', 'project:write'] });
+    test('new catalog record keeps defaults after cancel', async ({ page, mockApi }) => {
+        mockApi.respond('GET', facts, { json: [record] });
+        const main = await visit(page, 'projects?id=' + PROJECT.id + '&tab=facts');
+        const add = button(main, 'plus ' + label('projects.addFact'));
+        const dialog = page.getByRole('dialog', { name: label('projects.addFact') });
+        const summary = dialog.getByRole('textbox', { name: '摘要：什么 + 在哪 + 如何验证', exact: true });
+        const pin = dialog.getByRole('checkbox', { name: label('projects.pinFact'), exact: true });
+        for (let i = 0; i < 2; i++) {
+            await add.press('Enter');
+            await expect(summary).toHaveValue('');
+            await expect(dialog.getByRole('combobox').first()).toContainText('note（备注）');
+            await expect(dialog.getByRole('combobox').last()).toContainText('待确认');
+            await expect(pin).not.toBeChecked();
+            await summary.fill('新书目');
+            await pin.press('Space');
+            await expect(pin).toBeChecked();
+            await button(dialog, label('common.cancel')).press('Enter');
+            await expect(add).toBeFocused();
+        }
+        expect(mockApi.writes()).toEqual([]);
+    });
+    for (const location of ['list', 'editor']) for (const [index, field] of ['category', 'confidence'].entries()) {
+        test(location + ' ' + field + ' keeps focus on the expanded selector', async ({ page, mockApi }) => {
+            mockApi.respond('GET', facts, (_, url) => ({ json: url.searchParams.has('fact_key') ? record : [record] }));
+            const main = await visit(page, 'projects?id=' + PROJECT.id + '&tab=facts');
+            let root = main.locator('.project-toolbar').filter({ has: page.getByRole('checkbox', { name: label('projects.hideDeprecated') }) });
+            if (location === 'editor') {
+                await button(main.getByRole('row').filter({ hasText: record.fact_key }), label('common.edit')).press('Enter');
+                root = page.getByRole('dialog', { name: label('projects.editFact') });
+                await expect(root.getByPlaceholder(/摘要：/)).toHaveValue(record.summary);
+            }
+            const select = root.getByRole('combobox').nth(index);
+            await select.press('Enter');
+            await expect(page.getByRole('option').first()).toBeVisible();
+            await expect(select).toBeFocused();
+            await page.keyboard.press('ArrowDown');
+            await page.keyboard.press('Enter');
+            await expect(select).toHaveAttribute('aria-expanded', 'false');
+            expect(mockApi.writes()).toEqual([]);
+        });
+    }
+});

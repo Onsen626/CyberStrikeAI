@@ -3,9 +3,10 @@ import { useFluidConfirmation } from '../../components/fluid/Confirmation';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-    Button, Checkbox, Input, Select, Space, Tag, Typography
+    Button, Input, Select, Space, Tag, Typography
 } from '@douyinfe/semi-ui';
 import { IconPlus, IconRefresh, IconSearch } from '../../components/icons';
+import FactCheckbox from './fact-checkbox';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useDebounced, useResource } from '../../components/hooks';
@@ -251,12 +252,12 @@ export default function FactsPanel({
                     style={{ width: 128 }}
                     optionList={[{ value: 'all', label: t('projects.all', null, '全部') }, ...CONFIDENCE_OPTIONS]}
                 />
-                <Checkbox checked={hideDeprecated} onChange={event => setHideDeprecated(event.target.checked)}>
+                <FactCheckbox checked={hideDeprecated} onChange={setHideDeprecated}>
                     {t('projects.hideDeprecated', null, '隐藏废弃')}
-                </Checkbox>
-                <Checkbox checked={sparseOnly} onChange={event => setSparseOnly(event.target.checked)}>
+                </FactCheckbox>
+                <FactCheckbox checked={sparseOnly} onChange={setSparseOnly}>
                     {t('projects.sparseOnly', null, '仅待补全')}
-                </Checkbox>
+                </FactCheckbox>
             </div>
             <FluidDataTable
                 label={t('projects.tabFacts', null, '事实黑板')}
