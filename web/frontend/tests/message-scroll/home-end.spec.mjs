@@ -20,17 +20,16 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
         await expect.poll(gap).toBe(0);
         // Chromium can reach offset zero a frame before it finishes the Home scroll.
         // Send the second key after the first gesture finishes; keep the End/append check immediate.
-        await Promise.all([
-            list.evaluate(el => new Promise(resolve => {
-                function atTop(event) {
-                    if (event.target !== el || el.scrollTop !== 0) return;
-                    el.removeEventListener('scrollend', atTop);
-                    resolve();
-                }
-                el.addEventListener('scrollend', atTop);
-            })),
-            list.press('Home')
-        ]);
+        await list.evaluate(el => {
+            function atTop(event) {
+                if (event.target !== el || el.scrollTop !== 0) return;
+                el.dataset.homeScrollSettled = 'true';
+                el.removeEventListener('scrollend', atTop);
+            }
+            el.addEventListener('scrollend', atTop);
+        });
+        await list.press('Home');
+        await expect(list).toHaveAttribute('data-home-scroll-settled', 'true');
         await expect.poll(top).toBe(0);
         await list.press('End');
         await expect.poll(gap).toBe(0);
