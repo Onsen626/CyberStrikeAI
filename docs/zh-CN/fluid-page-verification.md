@@ -322,3 +322,26 @@ npx playwright test -c "$ISSUE10_STATIC/node.config.mjs" public-navigation setti
 ```
 
 静态包第一组 37/37（29 页首访、4 项表单、4 项普通目录），第二组 4/4（两个旧入口，各两个视口）。从仓库根目录执行 `go test ./internal/app -run TestSPA -count=1` 通过，使用的是本分支仓库内的入口和资源。新增清单完整性测试最初匹配 0 行，补齐后 31 个原入口各出现一次，代表证据文件均存在；与 #4 原表逐行比对，顺序一致。`node --test web/frontend/tests/*.test.mjs` 共 19 项通过。所有新提交只包含测试和记录。
+
+### #8 前置验收：实际页面的表格行为
+
+以下核对 [#8 的四项验收条件](https://github.com/Onsen626/CyberStrikeAI/issues/8)。测试从应用的页面入口进入，浏览器拦截接口并返回模拟记录。源码路径相对于 `web/frontend/src/pages/`，用例位于 `web/frontend/tests/`。
+
+| 条件 | 页面入口与源码 | 浏览器检查 |
+| --- | --- | --- |
+| 1、2：分页、刷新、加载、中文文案 | `#/knowledge-management` → `knowledge-management/index.jsx` | `knowledge-table.spec.mjs` 前两项：35 条资料，每页 10 条时第二页首条为 11，总数仍为 35，请求含 `limit=10&offset=10`；切换到 20 条返回首页。中文条数选项按 10、20、50、100 排列。刷新等待读取时显示忙碌状态，完成后显示“暂无数据”。 |
+| 2、3：不分页及列渲染 | `#/knowledge-retrieval-logs` → `knowledge-retrieval-logs/index.jsx` | `fluid-section-card.spec.mjs`：读取参数保留 `limit=50`，25 条记录全部显示，没有表格分页栏。在末行分别用回车打开查询标题和详情按钮，两次都显示第 25 条记录；Escape 关闭后焦点回到对应按钮。 |
+| 3：调用页面控制复选框状态 | `#/asset-library` → `asset-library/components/AssetTable.jsx` 与 `asset-library/index.jsx`；`#/vulnerabilities` → `vulnerabilities/List.jsx` 与 `vulnerabilities/index.jsx` | `fluid-record-tables.spec.mjs` 四项：资产页按 ID 和所选记录更新数量，跨项目选择时禁用批量删除，翻页清除选择；键盘选择保留半选状态。记录列表勾选单行后地址未变、没有详情弹窗；全选和取消同步更新，页面保留原有按钮显隐。 |
+| 3：行标识和操作按钮 | `#/projects` → `projects/index.jsx` | `project-list-actions.spec.mjs`：在 B 行打开编辑时显示 B 的名称；取消后仍选中 A，焦点回到触发按钮。取消其他操作也未读取 B 或 C 的详情。点击 B 的普通名称单元格后，地址切换至 B 并读取 B 的详情。 |
+| 4：证据范围 | 上述五处实际调用页 | 知识表格第三项单独验证开发夹具，本表不计入该项。共享组件的 `getCheckboxProps` 逐行禁用选项在本分支没有实际页面调用方，保留为未验证；真实后端及写入结果未验证。资产详情抽屉关闭由另项负责。 |
+
+复验：在 `web/frontend` 使用本机 Chrome。静态服务配置及构建命令见本文前面的 `ISSUE10_STATIC` 配置。本批只修改测试和文档，沿用相同应用源码的静态包。
+
+```sh
+unset CI FRONTEND_CI_SCOPE
+pattern='knowledge list |knowledge history uses Fluid|asset header selects|finding header toggles|finding readers|asset readers|header and row actions open and cancel'
+npx playwright test knowledge-table fluid-section-card fluid-record-tables project-list-actions -g "$pattern" --workers=2 --reporter=list
+npx playwright test -c "$ISSUE10_STATIC/node.config.mjs" knowledge-table fluid-section-card fluid-record-tables project-list-actions -g "$pattern" --workers=2 --reporter=list
+```
+
+本地结果：开发服务 8/8，临时生产包 8/8。仓库根目录运行 `node --test web/frontend/tests/*.test.mjs`，19/19 通过。未运行远端 CI。

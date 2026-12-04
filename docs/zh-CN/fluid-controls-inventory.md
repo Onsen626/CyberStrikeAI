@@ -353,6 +353,8 @@ API 参考目录的两个筛选框使用共享 SearchField 和 Fluid Select。�
 
 ## 页面清单
 
+表格组件的分页、选择和行内操作见 [#8 实际页面验证](fluid-page-verification.md#8-前置验收实际页面的表格行为)。
+
 [31 页验证记录与保留项](fluid-page-verification.md)列出每页的证据及尚待核对的范围。以下由源码生成，定位实际控件及调用文件。
 
 

@@ -75,7 +75,10 @@ test.describe('finding records with existing delete permission', () => {
         const header = headerSelection(table);
         const row = table.getByRole('checkbox', { name: first.title, exact: true });
         await expect(table.getByText(second.title, { exact: true })).toBeVisible();
+        const listURL = page.url();
         await row.check();
+        await expect(page).toHaveURL(listURL);
+        await expect(page.getByRole('dialog')).toHaveCount(0);
         await expect(header).toBeChecked({ indeterminate: true });
         await header.check();
         await expect(table.getByRole('checkbox', { name: second.title, exact: true })).toBeChecked();
