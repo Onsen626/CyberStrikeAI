@@ -21,7 +21,7 @@ for (const theme of ['light', 'dark']) test.describe(theme, () => {
         });
         const sample = page.getByRole('region', {name:'选中状态示例'});
         const actions = sample.getByTestId('action-samples').locator('button:not([data-checked]), button[data-checked] > span');
-        await expect(actions).toHaveCount(5);
+        await expect(actions).toHaveCount(4);
         for (const action of await actions.all()) {
             await expect(action).toHaveCSS('color', dark ? mark : 'rgb(102, 1, 229)');
         }
@@ -62,6 +62,24 @@ for (const theme of ['light', 'dark']) test.describe(theme, () => {
         await expect(button).toBeFocused();
         await expect(button).toHaveCSS('outline-color', focus);
         await screenshot(page, info, 'button-focus');
+
+        const settings = await visit(page, 'settings?section=basic');
+        const directory = settings.getByRole('tablist');
+        const basic = directory.getByRole('tab', {name:label('settings.nav.basic'), exact:true});
+        const models = directory.getByRole('tab', {name:label('settings.nav.models', '模型与工具'), exact:true});
+        const fill = dark ? 'rgb(47, 45, 54)' : 'rgb(233, 231, 238)';
+        await expect(basic).toHaveCSS('background-color', fill);
+        await basic.press('ArrowDown');
+        await expect(models).toBeFocused();
+        await expect(models).toHaveCSS('outline-style', 'solid');
+        await expect(models).toHaveCSS('outline-color', focus);
+        await expect(basic).toHaveAttribute('aria-selected', 'true');
+        await screenshot(page, info, 'settings-directory-focus');
+        await models.press('Enter');
+        await expect(models).toHaveAttribute('aria-selected', 'true');
+        await expect(models).toHaveCSS('background-color', fill);
+        await expect(basic).toHaveAttribute('aria-selected', 'false');
+        await expect(page).toHaveURL(/section=models$/);
     });
     test('selected records and settings using mock data', async ({ page, mockApi }, info) => {
         const tasks = await visit(page, 'deep-assessments');

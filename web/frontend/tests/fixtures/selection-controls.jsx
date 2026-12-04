@@ -1,6 +1,5 @@
 import '../../src/pages/platform-rbac/record-lists.css';
 import '../../src/pages/knowledge-retrieval-logs/controls.css';
-import '../../src/pages/settings/page.css';
 import '../../src/pages/asset-overview/page.css';
 import '../../src/pages/chat/page.css';
 import { createRoot } from 'react-dom/client';
@@ -17,7 +16,6 @@ export function mount(host) {
         <div data-testid="action-samples">
             <button className="rbac-record-edit">编辑</button>
             <button className="retrieval-history-query cs-fluid-control">检索记录</button>
-            <button className="settings-tab-overflow">更多设置</button>
             <button className="chat-sidebar-action cs-fluid-control">历史操作</button>
             <button className="asset-overview-period-option" data-checked><span>本周</span></button>
         </div>
