@@ -642,6 +642,7 @@ export default function Page() {
                     hitlCount={hitlPending.length}
                     conversationId={conversationId}
                     narrow={narrow}
+                    sidebarOpen={sidebarOpen}
                     onToggleSidebar={() => setSidebarOpen(true)}
                     onRefresh={() => {
                         reloadConversations.current?.();
