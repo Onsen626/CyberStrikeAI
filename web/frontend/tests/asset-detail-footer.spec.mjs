@@ -99,6 +99,21 @@ for (const { width, theme, permissions, key, border } of [
             await expect(view).toBeFocused();
             await expect(page).not.toHaveURL(/[?&]id=/);
             expect(mockApi.calls('GET', factsPath)).toHaveLength(2);
+            // Close at the first opportunity after reopening, before a later router render.
+            await page.evaluate(() => {
+                const observer = new MutationObserver(() => {
+                    const button = document.querySelector('.asset-library-detail-close');
+                    if (!button) return;
+                    observer.disconnect();
+                    button.click();
+                });
+                observer.observe(document.body, { childList: true, subtree: true });
+            });
+            await view.press('Enter');
+            await expect.poll(() => mockApi.calls('GET', factsPath).length).toBe(3);
+            await expect(dialog).toBeHidden();
+            await expect(view).toBeFocused();
+            await expect(page).not.toHaveURL(/[?&]id=/);
             expect(mockApi.requests.every(r => r.method === 'GET' && reads.includes(r.path))).toBe(true);
 
             expect(decoration).toEqual(['true', 'true', 'true']);
