@@ -171,7 +171,7 @@ test('workflow detail keeps an invalid graph readable without a node list', asyn
     expect(mockApi.writes()).toEqual([]);
 });
 
-test('an empty node list is named by its visible section and keeps the compact empty row', async ({ page, mockApi }) => {
+test('an empty node list is named by its visible section and keeps the compact empty row', { tag: '@mobile' }, async ({ page, mockApi }) => {
     await open(page, mockApi, 390, 'dark', detailUrl(records[1].id));
     const panel = page.getByRole('dialog');
     const grid = panel.getByRole('grid');

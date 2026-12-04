@@ -1,4 +1,5 @@
 import { test as base, expect } from '@playwright/test';
+import { includeLocale } from './ci-scope.mjs';
 import { readFileSync } from 'node:fs';
 
 export { expect };

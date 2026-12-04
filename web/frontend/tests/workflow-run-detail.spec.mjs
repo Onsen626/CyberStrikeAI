@@ -172,7 +172,7 @@ test('the drawer and both histories have accessible names', async ({ page, mockA
     expect(mockApi.writes()).toEqual([]);
 });
 
-test('empty histories keep their messages and can close by the heading control', async ({ page, mockApi }) => {
+test('empty histories keep their messages and can close by the heading control', { tag: '@mobile' }, async ({ page, mockApi }) => {
     await open(page, mockApi, 390, 'dark', { direct: true, empty: true });
     const panel = page.getByRole('dialog');
     await expect(panel.getByText('暂无节点执行记录', { exact: true })).toBeVisible();

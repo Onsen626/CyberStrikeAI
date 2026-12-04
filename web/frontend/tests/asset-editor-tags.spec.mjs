@@ -72,7 +72,7 @@ test('a repeated title is kept as a second tag', async ({ page, mockApi }) => {
     await cancel();
 });
 
-test('blur adds the draft and Cancel restores the original', async ({ page, mockApi }) => {
+test('blur adds the draft and Cancel restores the original', { tag: '@mobile' }, async ({ page, mockApi }) => {
     const { input, chip, dialog, trigger, cancel } = await open(page, mockApi, 390, ['原始馆藏']);
     await input.fill('未保存的图书标签');
     const title = dialog.locator('#title');
@@ -88,7 +88,7 @@ test('blur adds the draft and Cancel restores the original', async ({ page, mock
     await cancel();
 });
 
-test('Backspace and the remove button delete existing tags', async ({ page, mockApi }) => {
+test('Backspace and the remove button delete existing tags', { tag: '@mobile' }, async ({ page, mockApi }) => {
     const { input, field, chip, cancel } = await open(page, mockApi, 390, ['原始馆藏', '最后一册']);
     await input.press('Backspace');
     await expect(chip('最后一册')).toHaveCount(0);
@@ -190,7 +190,7 @@ test('composition completion truncates an overlong segment and discards subseque
     await cancel();
 });
 
-test('Enter and Space do not remove a focused original chip', async ({ page, mockApi }) => {
+test('Enter and Space do not remove a focused original chip', { tag: '@mobile' }, async ({ page, mockApi }) => {
     const { input, chip, cancel } = await open(page, mockApi, 390, ['地方志', '藏书目录']);
     await input.focus();
     await page.keyboard.press('Shift+Tab');
@@ -204,7 +204,7 @@ test('Enter and Space do not remove a focused original chip', async ({ page, moc
     await cancel();
 });
 
-test('chip keyboard deletion and focus match the existing tab order', async ({ page, mockApi }) => {
+test('chip keyboard deletion and focus match the existing tab order', { tag: '@mobile' }, async ({ page, mockApi }) => {
     const { input, dialog, chip, cancel } = await open(page, mockApi, 390, ['原始馆藏', '地方志', '藏书目录']);
     await input.focus();
     await page.keyboard.press('Shift+Tab');

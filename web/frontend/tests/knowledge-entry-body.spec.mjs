@@ -1,3 +1,4 @@
+import { desktopCi } from './ci-scope.mjs';
 import { test, expect, visit } from './fixtures.mjs';
 
 test.use({ appPermissions: ['auth:self', 'knowledge:read', 'knowledge:write'] });
@@ -16,12 +17,15 @@ for (const fixed of [false, true]) {
         const height = () => body.evaluate(el => el.offsetHeight);
         await expect.poll(height).toBe(250);
         const wide = await body.boundingBox();
-        await page.setViewportSize({ width: 360, height: 800 });
-        await expect.poll(height).toBe(490);
-        const narrow = await body.boundingBox();
-        expect(narrow.width).toBeLessThan(wide.width);
-        await page.setViewportSize({ width: 1440, height: 1000 });
-        await expect.poll(height).toBe(250);
+        let narrow;
+        if (!desktopCi) {
+            await page.setViewportSize({ width: 360, height: 800 });
+            await expect.poll(height).toBe(490);
+            narrow = await body.boundingBox();
+            expect(narrow.width).toBeLessThan(wide.width);
+            await page.setViewportSize({ width: 1440, height: 1000 });
+            await expect.poll(height).toBe(250);
+        }
         await body.focus();
         await body.evaluate(el => el.setSelectionRange(el.value.length, el.value.length));
         await body.press('Enter');

@@ -63,7 +63,7 @@ test('pending text preview retains metadata, loading space, literal lines and ke
     checkReads([['GET', textPath, book.relativePath]]);
 });
 
-test('image, image error, binary hint and rejected text keep their respective displays', async ({ page, mockApi }) => {
+test('image, image error, binary hint and rejected text keep their respective displays', { tag: '@mobile' }, async ({ page, mockApi }) => {
     await page.setViewportSize({ width: 390, height: 800 });
     const { open, checkReads } = await library(page, mockApi);
     mockApi.respond('GET', imagePath, { contentType: 'image/png', body: fixedImage });

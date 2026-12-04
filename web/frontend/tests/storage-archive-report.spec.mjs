@@ -5,7 +5,7 @@ const fixture = '/static/app/tests/components/storage-archive-report.html';
 const message = '书目：书目一；书目二；书目三 / 地图：图册一；图册二；图册三';
 
 for (const [kind, width, colorScheme] of [['preview', 1440, 'light'], ['finished', 390, 'dark']]) {
-    test(`${kind} renders a read-only report with three warning entries per category`, async ({ page, mockApi }, info) => {
+    test(`${kind} renders a read-only report with three warning entries per category`, { tag: width === 390 ? ['@mobile'] : [] }, async ({ page, mockApi }, info) => {
         await page.setViewportSize({ width, height: 900 });
         await page.emulateMedia({ colorScheme });
         await page.goto(fixture + '?kind=' + kind);

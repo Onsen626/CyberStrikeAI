@@ -225,7 +225,7 @@ test('catalog filters locally, hides empty pagination and follows the existing r
     expect(reads()).toBe(initial + 2);
 });
 
-test('an empty catalog shows the existing message without pagination', async ({ page, mockApi }) => {
+test('an empty catalog shows the existing message without pagination', { tag: '@mobile' }, async ({ page, mockApi }) => {
     const { main } = await openCatalog(page, mockApi, 390, 'dark', []);
     const empty = main.getByText('暂无工作流', { exact: true });
     await expect(empty).toBeVisible();

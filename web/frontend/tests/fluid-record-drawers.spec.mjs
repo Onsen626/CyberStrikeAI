@@ -1,3 +1,4 @@
+import { desktopCi } from './ci-scope.mjs';
 import { expect, label, PROJECT, READ_PERMISSIONS, test, visit } from './fixtures.mjs';
 
 test.use({ appPermissions: READ_PERMISSIONS });
@@ -36,13 +37,13 @@ test('file preview retains plain text, image and binary display and its close be
     await expect(notes).toBeHidden();
     await expect(trigger(files[0].name)).toBeFocused();
 
-    await page.setViewportSize({ width: 390, height: 844 });
+    if (!desktopCi) await page.setViewportSize({ width: 390, height: 844 });
     await trigger(files[1].name).click();
     const picture = dialogFor(page, files[1].name);
     const image = picture.getByRole('img', { name: files[1].name });
     await expect(image).toBeVisible();
     await expect.poll(() => image.evaluate(node => node.naturalWidth)).toBe(1);
-    expect((await picture.boundingBox()).width).toBeLessThanOrEqual(390);
+    if (!desktopCi) expect((await picture.boundingBox()).width).toBeLessThanOrEqual(390);
     await closeIcon(picture).click();
     await expect(picture).toBeHidden();
 

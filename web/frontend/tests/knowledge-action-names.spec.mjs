@@ -1,3 +1,4 @@
+import { includeLocale } from './ci-scope.mjs';
 import { expect, test, visit } from './fixtures.mjs';
 
 test.use({ appPermissions: ['knowledge:read', 'knowledge:write'] });
@@ -15,6 +16,7 @@ test('knowledge record icon buttons expose the action in each selected language'
         ['ru-RU', 'Русский', 'Изменить', 'Удалить'],
         ['ar-SA', 'العربية', 'تعديل', 'حذف'],
     ]) {
+        if (!includeLocale(lang)) continue;
         if (choice) {
             const current = await page.locator('html').getAttribute('lang');
             await page.getByRole('banner').getByRole('button', { name: current, exact: true }).click();

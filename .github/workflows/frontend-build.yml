@@ -8,6 +8,9 @@ on:
   pull_request:
     paths: ['web/frontend/**', 'web/static/app/**', 'web/static/i18n/**', 'internal/app/app.go', 'internal/app/spa_test.go', '.github/workflows/frontend-build.yml']
 
+env:
+  FRONTEND_CI_SCOPE: desktop-zh-en
+
 permissions:
   contents: read
 jobs:

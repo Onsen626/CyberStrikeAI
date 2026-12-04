@@ -31,7 +31,7 @@ async function paintedColors(page, track) {
     }, png);
 }
 for (const theme of ['light', 'dark']) {
-    test.describe(theme, () => {
+    test.describe(theme, { tag: theme === 'dark' ? ['@mobile'] : [] }, () => {
         test.use({ colorScheme: theme, viewport: {width: theme === 'dark' ? 390 : 1280, height:844} });
         for (const [value, percent] of [[-3,0],[0,0],[84.9,84.9],[85,85],[120,100]]) {
             test('read-only disk usage: ' + value, async ({page, mockApi}, info) => {

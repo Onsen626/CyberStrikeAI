@@ -110,7 +110,7 @@ for (const width of [1440, 390]) {
     });
 }
 
-test('status option order, keyboard confirmation, Escape and return to all', async ({ page, mockApi }, info) => {
+test('status option order, keyboard confirmation, Escape and return to all', { tag: '@mobile' }, async ({ page, mockApi }, info) => {
     const { input, status, requests, nextPage, sideReads } = await open(page, mockApi, 390);
     const initialSideReads = sideReads();
     const candidate = await status.evaluate(el => el.classList.contains('mcp-monitor-status-probe'));

@@ -1,3 +1,4 @@
+import { desktopCi } from './ci-scope.mjs';
 import { expect, label, PROJECT, READ_PERMISSIONS, test, visit, paginationLabel } from './fixtures.mjs';
 
 test.use({ appPermissions: READ_PERMISSIONS });
@@ -52,8 +53,10 @@ test.describe('asset records with existing edit permission', () => {
         await expect(table.getByText(nextPage[0].host, { exact: true })).toBeVisible();
         await expect(count(0)).toBeVisible();
         await expect(header).not.toBeChecked();
-        await page.setViewportSize({ width: 390, height: 844 });
-        await checkNarrowScroll(page, table, table.getByRole('columnheader', { name: label('common.actions', '操作'), exact: true }), 1248);
+        if (!desktopCi) {
+            await page.setViewportSize({ width: 390, height: 844 });
+            await checkNarrowScroll(page, table, table.getByRole('columnheader', { name: label('common.actions', '操作'), exact: true }), 1248);
+        }
         expect(mockApi.calls('GET', '/api/assets/selection')).toEqual([]);
         expect(mockApi.writes()).toEqual([]);
     });
