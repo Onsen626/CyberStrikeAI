@@ -1148,7 +1148,7 @@ test('chat: fake Enter send consumes finite SSE and reconciles stored history', 
     emptyChatHistory(mockApi);
     const main = await visit(page, 'chat');
     const input = main.getByRole('textbox', { name: label('chat.composerLabel', '对话内容'), exact: true });
-    await input.fill(message);
+    await input.fill(`  ${message}  `);
     await input.press('Enter');
     await expect(page).toHaveURL(new RegExp(`#/chat\\?conversation=${id}$`));
     await expect(main.locator('.chat-msg-assistant').getByText(STREAM_REPLY, { exact: true })).toBeVisible();

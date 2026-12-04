@@ -162,6 +162,7 @@ interface InputMessageProps
   sendLabel?: string;
   stopLabel?: string;
   queueLabel?: string;
+  suggestionsLabel?: string;
   stopDisabled?: boolean;
   submitDisabled?: boolean;
   hasAttachments?: boolean;
@@ -483,7 +484,7 @@ const InputMessage = forwardRef<HTMLDivElement, InputMessageProps>(
       maxRows = 8,
       clickToFocus = true,
       sendLabel = "Send",
-      stopLabel = "Stop", queueLabel = "Queue message",
+      stopLabel = "Stop", queueLabel = "Queue message", suggestionsLabel = "Suggested prompts",
       stopDisabled = false, submitDisabled = false, hasAttachments = false,
       files,
       onFilesChange,
@@ -1269,6 +1270,13 @@ const InputMessage = forwardRef<HTMLDivElement, InputMessageProps>(
             <div className="chat-input-left flex items-center gap-1.5 min-w-0">{leftContent}</div>
             <div className="flex items-center gap-1.5 shrink-0">
               {rightContent}
+              {buttonMode === "queue" && onStop && (
+                <Button type="button" variant="ghost" size="icon-compact"
+                  onClick={handleStop} disabled={stopDisabled}
+                  title={stopLabel} aria-label={stopLabel}>
+                  <span aria-hidden="true" className="h-3 w-3 rounded-[3px] bg-current" />
+                </Button>
+              )}
               <Button
                 type="button"
                 variant="primary"
@@ -1352,7 +1360,7 @@ const InputMessage = forwardRef<HTMLDivElement, InputMessageProps>(
                     }}
                     role="listbox"
                     id={suggestionListId}
-                    aria-label="Suggested prompts"
+                    aria-label={suggestionsLabel}
                     onMouseEnter={suggestionHandlers.onMouseEnter}
                     onMouseMove={suggestionHandlers.onMouseMove}
                     onMouseLeave={suggestionHandlers.onMouseLeave}

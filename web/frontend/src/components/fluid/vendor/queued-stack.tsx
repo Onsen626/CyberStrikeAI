@@ -42,6 +42,12 @@ export function collapsedStackHeight(count: number, cardH: number) {
 
 interface QueuedStackProps {
   queue: QueuedMessage[];
+  labels?: {
+    edit: (draft: string) => string;
+    remove: (draft: string) => string;
+    collapse: string;
+    count: (count: number) => string;
+  };
   /** Fired with the reordered queue while dragging a card between slots. */
   onQueueChange: (queue: QueuedMessage[]) => void;
   /** Pull a card back into the composer (✎ button / double-click). */
@@ -58,6 +64,7 @@ interface QueuedStackProps {
 
 export function QueuedStack({
   queue,
+  labels,
   onQueueChange,
   onEdit,
   onRemove,
@@ -216,7 +223,7 @@ export function QueuedStack({
               // Touch: the stack stays pinned open, so it needs an explicit way
               // back. The collapse button takes the gutter slot the arrow + count
               // occupied while collapsed.
-              <Tooltip content="Collapse" side="left">
+              <Tooltip content={labels?.collapse ?? "Collapse"} side="left">
                 <button
                   type="button"
                   onPointerDown={(e) => e.stopPropagation()}
@@ -224,7 +231,7 @@ export function QueuedStack({
                     e.stopPropagation();
                     setTapExpanded(false);
                   }}
-                  aria-label="Collapse queued messages"
+                  aria-label={labels?.collapse ?? "Collapse queued messages"}
                   className={`absolute bottom-0 left-0 flex items-center justify-center text-muted-foreground outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,var(--cs-secondary))] ${shape.button}`}
                   style={{ height: cardH, width: 40 }}
                 >
@@ -233,7 +240,7 @@ export function QueuedStack({
               </Tooltip>
             ) : (
               <Tooltip
-                content={`${stackCount} queued message${stackCount === 1 ? "" : "s"}`}
+                content={labels?.count(stackCount) ?? `${stackCount} queued message${stackCount === 1 ? "" : "s"}`}
                 side="left"
               >
                 <div
@@ -280,6 +287,7 @@ export function QueuedStack({
                     };
                 return (
                   <motion.div
+                    inert={!stackExpanded && i > STACK_MAX_PEEK}
                     key={item.id}
                     // Share a layoutId with the sent bubble to morph — but only
                     // for text-only messages. With attachments the layouts
@@ -399,7 +407,7 @@ export function QueuedStack({
                     >
                       {/* Edit and Remove share one gliding tooltip. */}
                       <TooltipGroup>
-                        <Tooltip content="Edit" side="top">
+                        <Tooltip content={labels?.edit(item.text || item.attachmentLabel || "") ?? "Edit"} side="top">
                           <button
                             type="button"
                             onPointerDown={(e) => e.stopPropagation()}
@@ -407,13 +415,13 @@ export function QueuedStack({
                               e.stopPropagation();
                               onEdit(item);
                             }}
-                            aria-label={`Edit queued message: ${item.text}`}
+                            aria-label={labels?.edit(item.text || item.attachmentLabel || "") ?? `Edit queued message: ${item.text}`}
                             className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center ${shape.button} text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,var(--cs-secondary))]`}
                           >
                             <PencilIcon size={14} strokeWidth={2} />
                           </button>
                         </Tooltip>
-                        <Tooltip content="Remove" side="top">
+                        <Tooltip content={labels?.remove(item.text || item.attachmentLabel || "") ?? "Remove"} side="top">
                           <button
                             type="button"
                             onPointerDown={(e) => e.stopPropagation()}
@@ -421,7 +429,7 @@ export function QueuedStack({
                               e.stopPropagation();
                               onRemove(item);
                             }}
-                            aria-label={`Remove queued message: ${item.text}`}
+                            aria-label={labels?.remove(item.text || item.attachmentLabel || "") ?? `Remove queued message: ${item.text}`}
                             className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center ${shape.button} text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,var(--cs-secondary))]`}
                           >
                             <XIcon size={14} strokeWidth={2.5} />
