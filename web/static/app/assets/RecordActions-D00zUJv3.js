@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-WkwZ5CU-.js";import{Vn as t}from"./ui-lV3qvYtl.js";import{b as n}from"./react-4W6ksF5M.js";var r=e(n(),1);function i({children:e}){let n=t();return(0,r.jsx)(`span`,{role:`group`,"aria-label":n(`common.actions`,null,`操作`),className:`cs-record-actions`,children:e})}export{i as t};
