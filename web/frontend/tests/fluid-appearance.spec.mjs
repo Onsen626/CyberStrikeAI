@@ -1,3 +1,4 @@
+import { includeLocale } from './ci-scope.mjs';
 import { test, expect, visit, READ_PERMISSIONS, label } from './fixtures.mjs';
 
 const route = 'settings?section=appearance';
@@ -53,6 +54,7 @@ for (const width of [390, 1440]) {
             const main = await visit(page, route);
             let current = '简体中文';
             for (const [code, name] of [...languages.slice(1), languages[0]]) {
+                if (!includeLocale(code)) continue;
                 const trigger = combo(main, current);
                 await trigger.press('Enter');
                 await expect(page.getByRole('option')).toHaveText(languages.map(([, text]) => text));

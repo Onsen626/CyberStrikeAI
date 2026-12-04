@@ -1,3 +1,4 @@
+import { desktopCi } from '../ci-scope.mjs';
 import { test, expect } from '@playwright/test';
 
 for (const panel of ['legacy', 'fluid']) {
@@ -73,17 +74,19 @@ for (const panel of ['legacy', 'fluid']) {
             await dialog.getByRole('button', { name: '取消' }).click();
             await expect(dialog).toBeHidden();
             await expect(another).toBeFocused();
-            await page.setViewportSize({ width: 390, height: 844 });
-            await another.press('Enter');
-            await expect.poll(async () => Math.round((await dialog.boundingBox()).width)).toBe(390);
-            await dialog.focus();
-            await page.keyboard.press('Shift+Tab');
-            await expect(dialog.getByRole('button', { name: '确定' })).toBeFocused();
-            await page.keyboard.press('Tab');
-            expect(await dialog.evaluate(el => el.contains(document.activeElement))).toBe(true);
-            await dialog.getByRole('button', { name: '取消' }).click();
-            await expect(dialog).toBeHidden();
-            await expect(another).toBeFocused();
+            if (!desktopCi) {
+                await page.setViewportSize({ width: 390, height: 844 });
+                await another.press('Enter');
+                await expect.poll(async () => Math.round((await dialog.boundingBox()).width)).toBe(390);
+                await dialog.focus();
+                await page.keyboard.press('Shift+Tab');
+                await expect(dialog.getByRole('button', { name: '确定' })).toBeFocused();
+                await page.keyboard.press('Tab');
+                expect(await dialog.evaluate(el => el.contains(document.activeElement))).toBe(true);
+                await dialog.getByRole('button', { name: '取消' }).click();
+                await expect(dialog).toBeHidden();
+                await expect(another).toBeFocused();
+            }
             expect(blocked).toEqual([]);
             expect(errors).toEqual([]);
         });

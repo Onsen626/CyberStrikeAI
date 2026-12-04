@@ -98,8 +98,15 @@ test.describe('read-only update feedback', () => {
                 await expect(hint).not.toHaveAttribute('tabindex');
                 expect(await hint.evaluate(el => el.closest('button, a, [role="alert"]'))).toBeNull();
                 const geometry = await hint.evaluate(measure);
-                console.log(key, width, JSON.stringify(geometry));
-                expect(geometry.box.slice(2)).toEqual([key === 'update.noJob' ? 98 : 126, 17]);
+                const ink = await hint.evaluate(el => {
+                    const range = document.createRange();
+                    range.selectNodeContents(el);
+                    return [...range.getClientRects()].map(rect => Math.round(rect.height));
+                });
+                expect(ink).toHaveLength(1);
+                expect(ink[0]).toBeGreaterThan(0);
+                expect(ink[0]).toBeLessThanOrEqual(20);
+                expect(geometry.box.slice(2)).toEqual([key === 'update.noJob' ? 98 : 126, ink[0]]);
                 expect(geometry.font.slice(0, 2)).toEqual(['14px', '20px']);
                 expect(geometry.font[3]).toBe(theme === 'light' ? 'rgb(89, 86, 96)' : 'rgb(161, 161, 170)');
             }

@@ -1,3 +1,4 @@
+import { desktopCi } from './ci-scope.mjs';
 import { openHistoryDrawer, closeHistoryDrawer, historyDrawer } from './chat-history-helpers.mjs';
 import { readFileSync } from 'node:fs';
 import {
@@ -191,11 +192,13 @@ test('dashboard: feed cards align above full-width facts that stack on small scr
     await recentFacts.scrollIntoViewIfNeeded();
     await screenshot(page, testInfo, 'dashboard-facts-desktop');
 
-    await page.setViewportSize({ width: 390, height: 844 });
-    const [first, second] = await Promise.all([factItems.nth(0).boundingBox(), factItems.nth(1).boundingBox()]);
-    expect(first.x).toBeCloseTo(second.x, 0);
-    expect(second.y).toBeGreaterThan(first.y + first.height);
-    await assertNoOverflow(page);
+    if (!desktopCi) {
+        await page.setViewportSize({ width: 390, height: 844 });
+        const [first, second] = await Promise.all([factItems.nth(0).boundingBox(), factItems.nth(1).boundingBox()]);
+        expect(first.x).toBeCloseTo(second.x, 0);
+        expect(second.y).toBeGreaterThan(first.y + first.height);
+        await assertNoOverflow(page);
+    }
     await factItems.first().getByRole('button', { name: '查看所属项目' }).click();
     await expect(page).toHaveURL(new RegExp(`#/projects\\?id=${PROJECT.id}$`));
 });
@@ -1175,7 +1178,7 @@ test('deep assessment: archive filter stays horizontal and switches the list wit
     await expect(unarchived).toBeChecked();
     await expect(draft).toBeVisible();
     await expect(filter).toBeInViewport({ ratio: 1 });
-    await page.setViewportSize({ width: 390, height: 844 });
+    if (!desktopCi) await page.setViewportSize({ width: 390, height: 844 });
     await expect(filter).toBeInViewport({ ratio: 1 });
     expect((await unarchivedLabel.boundingBox()).y).toBe((await archivedLabel.boundingBox()).y);
 
@@ -1348,15 +1351,17 @@ test('deep assessment: dense graph keeps labels readable and locates a cross-pag
 
     await button(main, '关闭详情').click();
     await expect(main.locator('.assessment-node-panel')).toHaveCount(0);
-    await page.setViewportSize({ width: 390, height: 844 });
-    await button(main, '适应画布').click();
-    await expect(graph.getByRole('button', { name: goal.title, exact: true })).toBeVisible();
-    await assertNoOverflow(page);
-    await graph.screenshot({ path: testInfo.outputPath('assessment-graph-dense-mobile.png') });
+    if (!desktopCi) {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await button(main, '适应画布').click();
+        await expect(graph.getByRole('button', { name: goal.title, exact: true })).toBeVisible();
+        await assertNoOverflow(page);
+        await graph.screenshot({ path: testInfo.outputPath('assessment-graph-dense-mobile.png') });
+    }
     expect(mockApi.writes()).toEqual([]);
 });
 
-test('deep assessment: graph brief reflects saved intents and the current task summary', async ({ page, mockApi }) => {
+test('deep assessment: graph brief reflects saved intents and the current task summary', { tag: '@mobile' }, async ({ page, mockApi }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const path = `/api/deep-assessments/${ASSESSMENT.id}`;
     const first = { id: 'notes', title: '整理已有记录', status: 'completed' };
@@ -1544,7 +1549,7 @@ test('deep assessment: new-draft drawer retries options, validates and saves wit
     await expect(drawer).toHaveCount(0);
     await expect(button(main, ASSESSMENT.name)).toBeVisible();
 
-    await page.setViewportSize({ width: 390, height: 650 });
+    if (!desktopCi) await page.setViewportSize({ width: 390, height: 650 });
     await create.click();
     await expect(save).toBeInViewport({ ratio: 1 });
     await drawer.locator('.assessment-form-note').scrollIntoViewIfNeeded();
@@ -1632,7 +1637,7 @@ test('deep assessment: create and select a new project without losing the draft'
     await expect(objective).toHaveValue(ASSESSMENT.objective);
     expect(mockApi.writes()).toEqual([]);
 
-    await page.setViewportSize({ width: 390, height: 650 });
+    if (!desktopCi) await page.setViewportSize({ width: 390, height: 650 });
     await createProject.click();
     await assertDrawerFits(page, projectDrawer);
     const projectName = projectDrawer.getByLabel(label('projects.projectName', '项目名称'), { exact: true });

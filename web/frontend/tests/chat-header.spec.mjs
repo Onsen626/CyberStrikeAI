@@ -32,7 +32,7 @@ const appearance = (locator, outerBadge = false) => locator.evaluate((el, fromBa
 
 for (const [mode, modeKey, width, colorScheme] of modes) {
     const touch = width === 390;
-    test.describe(`conversation header ${mode}`, () => {
+    test.describe(`conversation header ${mode}`, { tag: touch ? ['@mobile'] : [] }, () => {
         test.use({ appPermissions: ['auth:self', 'chat:read', 'hitl:read'], viewport: { width, height: 900 },
             colorScheme, hasTouch: touch, reducedMotion: 'reduce' });
         test('preserves the title, display labels, and four reads per refresh', async ({ page, mockApi }) => {

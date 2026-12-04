@@ -9,7 +9,7 @@ for (const preset of [
     { title: 'policy editor only', width: 1440, theme: 'light', clean: false, save: true },
     { title: 'archive reader', width: 390, theme: 'dark', clean: false, save: false }
 ]) {
-    test.describe(preset.title, () => {
+    test.describe(preset.title, { tag: preset.width === 390 ? ['@mobile'] : [] }, () => {
         test.use({ viewport: { width: preset.width, height: 900 }, colorScheme: preset.theme,
             appPermissions: ['auth:self', 'config:read', 'storage:read', ...(preset.clean ? ['storage:write'] : []),
                 ...(preset.save ? ['config:write'] : [])] });

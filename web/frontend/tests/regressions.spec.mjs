@@ -392,7 +392,7 @@ test.describe('chat composer roles', () => {
 test.describe('chat composer settings', () => {
     test.use({ appPermissions: [...UI_PERMISSIONS, 'hitl:write'] });
 
-    test('restores legacy model preferences, saves changes, and sends them with a new message', async ({ page, mockApi }) => {
+    test('restores legacy model preferences, saves changes, and sends them with a new message', { tag: '@mobile' }, async ({ page, mockApi }) => {
         await page.setViewportSize({ width: 390, height: 844 });
         mockApi.respond('GET', '/api/config', { json: { ai: {
             default_channel: 'demo-primary',

@@ -79,7 +79,7 @@ test.describe('read only', () => {
 
 test.describe('editable', () => {
     test.use({ appPermissions: ['files:read', 'files:write'] });
-    test('keeps toolbar order and preview footer focus without file actions', async ({ page, mockApi }) => {
+    test('keeps toolbar order and preview footer focus without file actions', { tag: '@mobile' }, async ({ page, mockApi }) => {
         await page.setViewportSize({ width: 390, height: 850 });
         const { controls, main } = await open(page, mockApi);
         for (const button of controls) await expect(button).toBeEnabled();

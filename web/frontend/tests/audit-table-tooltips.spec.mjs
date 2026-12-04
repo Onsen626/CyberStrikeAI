@@ -49,7 +49,23 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
             ? ['rgb(65, 70, 76)', 'rgb(250, 249, 252)']
             : ['rgb(198, 202, 205)', 'rgb(6, 1, 10)'];
         expect(style).toEqual([...colors, '14px', '20px', '8px 12px', '8px']);
-        expect([Math.round(box.width), Math.round(box.height)]).toEqual([240, 76]);
+        const layout = await bubble.evaluate(node => {
+            const text = node.querySelector('[role="tooltip"]') || node;
+            const range = document.createRange();
+            range.selectNodeContents(text);
+            const fragments = [...range.getClientRects()].filter(fragment => fragment.width && fragment.height);
+            const style = getComputedStyle(node);
+            const lineHeight = parseFloat(style.lineHeight);
+            const firstTop = Math.min(...fragments.map(fragment => fragment.top));
+            const lines = new Set(fragments.map(fragment => Math.round((fragment.top - firstTop) / lineHeight))).size;
+            const verticalPadding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+            return { lines, expectedHeight: verticalPadding + lines * lineHeight,
+                clipped: node.scrollHeight > node.clientHeight || node.scrollWidth > node.clientWidth };
+        });
+        expect(Math.round(box.width)).toBe(240);
+        expect(layout.lines).toBeGreaterThan(1);
+        expect(Math.round(box.height)).toBe(Math.round(layout.expectedHeight));
+        expect(layout.clipped).toBe(false);
         expect(Math.round(targetBox.y - box.y - box.height)).toBe(8);
         expect(box.x).toBeGreaterThanOrEqual(0);
         expect(box.x + box.width).toBeLessThanOrEqual(width);

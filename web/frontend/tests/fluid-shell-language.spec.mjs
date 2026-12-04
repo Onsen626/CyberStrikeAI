@@ -1,6 +1,6 @@
 import { expect, test, visit } from './fixtures.mjs';
 
-test('desktop language menu selects a locale by keyboard and preserves page and direction', async ({ page, mockApi }) => {
+test('desktop language menu selects a locale by keyboard and preserves page and direction', { tag: '@other-locale' }, async ({ page, mockApi }) => {
     await visit(page, 'settings?section=models');
     const header = page.getByRole('banner');
     const trigger = label => header.getByRole('button', { name: label, exact: true });

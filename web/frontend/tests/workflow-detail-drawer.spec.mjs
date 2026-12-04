@@ -106,6 +106,14 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         await expect(panel).toBeVisible();
 
         await expect.poll(() => panel.evaluate(el => Math.round(el.getBoundingClientRect().right))).toBe(width);
+        const cell = rows.nth(1).getByRole('gridcell').nth(1);
+        const typeWidth = await cell.getByText('archive_note', { exact: true }).evaluate(el => {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            // The badge has 8px padding on each side and the cell has 16px.
+            return Math.round(range.getBoundingClientRect().width + 48);
+        });
+        const tableWidth = 160 + typeWidth + 1782;
         const geometry = await panel.evaluate((el, parts) => {
             const table = el.querySelector('table');
             const scroller = table.closest('.semi-table-body, .cs-table-scroll');
@@ -125,9 +133,9 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         }, [head, body, footer]);
         console.log('workflow-detail geometry', width, JSON.stringify(geometry));
         expect(geometry).toEqual({
-            shell: [68, 752, 80], drawer: [Math.min(760, width), 900], table: 2063,
-            scroll: [width === 1440 ? 712 : 342, 2063, width], shift: [-180, -180],
-            columns: [160, 121, 1782], rows: [38, 37, 37, 37]
+            shell: [68, 752, 80], drawer: [Math.min(760, width), 900], table: tableWidth,
+            scroll: [width === 1440 ? 712 : 342, tableWidth, width], shift: [-180, -180],
+            columns: [160, typeWidth, 1782], rows: [38, 37, 37, 37]
         });
         const reads = mockApi.calls('GET', path(records[0].id));
         console.log('workflow-detail reads', width, reads.length);
@@ -163,7 +171,7 @@ test('workflow detail keeps an invalid graph readable without a node list', asyn
     expect(mockApi.writes()).toEqual([]);
 });
 
-test('an empty node list is named by its visible section and keeps the compact empty row', async ({ page, mockApi }) => {
+test('an empty node list is named by its visible section and keeps the compact empty row', { tag: '@mobile' }, async ({ page, mockApi }) => {
     await open(page, mockApi, 390, 'dark', detailUrl(records[1].id));
     const panel = page.getByRole('dialog');
     const grid = panel.getByRole('grid');

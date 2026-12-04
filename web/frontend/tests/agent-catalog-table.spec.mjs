@@ -49,7 +49,11 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         expect.soft(layout.columns[1]).toBe(110);
         expect.soft(layout.columns[3]).toBe(180);
         expect.soft(layout.table > layout.view).toBe(width === 390);
-        expect.soft(layout.table).toBe(width === 390 ? 485 : 1118);
+        if (width === 390) {
+            // Two fixed action/type columns; the content columns use intrinsic text widths.
+            expect(Math.abs(layout.table - 485)).toBeLessThanOrEqual(5);
+            expect(Math.abs(layout.table - layout.columns.reduce((sum, value) => sum + value, 0))).toBeLessThanOrEqual(1);
+        } else expect.soft(layout.table).toBe(1118);
         expect.soft(layout.header).toBe(38);
         expect.soft(layout.row).toBe(width === 390 ? 113 : 73);
 

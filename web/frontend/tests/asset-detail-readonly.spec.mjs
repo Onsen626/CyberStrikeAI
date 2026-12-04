@@ -117,7 +117,7 @@ for (const [width, scheme, mainColor, secondaryColor] of [
     });
 }
 
-test('empty catalog details keep each fallback and omit absent query decoration', async ({ page, mockApi }) => {
+test('empty catalog details keep each fallback and omit absent query decoration', { tag: '@mobile' }, async ({ page, mockApi }) => {
     const record = { id: 'library-empty' };
     const { dialog, view, value } = await open(page, mockApi, record, [], 390, 'light');
     const target = dialog.locator('.asset-library-detail-target');

@@ -59,7 +59,7 @@ test('batch import keeps invalid rows out and retains the input after a failed s
     expect(writes[1].body).toEqual(writes[0].body);
 });
 
-test('JSON file preview keeps its row limit and cancel restores focus without a write', async ({ page, mockApi }) => {
+test('JSON file preview keeps its row limit and cancel restores focus without a write', { tag: '@mobile' }, async ({ page, mockApi }) => {
     await page.setViewportSize({ width: 390, height: 650 });
     const main = await visit(page, 'asset-library');
     const trigger = importTrigger(main);

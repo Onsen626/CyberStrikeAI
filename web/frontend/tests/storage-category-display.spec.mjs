@@ -21,7 +21,7 @@ test.afterEach(async ({ mockApi }) => {
 });
 
 for (const [theme, width] of [['light', 1280], ['dark', 390]]) {
-    test.describe(theme, () => {
+    test.describe(theme, { tag: width === 390 ? ['@mobile'] : [] }, () => {
         test.use({ appPermissions: ['auth:self', 'config:read', 'storage:read'], colorScheme: theme,
             viewport: { width, height: 860 }, reducedMotion: 'reduce' });
         test('library archive categories: values, placement, colors and complete tooltips', async ({ page, mockApi }, info) => {

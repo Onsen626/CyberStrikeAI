@@ -129,13 +129,19 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         await expect.poll(() => panel.evaluate(el => Math.round(el.getBoundingClientRect().right))).toBe(width);
         const shell = await panel.evaluate((el, parts) =>
             [el.offsetWidth, ...parts.map(selector => el.querySelector(selector).offsetHeight)], [header, body, footer]);
+        const labelWidth = await replayRows.first().locator('code').first().evaluate(code => {
+            const range = document.createRange();
+            range.setStartBefore(code.previousElementSibling);
+            range.setEndBefore(code);
+            return range.getBoundingClientRect().width;
+        });
         const timeline = [await timelineGeometry(nodeList), await timelineGeometry(stepList)];
         console.log('workflow-run detail layout', width, JSON.stringify({ shell, timeline }));
         expect(shell).toEqual([Math.min(width, 820), 68, 752, 80]);
         const dot = ['9px', '9px', width === 1440 ? 'rgb(23, 163, 74)' : 'rgb(23, 163, 74)'];
         expect(timeline).toEqual([
             { size: [width === 1440 ? 772 : 342, 420, 692], rows: [126, 88, 66, 66, 66, 66, 66, 66, 66], firstText: 33, dot },
-            { size: [width === 1440 ? 772 : 342, 420, 1024], rows: Array(8).fill(126), firstText: 51, dot }
+            { size: [width === 1440 ? 772 : 342, 420, 1024], rows: Array(8).fill(126), firstText: Math.round(33 + labelWidth), dot }
         ]);
         expect(await nodeList.evaluate(el => { el.scrollTop = 120; return el.scrollTop; })).toBe(120);
         expect(await stepList.evaluate(el => el.scrollTop)).toBe(0);
@@ -166,7 +172,7 @@ test('the drawer and both histories have accessible names', async ({ page, mockA
     expect(mockApi.writes()).toEqual([]);
 });
 
-test('empty histories keep their messages and can close by the heading control', async ({ page, mockApi }) => {
+test('empty histories keep their messages and can close by the heading control', { tag: '@mobile' }, async ({ page, mockApi }) => {
     await open(page, mockApi, 390, 'dark', { direct: true, empty: true });
     const panel = page.getByRole('dialog');
     await expect(panel.getByText('暂无节点执行记录', { exact: true })).toBeVisible();

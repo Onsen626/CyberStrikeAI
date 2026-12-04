@@ -208,7 +208,7 @@ test('390: a long role description and its workflow column are reachable in the 
 
 test.describe('visible action column with simulated permissions', () => {
     test.use({ appPermissions: ['auth:self', 'roles:read', 'roles:write', 'roles:delete'] });
-    test('keeps the default restriction and action order without activating controls', async ({ page, mockApi }) => {
+    test('keeps the default restriction and action order without activating controls', { tag: '@mobile' }, async ({ page, mockApi }) => {
         const { main, rows } = await open(page, mockApi, 390, { actions: true });
         const grid = main.getByRole('grid');
         await expect(grid.getByRole('columnheader')).toHaveText(['角色', '工具', '工作流', '操作']);

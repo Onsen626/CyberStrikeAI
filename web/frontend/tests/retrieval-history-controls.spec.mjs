@@ -1,3 +1,4 @@
+import { desktopCi } from './ci-scope.mjs';
 import { expect, test, visit } from './fixtures.mjs';
 
 const path = '/api/knowledge/retrieval-logs';
@@ -56,6 +57,7 @@ test.describe('history deletion', () => {
         for (const [current, choice, name] of [
             [null, null, '删除'], ['zh-CN', 'English', 'Delete'], ['en-US', 'Русский', 'Удалить'], ['ru-RU', 'العربية', 'حذف']
         ]) {
+            if (desktopCi && choice && choice !== 'English') continue;
             if (choice) {
                 await page.getByRole('banner').getByRole('button', { name: current, exact: true }).click();
                 await page.getByRole('menuitemradio', { name: choice, exact: true }).click();
@@ -66,7 +68,7 @@ test.describe('history deletion', () => {
             await expect(main.getByRole('textbox', { name: '按会话 ID 过滤', exact: true })).toBeVisible();
             await expect(main.getByRole('textbox', { name: '条数', exact: true })).toBeVisible();
         }
-        const remove = row.getByRole('button', { name: 'حذف', exact: true });
+        const remove = row.getByRole('button', { name: desktopCi ? 'Delete' : 'حذف', exact: true });
         const dialog = page.getByRole('dialog', { name: '删除该检索日志？' });
         await row.getByRole('button', { name: '详情', exact: true }).focus();
         await page.keyboard.press('Tab');

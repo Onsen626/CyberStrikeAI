@@ -254,7 +254,7 @@ test.describe('model channel editing', () => {
     });
 });
 
-test('model configuration remains readable with view permission', async ({ page, mockApi }) => {
+test('model configuration remains readable with view permission', { tag: '@mobile' }, async ({ page, mockApi }) => {
     mockApi.respond('GET', '/api/config', { json: modelConfig() });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/static/app/#/settings?section=models');

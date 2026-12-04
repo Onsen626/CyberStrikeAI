@@ -1,6 +1,6 @@
 import { expect, test, visit } from './fixtures.mjs';
 
-test('table header toggles only loaded and selectable rows and reports their records', async ({ page, mockApi }) => {
+test('table header toggles only loaded and selectable rows and reports their records', { tag: '@mobile' }, async ({ page, mockApi }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await visit(page, 'dashboard');
     await page.evaluate(async () => {

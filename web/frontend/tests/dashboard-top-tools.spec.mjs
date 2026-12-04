@@ -147,9 +147,16 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         const metrics = await Promise.all([list, first, rows.nth(4), rank, name, count, first.getByRole('progressbar')].map(item => item.evaluate(measure)));
         console.log('top tools metrics', width, JSON.stringify(metrics));
         const desktop = width === 1440;
-        expect(metrics.map(item => item.box)).toEqual(desktop
-            ? [[351.09, 461], [351.09, 63], [351.09, 49], [20, 24], [257.92, 20], [49.17, 16], [319.09, 4]]
-            : [[324, 461], [324, 63], [324, 49], [20, 24], [230.83, 20], [49.17, 16], [292, 4]]);
+        expect([0, 1, 2, 3, 6].map(index => metrics[index].box)).toEqual(desktop
+            ? [[351.09, 461], [351.09, 63], [351.09, 49], [20, 24], [319.09, 4]]
+            : [[324, 461], [324, 63], [324, 49], [20, 24], [292, 4]]);
+        expect(metrics.slice(4, 6).map(item => item.box[1])).toEqual([20, 16]);
+        const heading = await first.locator('.dashboard-tool-heading').boundingBox();
+        const [nameBox, countBox] = await Promise.all([name.boundingBox(), count.boundingBox()]);
+        expect(nameBox.x).toBeCloseTo(heading.x, 1);
+        expect(countBox.x + countBox.width).toBeCloseTo(heading.x + heading.width, 1);
+        expect(countBox.x - nameBox.x - nameBox.width).toBeCloseTo(12, 1);
+        expect(metrics[5].clipped).toBe(false);
         expect(metrics.slice(3, 6).map(item => item.font)).toEqual([
             ['12px', '24px', '400', desktop ? 'rgb(89, 86, 96)' : 'rgb(161, 161, 170)'],
             ['14px', '20px', '400', desktop ? 'rgb(24, 23, 27)' : 'rgb(255, 255, 255)'],
