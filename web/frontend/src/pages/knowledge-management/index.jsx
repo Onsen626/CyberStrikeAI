@@ -5,9 +5,10 @@ import { Pencil, Plus, Trash2, X } from '../../components/icons';
 import { Button as FluidButton } from '../../components/fluid/Button';
 import { RefreshButton } from '../../components/fluid/RefreshButton';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, Form, Space, Typography } from '@douyinfe/semi-ui';
+import { Form, Space } from '@douyinfe/semi-ui';
 import { FormFields, FormInput } from '../../components/fluid/forms/TextFields';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '../../components/fluid/vendor/base/select';
+import { typeClass } from '../../components/fluid/vendor/type-scale';
 import './catalog-filters.css';
 import { KnowledgeBodyField } from './KnowledgeBodyField';
 import { api } from '../../lib/http';
@@ -20,8 +21,7 @@ import { FluidDrawer } from '../../components/fluid/Drawer';
 import { ErrorBanner, KeyValueList, MarkdownView, PageHeader, SectionCard, StatGrid, toastError, toastSuccess } from '../../components/ui';
 import { formatDateTime, formatNumber } from '../../lib/format';
 
-const { Text } = Typography;
-
+const indexButtonSize = { width: 80, height: 32 };
 // Keep the existing action cell footprint on desktop and horizontally scrolled tables.
 const rowIconSize = { width: 24, height: 24 };
 const rowViewSize = { minWidth: 52, height: 24 };
@@ -136,8 +136,8 @@ export default function KnowledgeManagementPage() {
                     <Space>
                         {/* Allow repeat clicks while the catalog reads are pending. */}
                         <RefreshButton onClick={refreshAll}>刷新</RefreshButton>
-                        {canWrite && <Button onClick={() => buildIndex(false)}>构建索引</Button>}
-                        {canWrite && <Button onClick={() => buildIndex(true)}>全量重建</Button>}
+                        {canWrite && <FluidButton variant="secondary" style={indexButtonSize} onClick={() => buildIndex(false)}>构建索引</FluidButton>}
+                        {canWrite && <FluidButton variant="secondary" style={indexButtonSize} onClick={() => buildIndex(true)}>全量重建</FluidButton>}
                         {canWrite && <FluidButton variant="primary" leadingIcon={Plus} style={{ width: 104, height: 32 }}
                             onClick={() => setEditor({ item: null, form: {} })}>新增知识</FluidButton>}
                     </Space>
@@ -239,20 +239,23 @@ export default function KnowledgeManagementPage() {
                     <FluidButton type="submit" variant="primary" style={{ width: 52, height: 32 }}>检索</FluidButton>
                 </Form>
                 {searchResult && (
-                    <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                        {(searchResult.results || []).map((hit, index) => (
-                            <div key={hit.id || index} style={{ border: '1px solid var(--semi-color-border)', borderRadius: 8, padding: 12 }}>
-                                <Space>
-                                    <DisplayBadge tone="blue">#{index + 1}</DisplayBadge>
-                                    <Text strong>{hit.item?.title || hit.title || hit.id}</Text>
-                                    {hit.score !== undefined && <Text type="tertiary">相似度 {Number(hit.score).toFixed(3)}</Text>}
-                                </Space>
-                                <div style={{ marginTop: 8 }}>
-                                    <MarkdownView content={String(hit.content || hit.item?.content || '').slice(0, 600)} />
-                                </div>
-                            </div>
-                        ))}
-                        {(searchResult.results || []).length === 0 && <Text type="tertiary">没有命中结果</Text>}
+                    <div className="cs-fluid-scope">
+                        {searchResult.results?.length ? (
+                            <ol role="list" aria-label="检索结果" className="knowledge-query-results">
+                                {searchResult.results.map((hit, index) => (
+                                    <li key={hit.id || index}>
+                                        <div className="knowledge-query-heading">
+                                            <DisplayBadge tone="blue">#{index + 1}</DisplayBadge>
+                                            <strong className={typeClass('subtitle')}>{hit.item?.title || hit.title || hit.id}</strong>
+                                            {hit.score !== undefined && <span className={typeClass('subtitle')}>相似度 {Number(hit.score).toFixed(3)}</span>}
+                                        </div>
+                                        <div style={{ marginTop: 8 }}>
+                                            <MarkdownView content={String(hit.content || hit.item?.content || '').slice(0, 600)} />
+                                        </div>
+                                    </li>
+                                ))}
+                            </ol>
+                        ) : <p className={typeClass('subtitle') + ' knowledge-query-empty'}>没有命中结果</p>}
                     </div>
                 )}
             </FluidDrawer>
