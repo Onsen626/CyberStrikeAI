@@ -1,4 +1,5 @@
 /** 项目详情：概览统计、标签页与事实弹窗/详情侧栏的统一入口。 */
+import { Button as FluidButton } from '../../components/fluid/Button';
 import { useCallback, useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Space } from '@douyinfe/semi-ui';
@@ -104,9 +105,9 @@ export default function ProjectDetail({ projectId, tab, refreshToken = 0, onTabC
                             <Button onClick={() => setAddingAsset(true)}>{t('assets.addAsset', null, '新增资产')}</Button>
                         )}
                         {current && hasPermission('asset:read') && (
-                            <Button onClick={() => navigate(`/asset-library?project_id=${encodeURIComponent(projectId)}`)}>
+                            <FluidButton variant="secondary" className="project-read-button" onClick={() => navigate(`/asset-library?project_id=${encodeURIComponent(projectId)}`)}>
                                 {t('assets.projectAssets', null, '项目资产')}
-                            </Button>
+                            </FluidButton>
                         )}
                         <RefreshButton
                             variant="ghost"

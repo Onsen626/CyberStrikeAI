@@ -283,7 +283,7 @@ npx playwright test -c "$ISSUE10_STATIC/node.config.mjs" agent-catalog-editor-te
 | `deep-assessments` | [定向用例](../../web/frontend/tests/read-only-progress-surfaces.spec.mjs) | 列表进度已有验证；表单和其他图表待验。 | 只读覆盖；测评及任务行为未执行。 | 首访通过 |
 | `hitl` | [定向用例](../../web/frontend/tests/hitl-log-table.spec.mjs) | 日志列表、筛选和抽屉已有验证；审批面板其他控件待验。 | 日志分页及只读详情已有回归；审批策略未检查或修改。 | 首访通过 |
 | `tool-guard` | [定向用例](../../web/frontend/tests/settings-tab-navigation.spec.mjs) | 已合并至设置分区；不计独立页面替换。 | 原地址重定向至设置的调用拦截页签；只读账号保存入口禁用。 | 旧地址重定向，桌面与手机通过 |
-| `projects` | [定向用例](../../web/frontend/tests/project-record-edit-draft.spec.mjs) | 目录和详情摘要已验证；[记录摘要、显示选项及置顶](#项目记录的八个控件)已验证；列表与编辑表单的四个选择器因展开后键盘焦点不同保留。[设置状态选择器](../../web/frontend/tests/project-settings-status.md)因键盘高亮差异保留。 | 全表单正反向 Tab、关闭返回焦点；已有草稿、失败重试及分页证据。 | 首访通过 |
+| `projects` | [定向用例](../../web/frontend/tests/project-record-edit-draft.spec.mjs) | 目录和详情摘要已验证；[项目资产导航和记录详情关闭](#项目详情的两个只读按钮)已验证；[记录摘要、显示选项及置顶](#项目记录的八个控件)已验证；列表与编辑表单的四个选择器因展开后键盘焦点不同保留。[设置状态选择器](../../web/frontend/tests/project-settings-status.md)因键盘高亮差异保留。 | 全表单正反向 Tab、关闭返回焦点；已有草稿、失败重试及分页证据。 | 首访通过 |
 | `asset-overview` | [定向用例](../../web/frontend/tests/asset-overview-long-text.spec.mjs) | 只读字体、长文字提示、周期和进度条已验证；其他操作入口未验。 | 目标和来源列在桌面和窄屏均可悬停、聚焦、Escape 关闭。 | 首访通过 |
 | `asset-library` | [定向用例](../../web/frontend/tests/local-import-skill-cancel.spec.mjs) | 导入预览及取消已验证；[环境选择](../../web/frontend/tests/asset-editor-environment-keyboard.md)重开后的键盘高亮不同；[标签输入](../../web/frontend/tests/asset-editor-tags.md)在输入法回车、分隔和标签按键上有差异。其他表单待验。 | 页内菜单、预览、空态及焦点有证据；实际导入未执行。 | 首访通过 |
 | `info-collect` | [源码与外壳核对](../../web/frontend/tests/ui-inventory.test.mjs) | 仅外壳；查询表单及结果区域待验。 | 首次打开不启动查询；其他权限和手机交互待验。 | 首访通过 |
@@ -404,3 +404,20 @@ npx playwright test project-record-edit-draft -g "$pattern" --reporter=list --ti
 上述三次对照依次为原版 4/4、组合使用原展开键 0/4、组合使用下方向键展开 2/4。四处均缺少原回车展开行为，两处编辑字段还有确认值差异；未增加键盘事件处理或修改共享组件。
 
 保留原实现后，开发服务完整记录表单测试 13/13，临时生产包的四项选择器检查 4/4，完整 Node 检查 19/19。
+
+### 项目详情的两个只读按钮
+
+基线 `9f718bc3`。复用 [项目概要测试](../../web/frontend/tests/project-summary-display.spec.mjs) 和 [刷新及只读权限用例](../../web/frontend/tests/project-detail-refresh.spec.mjs)。桌面浅色和窄屏深色分别为 1440 和 390 像素。两处仅替换按钮和对应样式，保留原回调。
+
+| 位置 | 基线与 Fluid 实测 |
+| --- | --- |
+| `projects/detail.jsx`：“项目资产” | 中文按钮 80 × 32 像素。Tab 进入刷新按钮，Shift+Tab 返回。鼠标、回车和空格每次只产生一次导航。虚构项目 ID 为 `library&edition=2`，浏览器拦截到的目的地址始终为 `#/asset-library?project_id=library%26edition%3D2`。保留 `asset:read` 条件，未打开资产库。 |
+| `projects/fact-detail.jsx`：页脚“关闭” | 中文按钮 52 × 32 像素。打开馆藏记录并读取模拟正文后，鼠标、回车和空格均关闭抽屉，焦点回到打开它的同一条记录摘要。未操作编辑按钮，没有写请求。 |
+
+从 `web/frontend` 运行：
+```sh
+npx playwright test project-summary-display -g 'directory navigation' --reporter=list
+npx playwright test project-summary-display project-detail-refresh --workers=2 --reporter=list
+npx playwright test -c "$ISSUE10_STATIC/node.config.mjs" project-summary-display -g 'directory navigation' --reporter=list
+```
+在基线临时副本加入新测试，第一条命令的两项用例均在 Fluid 按钮检查处失败，原有尺寸和交互检查通过。替换后，开发服务回归 7/7，临时生产包定向 2/2。生产包构建与服务配置沿用本文的 `ISSUE10_STATIC` 步骤。

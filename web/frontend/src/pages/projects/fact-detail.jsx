@@ -1,4 +1,5 @@
 /** 事实详情侧栏：完整 body（Markdown）、元数据与入/出边。 */
+import { Button as FluidButton } from '../../components/fluid/Button';
 import { Button, Empty, Space, Tag, Typography } from '@douyinfe/semi-ui';
 import { FluidDrawer } from '../../components/fluid/Drawer';
 import { api } from '../../lib/http';
@@ -37,7 +38,7 @@ export default function FactDetailSheet({ projectId, factKey, visible, canWrite,
                     <Button disabled={!canWrite || !fact} onClick={() => onEdit?.(factKey)}>
                         {t('common.edit', null, '编辑')}
                     </Button>
-                    <Button onClick={onClose}>{t('common.close', null, '关闭')}</Button>
+                    <FluidButton variant="secondary" className="project-read-button" onClick={onClose}>{t('common.close', null, '关闭')}</FluidButton>
                 </Space>
             )}
         >

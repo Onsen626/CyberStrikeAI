@@ -67,3 +67,68 @@ for (const [width, theme, active] of [[1440, 'light', true], [390, 'dark', false
         expect(mockApi.writes()).toEqual([]);
     });
 }
+
+test.describe('project read-only buttons', () => {
+    test.use({ appPermissions: ['auth:self', 'project:read', 'asset:read'] });
+    for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
+        test(width + 'px ' + theme + ' directory navigation and record footer', async ({ page, mockApi }) => {
+            const project = { id: 'library&edition=2', name: '地方志目录', status: 'active' };
+            const entry = { id: 'book-1', fact_key: 'catalog.edition', summary: '馆藏版本说明', body: '阅览室藏本' };
+            const base = '/api/projects/' + project.id;
+            mockApi.respond('GET', '/api/projects', { json: { projects: [project], total: 1 } });
+            mockApi.respond('GET', '/api/projects/dashboard-summary', { json: {} });
+            mockApi.respond('GET', base, { json: project });
+            mockApi.respond('GET', base + '/stats', { json: {} });
+            mockApi.respond('GET', base + '/facts', (_, url) => ({ json: url.searchParams.has('fact_key') ? entry : [entry] }));
+            await page.setViewportSize({ width, height: 850 });
+            await page.emulateMedia({ colorScheme: theme });
+            const main = await visit(page, 'projects?id=' + encodeURIComponent(project.id) + '&tab=facts');
+            const nav = main.locator('.project-detail-head').getByRole('button', { name: label('assets.projectAssets'), exact: true });
+            const opener = main.getByRole('button', { name: entry.summary, exact: true });
+            const drawer = page.getByRole('dialog', { name: label('projects.factDetails'), exact: true });
+            const close = drawer.locator('.cs-fluid-drawer-footer').getByRole('button', { name: label('common.close'), exact: true });
+            await page.evaluate(() => {
+                window.directoryRoutes = [];
+                for (const method of ['pushState', 'replaceState']) {
+                    const original = history[method];
+                    history[method] = function (state, title, url) {
+                        if (url != null) {
+                            window.directoryRoutes.push(new URL(url, location.href).hash);
+                            return;
+                        }
+                        return original.apply(this, arguments);
+                    };
+                }
+            });
+            async function checkSize(button, expectedWidth) {
+                await expect(button).toHaveCSS('height', '32px');
+                await expect(button).toHaveCSS('width', expectedWidth);
+                await expect(button).toHaveCSS('padding-inline-start', '12px');
+                await expect(button).toHaveCSS('color', theme === 'light' ? 'rgb(124, 58, 237)' : 'rgb(255, 255, 255)');
+            }
+            await checkSize(nav, '80px');
+            await nav.focus();
+            await page.keyboard.press('Tab');
+            await expect(main.locator('.project-detail-head').getByRole('button', { name: /刷新$/ })).toBeFocused();
+            await page.keyboard.press('Shift+Tab');
+            await expect(nav).toBeFocused();
+            const routes = [];
+            for (const action of ['Enter', 'Space', 'click']) {
+                if (action === 'click') await nav.click(); else await nav.press(action);
+                routes.push('#/asset-library?project_id=library%26edition%3D2');
+                expect(await page.evaluate(() => window.directoryRoutes)).toEqual(routes);
+                await opener.press('Enter');
+                await expect(drawer.getByText(entry.body, { exact: true })).toBeVisible();
+                if (action === 'Enter') {
+                    await checkSize(close, '52px');
+                    await expect.soft(close).toHaveClass(/cs-fluid-control/, { timeout: 300 });
+                }
+                if (action === 'click') await close.click(); else await close.press(action);
+                await expect(drawer).toBeHidden();
+                await expect(opener).toBeFocused();
+            }
+            expect(mockApi.writes()).toEqual([]);
+            await expect(nav).toHaveClass(/cs-fluid-control/, { timeout: 300 });
+        });
+    }
+});

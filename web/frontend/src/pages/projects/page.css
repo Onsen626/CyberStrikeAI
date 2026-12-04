@@ -486,3 +486,16 @@
     cursor: pointer;
 }
 input.project-fact-summary { width: 100%; height: 32px; box-sizing: border-box; }
+
+.project-read-button.cs-fluid-control {
+    --tint: var(--cs-nav-selected);
+    --tint-hover: var(--semi-color-fill-1);
+    height: 32px;
+    padding-inline: 12px;
+    border-radius: 6px;
+    color: var(--penny-primary);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+}
+html[data-theme="dark"] .project-read-button.cs-fluid-control { color: var(--cs-action-text); }
