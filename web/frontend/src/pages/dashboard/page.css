@@ -5,6 +5,17 @@
 .dashboard-page > .cs-error-banner { margin-bottom: 0; }
 .dashboard-page .cs-section-card,
 .dashboard-page .cs-stat-card { min-width: 0; border-radius: var(--cs-radius); box-shadow: var(--cs-card-shadow); }
+.dashboard-directory-button.cs-fluid-control {
+    height: 24px;
+    padding: 2px 12px;
+    gap: 8px;
+    border-radius: 6px;
+    color: var(--penny-primary);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+}
+html[data-theme="dark"] .dashboard-directory-button.cs-fluid-control { color: var(--cs-action-text); }
 .dashboard-page .cs-section-card .cs-card-header { padding: 20px 20px 0; gap: 12px; flex-wrap: wrap; }
 .dashboard-page .cs-section-card .cs-card-content { padding: 16px 20px 20px; }
 .dashboard-page .cs-section-title { font-size: 15px; }

@@ -278,7 +278,7 @@ npx playwright test -c "$ISSUE10_STATIC/node.config.mjs" agent-catalog-editor-te
 <!-- issue10-criteria-start -->
 | 原入口 | 条件 1：源码清单之外的代表证据 | 条件 2：替换、待验或例外 | 条件 3：已核对与仍开放的行为 | 条件 4：生产静态包 |
 | --- | --- | --- | --- | --- |
-| `dashboard` | [定向用例](../../web/frontend/tests/dashboard-recent-projects.spec.mjs) | 摘要卡、进度条和近期目录已有回归；各图表及其余操作按钮仍待对照。 | 桌面与窄屏的名称换行、键盘导航和刷新有证据；其余图表未全验。 | 首访通过 |
+| `dashboard` | [定向用例](../../web/frontend/tests/dashboard-recent-projects.spec.mjs) | 摘要卡、进度条和近期目录已有回归；[“全部项目”和“查看全部”](#仪表盘目录按钮)已验证。其余图表与操作按钮仍待对照。 | 桌面与窄屏的名称换行、键盘导航和刷新有证据；其余图表未全验。 | 首访通过 |
 | `chat` | [定向用例](../../web/frontend/tests/chat-history-list.spec.mjs) | 侧栏目录、加载和筛选已验证；输入区及审批卡按专项保留。 | 已有输入草稿、换行与历史阅读位置用例；#19 和人工浅深色检查单独结论。 | 首访通过 |
 | `deep-assessments` | [定向用例](../../web/frontend/tests/read-only-progress-surfaces.spec.mjs) | 列表进度已有验证；表单和其他图表待验。 | 只读覆盖；测评及任务行为未执行。 | 首访通过 |
 | `hitl` | [定向用例](../../web/frontend/tests/hitl-log-table.spec.mjs) | 日志列表、筛选和抽屉已有验证；审批面板其他控件待验。 | 日志分页及只读详情已有回归；审批策略未检查或修改。 | 首访通过 |
@@ -345,3 +345,11 @@ npx playwright test -c "$ISSUE10_STATIC/node.config.mjs" knowledge-table fluid-s
 ```
 
 本地结果：开发服务 8/8，临时生产包 8/8。仓库根目录运行 `node --test web/frontend/tests/*.test.mjs`，19/19 通过。未运行远端 CI。
+
+### 仪表盘目录按钮
+
+在 `d87c7c83` 上，两个原按钮的读屏名称都包含末尾图标名 `arrow_right`。保留原图标及名称。桌面浅色（1440 像素）和窄屏深色（390 像素）均检查按钮高度 24 像素、左右各 12 像素、文字与右箭头间距 8 像素，以及 16 × 16 像素的箭头垂直居中。两种主题分别保留原紫色和白色。Tab 移出再按 Shift+Tab 返回按钮；分别使用回车、空格、鼠标点击，每次只新增一个目的地址：“全部项目”前往 `#/projects`，“查看全部”前往 `#/vulnerabilities`。测试拦截导航，只读取仪表盘模拟数据。
+
+从 `web/frontend` 运行 `npx playwright test dashboard-recent-records -g 'directory header' --reporter=list`。基线的两项用例在检查 Fluid 按钮时失败；替换后，开发服务和临时生产包各通过 2/2。生产包使用本文的静态服务配置，在命令的 `test` 后加入 `-c "$ISSUE10_STATIC/node.config.mjs"`。基线与修改版均未打开目的页面。
+
+开发服务回归：`npx playwright test dashboard-recent-records dashboard-recent-projects --workers=2 --reporter=list` 通过 18/18。仓库根目录运行 `node --test web/frontend/tests/*.test.mjs` 通过 19/19。

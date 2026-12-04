@@ -297,7 +297,7 @@ export default function DashboardPage() {
                     />
                     <SectionCard
                         title={t('dashboard.recentVulns', null, '最近漏洞')}
-                        extra={<Button theme="borderless" size="small" icon={<IconArrowRight />} iconPosition="right" onClick={() => navigate('/vulnerabilities')}>查看全部</Button>}
+                        extra={<FluidButton variant="ghost" className="dashboard-directory-button" trailingIcon={IconArrowRight} onClick={() => navigate('/vulnerabilities')}>查看全部</FluidButton>}
                     >
                         <RecentVulnerabilities data={data?.vulnList} loading={loading} onOpen={id => navigate(`/vulnerabilities?id=${encodeURIComponent(id)}`)} />
                     </SectionCard>
@@ -305,7 +305,7 @@ export default function DashboardPage() {
                 <div className="dashboard-column">
                     <SectionCard
                         title={t('dashboard.projects', null, '项目概览')}
-                        extra={<Button theme="borderless" size="small" icon={<IconArrowRight />} iconPosition="right" onClick={() => navigate('/projects')}>全部项目</Button>}
+                        extra={<FluidButton variant="ghost" className="dashboard-directory-button" trailingIcon={IconArrowRight} onClick={() => navigate('/projects')}>全部项目</FluidButton>}
                     >
                         <ProjectSummary summary={data?.projectSummary} loading={loading} onOpen={openProject} />
                     </SectionCard>
