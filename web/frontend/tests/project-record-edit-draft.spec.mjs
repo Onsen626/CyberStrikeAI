@@ -67,3 +67,41 @@ for (const [width, colorScheme] of [[1440, 'light'], [390, 'dark']]) {
         });
     });
 }
+
+for (const [width, colorScheme] of [[1440, 'light'], [390, 'dark']]) {
+    test.describe(width + ' ' + colorScheme + ' complete form', () => {
+        test.use({ viewport: { width, height: 900 }, colorScheme, appPermissions: ['auth:self', 'project:read', 'project:write'] });
+        for (const confidence of ['confirmed', 'tentative']) test('Tab order for ' + confidence, async ({ page, mockApi }) => {
+            const entry = { ...record, confidence };
+            mockApi.respond('GET', facts, (_, url) => ({ json: url.searchParams.has('fact_key') ? entry : [entry] }));
+            const main = await visit(page, 'projects?id=' + PROJECT.id + '&tab=facts');
+            const edit = button(main.getByRole('row').filter({ hasText: entry.fact_key }), label('common.edit'));
+            await edit.press('Enter');
+            const dialog = page.getByRole('dialog', { name: label('projects.editFact') });
+            const close = button(dialog, label('common.close'));
+            const key = dialog.getByPlaceholder('target/primary_domain', { exact: true });
+            await expect(key).toHaveValue(entry.fact_key);
+            const note = dialog.getByPlaceholder(label('projects.confirmationNotePlaceholder', '说明为何把这条事实标为已确认'));
+            await expect(note).toBeEnabled({ enabled: confidence === 'confirmed' });
+            const stops = [
+                close, key, dialog.getByRole('combobox').first(), dialog.getByPlaceholder(/摘要：/),
+                dialog.getByRole('combobox').last(), dialog.getByPlaceholder(label('projects.optional'), { exact: true }),
+                ...(confidence === 'confirmed' ? [note] : []), dialog.getByPlaceholder(/^##/),
+                dialog.getByPlaceholder(label('projects.factLinksPlaceholder')), dialog.getByRole('checkbox'),
+                button(dialog, label('common.cancel')), button(dialog, label('projects.saveChanges'))
+            ];
+            await expect(dialog).toBeFocused();
+            for (const stop of [...stops, close]) {
+                await page.keyboard.press('Tab');
+                await expect(stop).toBeFocused();
+            }
+            for (const stop of [...stops].reverse()) {
+                await page.keyboard.press('Shift+Tab');
+                await expect(stop).toBeFocused();
+            }
+            await page.keyboard.press('Escape');
+            await expect(edit).toBeFocused();
+            expect(mockApi.writes()).toEqual([]);
+        });
+    });
+}

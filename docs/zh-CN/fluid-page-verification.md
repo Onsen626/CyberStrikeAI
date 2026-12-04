@@ -6,6 +6,8 @@
 
 [控件源码清单](fluid-controls-inventory.md#页面清单)按页面列出控件和文件。下表记录已有的浏览器证据，以及需要继续处理或单独核对的控件。所有本地浏览器证据均来自模拟数据。只打开页面的用例不计入交互验收；四页的人工验收和统一远端 CI 另见[环 2 核查记录](fluid-status-text-review.md)。
 
+[按原规格 31 个入口查看四项验收结论与剩余事项](#issue10-criteria)。
+
 阅读方法：第三栏列出可复查的行为证据；第四栏说明已覆盖的范围，并记录其余需要实现或对照的控件。第五栏仅列出候选与原控件的具体行为差异。空栏表示尚无已确认的差异。仅核对外壳的页面，内部控件等效性仍待验证；本批不操作执行类入口。
 
 | 页面 | 进度 | 已有验证依据 | 已覆盖的细节、待迁移或待对照的控件 | 已有对照证明的保留项 |
@@ -169,7 +171,7 @@ npx playwright test -c "$ISSUE10_STATIC/node.config.mjs" api-docs-catalog api-re
 
 | 控件或位置 | 保留现有实现的原因及证据 |
 | --- | --- |
-| 项目记录编辑器的摘要输入框、分类与置信度选择器、置顶复选框 | [字段源码](../../web/frontend/src/pages/projects/fact-form.jsx)仍管理草稿和弹层位置；[记录确认用例](../../web/frontend/tests/project-fact-confirmation.md)覆盖确认操作；[已有记录编辑](#record-role-drafts)已验证原字段、校验、失败草稿和取消。未逐项验收全表单 Tab 顺序。 |
+| 项目记录编辑器的摘要输入框、分类与置信度选择器、置顶复选框 | [字段源码](../../web/frontend/src/pages/projects/fact-form.jsx)仍管理草稿和弹层位置；[记录确认用例](../../web/frontend/tests/project-fact-confirmation.md)覆盖确认操作；[已有记录编辑](#record-role-drafts)已验证原字段、校验、失败草稿和取消。正反向 Tab 顺序及禁用字段现已[复验](#issue10-criteria)。 |
 | 资产概览表格中的截断提示；资产导入的文件选择和文本预览 | [概览源码](../../web/frontend/src/pages/asset-overview/index.jsx)的 TooltipText 已验证悬停与焦点；[导入弹窗](../../web/frontend/src/pages/asset-library/components/AssetImportModal.jsx)的文件选择、取消、预览与错误反馈已[验证](#asset-preview-skill-cancel)，未提交导入。已有[资产归属选择器用例](../../web/frontend/tests/asset-project-picker.spec.mjs)覆盖筛选、清除和取消，不重复计为缺口。 |
 | 资产编辑器的环境选择、标签输入 | 已比较候选组件。[环境选择](../../web/frontend/tests/asset-editor-environment-keyboard.md)清空后重新展开时首次方向键不同；[标签输入](../../web/frontend/tests/asset-editor-tags.md)的输入法回车、超限片段及标签按键行为不同。保留原组件。 |
 | 智能体目录行内详情按钮、编辑表单的名称和说明 | [目录源码](../../web/frontend/src/pages/agents-management/index.jsx)保留原按钮与表单；[详情抽屉](../../web/frontend/tests/agent-catalog-detail.spec.mjs)已有焦点回归，[编辑入口和两个文字字段](#editor-filter-menus)已核对原值、Tab 顺序和取消后的恢复，提交校验未在此批运行。 |
@@ -254,3 +256,63 @@ npx playwright test -c "$ISSUE10_STATIC/node.config.mjs" agent-catalog-editor-te
 本段只覆盖上述普通字段、筛选和菜单；不以这些结果作为整页迁移、智能体执行或授权写入的验收记录。
 
 本地结果：开发服务 12/12，临时生产包 12/12，完整 Node 检查 18/18。远端 CI 未运行。
+
+
+<a id="issue10-criteria"></a>
+
+### #10 四项验收条件：31 个原入口
+
+**结论：#10 继续开放。** 已按[父规格 #4](https://github.com/Onsen626/CyberStrikeAI/issues/4)原顺序核对 31 个入口。以下结论限于本地分支，未修改 PR #29 的固定提交 `1e970cea`，也未据此判定该提交的 CI 结果。
+
+1. **控件及证据位置。** 29 个注册页面均可在[生成的源码清单](fluid-controls-inventory.md#页面清单)按入口查到直接引用和源文件；同文另列公共外壳与共享组件内部的控件。上文五列表记录每页的控件位置、浏览器证据、功能缺口和保留理由。下表第一栏之后列出一项可复查的代表证据。仅检查源码或外壳的入口不计入交互验收。
+2. **等效替换。** 表中“待验”表示尚缺候选替换或组合的行为对照，不计为已完成；“原行为通过”仅说明原控件通过了列出的用例。已证实有差异的候选单独列出。历史上失败、后来已修复的候选不列为当前例外。
+3. **结构与使用行为。** 单列已核对的入口、权限提示、移动布局或键盘行为。四个独立入口指知识管理、检索历史、技能管理和技能状态。工作流结构及聊天输入与阅读位置分别核对；不同权限和窗口尺寸的人工验收沿用[原记录](fluid-status-text-review.md)，未完成项继续开放。
+4. **首次访问与生产资源。** “首访”均指本次在新建的本地生产静态包运行[逐页测试](../../web/frontend/tests/ui.spec.mjs)的对应 `registry: 页面名` 用例：29 项均通过，包含页面标题、模拟读取、零业务写入和无未捕获异常。两个旧入口单独检查。该列不证明所有延迟打开的控件、部署环境资源或首访性能。临时构建与本工作分支已提交的 `web/static/app` 目录比对有差异（`diff -qr` 退出 1）；资源一致性和远端 CI 均留给固定版本的集成验收。
+
+<!-- issue10-criteria-start -->
+| 原入口 | 条件 1：源码清单之外的代表证据 | 条件 2：替换、待验或例外 | 条件 3：已核对与仍开放的行为 | 条件 4：生产静态包 |
+| --- | --- | --- | --- | --- |
+| `dashboard` | [定向用例](../../web/frontend/tests/dashboard-recent-projects.spec.mjs) | 摘要卡、进度条和近期目录已有回归；各图表及其余操作按钮仍待对照。 | 桌面与窄屏的名称换行、键盘导航和刷新有证据；其余图表未全验。 | 首访通过 |
+| `chat` | [定向用例](../../web/frontend/tests/chat-history-list.spec.mjs) | 侧栏目录、加载和筛选已验证；输入区及审批卡按专项保留。 | 已有输入草稿、换行与历史阅读位置用例；#19 和人工浅深色检查单独结论。 | 首访通过 |
+| `deep-assessments` | [定向用例](../../web/frontend/tests/read-only-progress-surfaces.spec.mjs) | 列表进度已有验证；表单和其他图表待验。 | 只读覆盖；测评及任务行为未执行。 | 首访通过 |
+| `hitl` | [定向用例](../../web/frontend/tests/hitl-log-table.spec.mjs) | 日志列表、筛选和抽屉已有验证；审批面板其他控件待验。 | 日志分页及只读详情已有回归；审批策略未检查或修改。 | 首访通过 |
+| `tool-guard` | [定向用例](../../web/frontend/tests/settings-tab-navigation.spec.mjs) | 已合并至设置分区；不计独立页面替换。 | 原地址重定向至设置的调用拦截页签；只读账号保存入口禁用。 | 旧地址重定向，桌面与手机通过 |
+| `projects` | [定向用例](../../web/frontend/tests/project-record-edit-draft.spec.mjs) | 目录和详情摘要已验证；记录表单原行为通过，其他选择器组合待验。[设置状态选择器](../../web/frontend/tests/project-settings-status.md)因键盘高亮差异保留。 | 全表单正反向 Tab、关闭返回焦点；已有草稿、失败重试及分页证据。 | 首访通过 |
+| `asset-overview` | [定向用例](../../web/frontend/tests/asset-overview-long-text.spec.mjs) | 只读字体、长文字提示、周期和进度条已验证；其他操作入口未验。 | 目标和来源列在桌面和窄屏均可悬停、聚焦、Escape 关闭。 | 首访通过 |
+| `asset-library` | [定向用例](../../web/frontend/tests/local-import-skill-cancel.spec.mjs) | 导入预览及取消已验证；[环境选择](../../web/frontend/tests/asset-editor-environment-keyboard.md)重开后的键盘高亮不同；[标签输入](../../web/frontend/tests/asset-editor-tags.md)在输入法回车、分隔和标签按键上有差异。其他表单待验。 | 页内菜单、预览、空态及焦点有证据；实际导入未执行。 | 首访通过 |
+| `info-collect` | [源码与外壳核对](../../web/frontend/tests/ui-inventory.test.mjs) | 仅外壳；查询表单及结果区域待验。 | 首次打开不启动查询；其他权限和手机交互待验。 | 首访通过 |
+| `vulnerabilities` | [定向用例](../../web/frontend/tests/fluid-record-tables.spec.mjs) | 已验证只读表格；带操作权限的嵌套抽屉待验，保留旧实现。 | 已有选中与行操作分离的证据；权限组合及嵌套弹窗未全验。 | 首访通过 |
+| `tasks` | [定向用例](../../web/frontend/tests/task-tabs.spec.mjs) | 队列表格、分页和页签已验证；其他录入控件待验。 | 已核对页签、浏览器返回及既有查询；运行控制未验。 | 首访通过 |
+| `workflows` | [定向用例](../../web/frontend/tests/workflow-tabs.spec.mjs) | 目录和历史表格、页签、只读详情已验证；配置编辑器待验。 | 保留结构、深链接和分页；节点编辑和运行行为未验。 | 首访通过 |
+| `webshell` | [源码与外壳核对](../../web/frontend/tests/ui-inventory.test.mjs) | 仅外壳；连接资料、详情显示和内部控件待验。 | 保留入口；连接、文件及终端交互未验。 | 首访通过 |
+| `c2-listeners` | [源码与外壳核对](../../web/frontend/tests/ui-inventory.test.mjs) | 仅外壳；页面内表单和状态显示待验。 | 保留入口；启停、权限及手机交互未验。 | 首访通过 |
+| `c2-sessions` | [源码与外壳核对](../../web/frontend/tests/ui-inventory.test.mjs) | 仅外壳；只读详情和内部页签待验。 | 保留入口；会话操作及手机布局未全验。 | 首访通过 |
+| `c2-tasks` | [源码与外壳核对](../../web/frontend/tests/ui-inventory.test.mjs) | 仅外壳；记录筛选、列表和输入控件待验。 | 保留入口；任务操作及权限组合未验。 | 首访通过 |
+| `c2-payloads` | [源码与外壳核对](../../web/frontend/tests/ui-inventory.test.mjs) | 仅外壳；资料表单与页面内展示待验。 | 保留入口；生成和运行均未验。 | 首访通过 |
+| `c2-events` | [源码与外壳核对](../../web/frontend/tests/ui-inventory.test.mjs) | 仅外壳；事件筛选和详情抽屉待验。 | 保留入口；筛选键盘顺序及手机详情待验。 | 首访通过 |
+| `c2-profiles` | [源码与外壳核对](../../web/frontend/tests/ui-inventory.test.mjs) | 仅外壳；配置表单和字段反馈待验。 | 保留入口；未操作配置或核对全部权限。 | 首访通过 |
+| `chat-files` | [定向用例](../../web/frontend/tests/chat-files-row-navigation.spec.mjs) | 所列普通控件已验；保留原生文件选择，真实文件传输未验。 | 列表导航、键盘及草稿有用例；实际上传下载未验。 | 首访通过 |
+| `mcp-monitor` | [定向用例](../../web/frontend/tests/public-navigation.spec.mjs) | 独立页面已撤回。旧页头刷新和状态选择器的候选差异仅作历史记录。 | 导航不再列出该页，旧网址显示 404，不读取监控数据。 | 旧网址 404，桌面与手机通过 |
+| `mcp-management` | [源码与外壳核对](../../web/frontend/tests/ui-inventory.test.mjs) | 仅外壳；目录、表单及页面操作按钮待验。 | 入口保留；接入与启停操作未验。 | 首访通过 |
+| `knowledge-retrieval-logs` | [定向用例](../../web/frontend/tests/retrieval-history-controls.spec.mjs) | 所列目录、筛选、分页与详情已验；人工检查仍开放。 | 独立入口已打开；键盘刷新、截断提示、取消回焦有证据。 | 首访通过 |
+| `knowledge-management` | [定向用例](../../web/frontend/tests/knowledge-readonly-records.spec.mjs) | 目录、只读结果和检索表单已验；保留字段校验与布局依赖，其余表单仍按控件核对。 | 独立入口已打开；目录焦点、权限及取消有证据。 | 首访通过 |
+| `skills-monitor` | [定向用例](../../web/frontend/tests/skill-stats-refresh.spec.mjs) | 刷新和统计文字已有替换；清空按钮显隐及取消通过，未验证实际清空。 | 独立入口已打开；键盘等待状态及鼠标重复点击有证据。 | 首访通过 |
+| `skills-management` | [定向用例](../../web/frontend/tests/fluid-skills.spec.mjs) | 目录、普通资料表单和刷新已验，字段校验沿用原组件。 | 独立入口已打开；权限与草稿有用例，人工主题检查仍开放。 | 首访通过 |
+| `agents-management` | [定向用例](../../web/frontend/tests/agent-catalog-display.spec.mjs) | 目录和普通编辑字段已验；其他配置字段待验。 | 本次复验目录名称、标签、说明和焦点；未执行代理。 | 首访通过 |
+| `roles-management` | [定向用例](../../web/frontend/tests/roles-catalog-display.spec.mjs) | 目录已迁移；筛选与跨页勾选已验，其他编辑器选择菜单待验。 | 本次复验目录首末页和窄屏滚动；角色能力和写入未验。 | 首访通过 |
+| `platform-rbac` | [定向用例](../../web/frontend/tests/rbac-page-display.spec.mjs) | 目录、普通字段、三个抽屉的菜单已验；凭据及分配表单其余控件待验。 | 已核对菜单位于抽屉内、Escape 和返回焦点；未授权写入。 | 首访通过 |
+| `settings` | [定向用例](../../web/frontend/tests/settings-tab-navigation.spec.mjs) | 各分区部分已验；[审计双日期](../../web/frontend/tests/audit-dates/README.md)的直接候选缺少秒级输入，组合候选未保留原清除入口且依赖未声明参数，保留原组件。 | 设置页签、受限读取及手机导航有用例；#24 与人工验收独立记录。 | 首访通过 |
+| `api-docs` | [定向用例](../../web/frontend/tests/api-docs-catalog.spec.mjs) | 只读目录、选择、筛选、加载及错误提示已验；调试表单未验。 | 已核对键盘选择、焦点及空态；未发送示例请求。 | 首访通过 |
+<!-- issue10-criteria-end -->
+
+**本次表单检查。** 在 `3c5709f7` 的应用源码上增加测试，提交 `62dab3ed`。从抽屉取得焦点开始，依次检查关闭、记录标识、分类、摘要、置信度、关联 ID、审核说明、正文、关系、置顶、取消、保存，以及从末尾返回开头；随后用 Shift+Tab 逆序检查。待确认记录跳过已禁用的审核说明。Escape 回到原编辑按钮，整个用例没有写请求。开发服务 4/4，无需修改产品代码。
+
+**本次本地复验命令和结果。** 在 `web/frontend` 内取消设置 `CI` 和 `FRONTEND_CI_SCOPE`；生产包使用前文同一套临时目录、Node 静态服务和模拟读取配置。
+
+```sh
+npx playwright test project-record-edit-draft -g 'Tab order' --workers=1 --reporter=list
+npx playwright test -c "$ISSUE10_STATIC/node.config.mjs" ui.spec.mjs project-record-edit-draft roles-catalog-display agent-catalog-display -g 'registry: every lazy page|Tab order for|default role, 20 per page|catalog tags, filenames' --workers=3 --reporter=list
+npx playwright test -c "$ISSUE10_STATIC/node.config.mjs" public-navigation settings-tab-navigation -g 'public navigation at|keeps the existing read-only policy and route' --workers=2 --reporter=list
+```
+
+静态包第一组 37/37（29 页首访、4 项表单、4 项普通目录），第二组 4/4（两个旧入口，各两个视口）。从仓库根目录执行 `go test ./internal/app -run TestSPA -count=1` 通过，使用的是本分支仓库内的入口和资源。新增清单完整性测试最初匹配 0 行，补齐后 31 个原入口各出现一次，代表证据文件均存在；与 #4 原表逐行比对，顺序一致。`node --test web/frontend/tests/*.test.mjs` 共 19 项通过。所有新提交只包含测试和记录。
