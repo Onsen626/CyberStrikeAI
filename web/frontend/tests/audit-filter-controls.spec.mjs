@@ -1,11 +1,11 @@
+import { visitSectionFixture } from './retired-section.mjs';
 import { readFileSync } from 'node:fs';
-import { test, expect, visit } from './fixtures.mjs';
+import { test, expect } from './fixtures.mjs';
 
 const logs = '/api/audit/logs';
 const summary = '/api/audit/summary';
 const meta = '/api/audit/meta';
 const message = '河岸图书馆归还登记';
-const route = 'settings?section=audit';
 const response = { json: { total: 45, logs: [{ id: 'river-library', message, actor: '馆员' }] } };
 const reads = (mockApi, path) => mockApi.calls('GET', path).map(r => Object.fromEntries(new URLSearchParams(r.query)));
 const last = (mockApi, path) => reads(mockApi, path).at(-1);
@@ -48,7 +48,7 @@ test.describe('audit reader', () => {
             });
             await page.setViewportSize({ width, height: 900 });
             await page.emulateMedia({ colorScheme: theme });
-            const main = await visit(page, route);
+            const main = await visitSectionFixture(page, 'audit');
             await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar-SA' ? 'rtl' : 'ltr');
             await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
             const bar = main.locator('.settings-audit-filters');
@@ -140,7 +140,7 @@ test.describe('audit reader', () => {
     }
 
     test('a pending refresh remains focused and activates again by keyboard', async ({ page, mockApi }) => {
-        const main = await visit(page, route);
+        const main = await visitSectionFixture(page, 'audit');
         const refresh = main.locator('.settings-audit-filters').getByRole('button', { name: /刷新$/ });
         let release;
         const pending = new Promise(resolve => { release = resolve; });
@@ -163,7 +163,7 @@ test.describe('audit reader', () => {
 test.describe('without audit read permission', () => {
     test.use({ appPermissions: ['auth:self'] });
     test('does not mount controls or request audit data', async ({ page, mockApi }) => {
-        const main = await visit(page, route);
+        const main = await visitSectionFixture(page, 'audit');
         await expect(main.getByText(/audit:read/)).toBeVisible();
         await expect(main.locator('.settings-audit-filters')).toHaveCount(0);
         for (const path of [logs, summary, meta]) expect(reads(mockApi, path)).toEqual([]);

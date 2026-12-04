@@ -252,7 +252,7 @@ test('dashboard: severity segment and legend carry the active status into the vu
 for (const [key, fallback, target] of [
     ['dashboard.runningConversations', '运行中任务', 'tasks'],
     ['dashboard.vulnTotal', '漏洞总数', 'vulnerabilities'],
-    ['dashboard.tokenUsage', 'Token 用量（7 天）', 'settings?section=token-usage']
+    ['dashboard.tokenUsage', 'Token 用量（7 天）', 'settings?section=basic']
 ]) {
     test(`dashboard: metric navigates to ${target} (${key})`, async ({ page }) => {
         const main = await visit(page, 'dashboard');

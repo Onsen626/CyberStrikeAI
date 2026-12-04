@@ -1,4 +1,5 @@
-import { expect, test, visit, UI_PERMISSIONS } from './fixtures.mjs';
+import { visitSectionFixture } from './retired-section.mjs';
+import { expect, test, UI_PERMISSIONS } from './fixtures.mjs';
 
 const readingId = 'book-catalog-spring-volume-12';
 const stats = {
@@ -25,7 +26,7 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) {
     test(width + ' ' + theme + ': reading totals, labels and abbreviated IDs', async ({ page, mockApi }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.emulateMedia({ colorScheme: theme });
-        const main = await visit(page, 'settings?section=token-usage');
+        const main = await visitSectionFixture(page, 'token-usage');
         const tags = main.locator('.cs-stat-grid + .semi-space').locator('.semi-tag, .usage-summary-badge');
         await expect(tags).toHaveText(['今日 1,234 tokens','今日 2 次模型调用','今日缓存命中 75.0%']);
         const metrics = await tags.evaluateAll(nodes => nodes.map(n => {
@@ -64,7 +65,7 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) {
 
 test('empty daily summary retains zeros and the missing-rate marker', async ({ page, mockApi }) => {
     mockApi.respond('GET', usagePath, { json: {} });
-    const main = await visit(page, 'settings?section=token-usage');
+    const main = await visitSectionFixture(page, 'token-usage');
     await expect(main.locator('.cs-stat-grid + .semi-space').locator('.semi-tag, .usage-summary-badge'))
         .toHaveText(['今日 0 tokens', '今日 0 次模型调用', '今日缓存命中 —']);
 });
@@ -72,7 +73,7 @@ test('empty daily summary retains zeros and the missing-rate marker', async ({ p
 test.describe('no usage read permission', () => {
     test.use({ appPermissions: UI_PERMISSIONS.filter(p => !['chat:read','dashboard:read'].includes(p)) });
     test('shows permission notice without requesting records', async ({ page, mockApi }) => {
-        const main = await visit(page, 'settings?section=token-usage');
+        const main = await visitSectionFixture(page, 'token-usage');
         await expect(main.getByText(/dashboard:read/)).toBeVisible();
         await expect(main.getByRole('table')).toHaveCount(0);
         await expect(main.getByText(/今日/)).toHaveCount(0);

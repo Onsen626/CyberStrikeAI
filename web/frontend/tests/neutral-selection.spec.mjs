@@ -1,3 +1,4 @@
+import { visitSectionFixture } from './retired-section.mjs';
 import { CONVERSATION, UI_PERMISSIONS, VULNERABILITY, expect, label, screenshot, test, visit } from './fixtures.mjs';
 import { openHistoryDrawer } from './chat-history-helpers.mjs';
 
@@ -82,7 +83,7 @@ for (const theme of ['light', 'dark']) test.describe(theme, () => {
         await screenshot(page, info, 'vulnerability-selection');
         mockApi.respond('GET', '/api/storage/meta', {json:{auto_clean:true, interval_minutes:30, categories:[]}});
         mockApi.respond('GET', '/api/storage/status', {json:{categories:[]}});
-        const settings = await visit(page, 'settings?section=storage');
+        const settings = await visitSectionFixture(page, 'storage');
         const control = settings.getByRole('switch', {name:label('settingsStorage.autoClean'), exact:true});
         await expect(control).toBeChecked();
         await expect(control).toHaveCSS('background-color', switchOn);

@@ -1,4 +1,5 @@
-import { expect, label, test, visit } from './fixtures.mjs';
+import { visitSectionFixture } from './retired-section.mjs';
+import { expect, label, test } from './fixtures.mjs';
 
 const meta = '/api/storage/meta', status = '/api/storage/status';
 const catalog = '书目归档';
@@ -23,7 +24,7 @@ async function open(page, mockApi) {
     });
     mockApi.respond('GET', meta, { json: policy });
     mockApi.respond('GET', status, { json: { categories: [{ key: 'library-books', units: 12 }] } });
-    const main = await visit(page, 'settings?section=storage');
+    const main = await visitSectionFixture(page, 'storage');
     const table = main.getByRole('table', { name: label('settingsStorage.categoriesTitle') });
     const fields = [...names.map(name => main.getByRole('textbox', { name, exact: true })),
         table.getByRole('row').filter({ hasText: catalog }).getByRole('textbox')];

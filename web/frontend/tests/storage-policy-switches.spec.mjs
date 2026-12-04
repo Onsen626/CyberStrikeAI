@@ -1,4 +1,5 @@
-import { expect, label, test, visit } from './fixtures.mjs';
+import { visitSectionFixture } from './retired-section.mjs';
+import { expect, label, test } from './fixtures.mjs';
 
 const meta = '/api/storage/meta', status = '/api/storage/status';
 const books = [
@@ -21,7 +22,7 @@ async function open(page, mockApi) {
     });
     mockApi.respond('GET', meta, { json: policy });
     mockApi.respond('GET', status, { json: { categories: books.map(book => ({ key: book.key, units: 3 })) } });
-    const main = await visit(page, 'settings?section=storage');
+    const main = await visitSectionFixture(page, 'storage');
     const table = main.getByRole('table', { name: label('settingsStorage.categoriesTitle') });
     const rows = books.map(book => table.getByRole('row').filter({ hasText: book.label }).getByRole('switch'));
     const auto = main.getByRole('switch', { name: autoLabel, exact: true });

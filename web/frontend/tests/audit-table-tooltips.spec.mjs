@@ -1,4 +1,5 @@
-import { test, expect, visit } from './fixtures.mjs';
+import { visitSectionFixture } from './retired-section.mjs';
+import { test, expect } from './fixtures.mjs';
 
 test.use({ appPermissions: ['auth:self', 'audit:read'] });
 const longMessage = '河岸图书馆登记归还：' + '春季藏书编目与版本核对记录。'.repeat(6);
@@ -22,7 +23,7 @@ async function openAudit(page, mockApi) {
     mockApi.respond('GET', '/api/audit/logs', { json: { logs: records, total: records.length } });
     mockApi.respond('GET', '/api/audit/meta', { json: { enabled: true } });
     mockApi.respond('GET', '/api/audit/summary', { json: { total: records.length } });
-    return (await visit(page, 'settings?section=audit')).getByRole('table', { name: '日志审计' });
+    return (await visitSectionFixture(page, 'audit')).getByRole('table', { name: '日志审计' });
 }
 
 for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {

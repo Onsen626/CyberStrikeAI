@@ -1,4 +1,5 @@
-import { expect, label, test, visit } from './fixtures.mjs';
+import { visitSectionFixture } from './retired-section.mjs';
+import { expect, label, test } from './fixtures.mjs';
 
 const url = '/api/system/update';
 const snapshot = {
@@ -32,7 +33,7 @@ for (const [theme, width, job] of [['light', 1440, 'failed'], ['dark', 390, 'fut
             mockApi.unexpected.push(request.method() + ' ' + path);
             return route.abort('blockedbyclient');
         });
-        const main = await visit(page, 'settings?section=update');
+        const main = await visitSectionFixture(page, 'update');
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
         const pair = key => main.locator('.cs-description-pair').filter({
             has: page.getByText(label(key, '需重启激活'), { exact: true })
