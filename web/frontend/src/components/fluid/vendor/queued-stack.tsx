@@ -45,6 +45,7 @@ interface QueuedStackProps {
   labels?: {
     edit: (draft: string) => string;
     remove: (draft: string) => string;
+    expand: string;
     collapse: string;
     count: (count: number) => string;
   };
@@ -99,6 +100,7 @@ export function QueuedStack({
   // ── Drag-to-reorder the (expanded) stack. The dragged card follows the
   // pointer; the rest snap to slots; on release it snaps too. Window listeners
   // so release works anywhere.
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const stackRef = useRef<HTMLDivElement>(null);
   const [stackHovered, setStackHovered] = useState(false);
   const [pointerDownId, setPointerDownId] = useState<string | null>(null);
@@ -110,12 +112,9 @@ export function QueuedStack({
     queueRef.current = queue;
   });
 
-  // Touch devices have no hover, so the stack can't fan out on pointer-over.
-  // Track `(hover: none)` to drive a tap-to-expand affordance instead: tapping
-  // a collapsed card expands the stack and pins it open until the collapse
-  // button is tapped.
+  // Touch taps and the keyboard toggle can both pin the queue open.
   const [isTouch, setIsTouch] = useState(false);
-  const [tapExpanded, setTapExpanded] = useState(false);
+  const [pinnedOpen, setPinnedOpen] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia("(hover: none)");
     const update = () => setIsTouch(mq.matches);
@@ -125,13 +124,21 @@ export function QueuedStack({
   }, []);
   // Collapse the (touch) stack whenever it empties, so a fresh fill starts
   // collapsed rather than re-opening from the previous pinned state.
-  if (queue.length === 0 && tapExpanded) setTapExpanded(false);
+  if (queue.length === 0 && pinnedOpen) setPinnedOpen(false);
 
   const stackExpanded =
     stackHovered ||
     pointerDownId !== null ||
     draggingId !== null ||
-    tapExpanded;
+    pinnedOpen;
+  const toggleLabel = stackExpanded
+    ? labels?.collapse ?? "Collapse queued messages"
+    : labels?.expand ?? "Expand queued messages";
+  const closeQueue = () => {
+    setPinnedOpen(false);
+    setStackHovered(false);
+    toggleRef.current?.focus();
+  };
   const slotY = (i: number) => -i * (cardH + STACK_GAP);
 
   // ── Enqueue feedback: once the collapsed stack hits its peek cap, a new
@@ -215,61 +222,47 @@ export function QueuedStack({
           transition={{ ...spring.moderate, bounce: 0 }}
           onMouseEnter={() => setStackHovered(true)}
           onMouseLeave={() => setStackHovered(false)}
+          onKeyDown={event => {
+            if (event.key === "Escape" && stackExpanded) {
+              event.preventDefault();
+              event.stopPropagation();
+              closeQueue();
+            }
+          }}
         >
           {/* Recoils as a whole on enqueue (see stackBump) so a message
               landing behind the peek cap is still felt by the user. */}
           <motion.div animate={stackBump} className="absolute inset-0">
-            {isTouch && stackExpanded ? (
-              // Touch: the stack stays pinned open, so it needs an explicit way
-              // back. The collapse button takes the gutter slot the arrow + count
-              // occupied while collapsed.
-              <Tooltip content={labels?.collapse ?? "Collapse"} side="left">
-                <button
-                  type="button"
-                  onPointerDown={(e) => e.stopPropagation()}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setTapExpanded(false);
-                  }}
-                  aria-label={labels?.collapse ?? "Collapse queued messages"}
-                  className={`absolute bottom-0 left-0 flex items-center justify-center text-muted-foreground outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,var(--cs-secondary))] ${shape.button}`}
-                  style={{ height: cardH, width: 40 }}
-                >
-                  <ChevronDownIcon size={18} strokeWidth={2} />
-                </button>
-              </Tooltip>
-            ) : (
-              <Tooltip
-                content={labels?.count(stackCount) ?? `${stackCount} queued message${stackCount === 1 ? "" : "s"}`}
-                side="left"
+            <Tooltip content={stackExpanded ? toggleLabel : labels?.count(stackCount) ?? toggleLabel} side="left">
+              <button
+                ref={toggleRef}
+                type="button"
+                aria-label={toggleLabel}
+                aria-expanded={stackExpanded}
+                onClick={() => stackExpanded ? closeQueue() : setPinnedOpen(true)}
+                className={`absolute bottom-0 left-0 flex items-center justify-end gap-1 pr-1 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,var(--cs-secondary))] ${shape.button}`}
+                style={{ height: cardH, width: 40 }}
               >
-                <div
-                  className="absolute bottom-0 left-0 flex items-center justify-end gap-1 pr-1 text-muted-foreground"
-                  style={{ height: cardH, width: 40 }}
-                >
-                  {/* Total queued count, to the LEFT of the arrow — surfaced once
-                      the stack overflows its visible peeks, and kept visible on
-                      hover too. justify-end pins the arrow so the number fades in
-                      beside it without nudging it. */}
-                  <AnimatePresence>
-                    {hiddenCount > 0 && (
-                      <motion.span
-                        key="count"
-                        initial={{ opacity: 0, scale: 0.6 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.6 }}
-                        transition={spring.fast}
-                        className="pointer-events-none text-[length:var(--fs-micro-compact,10px)] leading-none tabular-nums text-muted-foreground"
-                        style={{ fontVariationSettings: fontWeights.semibold }}
-                      >
-                        {stackCount}
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
-                  <CornerDownRightIcon size={16} strokeWidth={2} />
-                </div>
-              </Tooltip>
-            )}
+                <AnimatePresence>
+                  {hiddenCount > 0 && (
+                    <motion.span
+                      key="count"
+                      initial={{ opacity: 0, scale: 0.6 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.6 }}
+                      transition={spring.fast}
+                      className="pointer-events-none text-[length:var(--fs-micro-compact,10px)] leading-none tabular-nums text-muted-foreground"
+                      style={{ fontVariationSettings: fontWeights.semibold }}
+                    >
+                      {stackCount}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+                {stackExpanded
+                  ? <ChevronDownIcon size={18} strokeWidth={2} />
+                  : <CornerDownRightIcon size={16} strokeWidth={2} />}
+              </button>
+            </Tooltip>
             <AnimatePresence initial={false}>
               {queue.map((item, i) => {
                 const peek = Math.min(i, STACK_MAX_PEEK);
@@ -288,6 +281,7 @@ export function QueuedStack({
                 return (
                   <motion.div
                     inert={!stackExpanded && i > STACK_MAX_PEEK}
+                    aria-hidden={!stackExpanded && i > STACK_MAX_PEEK || undefined}
                     key={item.id}
                     // Share a layoutId with the sent bubble to morph — but only
                     // for text-only messages. With attachments the layouts
@@ -333,7 +327,7 @@ export function QueuedStack({
                       // Touch tap-to-expand: a collapsed pile fans out on tap
                       // (there's no hover to fan it out). No-op once expanded so
                       // it doesn't swallow drags or button taps.
-                      if (isTouch && !stackExpanded) setTapExpanded(true);
+                      if (isTouch && !stackExpanded) setPinnedOpen(true);
                     }}
                     onPointerDown={(e) => {
                       if (!stackExpanded || e.button !== 0) return;

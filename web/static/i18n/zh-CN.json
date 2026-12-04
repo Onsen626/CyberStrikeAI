@@ -804,6 +804,7 @@
     "conversationPreviewConversation": "对话",
     "editQueuedDraft": "编辑排队草稿：{{draft}}",
     "removeQueuedDraft": "移除排队草稿：{{draft}}",
+    "expandQueuedDrafts": "展开排队草稿",
     "collapseQueuedDrafts": "收起排队草稿",
     "queuedDraftCount": "排队草稿：{{count}}",
     "suggestedPrompts": "建议提示词",

@@ -149,3 +149,57 @@ test('Enter while composing Chinese text keeps the draft; confirmed Enter queues
     await expect(input).toHaveValue('');
     expect(mockApi.writes()).toEqual([]);
 });
+
+test('queue navigation: keyboard reaches fourth draft and Escape restores focus', async ({page, mockApi}) => {
+    const main = await visit(page, 'chat');
+    const input = main.locator('textarea');
+    await input.focus();
+    for (const draft of ['甲','乙','丙','丁']) {
+        await input.fill(draft);
+        await page.keyboard.press('Enter');
+    }
+    const expand = main.getByRole('button', { name: '展开排队草稿', exact: true });
+    await expect(expand).toHaveAttribute('aria-expanded', 'false', {timeout:2000});
+    for (let i = 0; i < 12 && !await expand.evaluate(el => el === document.activeElement); i++) {
+        await page.keyboard.press('Shift+Tab');
+    }
+    await expect(expand).toBeFocused();
+    await page.keyboard.press('Enter');
+    const collapse = main.getByRole('button', { name: '收起排队草稿', exact: true });
+    await expect(collapse).toHaveAttribute('aria-expanded', 'true');
+    for (const draft of ['甲','乙','丙','丁']) {
+        await page.keyboard.press('Tab');
+        await expect(main.getByRole('group', {name:draft,exact:true})).toBeFocused();
+    }
+    await page.keyboard.press('Escape');
+    await expect(expand).toBeFocused();
+    await expect(expand).toHaveAttribute('aria-expanded', 'false');
+    await expect(main.getByRole('group', {name:'丁',exact:true})).toHaveCount(0);
+    await page.keyboard.press('Space');
+    await expect(collapse).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(expand).toBeFocused();
+    expect(mockApi.writes()).toEqual([]);
+});
+
+test('queue navigation: dragging a draft changes and preserves the card order', async ({page, mockApi}) => {
+    const main = await visit(page, 'chat');
+    for (const name of ['甲','乙','丙']) {
+        await main.locator('textarea').fill(name);
+        await main.locator('textarea').press('Enter');
+    }
+    const card = name => main.getByRole('group',{name,exact:true});
+    await card('甲').hover();
+    await expect.poll(async () => (await card('甲').boundingBox()).y - (await card('丙').boundingBox()).y).toBeGreaterThan(80);
+    const [first,last] = await Promise.all([card('甲').boundingBox(), card('丙').boundingBox()]);
+    const x = first.x + first.width / 2;
+    await page.mouse.move(x, first.y + first.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(x, last.y + last.height / 2, {steps:12});
+    await page.mouse.up();
+    const cards = main.locator('.chat-draft-queue [role=group]');
+    await expect.poll(() => cards.evaluateAll(nodes => nodes.map(n=>n.getAttribute('aria-label')))).toEqual(['乙','丙','甲']);
+    await page.mouse.move(0,0);
+    await expect(cards).toHaveCount(3);
+    expect(mockApi.writes()).toEqual([]);
+});

@@ -816,6 +816,7 @@
     "conversationPreviewConversation": "Conversation",
     "editQueuedDraft": "Edit queued message: {{draft}}",
     "removeQueuedDraft": "Remove queued message: {{draft}}",
+    "expandQueuedDrafts": "Expand queued messages",
     "collapseQueuedDrafts": "Collapse queued messages",
     "queuedDraftCount": "Queued messages: {{count}}",
     "suggestedPrompts": "Suggested prompts",
