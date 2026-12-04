@@ -79,13 +79,6 @@ export function filterQuery(filters) {
     return query;
 }
 
-/** 看板统计保留项目/标签等筛选，但不带严重度（严重度由卡片本身切换）。 */
-export function statsQuery(filters) {
-    const query = filterQuery(filters);
-    delete query.severity;
-    return query;
-}
-
 export function hasActiveFilters(filters) {
     return FILTER_KEYS.some(key => String(filters?.[key] ?? '').trim() !== '');
 }
