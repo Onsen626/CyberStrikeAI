@@ -108,7 +108,9 @@ export default function AgentsManagementPage() {
             title: '操作', width: 180, render: (_, record) => (
                 <Space>
                     <Button size="small" theme="borderless" onClick={() => openDetail(record)}>详情</Button>
-                    {canWrite && <Button size="small" theme="borderless" icon={<IconEdit />} onClick={() => setEditor({ record, form: {} })} />}
+                    {canWrite && <Button size="small" theme="borderless" icon={<IconEdit />}
+                        aria-label={`${t('common.edit', null, '编辑')} ${record.name || record.id || record.filename}`}
+                        onClick={() => setEditor({ record, form: {} })} />}
                     {canDelete && <Button size="small" theme="borderless" type="danger" icon={<IconDelete />} onClick={() => remove(record)} />}
                 </Space>
             )
