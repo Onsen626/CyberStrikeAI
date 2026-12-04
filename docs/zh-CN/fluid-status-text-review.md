@@ -67,6 +67,7 @@
 - 在独立副本中将集成提交 `6bc66e99` 与 `main` 的 `356304bb` 合并，39 个冲突路径均在生成目录 `web/static/app/`。按合并后的源码构建两次，输出一致。演练提交 `0c22e670` 的静态包通过 86 项浏览器检查（含 31 页首次打开），Node 16 项与 Go 页面入口检查通过；#11 共用文字与未知值回退的两项浏览器用例也在本次通过。该结果只对应演练版本。
 - [PR #14](https://github.com/Onsen626/CyberStrikeAI/pull/14) 已合并为 `fe133abb`。其最终提交 `cc32ac73` 的[远端运行](https://github.com/Onsen626/CyberStrikeAI/actions/runs/47295220862)通过构建和八组浏览器检查。浏览器范围为桌面简体中文及英文；手机和其他语言未纳入该次远端运行。
 - 在本地集成提交 `2f1b8e62` 上，`shared-status.spec.mjs` 的两个模拟浏览器用例通过：已知状态在两页显示一致，未知值沿用原显示及筛选回退。与公共导航、Chat 布局和任务历史一并执行，共 17 项通过。该结果仅对应这个提交。
+- [统一 PR #29](https://github.com/Onsen626/CyberStrikeAI/pull/29) 提交 `1e970cea` 的[远端前端检查](https://github.com/Onsen626/CyberStrikeAI/actions/runs/47344721378)已结束：构建通过，桌面简体中文及英文浏览器检查八组中七组通过。[第 1 组](https://github.com/Onsen626/CyberStrikeAI/actions/runs/47344721378/job/145081309697)有 85 项通过、6 项跳过、1 项失败。失败用例显示资产详情抽屉关闭且焦点归还后，网址仍保留记录编号，待复核。该记录仅覆盖此提交，不计入手机检查或人工验收。
 - 尚未完成的控件见 [#10 页面核对记录](fluid-page-verification.md)。[#13](https://github.com/Onsen626/CyberStrikeAI/issues/13) 的四页浅色和深色人工结论仍待填写。
 
 ## 四页人工验收
