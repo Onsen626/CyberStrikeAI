@@ -190,10 +190,12 @@ test.describe('chat composer projects', () => {
             await expect.poll(() => mockApi.calls('PUT', path).length).toBe(1);
             expect(mockApi.calls('PUT', path)[0].body).toEqual({ projectId: PROJECT.id });
             await expect(project).toBeDisabled();
-            await expect(send).toBeDisabled();
             await input.press('Enter');
             await expect(input).toHaveValue(draft);
             expect(mockApi.writes().map(call => call.path)).toEqual([path]);
+            await expect(send).toBeDisabled();
+            await expect(main.getByRole('button', { name: '排队', exact: true })).toHaveCount(0);
+            await expect(main.getByRole('button', { name: '停止', exact: true })).toHaveCount(0);
 
             releaseSave();
             await expect(project).toBeEnabled();
@@ -260,6 +262,7 @@ test.describe('chat composer projects', () => {
         mockApi.respond('GET', '/api/agent-loop/tasks', { json: { tasks: [] } });
         const message = 'FAKE：整理这个示例项目的工作记录。';
         const id = mockApi.enableChatStream(message);
+        mockApi.respond('GET', '/api/conversations', (_, url) => ({ json: conversationListFixture([], url) }));
         const main = await visit(page, 'chat');
         const context = main.locator('.chat-composer-context');
         const input = main.getByRole('textbox', { name: label('chat.composerLabel', '对话内容') });
@@ -302,6 +305,7 @@ test.describe('chat composer roles', () => {
         mockApi.respond('GET', '/api/agent-loop/tasks', { json: { tasks: [] } });
         const message = 'FAKE：按所选角色整理 localhost 示例范围。';
         const id = mockApi.enableChatStream(message);
+        mockApi.respond('GET', '/api/conversations', (_, url) => ({ json: conversationListFixture([], url) }));
         const main = await visit(page, 'chat');
         const context = main.locator('.chat-composer-context');
         const project = context.locator('.chat-composer-project');
