@@ -1,4 +1,4 @@
-/** 工作流：列表、统计、新建/编辑/删除、详情抽屉、运行历史与包导入导出。 */
+/** 工作流：列表、新建/编辑/删除、详情抽屉、运行历史与包导入导出。 */
 import { useCallback, useId, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Button, Input, Space, Switch, Tag, Typography } from '@douyinfe/semi-ui';
@@ -10,7 +10,7 @@ import { useDebounced, useResource } from '../../components/hooks';
 import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 import { TabsPanel, UnderlinedTabs } from '../../components/fluid/UnderlinedTabs';
 import {
-    ErrorBanner, PageHeader, SectionCard, StatGrid, confirmAction, toastError, toastSuccess
+    ErrorBanner, PageHeader, SectionCard, confirmAction, toastError, toastSuccess
 } from '../../components/ui';
 import { formatDateTime } from '../../lib/format';
 import WorkflowFormModal from './workflow-form';
@@ -57,7 +57,6 @@ export default function WorkflowsPage() {
 
     const overview = useResource(loadWorkflows, [rev]);
     const workflows = overview.data?.workflows || [];
-    const pendingRuns = overview.data?.pendingRuns || [];
 
     const navigate = useCallback((nextId, nextTab) => {
         const next = new URLSearchParams(params);
@@ -79,28 +78,6 @@ export default function WorkflowsPage() {
             return [item.id, item.name, item.description].join(' ').toLowerCase().includes(keyword);
         });
     }, [workflows, debounced, includeDisabled]);
-
-    const invalidCount = workflows.filter(item => Boolean(item.validation_error)).length;
-    const enabledCount = workflows.filter(item => item.enabled).length;
-
-    const metrics = [
-        { id: 'total', label: t('workflows.processLibrary', null, '工作流列表'), value: workflows.length, loading: overview.loading },
-        { id: 'enabled', label: t('workflows.statusEnabled', null, '启用'), value: enabledCount, tone: 'success', loading: overview.loading },
-        {
-            id: 'invalid',
-            label: t('workflows.statusInvalid', null, '校验未通过'),
-            value: invalidCount,
-            tone: invalidCount ? 'danger' : undefined,
-            loading: overview.loading
-        },
-        {
-            id: 'pending',
-            label: t('workflows.runsPending', null, '待审批运行'),
-            value: pendingRuns.length,
-            tone: pendingRuns.length ? 'warning' : undefined,
-            loading: overview.loading
-        }
-    ];
 
     const exportPackage = async (record) => {
         try {
@@ -222,7 +199,6 @@ export default function WorkflowsPage() {
             />
 
             <ErrorBanner error={errorProp(overview.error)} onRetry={refresh} />
-            <StatGrid metrics={metrics} columns={4} />
 
             <UnderlinedTabs
                 labels={[

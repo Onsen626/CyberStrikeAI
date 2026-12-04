@@ -58,21 +58,6 @@ async function tabState(catalogTab, runsTab, expected) {
     await expect(runsTab).toHaveAttribute('aria-selected', expected === 'runs' ? 'true' : 'false');
 }
 
-function tabGeometry(el) {
-    const main = el.closest('#main-content').getBoundingClientRect();
-    const list = el.getBoundingClientRect();
-    const coords = rect => [rect.x - main.x, rect.y - main.y, rect.width, rect.height].map(n => Math.round(n * 100) / 100);
-    const item = tab => {
-        const css = getComputedStyle(tab);
-        return {
-            box: coords(tab.getBoundingClientRect()),
-            style: [css.fontSize, css.lineHeight, css.fontWeight, css.color, css.padding, css.borderBottomWidth]
-        };
-    };
-    const card = el.closest('.workflow-page').querySelector('.cs-section-card').getBoundingClientRect();
-    return { list: coords(list), tabs: [...el.querySelectorAll('[role="tab"]')].map(item), panelTop: Math.round((card.y - list.y) * 100) / 100 };
-}
-
 test.afterEach(async ({ page, mockApi }) => {
     await expect(page).toHaveURL(/#\/workflows(?:\?(?!.*(?:[?&]?(?:id|run)=)).*)?$/);
     await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -85,6 +70,30 @@ test.afterEach(async ({ page, mockApi }) => {
     }
 });
 
+for (const width of [1440, 390]) {
+    for (const theme of ['light', 'dark']) {
+        test(`${width}px ${theme}: catalog follows the page header without a counter placeholder`, async ({ page, mockApi }, testInfo) => {
+            const { main, tabs, table, catalogTab } = await open(page, mockApi, width, theme, 'tab=list');
+            await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+            await expect(table.getByRole('button', { name: /书目目录 01/ })).toBeInViewport();
+            await expect(main.locator('.cs-stat-grid')).toHaveCount(0);
+            const header = main.locator('.cs-page-header');
+            const gap = await header.evaluate(el => ({
+                bottom: el.getBoundingClientRect().bottom,
+                margin: parseFloat(getComputedStyle(el).marginBottom)
+            }));
+            const strip = await tabs.boundingBox();
+            expect(strip.y - gap.bottom).toBeCloseTo(gap.margin, 0);
+            const underline = await catalogTab.evaluate(el => {
+                const style = getComputedStyle(el);
+                return [style.borderBottomColor, style.color];
+            });
+            expect(underline[0]).toBe(underline[1]);
+            await page.screenshot({ path: testInfo.outputPath(`catalog-${width}-${theme}.png`), animations: 'disabled' });
+        });
+    }
+}
+
 for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
     test(`${width}px ${theme}: manual tab focus, query lifecycles and separate table pagination`, async ({ page, mockApi }, testInfo) => {
         const { main, tabs, catalogTab, runsTab, table, search, catalogReads, pendingReads } =
@@ -96,18 +105,23 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         expect(reads).toBeGreaterThan(0);
         expect(pendingReads()).toBe(reads);
         await page.evaluate(() => document.fonts.ready);
-        const geometry = await tabs.evaluate(tabGeometry);
-        console.log('workflow-tabs geometry', width, JSON.stringify(geometry));
-        const desktop = width === 1440;
-        const [x, y] = desktop ? [28, 243] : [16, 359.59];
-        expect(geometry).toEqual({
-            list: [x, y, desktop ? 1160 : 358, 53],
-            tabs: [
-                { box: [x, y, 74, 52], style: ['14px', '20px', '600', desktop ? 'rgb(24, 23, 27)' : 'rgb(255, 255, 255)', '16px 4px 14px 0px', '2px'] },
-                { box: [x + 98, y, 64, 52], style: ['14px', '20px', '400', desktop ? 'rgb(89, 86, 96)' : 'rgb(161, 161, 170)', '16px 4px 14px', '2px'] }
-            ],
-            panelTop: 75
-        });
+        const tabStyles = await tabs.getByRole('tab').evaluateAll(items => items.map(item => {
+            const css = getComputedStyle(item);
+            return [css.fontSize, css.lineHeight, css.fontWeight, css.color, css.padding, css.borderBottomWidth];
+        }));
+        expect(tabStyles).toEqual([
+            ['14px', '20px', '600', theme === 'light' ? 'rgb(24, 23, 27)' : 'rgb(255, 255, 255)', '16px 4px 14px 0px', '2px'],
+            ['14px', '20px', '400', theme === 'light' ? 'rgb(89, 86, 96)' : 'rgb(161, 161, 170)', '16px 4px 14px', '2px']
+        ]);
+        const strip = await tabs.boundingBox();
+        const first = await catalogTab.boundingBox();
+        const second = await runsTab.boundingBox();
+        const panel = await main.locator('.cs-section-card').boundingBox();
+        expect(first.x).toBeCloseTo(strip.x, 0);
+        expect(first.y).toBeCloseTo(second.y, 0);
+        expect(first.height).toBeCloseTo(second.height, 0);
+        expect(second.x - first.x - first.width).toBeCloseTo(24, 0);
+        expect(panel.y - strip.y - strip.height).toBeCloseTo(22, 0);
         await tabs.screenshot({ path: testInfo.outputPath('tabs.png'), animations: 'disabled' });
 
         await expect(main.getByRole('button', { name: /导入本地包$/ })).toBeDisabled();
