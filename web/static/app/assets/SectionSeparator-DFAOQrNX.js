@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-WkwZ5CU-.js";import{T as t}from"./index-BfuWNQ3C.js";import{b as n}from"./react-4W6ksF5M.js";var r=e(n(),1);function i({decorative:e=!1,compact:n=!1}={}){return(0,r.jsx)(t,{className:`cs-fluid-scope cs-fluid-section-separator`,role:e?void 0:`separator`,"aria-hidden":e||void 0,"data-compact":n||void 0})}export{i as t};
