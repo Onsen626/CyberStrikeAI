@@ -501,6 +501,13 @@
 }
 .task-draft-section legend { padding-inline: 6px; font-weight: 600; color: var(--semi-color-text-0); }
 
+.assessment-tabs > .cs-fluid-scope > .cs-underlined-tabs {
+    --cs-selected: transparent;
+    --cs-selection-shadow: none;
+}
+.assessment-tabs > .cs-fluid-scope > .cs-underlined-tabs [role="tab"] {
+    padding-inline: 10px;
+}
 .assessment-tabs .cs-underlined-tabs [role="tab"][aria-selected="true"] {
     border-bottom-color: var(--focus-ring);
 }

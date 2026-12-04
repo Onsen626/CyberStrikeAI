@@ -138,7 +138,7 @@ export default function MessageList({
                 label={t('chat.messageRegionLabel', null, '对话消息')}>
                 <MessageScrollerContent className="chat-message-column" aria-busy={loading || live?.status === 'streaming'}>
                     <ErrorBanner error={error} onRetry={onRetry} />
-                    {loading && <InlineLoading className="chat-loading" />}
+                    {loading && !list.length && !live && <InlineLoading className="chat-loading" />}
                     {!loading && !list.length && !live && <ChatWelcome />}
                     {list.map(message => (
                         <MessageScrollerItem key={message.id} anchor={message.role === 'user' && String(message.id).startsWith('local-')}>

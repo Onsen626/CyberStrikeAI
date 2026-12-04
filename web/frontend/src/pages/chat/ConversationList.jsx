@@ -13,7 +13,7 @@ import { Checkbox } from '../../components/fluid/vendor/base/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '../../components/fluid/vendor/base/select';
 import { Tooltip } from '../../components/fluid/vendor/base/tooltip';
 import { typeClass } from '../../components/fluid/vendor/type-scale';
-import { ErrorBanner } from '../../components/ui';
+import { ErrorBanner, StatusTag } from '../../components/ui';
 import { useT } from '../../lib/i18n';
 import { formatDateTime } from '../../lib/format';
 
@@ -50,13 +50,16 @@ function ConversationAction({ label, icon: Icon, tone, onClick }) {
 }
 
 function ConversationRow({
-    item, active, editing, editingTitle, onStartEdit, onEditingTitle, onCommitEdit, onCancelEdit,
+    item, active, runStatus, editing, editingTitle, onStartEdit, onEditingTitle, onCommitEdit, onCancelEdit,
     onSelect, onPin, onDelete, canWrite, canDelete, selected, onToggleSelect, batchMode
 }) {
     const t = useT();
     const checkboxId = useId();
     const renameLabel = t('chat.renameConversationTitle', null, '重命名');
     const title = String(item.title || t('chat.untitled', null, '未命名对话'));
+    const statusLabel = runStatus === 'pending'
+        ? t('hitl.waitingApprovalShort', null, '等待批准')
+        : runStatus === 'running' ? t('tasks.statusRunning', null, '执行中') : '';
     return (
         <li className={`chat-conv-item ${active ? 'is-active' : ''}`}>
             {batchMode && (
@@ -96,6 +99,7 @@ function ConversationRow({
                         </span>
                         <span className="chat-conv-meta">
                             {formatDateTime(item.updatedAt || item.createdAt)}
+                            {statusLabel && <StatusTag status={runStatus} label={statusLabel} />}
                         </span>
                     </button>
                     {!batchMode && (
@@ -122,7 +126,7 @@ function ConversationRow({
 }
 
 export default function ConversationList({
-    items, groups, expandedGroup, groupTotal, onToggleGroup, loading, error, onRetry,
+    items, groups, expandedGroup, groupTotal, onToggleGroup, loading, hasPage, error, onRetry, runStatuses,
     search, onSearch, projectId, onProjectChange, projects,
     page, pageSize, onPageChange,
     selectedId, onSelect,
@@ -175,10 +179,11 @@ export default function ConversationList({
         onRename(id, title);
     };
 
+    const waitingForPage = loading && !hasPage;
     const groupContents = (
         <>
-            {loading && !list.length && <SkeletonParagraph rows={6} />}
-            <HistoryEmpty visible={!loading && !error && !list.length} title={emptyLabel}
+            {waitingForPage && !list.length && <SkeletonParagraph rows={6} />}
+            <HistoryEmpty visible={!waitingForPage && !error && !list.length} title={emptyLabel}
                 summary={t('common.noData', null, '暂无数据')} />
             {list.length > 0 && (
                 <ul className="chat-conv-rows" role="list" aria-label={groups.find(group => group.id === expandedGroup)?.title}>
@@ -187,6 +192,7 @@ export default function ConversationList({
                             key={item.id}
                             item={item}
                             active={item.id === selectedId}
+                            runStatus={runStatuses?.get(item.id)}
                             editing={editingId === item.id}
                             editingTitle={editingTitle}
                             onStartEdit={startEdit}
@@ -296,7 +302,7 @@ export default function ConversationList({
             )}
             <div className="chat-conv-list">
                 <ErrorBanner error={error} onRetry={onRetry} />
-                {!groups.length && <HistoryEmpty visible={!loading && !error} title={emptyLabel} />}
+                {!groups.length && <HistoryEmpty visible={!waitingForPage && !error} title={emptyLabel} />}
                 {groups.map(group => {
                     const expanded = group.id === expandedGroup;
                     const contentId = groupContentId + '-' + group.id;

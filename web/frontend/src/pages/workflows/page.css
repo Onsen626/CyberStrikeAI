@@ -1,5 +1,12 @@
 /* 工作流页私有样式：仅布局与间距，颜色全部取 Semi 变量。 */
 
+.workflow-page > .cs-fluid-scope > .cs-underlined-tabs {
+    --cs-selected: transparent;
+    --cs-selection-shadow: none;
+}
+.workflow-page > .cs-fluid-scope > .cs-underlined-tabs [role="tab"] {
+    padding-inline: 10px;
+}
 .workflow-page .cs-underlined-tabs [role="tab"][aria-selected="true"] {
     border-bottom-color: var(--cs-text);
 }

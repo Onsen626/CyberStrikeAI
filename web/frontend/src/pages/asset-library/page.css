@@ -20,13 +20,19 @@
     align-items: center;
 }
 .asset-filter-field { min-width: 0; position: relative; }
-.asset-filter-text input { width: 100%; padding-right: 32px; }
-.asset-library-filter-search input { padding-left: 32px; }
+.asset-filter-text input { width: 100%; padding-inline-end: 32px; }
+.asset-library-filter-search {
+    --asset-search-leading-gap: calc(2px * var(--cs-search-inset-adjustment, 0));
+}
+.asset-library-filter-search input { padding-inline-start: calc(32px + var(--asset-search-leading-gap)); }
 .asset-filter-search-icon, .asset-library-filters .asset-filter-clear {
     position: absolute; top: 50%; transform: translateY(-50%);
 }
-.asset-filter-search-icon { left: 10px; pointer-events: none; color: var(--muted-foreground); }
-.asset-library-filters .asset-filter-clear { right: 3px; padding: 0; width: 26px; height: 26px; }
+.asset-filter-search-icon {
+    inset-inline-start: calc(10px + var(--asset-search-leading-gap));
+    pointer-events: none; color: var(--muted-foreground);
+}
+.asset-library-filters .asset-filter-clear { inset-inline-end: 3px; padding: 0; width: 26px; height: 26px; }
 .asset-form-choice [role="combobox"] { width: 100%; height: 32px; }
 .asset-form-choice .asset-filter-clear {
     position: absolute;

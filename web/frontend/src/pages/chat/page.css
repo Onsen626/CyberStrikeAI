@@ -212,13 +212,12 @@ body:has(.cs-chat-history-drawer) { overflow: hidden; }
     font: inherit;
     cursor: pointer;
 }
-.chat-conv-group-toggle:hover,
-.chat-conv-group-toggle[aria-expanded="true"] { background: var(--semi-color-fill-0); }
+.chat-conv-group-toggle:hover { background: var(--semi-color-fill-0); }
 .chat-conv-group-toggle > [data-penny-icon] { flex: none; }
 .chat-conv-group-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .chat-conv-group-count { flex: none; color: var(--semi-color-text-2); font-size: 12px; }
 .chat-conv-group-toggle[aria-expanded="true"] .chat-conv-group-chevron { transform: rotate(180deg); }
-.chat-conv-group-content { margin-inline-start: 8px; }
+.chat-conv-group-content { margin-block-start: 4px; margin-inline-start: 8px; }
 .chat-conv-actions { display: flex; gap: 2px; flex: 0 0 auto; }
 .chat-conv-action.cs-fluid-control {
     --hover: var(--semi-color-fill-0);
@@ -431,10 +430,6 @@ body:has(.cs-chat-history-drawer) { overflow: hidden; }
 .chat-live-notice { background: var(--semi-color-warning-light-default); color: var(--semi-color-warning); }
 .chat-system-row { align-self: center; max-width: min(80%, 800px); padding: 6px 12px; border-radius: 12px; background: var(--semi-color-fill-0); text-align: center; font-size: 12px; overflow-wrap: anywhere; }
 .chat-retry-inline { align-self: flex-start; }
-
-.chat-events-strip { border-top: 1px solid var(--semi-color-border); background: var(--semi-color-bg-2); padding: 2px 14px; }
-.chat-events-strip .semi-collapse-header { padding: 6px 0; font-size: 12px; margin: 0; }
-.chat-events-strip .semi-collapse-content { padding: 0 0 8px; }
 
 /* ---------- HITL 审批停靠区 ---------- */
 

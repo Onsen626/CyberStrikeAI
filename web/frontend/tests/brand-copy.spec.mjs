@@ -11,9 +11,8 @@ test.describe('login', () => {
             await page.addInitScript(locale => localStorage.setItem('csai_lang', locale), lang);
             await page.goto('/static/app/');
             await expect(page.locator('html')).toHaveAttribute('lang', lang);
-            const brand = page.locator('.cs-login-brand');
+            const brand = page.getByRole('img', { name: 'Penny', exact: true });
             await expect(brand).toBeVisible();
-            await expect(brand).toHaveText('Penny');
             await expect(page).toHaveTitle('Penny');
         });
     }

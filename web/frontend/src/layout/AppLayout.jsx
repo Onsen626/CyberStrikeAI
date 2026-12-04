@@ -201,6 +201,7 @@ export default function AppLayout() {
     const navigate = useNavigate();
     const mobile = useIsMobile();
     const [collapsed, setCollapsed] = useState(() => localStorage.getItem('csai-nav-collapsed') === '1');
+    const [wordmarkReady, setWordmarkReady] = useState(false);
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [openKeys, setOpenKeys] = useState([]);
 
@@ -235,13 +236,9 @@ export default function AppLayout() {
     const settingsLabel = t('nav.settings', null, '系统设置');
     const compact = collapsed && !mobile;
     const CollapseIcon = compact ? PanelLeftOpen : Menu;
-    const brandContent = (
-        <img
-            src={compact ? '/static/penny-mark.png' : '/static/penny-wordmark.png'}
-            width={compact ? 100 : 1286} height={compact ? 110 : 453}
-            alt=""
-            className={`cs-brand-logo ${compact ? 'is-mark' : 'is-wordmark'}`}
-        />
+    const wordmark = (
+        <img src="/static/penny-wordmark.png" width={1286} height={453}
+            alt="" className="cs-brand-logo is-wordmark" onLoad={() => setWordmarkReady(true)} />
     );
     const navNode = (
         <div className={`cs-sidebar-inner ${compact ? 'is-compact' : ''}`}>
@@ -249,7 +246,12 @@ export default function AppLayout() {
                 <FluidButton className="cs-brand" variant="ghost"
                     onClick={() => navigate('/')}
                     aria-label="Penny">
-                    {mobile ? <span className="cs-mobile-brand-content">{brandContent}</span> : brandContent}
+                    {mobile ? <span className="cs-mobile-brand-content">{wordmark}</span> :
+                        <span className="cs-desktop-brand-content" data-wordmark-ready={wordmarkReady}>
+                            <img src="/static/penny-mark.png" width={100} height={110}
+                                alt="" className="cs-brand-logo is-mark" />
+                            {wordmark}
+                        </span>}
                 </FluidButton>
                 {!mobile && (
                     <FluidButton variant="ghost" size="icon-compact" className="cs-nav-collapse"
@@ -323,7 +325,8 @@ export default function AppLayout() {
                     </div>
                 </header>
                 <motion.main key={pageId} initial={reduceMotion ? false : { opacity: 0 }}
-                    animate={{ opacity: 1 }} transition={spring.moderate} className={`cs-content ${pageId === 'chat' ? 'cs-content-workspace' : ''}`} id="main-content">
+                    animate={{ opacity: 1 }} transition={spring.moderate} className={`cs-content ${pageId === 'chat' ? 'cs-content-workspace' : ''}`}
+                    id="main-content" data-page-id={pageId}>
                     <Outlet context={{ navigate, pageId, mobile }} />
                 </motion.main>
             </div>

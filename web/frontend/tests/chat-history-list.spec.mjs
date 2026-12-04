@@ -35,6 +35,30 @@ async function fixtures(page, mockApi) {
     mockApi.respond('GET', detail, { json: { ...archive, messages: [{ id: 'library-note', role: 'user', content }] } });
 }
 
+test('an expanded workspace is visually distinct from the current conversation', async ({ page, mockApi }, info) => {
+    await fixtures(page, mockApi);
+    await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+    await visit(page, 'chat?conversation=' + archive.id);
+    await openHistoryDrawer(page);
+    const drawer = historyDrawer(page);
+    const folder = drawer.getByRole('button', { name: label('chat.defaultWorkspace', '默认工作区') + ' 2', exact: true });
+    const current = drawer.getByTitle(archive.title, { exact: true });
+    await expect(current).toHaveAttribute('aria-current', 'true');
+    await expect(folder).toHaveAttribute('aria-expanded', 'true');
+    await page.mouse.move(400, 400);
+    await expect(folder).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    const [folderBounds, rowBounds] = await Promise.all([folder.boundingBox(), current.locator('xpath=..').boundingBox()]);
+    expect(rowBounds.y - folderBounds.y - folderBounds.height).toBeGreaterThanOrEqual(4);
+    await page.screenshot({ path: info.outputPath('workspace-and-current.png'), animations: 'disabled' });
+    await folder.press('Enter');
+    await expect(folder).toHaveAttribute('aria-expanded', 'false');
+    await expect(current).toBeHidden();
+    await folder.press('Enter');
+    await expect(folder).toHaveAttribute('aria-expanded', 'true');
+    await expect(current).toHaveAttribute('aria-current', 'true');
+    expect(mockApi.writes()).toEqual([]);
+});
+
 for (const [width, colorScheme, hasTouch] of [[1440, 'light', false], [390, 'dark', true]]) {
     test.describe(`history list at ${width}px`, () => {
         test.use({ viewport: { width, height: 900 }, colorScheme, hasTouch, reducedMotion: 'reduce' });
