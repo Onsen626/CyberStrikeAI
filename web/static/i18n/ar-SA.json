@@ -1917,6 +1917,7 @@
     "loadExternalMCPFailed": "فشل التحميل"
   },
   "settings": {
+    "accessPermissions": "أذونات الوصول",
     "title": "إعدادات النظام",
     "nav": {
       "tokenUsage": "استخدام الرموز (Tokens)",

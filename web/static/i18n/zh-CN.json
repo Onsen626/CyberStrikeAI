@@ -2047,6 +2047,7 @@
     "loadExternalMCPFailed": "加载失败"
   },
   "settings": {
+    "accessPermissions": "访问权限",
     "title": "系统设置",
     "nav": {
       "tokenUsage": "Token 用量",

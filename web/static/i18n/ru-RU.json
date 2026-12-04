@@ -2072,6 +2072,7 @@
     "loadExternalMCPFailed": "Ошибка загрузки"
   },
   "settings": {
+    "accessPermissions": "Права доступа",
     "title": "Системные настройки",
     "nav": {
       "tokenUsage": "Расход токенов",

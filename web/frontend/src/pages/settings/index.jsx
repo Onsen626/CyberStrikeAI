@@ -1,6 +1,7 @@
-import { Navigate, useOutletContext, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { SettingsTabs } from './SettingsTabs';
-import { Server, Settings, Shield } from '../../components/icons';
+import { Lock, Server, Settings, Shield } from '../../components/icons';
+import { Button } from '../../components/fluid/Button';
 import { PageHeader } from '../../components/ui';
 import { StatusPage } from '../../components/fluid/PageFeedback';
 import { useAuth } from '../../lib/auth';
@@ -51,7 +52,13 @@ export default function SettingsPage() {
 
     return (
         <div className="settings-page">
-            <PageHeader title={t('settings.title', null, '系统设置')} />
+            <PageHeader title={t('settings.title', null, '系统设置')} extra={
+                hasPermission('rbac:read') && (
+                    <Button asChild variant="secondary" leadingIcon={Lock}>
+                        <Link to="/platform-rbac">{t('settings.accessPermissions', null, '访问权限')}</Link>
+                    </Button>
+                )
+            } />
             <SettingsTabs mobile={mobile} activeKey={activeKey} onChange={change} sections={sections} />
         </div>
     );

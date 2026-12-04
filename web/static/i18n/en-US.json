@@ -2059,6 +2059,7 @@
     "loadExternalMCPFailed": "Load failed"
   },
   "settings": {
+    "accessPermissions": "Access permissions",
     "title": "System settings",
     "nav": {
       "tokenUsage": "Token usage",
