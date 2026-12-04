@@ -54,11 +54,11 @@ const displayRoles = catalogRoles.map(role => ({
 }));
 const badgeColors = {
     light: {
-        blue: { color: 'rgb(0, 61, 143)', fill: 'rgba(0, 100, 250, 0.15)' },
+        blue: { color: 'rgb(105, 65, 198)', fill: 'rgba(124, 58, 237, 0.15)' },
         gray: { color: 'rgb(46, 50, 56)', fill: 'rgba(107, 112, 117, 0.15)' }
     },
     dark: {
-        blue: { color: 'rgb(212, 236, 255)', fill: 'rgba(84, 169, 255, 0.15)' },
+        blue: { color: 'rgb(196, 167, 255)', fill: 'rgba(124, 58, 237, 0.15)' },
         gray: { color: 'rgb(230, 232, 234)', fill: 'rgba(136, 141, 146, 0.15)' }
     }
 };
@@ -115,7 +115,7 @@ for (const [width, colorScheme] of [[1440, 'light'], [390, 'dark']]) {
             console.log('Role description', colorScheme, JSON.stringify(metrics));
             expect(metrics).toMatchObject({
                 height: 20, font: '14px', line: '20px', clipped,
-                color: colorScheme === 'light' ? 'rgb(115, 127, 147)' : 'rgb(146, 159, 181)'
+                color: colorScheme === 'light' ? 'rgb(89, 86, 96)' : 'rgb(161, 161, 170)'
             });
         }
         await expect(long).toHaveCSS('max-width', '460px');

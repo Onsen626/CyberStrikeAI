@@ -19,6 +19,7 @@ test('tasks is a first-level item and related pages keep their direct links', as
     await item.press('Enter');
     await expect(page).toHaveURL(/#\/deep-assessments$/);
     await expect(item).toHaveAttribute('aria-current', 'page');
+    await expect(item).toHaveCSS('box-shadow', /0px 0px 0px 1px.*0px 4px 16px 0px/);
     const info = await visit(page, 'info-collect');
     await expect(info.getByRole('heading', { name: label('nav.infoCollect'), exact: true })).toBeVisible();
 });
@@ -33,11 +34,12 @@ test('64px rail remembers its width; hover previews without stealing focus and k
     const toggle = side.getByRole('button', { name: label('nav.expand', '展开菜单') });
     const group = side.getByRole('button', { name: mcp, exact: true });
     await toggle.focus();
+    await expect(group).toHaveCSS('box-shadow', /0px 0px 0px 1px.*0px 4px 16px 0px/);
     await group.hover();
     const menu = page.getByRole('menu', { name: mcp, exact: true });
     await expect(menu).toBeVisible({ timeout: 3000 });
     await expect(toggle).toBeFocused();
-    await expect(menu).toHaveCSS('background-color', 'rgb(38, 38, 38)');
+    await expect(menu).toHaveCSS('background-color', 'rgb(26, 26, 36)');
     const [rail, icon] = await Promise.all([side.boundingBox(), group.locator('svg').boundingBox()]);
     expect(Math.abs(rail.x + rail.width / 2 - icon.x - icon.width / 2)).toBeLessThanOrEqual(1);
     const row = name => menu.getByRole('menuitem', { name, exact: true });

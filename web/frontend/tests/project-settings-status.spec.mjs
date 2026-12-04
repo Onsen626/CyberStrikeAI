@@ -134,7 +134,7 @@ test.describe('project setting status draft', () => {
 });
 
 for (const [width, colorScheme, color] of [
-    [1440, 'light', 'rgba(36, 55, 88, 0.1)'], [390, 'dark', 'rgba(167, 184, 215, 0.12)']
+    [1440, 'light', 'rgb(222, 220, 227)'], [390, 'dark', 'rgb(39, 39, 42)']
 ]) {
     test(`${width}px ${colorScheme}: divider exposes a non-interactive section boundary`, async ({ page, mockApi }, info) => {
         await page.setViewportSize({ width, height: 900 });

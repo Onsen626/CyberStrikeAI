@@ -137,8 +137,8 @@ for (const [width, colorScheme, hasTouch] of [[1440, 'light', false], [390, 'dar
                 empty: await appearance(emptyTitle), summary: await appearance(summary), spacing
             };
             console.log('empty sidebar appearance', width, JSON.stringify(metrics));
-            const textColor = hasTouch ? 'rgb(232, 237, 246)' : 'rgb(25, 36, 56)';
-            const mutedColor = hasTouch ? 'rgb(146, 159, 181)' : 'rgb(115, 127, 147)';
+            const textColor = hasTouch ? 'rgb(255, 255, 255)' : 'rgb(24, 23, 27)';
+            const mutedColor = hasTouch ? 'rgb(161, 161, 170)' : 'rgb(89, 86, 96)';
             expect(metrics).toEqual({
                 heading: ['18px', '24px', '600', textColor],
                 recent: ['12px', '16px', '400', mutedColor],

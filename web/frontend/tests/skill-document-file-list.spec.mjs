@@ -50,7 +50,7 @@ test('read-only file list keeps order, keyboard selection and scroll position', 
         expect(item.row).toEqual([218, i === names.length - 1 ? 52 : 53]);
         expect(item.button.slice(0, 2)).toEqual([24, 12]);
         expect(item.button[3]).toBe(28);
-        if (i < names.length - 1) expect(item.rule).toBe('rgba(36, 55, 88, 0.1)');
+        if (i < names.length - 1) expect(item.rule).toBe('rgb(222, 220, 227)');
     }
 
     const scroll = () => list.evaluate(el => {

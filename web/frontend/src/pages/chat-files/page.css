@@ -151,7 +151,7 @@
     font-size: 14px;
     font-weight: 600;
     line-height: 20px;
-    color: var(--semi-color-primary);
+    color: var(--cs-accent-text);
 }
 .chat-files-row-actions .chat-files-row-danger { color: var(--semi-color-danger); }
 .chat-files-name.cs-fluid-control.is-dir { font-weight: 600; }

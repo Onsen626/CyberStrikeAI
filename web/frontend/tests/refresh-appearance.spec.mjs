@@ -83,14 +83,14 @@ for (const spec of cases) {
                     const shared = {
                         size: [76, 32], glyph: ['16px', '16px'], type: ['14px', '20px', '600'], padding: ['12px', '12px'],
                         radius: '6px',
-                        foreground: theme === 'light' ? 'rgb(56, 95, 198)' : 'rgb(155, 184, 255)',
-                        surface: theme === 'light' ? 'rgba(36, 55, 88, 0.035)' : 'rgba(167, 184, 215, 0.043)',
+                        foreground: theme === 'light' ? 'rgb(105, 65, 198)' : 'rgb(196, 167, 255)',
+                        surface: theme === 'light' ? 'rgb(233, 231, 238)' : 'rgb(47, 45, 54)',
                         focusShadow: 'none'
                     };
                     expect(rest).toEqual({ ...shared, outline: null, focusVisible: false });
                     expect(focused).toEqual({
                         ...shared, focusVisible: true,
-                        outline: ['solid', '2px', theme === 'light' ? 'rgb(214, 226, 255)' : 'rgb(50, 72, 109)', '3px']
+                        outline: ['solid', '2px', 'rgb(150, 74, 243)', '3px']
                     });
                     expect(pending).toEqual(focused);
                 } finally { release(); }

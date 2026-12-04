@@ -83,8 +83,8 @@ test.afterEach(({ mockApi }) => {
 });
 
 for (const [width, scheme, mainColor, secondaryColor] of [
-    [1440, 'light', 'rgb(25, 36, 56)', 'rgb(115, 127, 147)'],
-    [390, 'dark', 'rgb(232, 237, 246)', 'rgb(146, 159, 181)']
+    [1440, 'light', 'rgb(24, 23, 27)', 'rgb(89, 86, 96)'],
+    [390, 'dark', 'rgb(255, 255, 255)', 'rgb(161, 161, 170)']
 ]) {
     test('read-only catalog details preserve text, wrapping and focus at ' + width, async ({ page, mockApi }) => {
         const { dialog, view, value } = await open(page, mockApi, book, facts, width, scheme);
@@ -129,7 +129,7 @@ test('empty catalog details keep each fallback and omit absent query decoration'
     await expect(source).toHaveText('—');
     await expect(source.locator('code')).toHaveCount(0);
     const noFacts = dialog.getByText('还没有关联到这条资产的项目事实。', { exact: true });
-    await typography(noFacts, 12, 16, 'rgb(115, 127, 147)', 400);
+    await typography(noFacts, 12, 16, 'rgb(89, 86, 96)', 400);
     expect(mockApi.calls('GET', factsPath(record.id))).toHaveLength(1);
     await close(page, dialog, view);
 });

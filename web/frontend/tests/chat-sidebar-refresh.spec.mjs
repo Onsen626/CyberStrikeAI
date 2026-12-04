@@ -44,7 +44,7 @@ for (const [width, colorScheme, hasTouch] of [[1440, 'light', false], [390, 'dar
             console.log('history refresh at rest', width, JSON.stringify({ size, glyph, style: await measureStyle() }));
             const initialStyle = await measureStyle();
             expect(initialStyle.radius).toBe('6px');
-            expect(initialStyle.color).toBe(hasTouch ? 'rgb(155, 184, 255)' : 'rgb(56, 95, 198)');
+            expect(initialStyle.color).toBe(hasTouch ? 'rgb(196, 167, 255)' : 'rgb(105, 65, 198)');
             expect(size.width).toBe(24);
             expect(size.height).toBe(24);
             expect(glyph.width).toBe(16);
@@ -54,7 +54,7 @@ for (const [width, colorScheme, hasTouch] of [[1440, 'light', false], [390, 'dar
                 await select.press('Tab');
                 await expect(refresh).toBeFocused();
                 console.log('history refresh with focus', width, JSON.stringify(await measureStyle()));
-                expect((await measureStyle()).outline).toEqual(['2px', 'solid', 'rgb(214, 226, 255)', '3px']);
+                expect((await measureStyle()).outline).toEqual(['2px', 'solid', 'rgb(150, 74, 243)', '3px']);
                 await page.keyboard.press('Tab');
                 await expect(group).toBeFocused();
                 await page.keyboard.press('Shift+Tab');

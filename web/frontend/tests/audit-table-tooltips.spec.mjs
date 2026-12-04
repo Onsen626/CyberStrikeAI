@@ -46,8 +46,8 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
             return [s.backgroundColor, s.color, s.fontSize, s.lineHeight, s.padding, s.borderRadius];
         });
         const colors = theme === 'light'
-            ? ['rgb(65, 70, 76)', 'rgb(245, 247, 251)']
-            : ['rgb(198, 202, 205)', 'rgb(17, 22, 32)'];
+            ? ['rgb(65, 70, 76)', 'rgb(250, 249, 252)']
+            : ['rgb(198, 202, 205)', 'rgb(6, 1, 10)'];
         expect(style).toEqual([...colors, '14px', '20px', '8px 12px', '8px']);
         expect([Math.round(box.width), Math.round(box.height)]).toEqual([240, 76]);
         expect(Math.round(targetBox.y - box.y - box.height)).toBe(8);

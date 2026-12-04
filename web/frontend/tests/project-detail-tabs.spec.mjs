@@ -84,8 +84,8 @@ for (const [width, colorScheme] of [[1440, 'light'], [390, 'dark']]) {
         const layout = await bar.evaluate(geometry);
         await info.attach('project-tabs-layout', { body: JSON.stringify(layout), contentType: 'application/json' });
         console.log('project tabs layout', width, JSON.stringify(layout));
-        const muted = colorScheme === 'light' ? 'rgb(115, 127, 147)' : 'rgb(146, 159, 181)';
-        const current = colorScheme === 'light' ? 'rgb(25, 36, 56)' : 'rgb(232, 237, 246)';
+        const muted = colorScheme === 'light' ? 'rgb(89, 86, 96)' : 'rgb(161, 161, 170)';
+        const current = colorScheme === 'light' ? 'rgb(24, 23, 27)' : 'rgb(255, 255, 255)';
         expect(layout).toEqual({
             list: [width === 1440 ? 840 : 358, 53], panelTop: 75,
             tabs: [[0, 60], [84, 64], [172, 64], [260, 36]].map(([offset, tabWidth], index) => ({

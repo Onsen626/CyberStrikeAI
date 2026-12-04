@@ -88,7 +88,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
             console.log('Agent catalog label', width, name, JSON.stringify(properties));
             expect(properties).toMatchObject({
                 width: boxWidth, height, font: '14px', line: '20px',
-                color: theme === 'light' ? 'rgb(115, 127, 147)' : 'rgb(146, 159, 181)'
+                color: theme === 'light' ? 'rgb(89, 86, 96)' : 'rgb(161, 161, 170)'
             });
         }
         const heading = await cell(0, 0).getByText('阅览室馆藏', { exact: true }).boundingBox();

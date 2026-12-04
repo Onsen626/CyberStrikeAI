@@ -132,7 +132,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         const timeline = [await timelineGeometry(nodeList), await timelineGeometry(stepList)];
         console.log('workflow-run detail layout', width, JSON.stringify({ shell, timeline }));
         expect(shell).toEqual([Math.min(width, 820), 68, 752, 80]);
-        const dot = ['9px', '9px', width === 1440 ? 'rgb(59, 179, 70)' : 'rgb(93, 194, 100)'];
+        const dot = ['9px', '9px', width === 1440 ? 'rgb(23, 163, 74)' : 'rgb(23, 163, 74)'];
         expect(timeline).toEqual([
             { size: [width === 1440 ? 772 : 342, 420, 692], rows: [126, 88, 66, 66, 66, 66, 66, 66, 66], firstText: 33, dot },
             { size: [width === 1440 ? 772 : 342, 420, 1024], rows: Array(8).fill(126), firstText: 51, dot }

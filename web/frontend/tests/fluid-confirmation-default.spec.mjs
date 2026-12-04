@@ -28,6 +28,8 @@ test('default Fluid confirmation locks cancellation while pending, then displays
     });
     try {
         await trigger.press('Enter');
+        await expect(dialog).not.toHaveCSS('box-shadow', 'none');
+        await expect(dialog).toHaveCSS('border-top-width', '1px');
         await ok.press('Enter');
         await expect.poll(() => mockApi.calls('DELETE', endpoint).length).toBe(1);
         await expect(cancel).toBeDisabled();

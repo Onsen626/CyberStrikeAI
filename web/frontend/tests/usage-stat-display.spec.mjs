@@ -33,11 +33,11 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) {
             return [s.color, s.backgroundColor, s.fontSize, s.lineHeight, r.width, r.height, r.x - origin.x, r.y - origin.y];
         }));
         const colors = theme === 'dark' ? [
-            ['rgb(212, 236, 255)', 'rgba(84, 169, 255, 0.15)'],
+            ['rgb(196, 167, 255)', 'rgba(124, 58, 237, 0.15)'],
             ['rgb(230, 232, 234)', 'rgba(136, 141, 146, 0.15)'],
             ['rgb(208, 240, 209)', 'rgba(93, 194, 100, 0.15)']
         ] : [
-            ['rgb(0, 61, 143)', 'rgba(0, 100, 250, 0.15)'],
+            ['rgb(105, 65, 198)', 'rgba(124, 58, 237, 0.15)'],
             ['rgb(46, 50, 56)', 'rgba(107, 112, 117, 0.15)'],
             ['rgb(27, 89, 36)', 'rgba(59, 179, 70, 0.15)']
         ];
@@ -55,8 +55,8 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) {
             locator => locator.evaluate(n => { const s = getComputedStyle(n); return [s.color,s.fontSize,s.lineHeight,s.fontWeight]; })
         ));
         expect(textStyles).toEqual([
-            [theme === 'dark' ? 'rgb(232, 237, 246)' : 'rgb(25, 36, 56)', '14px', '20px', '600'],
-            [theme === 'dark' ? 'rgb(146, 159, 181)' : 'rgb(115, 127, 147)', '14px', '20px', '400']
+            [theme === 'dark' ? 'rgb(255, 255, 255)' : 'rgb(24, 23, 27)', '14px', '20px', '600'],
+            [theme === 'dark' ? 'rgb(161, 161, 170)' : 'rgb(89, 86, 96)', '14px', '20px', '400']
         ]);
         expect(mockApi.calls('GET', usagePath).length).toBeGreaterThan(0);
     });

@@ -16,7 +16,8 @@
     "components/ui/combobox": "96de454724f5b238f4e0220758525b7ed0b6f29fd098d9c85e01e0b966dd91b1"
   },
   "localSha256": {
-    "combobox.tsx": "96269adadcbac87f888c69767d786354d74c89ac36dbf964f4a34acc9e1d69c0",
-    "select.tsx": "0e253b9301903ab74432d977a9cc4bd401a39a1ccbeab7b461dddb3728b7c1bb"
-  }
+    "combobox.tsx": "2de3f74c46fe62462d4ddc97f95ef5e0e75c7c6cf6a4805d65e977360a7f8306",
+    "select.tsx": "23804b94f64ffc1689f7a4191397b0162b9429b4fafcee8c71048f23ef8d9774"
+  },
+  "themeAdaptation": "Color and focus styles inherit the application palette."
 }

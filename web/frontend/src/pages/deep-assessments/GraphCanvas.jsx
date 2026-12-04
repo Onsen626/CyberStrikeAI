@@ -72,7 +72,7 @@ function graphElements(model, positions) {
         ...[...model.nodes.values()].map(node => ({
             data: {
                 id: node.id, kind: node.kind,
-                color: GRAPH_KIND_COLOR[node.kind] || '#86909c'
+                color: GRAPH_KIND_COLOR[node.kind] || '#71717a'
             },
             position: positions.get(node.id)
         })),
@@ -255,7 +255,7 @@ export default function GraphCanvas({ model, graphKey, selectedId, showAll, loca
                             title={title}
                             type={node.kind}
                             category={kindText(t, node.kind)}
-                            color={GRAPH_KIND_COLOR[node.kind] || '#86909c'}
+                            color={GRAPH_KIND_COLOR[node.kind] || '#71717a'}
                             factKey={node.id}
                             boundary={node.boundary}
                             selected={node.id === selectedId}

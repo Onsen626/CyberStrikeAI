@@ -62,7 +62,7 @@ for (const [width, colorScheme] of [[1280, 'light'], [390, 'dark']]) {
             expect(await isClipped(short)).toBe(false);
             expect(await isClipped(clipped)).toBe(true);
             await expect(clipped).toHaveCSS('text-overflow', 'ellipsis');
-            await expect(short).toHaveCSS('color', colorScheme === 'dark' ? 'rgb(146, 159, 181)' : 'rgb(115, 127, 147)');
+            await expect(short).toHaveCSS('color', colorScheme === 'dark' ? 'rgb(161, 161, 170)' : 'rgb(89, 86, 96)');
             await clipped.hover();
             const tips = page.locator('.cs-skill-summary-tooltip');
             const tip = tips.filter({ hasText: long });

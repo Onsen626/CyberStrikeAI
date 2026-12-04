@@ -5,7 +5,8 @@
   "referenceProject": "cyberstrikeai-fluid/components/ui/radio-group.tsx",
   "referenceCommit": "73ee7fb5610ff67ce542ec3211b1a29f7526ac23",
   "referenceFileSha256": "ffea911d7c61bfcded132edcf75901caf89ddacdc8bf058225df099e330b31e7",
-  "localFileSha256": "3b4e3dbeec84d185ea3281c2a73a177c144c14f60e53265c14af3c2f1e8c604e",
+  "localFileSha256": "dcedcaf4426108a54c21faf395bf9c88745e653386091b4af7869872a2604908",
   "localChanges": "Relative imports reuse installed Fluid modules; horizontal arrow keys follow the document reading direction.",
-  "license": "../../../../components/fluid/vendor/LICENSE"
+  "license": "../../../../components/fluid/vendor/LICENSE",
+  "themeAdaptation": "Color and focus styles inherit the application palette."
 }

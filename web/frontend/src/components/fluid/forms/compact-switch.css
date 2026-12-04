@@ -13,7 +13,7 @@
 .cs-record-switch:hover { background: var(--semi-color-fill-1); }
 .cs-record-switch[aria-checked="true"] { background: var(--semi-color-success); }
 .cs-record-switch[aria-checked="true"]:hover { background: var(--semi-color-success-hover); }
-.cs-record-switch:focus-visible { outline: 2px solid var(--semi-color-primary-light-active); }
+.cs-record-switch:focus-visible { outline: 2px solid var(--focus-ring); }
 .cs-record-switch-thumb {
     position: absolute;
     inset-block-start: 2px;

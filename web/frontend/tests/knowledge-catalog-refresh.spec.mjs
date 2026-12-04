@@ -130,13 +130,13 @@ for (const [width, theme, motion] of [[1440, 'light', 'no-preference'], [390, 'd
         console.log('Knowledge catalog refresh', JSON.stringify({ width, theme, motion, before, added: added(), rest, focused, pending, settled }));
         expect(rest).toMatchObject({
             size: [76, 36], glyph: ['16px', '16px'], type: ['13px', '20px', '400'], radius: '8px',
-            color: theme === 'light' ? 'rgb(23, 23, 23)' : 'rgb(245, 245, 245)',
-            surface: theme === 'light' ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.25)',
+            color: theme === 'light' ? 'rgb(24, 23, 27)' : 'rgb(255, 255, 255)',
+            surface: theme === 'light' ? 'color(srgb 0.0941176 0.0901961 0.105882 / 0.09)' : 'color(srgb 1 1 1 / 0.09)',
             pointer: 'auto', busy: null, refreshGlyph: true, glyphSpins: false, focusVisible: false, inViewport: true
         });
         expect(focused).toEqual({
             ...rest, focusVisible: true,
-            outline: ['solid', '2px', theme === 'light' ? 'rgb(56, 95, 198)' : 'rgb(155, 184, 255)', '2px']
+            outline: ['solid', '2px', 'rgb(150, 74, 243)', '2px']
         });
         expect(pending).toEqual(focused);
         expect(settled).toEqual(focused);

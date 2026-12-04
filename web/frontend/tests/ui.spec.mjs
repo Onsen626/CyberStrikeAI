@@ -177,7 +177,7 @@ test('dashboard: feed cards align above full-width facts that stack on small scr
     const recentVulnerabilities = await card('最近漏洞').boundingBox();
     const capabilities = await card('能力与运行态').boundingBox();
     const recentFacts = card('近期事实');
-    const factItems = recentFacts.locator('.semi-list-item');
+    const factItems = recentFacts.getByRole('listitem');
     await expect(factItems).toHaveCount(2);
     const factsBox = await recentFacts.boundingBox();
     const [left, right] = await Promise.all([factItems.nth(0).boundingBox(), factItems.nth(1).boundingBox()]);
@@ -430,8 +430,8 @@ test('theme: menu switches dark/light, actual primary colors, reload preserves p
     await visit(page, 'dashboard');
     let current = label('theme.system', '跟随系统');
     for (const [theme, name, hex, rgb] of [
-        ['dark', label('theme.dark', '暗色'), '#9bb8ff', 'rgb(155, 184, 255)'],
-        ['light', label('theme.light', '浅色'), '#385fc6', 'rgb(56, 95, 198)']
+        ['dark', label('theme.dark', '暗色'), '#7c3aed', 'rgb(124, 58, 237)'],
+        ['light', label('theme.light', '浅色'), '#7c3aed', 'rgb(124, 58, 237)']
     ]) {
         await button(page.locator('.cs-header'), current).click();
         await page.getByRole('menuitemradio', { name, exact: true }).click();
@@ -1239,13 +1239,13 @@ test('deep assessment: graph label color follows the theme with the graph open',
     await page.goto(`/static/app/#/deep-assessments?id=${ASSESSMENT.id}&tab=graph`);
     const main = await ready(page);
     const nodeLabel = main.getByRole('group', { name: '探索图' }).getByRole('button', { name: title });
-    await expect(nodeLabel).toHaveCSS('color', 'rgb(25, 36, 56)');
+    await expect(nodeLabel).toHaveCSS('color', 'rgb(24, 23, 27)');
     const reads = mockApi.calls('GET', `${path}/graph`).length;
 
     await button(page.locator('.cs-header'), label('theme.system', '跟随系统')).click();
     await page.getByRole('menuitemradio', { name: label('theme.dark', '暗色'), exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(nodeLabel).toHaveCSS('color', 'rgb(232, 237, 246)');
+    await expect(nodeLabel).toHaveCSS('color', 'rgb(255, 255, 255)');
     expect(mockApi.calls('GET', `${path}/graph`)).toHaveLength(reads);
     await screenshot(page, testInfo, 'assessment-graph-dark');
     expect(mockApi.writes()).toEqual([]);
@@ -1488,7 +1488,7 @@ test('deep assessment: focused text fields use a complete border without a secon
     const name = drawer.getByRole('textbox', { name: label('deepAssessments.name', '测评名称'), exact: true });
     const objective = drawer.getByRole('textbox', { name: /目标/ });
     const concurrency = drawer.getByRole('spinbutton', { name: label('deepAssessments.concurrency', '并行步骤') });
-    const focusBorder = 'rgb(56, 95, 198)';
+    const focusBorder = 'rgb(150, 74, 243)';
 
     await name.click();
     await expect(name).toBeFocused();
@@ -1797,7 +1797,7 @@ for (const width of [1440, 1024, 390]) {
 
         const listBox = await list.boundingBox();
         const detailBox = await main.locator('.project-detail').boundingBox();
-        const detailBottom = await main.locator('.project-detail .cs-section-card').last().boundingBox();
+        const detailBottom = await main.getByRole('tabpanel').locator('.cs-section-card').last().boundingBox();
         const pagerBox = await pager.boundingBox();
         const controlsBox = await pager.getByRole('navigation', { name: label('projects.projectList', '项目列表') }).boundingBox();
         expect(controlsBox.height).toBeLessThanOrEqual(36);
@@ -1833,7 +1833,7 @@ test('project: list height follows the active detail tab', async ({ page, mockAp
         await main.getByRole('tab', { name, exact: true }).click();
         await ready(page);
         const listBox = await main.locator('.project-list-card').boundingBox();
-        const detailBottom = await main.locator('.project-detail .cs-section-card').last().boundingBox();
+        const detailBottom = await main.getByRole('tabpanel').locator('.cs-section-card').last().boundingBox();
         expect(Math.abs(listBox.y + listBox.height - detailBottom.y - detailBottom.height)).toBeLessThanOrEqual(1);
     }
     expect(mockApi.writes()).toEqual([]);
@@ -1860,7 +1860,7 @@ test('project: compact pagination supports selection, filtering and a shrinking 
     await expect(rows).toHaveCount(10);
     await expect(pager).toContainText('1/2');
     const listBox = await list.boundingBox();
-    const detailBottom = await main.locator('.project-detail .cs-section-card').last().boundingBox();
+    const detailBottom = await main.getByRole('tabpanel').locator('.cs-section-card').last().boundingBox();
     expect(Math.abs(listBox.y + listBox.height - detailBottom.y - detailBottom.height)).toBeLessThanOrEqual(1);
     await next.click();
     await expect(rows).toHaveCount(1);
@@ -1880,14 +1880,16 @@ test('project: compact pagination supports selection, filtering and a shrinking 
     await expect(rows).toHaveCount(10);
     await expect(pager).toContainText('1/2');
     await next.click();
-    const status = list.locator('.project-toolbar .semi-select');
+    const status = list.locator('.project-toolbar').getByRole('combobox');
     await status.click();
     await page.getByRole('option').filter({ hasText: label('projects.statusActive', '进行中') }).click();
     await expect(rows).toHaveCount(10);
     await expect(pager).toContainText('1/1');
     await expect(next).toBeDisabled();
-    await status.click();
-    await page.getByRole('option').filter({ hasText: label('projects.all', '全部') }).click();
+    await expect(page.getByRole('listbox')).toBeHidden();
+    await status.press('Enter');
+    await status.press('Home');
+    await page.getByRole('option', { name: label('projects.all', '全部'), exact: true }).press('Enter');
     await next.click();
     mockApi.respond('GET', '/api/projects', { json: { projects: [PROJECT], total: 1 } });
     await button(main.locator('.cs-page-header'), label('common.refresh', '刷新')).click();

@@ -91,7 +91,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-.workflow-name-button:hover .workflow-name-text { color: var(--semi-color-primary); }
+.workflow-name-button:hover .workflow-name-text { color: var(--cs-accent-text); }
 .workflow-name-sub {
     font-size: 11px;
     color: var(--semi-color-text-3);

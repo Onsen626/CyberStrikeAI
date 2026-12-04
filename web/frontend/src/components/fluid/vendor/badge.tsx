@@ -19,22 +19,22 @@ import { useSizeVariant } from "./size-context";
 
 // Tailwind's 500 step for each hue (400 for gray). Text never takes the hue:
 // it stays on the foreground color, so it keeps its contrast on every color.
-// `accent` is the app's accent (--fluid-accent, #6B97FF without the token),
+// `accent` is the app's accent (--fluid-accent),
 // for marks like New that should follow the brand color.
 const badgeColors = {
-  accent: "var(--fluid-accent, #6B97FF)",
+  accent: "var(--fluid-accent)",
   gray: "#a3a3a3",
-  red: "#ef4444",
-  orange: "#f97316",
-  amber: "#f59e0b",
+  red: "var(--penny-danger)",
+  orange: "var(--penny-high)",
+  amber: "var(--penny-warning)",
   yellow: "#eab308",
   lime: "#84cc16",
-  green: "#22c55e",
+  green: "var(--penny-success)",
   emerald: "#10b981",
   teal: "#14b8a6",
-  cyan: "#06b6d4",
-  blue: "#3b82f6",
-  indigo: "#6366f1",
+  cyan: "var(--penny-bright)",
+  blue: "var(--penny-primary)",
+  indigo: "var(--penny-deep)",
   violet: "#8b5cf6",
   purple: "#a855f7",
   fuchsia: "#d946ef",

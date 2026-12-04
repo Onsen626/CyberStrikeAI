@@ -103,8 +103,8 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         expect(geometry).toEqual({
             list: [x, y, desktop ? 1160 : 358, 53],
             tabs: [
-                { box: [x, y, 74, 52], style: ['14px', '20px', '600', desktop ? 'rgb(25, 36, 56)' : 'rgb(232, 237, 246)', '16px 4px 14px 0px', '2px'] },
-                { box: [x + 98, y, 64, 52], style: ['14px', '20px', '400', desktop ? 'rgb(115, 127, 147)' : 'rgb(146, 159, 181)', '16px 4px 14px', '2px'] }
+                { box: [x, y, 74, 52], style: ['14px', '20px', '600', desktop ? 'rgb(24, 23, 27)' : 'rgb(255, 255, 255)', '16px 4px 14px 0px', '2px'] },
+                { box: [x + 98, y, 64, 52], style: ['14px', '20px', '400', desktop ? 'rgb(89, 86, 96)' : 'rgb(161, 161, 170)', '16px 4px 14px', '2px'] }
             ],
             panelTop: 75
         });
@@ -128,7 +128,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
             return [style.outlineStyle, style.outlineWidth, style.outlineColor, style.outlineOffset];
         });
         console.log('workflow-tabs focus', width, JSON.stringify(focusOutline));
-        expect(focusOutline).toEqual(['solid', '2px', desktop ? 'rgb(214, 226, 255)' : 'rgb(50, 72, 109)', '-1px']);
+        expect(focusOutline).toEqual(['solid', '2px', 'rgb(150, 74, 243)', '-1px']);
         await tabState(catalogTab, runsTab, 'list');
         await page.keyboard.press('Tab');
         await expect(search).toBeFocused();

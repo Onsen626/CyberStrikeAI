@@ -86,8 +86,8 @@ for (const [width, locale, theme] of [[1440, 'zh-CN', 'light'], [390, 'zh-CN', '
 
         await page.evaluate(() => document.fonts.ready.then(() => true));
         const layout = [];
-        const plain = theme === 'dark' ? 'rgb(232, 237, 246)' : 'rgb(25, 36, 56)';
-        const muted = theme === 'dark' ? 'rgb(146, 159, 181)' : 'rgb(115, 127, 147)';
+        const plain = theme === 'dark' ? 'rgb(255, 255, 255)' : 'rgb(24, 23, 27)';
+        const muted = theme === 'dark' ? 'rgb(161, 161, 170)' : 'rgb(89, 86, 96)';
         for (const [node, value, kind] of samples) {
             await expect(node).toBeVisible();
             const geometry = await node.evaluate(el => {

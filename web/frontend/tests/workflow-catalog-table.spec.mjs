@@ -113,8 +113,8 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
             width: desktop ? 1118 : 1027,
             columns: [desktop ? 463 : 372, 150, 80, 165, 260],
             head: 38, row: 76,
-            headerStyle: ['8px 16px', '12px', '20px', '600', desktop ? 'rgb(115, 127, 147)' : 'rgb(146, 159, 181)', desktop ? 'rgb(255, 255, 255)' : 'rgb(26, 33, 46)'],
-            bodyStyle: ['16px', '13px', '20px', '400', desktop ? 'rgb(25, 36, 56)' : 'rgb(232, 237, 246)', 'rgba(0, 0, 0, 0)']
+            headerStyle: ['8px 16px', '12px', '20px', '600', desktop ? 'rgb(89, 86, 96)' : 'rgb(161, 161, 170)', desktop ? 'rgb(255, 255, 255)' : 'rgb(26, 26, 36)'],
+            bodyStyle: ['16px', '13px', '20px', '400', desktop ? 'rgb(24, 23, 27)' : 'rgb(255, 255, 255)', 'rgba(0, 0, 0, 0)']
         });
         if (width === 390) {
             const offsets = await table.evaluate(table => {

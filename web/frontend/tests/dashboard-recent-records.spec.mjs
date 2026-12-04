@@ -150,9 +150,9 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
             : [[324, 369.56], [324, 195.19], [324, 75.19], [324, 75.19], [182, 137], [32, 32], [186, 19.19]]);
         expect(findingMetrics[3].lines).toBe(desktop ? 2 : 5);
         expect(factMetrics[4].lines).toBe(desktop ? 4 : 7);
-        const labelColor = desktop ? 'rgb(56, 95, 198)' : 'rgb(155, 184, 255)';
-        const bodyColor = desktop ? 'rgb(25, 36, 56)' : 'rgb(232, 237, 246)';
-        const metaColor = desktop ? 'rgb(115, 127, 147)' : 'rgb(146, 159, 181)';
+        const labelColor = desktop ? 'rgb(105, 65, 198)' : 'rgb(196, 167, 255)';
+        const bodyColor = desktop ? 'rgb(24, 23, 27)' : 'rgb(255, 255, 255)';
+        const metaColor = desktop ? 'rgb(89, 86, 96)' : 'rgb(161, 161, 170)';
         for (const button of [findingMetrics[3], factMetrics[5]]) {
             expect(button.text).toEqual(['14px', '20px', '600', labelColor]);
             expect(button.radius).toBe('6px');
@@ -164,7 +164,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         expect(findingMetrics.slice(1, 3).map(row => row.border)).toEqual(['1px', '0px']);
         expect(factMetrics[1]).toMatchObject({
             border: '1px', padding: '14px 16px', radius: '8px',
-            background: desktop ? 'rgba(36, 55, 88, 0.035)' : 'rgba(167, 184, 215, 0.043)'
+            background: desktop ? 'rgb(233, 231, 238)' : 'rgb(47, 45, 54)'
         });
         const calls = mockApi.requests.length;
         const targets = [];
@@ -179,7 +179,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
             await page.keyboard.press('Shift+Tab');
             await expect(button).toBeFocused();
             await expect.poll(async () => (await button.evaluate(measure)).outline).toEqual([
-                'solid', '2px', desktop ? 'rgb(214, 226, 255)' : 'rgb(50, 72, 109)', '3px'
+                'solid', '2px', 'rgb(150, 74, 243)', '3px'
             ]);
             console.log('record focus', width, kind, JSON.stringify(await button.evaluate(measure)));
             for (const key of ['Enter', 'Space']) {
@@ -216,8 +216,8 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) for (const failed
             const metrics = await Promise.all([empty, title, note].map(el => el.evaluate(measure)));
             console.log('record empty', width, kind, failed, JSON.stringify(metrics));
             expect(metrics[0].box).toEqual([width === 390 ? 324 : kind === 'finding' ? 704.89 : 1118, 130.39]);
-            expect(metrics[1].text).toEqual(['14px', '22px', '400', width === 390 ? 'rgb(232, 237, 246)' : 'rgb(25, 36, 56)']);
-            expect(metrics[2].text).toEqual(['12px', '20.4px', '400', width === 390 ? 'rgb(189, 199, 216)' : 'rgb(70, 82, 105)']);
+            expect(metrics[1].text).toEqual(['14px', '22px', '400', width === 390 ? 'rgb(255, 255, 255)' : 'rgb(24, 23, 27)']);
+            expect(metrics[2].text).toEqual(['12px', '20.4px', '400', width === 390 ? 'rgb(228, 228, 231)' : 'rgb(54, 52, 60)']);
         }
         expect(await redirects(page)).toEqual([]);
     });

@@ -34,7 +34,7 @@ for (const theme of ['light', 'dark']) {
         await expect(avatar).toHaveCSS('width', '24px');
         await expect(avatar).toHaveCSS('height', '24px');
         await expect(avatar).toHaveCSS('border-radius', '50%');
-        await expect(avatar).toHaveCSS('background-color', theme === 'dark' ? 'rgb(29, 117, 219)' : 'rgb(101, 178, 252)');
+        await expect(avatar).toHaveCSS('background-color', 'rgb(105, 65, 198)');
         await expect(avatar).toHaveCSS('color', 'rgb(255, 255, 255)');
         await expect(await avatarText.count() ? avatarText : avatar).toHaveCSS('font-size', '10px');
         await expect(await avatarText.count() ? avatarText : avatar).toHaveCSS('line-height', '15px');

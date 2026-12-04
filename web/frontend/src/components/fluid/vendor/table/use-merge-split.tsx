@@ -413,7 +413,7 @@ export function SelectionBackgrounds({
             // A name for whatever must move these with their items (a
             // table sliding its rows).
             data-slot="selection-fill"
-            className="absolute bg-active pointer-events-none"
+            className="absolute bg-[var(--cs-selected)] shadow-[var(--cs-selection-shadow)] pointer-events-none"
             initial={
               b.enterFrom
                 ? {

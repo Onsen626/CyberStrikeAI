@@ -96,9 +96,9 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         const buttons = card.getByRole('list').getByRole('button');
         const first = buttons.nth(0);
         const desktop = width === 1440;
-        const buttonFont = ['14px', '20px', '600', desktop ? 'rgb(70, 82, 105)' : 'rgb(189, 199, 216)'];
-        const valueFont = [desktop ? '20px' : '18px', '20px', '600', desktop ? 'rgb(25, 36, 56)' : 'rgb(232, 237, 246)'];
-        const focus = ['solid', '2px', desktop ? 'rgb(214, 226, 255)' : 'rgb(50, 72, 109)', '3px'];
+        const buttonFont = ['14px', '20px', '600', desktop ? 'rgb(54, 52, 60)' : 'rgb(228, 228, 231)'];
+        const valueFont = [desktop ? '20px' : '18px', '20px', '600', desktop ? 'rgb(24, 23, 27)' : 'rgb(255, 255, 255)'];
+        const focus = ['solid', '2px', 'rgb(150, 74, 243)', '3px'];
         try {
             await expect(items).toHaveCount(8);
             await expect(buttons).toHaveCount(8);

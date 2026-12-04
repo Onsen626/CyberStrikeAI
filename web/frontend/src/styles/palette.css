@@ -1,0 +1,103 @@
+/* Shared brand, surface and state colors. Semi and Fluid consume the same aliases. */
+:root {
+    --penny-brand: #6601e5;
+    --penny-primary: #7c3aed;
+    --penny-bright: #964af3;
+    --penny-deep: #6941c6;
+    --penny-on-primary: #fff;
+    --penny-danger: #dc2625;
+    --penny-warning: #f59e0c;
+    --penny-high: #ea580b;
+    --penny-success: #17a34a;
+    --cs-canvas: #faf9fc;
+    --cs-sidebar: #f5f4f7;
+    --cs-card: #fff;
+    --cs-inset: #f7f6fa;
+    --cs-line: #dedce3;
+    --cs-text: #18171b;
+    --cs-body-text: #36343c;
+    --cs-secondary: #595660;
+    --cs-weak: #71717a;
+    --cs-nav-selected: #e9e7ee;
+    --cs-selected: #efe8fb;
+    --cs-accent-text: var(--penny-deep);
+    --cs-ring-alpha: 32%;
+    --cs-halo-alpha: 12%;
+    --cs-elevation: 0 8px 32px rgb(56 27 87 / 16%);
+}
+html[data-theme="dark"] {
+    --cs-canvas: #06010a;
+    --cs-sidebar: #18171b;
+    --cs-card: #1a1a24;
+    --cs-inset: #09090f;
+    --cs-line: #27272a;
+    --cs-text: #fff;
+    --cs-body-text: #e4e4e7;
+    --cs-secondary: #a1a1aa;
+    --cs-nav-selected: #2f2d36;
+    --cs-selected: #271f3e;
+    --cs-accent-text: #c4a7ff;
+    --cs-ring-alpha: 40%;
+    --cs-halo-alpha: 18%;
+    --cs-elevation: 0 12px 36px rgb(0 0 0 / 48%), 0 4px 18px rgb(124 58 237 / 16%);
+}
+:root, body[theme-mode] {
+    --background: var(--cs-canvas);
+    --foreground: var(--cs-text);
+    --muted-foreground: var(--cs-secondary);
+    --border: var(--cs-line);
+    --hover: var(--cs-nav-selected);
+    --active: var(--cs-selected);
+    --tint: color-mix(in srgb, var(--foreground) 9%, transparent);
+    --tint-hover: color-mix(in srgb, var(--foreground) 14%, transparent);
+    --cs-shell-surface: var(--cs-card);
+    --cs-shell-elevated: var(--cs-card);
+    --cs-accent: var(--penny-primary);
+    --fluid-accent: var(--penny-primary);
+    --focus-ring: var(--penny-bright);
+    --cs-selection-shadow: 0 0 0 1px color-mix(in srgb, var(--penny-primary) var(--cs-ring-alpha), transparent),
+        0 4px 16px color-mix(in srgb, var(--penny-primary) var(--cs-halo-alpha), transparent);
+    --cs-card-shadow: 0 2px 8px rgb(105 65 198 / 8%);
+    --semi-shadow-elevated: var(--cs-elevation);
+    --semi-color-primary: var(--penny-primary);
+    --semi-color-primary-hover: var(--penny-deep);
+    --semi-color-primary-active: var(--penny-brand);
+    --semi-color-primary-disabled: color-mix(in srgb, var(--penny-primary) 32%, var(--cs-card));
+    --semi-color-primary-light-default: var(--cs-selected);
+    --semi-color-primary-light-hover: color-mix(in srgb, var(--penny-primary) 18%, var(--cs-card));
+    --semi-color-primary-light-active: color-mix(in srgb, var(--penny-primary) 30%, var(--cs-card));
+    --semi-color-focus-border: var(--focus-ring);
+    --semi-color-link: var(--cs-accent-text);
+    --semi-color-link-hover: var(--cs-accent-text);
+    --semi-color-link-active: var(--cs-accent-text);
+    --semi-color-info: var(--penny-primary);
+    --semi-color-danger: var(--penny-danger);
+    --semi-color-warning: var(--penny-warning);
+    --semi-color-success: var(--penny-success);
+    --semi-color-bg-0: var(--cs-canvas);
+    --semi-color-bg-1: var(--cs-card);
+    --semi-color-bg-2: var(--cs-inset);
+    --semi-color-nav-bg: var(--cs-sidebar);
+    --semi-color-text-0: var(--cs-text);
+    --semi-color-text-1: var(--cs-body-text);
+    --semi-color-text-2: var(--cs-secondary);
+    --semi-color-text-3: var(--cs-weak);
+    --semi-color-border: var(--cs-line);
+    --semi-color-fill-0: var(--cs-nav-selected);
+    --semi-color-fill-1: var(--cs-selected);
+}
+
+body[theme-mode] {
+    /* Existing Semi tags and avatars use the named blue ramp directly. */
+    --semi-blue-0: var(--semi-violet-0);
+    --semi-blue-1: var(--semi-violet-1);
+    --semi-blue-2: var(--semi-violet-2);
+    --semi-blue-3: var(--semi-violet-3);
+    --semi-blue-4: var(--semi-violet-4);
+    --semi-blue-5: 124, 58, 237;
+    --semi-blue-6: var(--semi-violet-6);
+    --semi-blue-7: var(--semi-violet-7);
+    --semi-blue-8: 105, 65, 198;
+    --semi-blue-9: var(--semi-violet-9);
+}
+body[theme-mode="dark"] { --semi-blue-8: 196, 167, 255; }

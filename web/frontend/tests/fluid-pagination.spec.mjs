@@ -19,7 +19,7 @@ for (const theme of ['light', 'dark']) {
         await more.press('Enter', { timeout: 3500 });
         const list = page.getByRole('listbox', { name: 'More' });
         await expect(list).toBeFocused();
-        await expect(list).toHaveCSS('background-color', theme === 'dark' ? 'rgb(23, 23, 23)' : 'rgb(250, 250, 250)');
+        await expect(list).toHaveCSS('background-color', theme === 'dark' ? 'rgb(6, 1, 10)' : 'rgb(250, 249, 252)');
         await list.press('Escape');
         await expect(more).toBeFocused();
         await more.press('Enter');

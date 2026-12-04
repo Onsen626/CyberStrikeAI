@@ -14,7 +14,7 @@ test('public notifications panel supports keyboard dismissal and restores focus'
     await bell.press('Enter');
     await expect(panel).toBeVisible();
     await expect(panel.getByText(label('notifications.empty', '暂无新通知'))).toBeVisible();
-    await expect(panel).toHaveCSS('background-color', 'rgb(38, 38, 38)');
+    await expect(panel).toHaveCSS('background-color', 'rgb(26, 26, 36)');
     await page.keyboard.press('Escape');
     await expect(panel).toBeHidden();
     await expect(bell).toBeFocused();
@@ -115,7 +115,7 @@ test('desktop icon rail retains its width and the MCP submenu stays beside its t
     await parent.hover();
     const submenu = page.getByRole('menu', { name: 'MCP', exact: true });
     await expect(submenu).toBeVisible();
-    await expect(submenu).toHaveCSS('background-color', 'rgb(38, 38, 38)');
+    await expect(submenu).toHaveCSS('background-color', 'rgb(26, 26, 36)');
     await expect.poll(async () => {
         const [trigger, panel] = await Promise.all([parent.boundingBox(), submenu.boundingBox()]);
         return trigger && panel && panel.x >= trigger.x + trigger.width

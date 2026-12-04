@@ -24,7 +24,9 @@ for (const theme of ['light', 'dark']) {
         await visit(page, 'dashboard');
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
         const dialog = await openPassword(page);
-        await expect(dialog).toHaveCSS('background-color', theme === 'dark' ? 'rgb(29, 29, 29)' : 'rgb(255, 255, 255)');
+        await expect(dialog).not.toHaveCSS('box-shadow', 'none');
+        await expect(dialog).toHaveCSS('outline-width', '1px');
+        await expect(dialog).toHaveCSS('background-color', theme === 'dark' ? 'rgb(26, 26, 36)' : 'rgb(255, 255, 255)');
         await expect(dialog).toHaveCSS('width', '420px');
         await expect.poll(async () => {
             const bounds = await dialog.boundingBox();

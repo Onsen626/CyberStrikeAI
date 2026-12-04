@@ -38,7 +38,7 @@ for (const editing of [false, true]) for (const width of [1440, 390]) for (const
         await expect(subtitle).toHaveCSS('font-size', '12px');
         await expect(subtitle).toHaveCSS('line-height', '16px');
         await expect(subtitle).toHaveCSS('font-weight', '400');
-        await expect(subtitle).toHaveCSS('color', theme === 'dark' ? 'rgb(146, 159, 181)' : 'rgb(115, 127, 147)');
+        await expect(subtitle).toHaveCSS('color', theme === 'dark' ? 'rgb(161, 161, 170)' : 'rgb(89, 86, 96)');
         await info.attach('subtitle-rectangle', { body: JSON.stringify(await subtitle.boundingBox()), contentType: 'application/json' });
         await expect(name).toHaveAttribute('id', id + '-name');
         await expect(description).toHaveAttribute('id', id + '-description');

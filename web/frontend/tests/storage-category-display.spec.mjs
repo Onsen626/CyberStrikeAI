@@ -53,8 +53,8 @@ for (const [theme, width] of [['light', 1280], ['dark', 390]]) {
             await info.attach('library-layout', { body: JSON.stringify({a,b,c,d}), contentType:'application/json' });
             expect(a.left).toBeCloseTo(b.left, 0); expect(b.top - a.bottom).toBe(4);
             expect(c.right).toBeCloseTo(d.right, 0); expect(d.top - c.bottom).toBe(4);
-            for (const strong of [a, c]) expect(strong).toMatchObject({ color: theme === 'dark' ? 'rgb(232, 237, 246)' : 'rgb(25, 36, 56)', font: '14px', line: '20px', weight: '600' });
-            for (const small of [b, d]) expect(small).toMatchObject({ color: theme === 'dark' ? 'rgb(146, 159, 181)' : 'rgb(115, 127, 147)', font: '12px', line: '16px', weight: '400' });
+            for (const strong of [a, c]) expect(strong).toMatchObject({ color: theme === 'dark' ? 'rgb(255, 255, 255)' : 'rgb(24, 23, 27)', font: '14px', line: '20px', weight: '600' });
+            for (const small of [b, d]) expect(small).toMatchObject({ color: theme === 'dark' ? 'rgb(161, 161, 170)' : 'rgb(89, 86, 96)', font: '12px', line: '16px', weight: '400' });
             expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
             await title.hover();
             await expect(page.getByText(categories[1].hint, { exact: true })).toBeVisible();

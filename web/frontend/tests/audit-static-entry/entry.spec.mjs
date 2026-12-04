@@ -53,7 +53,7 @@ for (const theme of ['light', 'dark']) {
             await expect(badge).toBeVisible();
             await expect(badge).toHaveText(text);
             await expect(badge).toHaveCSS('height', '20px');
-            await expect(badge).toHaveCSS('color', theme === 'dark' ? 'rgb(245, 245, 245)' : 'rgb(23, 23, 23)');
+            await expect(badge).toHaveCSS('color', theme === 'dark' ? 'rgb(255, 255, 255)' : 'rgb(24, 23, 27)');
             await expect(badge).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
         }
         await visibleBadge(row, log.result);

@@ -7,7 +7,8 @@
   "referenceProject": "cyberstrikeai-fluid/components/ui/tabs.tsx",
   "referenceCommit": "73ee7fb5610ff67ce542ec3211b1a29f7526ac23",
   "referenceFileSha256": "1ac7557dc5e5b228c2e42e8dfe4a9c5a6a5968a6965217cc9f1fa1e770bfbfa0",
-  "localFileSha256": "3e6fcb7da66c238a248cc565d8883720a04501918694cce4fd4118b56cb40663",
+  "localFileSha256": "7d826704a116f78409ba95f4f06541eeb2937ea2a4e8f746dc1485676ecbb7c6",
   "localChanges": "Reuse installed modules via relative imports; optional TabsPanel keepMounted retains inactive table pagination. Default upstream behavior is unchanged.",
-  "license": "../LICENSE"
+  "license": "../LICENSE",
+  "themeAdaptation": "Color and focus styles inherit the application palette."
 }

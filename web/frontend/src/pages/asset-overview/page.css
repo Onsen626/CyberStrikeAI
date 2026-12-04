@@ -26,11 +26,12 @@
 }
 .asset-overview-period-option:hover > span { background: var(--semi-color-fill-1); }
 .asset-overview-period-option[data-checked] > span {
-    color: var(--semi-color-primary);
-    background: var(--semi-color-bg-3);
+    color: var(--cs-accent-text);
+    background: var(--cs-selected);
+    box-shadow: var(--cs-selection-shadow);
 }
 .asset-overview-period-option:focus-visible { outline: none; }
-.asset-overview-period-option:focus-visible > span { outline: 2px solid var(--semi-color-primary-light-active); }
+.asset-overview-period-option:focus-visible > span { outline: 2px solid var(--focus-ring); }
 
 .asset-overview-columns {
     display: grid;

@@ -197,7 +197,7 @@ const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(
             initial={false} places it without animating on first render. */}
         {selectedRect && (
           <motion.div
-            className={`absolute ${shape.bg} bg-active pointer-events-none`}
+            className={`absolute ${shape.bg} bg-active shadow-[var(--cs-selection-shadow)] pointer-events-none`}
             initial={false}
             animate={{
               top: selectedRect.top,
@@ -226,7 +226,7 @@ const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(
         <AnimatePresence>
           {focusRect && (
             <motion.div
-              className={`absolute ${shape.focusRing} pointer-events-none z-20 border border-[color:var(--focus-ring,#6B97FF)]`}
+              className={`absolute ${shape.focusRing} pointer-events-none z-20 border border-[color:var(--focus-ring)]`}
               initial={false}
               animate={{
                 left: focusRect.left - 2,

@@ -60,7 +60,7 @@ for (const [lang, theme] of [['zh-CN', 'light'], ['ar-SA', 'dark']]) {
             const left = isRtl ? 90 : 0;
             expect(visual).toEqual({
                 header: [left, 0, 300, 68], close: [isRtl ? 114 : 252, 24, 24, 24],
-                body: [left, 68, 300, 782], surface: isRtl ? 'rgb(32, 40, 55)' : 'rgb(249, 250, 254)'
+                body: [left, 68, 300, 782], surface: isRtl ? 'rgb(9, 9, 15)' : 'rgb(247, 246, 250)'
             });
             await expect(close.locator('svg')).toBeVisible();
             await expect(panel).toBeFocused();

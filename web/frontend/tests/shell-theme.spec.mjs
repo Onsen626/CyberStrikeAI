@@ -8,13 +8,13 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
         await expect(header).toContainText(label('nav.settings', '系统设置'));
         let current = label('theme.system', '跟随系统');
         for (const [name, theme, surface, elevation, background] of [
-            [label('theme.dark', '暗色'), 'dark', 'rgb(24, 23, 27)', 'rgb(38, 38, 38)', 'rgb(6, 1, 10)'],
-            [label('theme.light', '浅色'), 'light', 'rgb(255, 255, 255)', 'rgb(255, 255, 255)', 'rgb(250, 250, 250)'],
+            [label('theme.dark', '暗色'), 'dark', 'rgb(24, 23, 27)', 'rgb(26, 26, 36)', 'rgb(6, 1, 10)'],
+            [label('theme.light', '浅色'), 'light', 'rgb(245, 244, 247)', 'rgb(255, 255, 255)', 'rgb(250, 249, 252)'],
         ]) {
             await header.getByRole('button', { name: current, exact: true }).click();
             await page.getByRole('menuitemradio', { name, exact: true }).click();
             await expect(page.locator('body')).toHaveAttribute('theme-mode', theme);
-            await expect(header).toHaveCSS('background-color', background);
+            await expect(header).toHaveCSS('background-color', surface);
             await expect(page.locator('.cs-shell')).toHaveCSS('background-color', background);
             await expect(page).toHaveURL(/#\/settings\?section=models$/);
             await header.getByRole('button', { name: name, exact: true }).click();
@@ -35,7 +35,7 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
                 await header.getByRole('button', { name: label('auth.userMenu', '用户菜单'), exact: true }).click();
                 await page.getByRole('menu').getByRole('menuitem', { name: label('auth.changePassword', '修改密码'), exact: true }).click();
                 const password = page.getByRole('dialog', { name: label('auth.changePassword', '修改密码') });
-                await expect(password).toHaveCSS('background-color', theme === 'dark' ? 'rgb(29, 29, 29)' : surface);
+                await expect(password).toHaveCSS('background-color', elevation);
                 await page.keyboard.press('Escape');
                 await expect(password).toBeHidden();
             }
@@ -61,4 +61,13 @@ test.describe('shell with a restricted account', () => {
         }
         expect(mockApi.calls('GET', '/api/tool-guard')).toHaveLength(0);
     });
+});
+
+test('a fresh preference uses the dark canvas even on a light system', async ({page}) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await visit(page, 'dashboard');
+    await page.evaluate(() => localStorage.removeItem('cyberstrike-theme'));
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme-preference', 'dark');
+    await expect(page.locator('.cs-shell')).toHaveCSS('background-color', 'rgb(6, 1, 10)');
 });

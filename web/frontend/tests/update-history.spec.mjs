@@ -14,8 +14,8 @@ const job = { id: 'library-ed2', state: 'failed', kind: 'apply', started: stamp,
 const status = { installed: true, branch: 'library-editions', subject: '《河畔书目》第二版' };
 const allowed = new Set(['/api/auth/validate', '/api/notifications/summary', path]);
 test.use({ appPermissions: ['auth:self', 'config:read', 'update:read'], reducedMotion: 'reduce' });
-const light = ['rgb(25, 36, 56)', 'rgb(115, 127, 147)', 'rgb(198, 202, 205)', 'rgb(160, 169, 184)'];
-const dark = ['rgb(232, 237, 246)', 'rgb(146, 159, 181)', 'rgba(136, 141, 146, 0.4)', 'rgb(102, 115, 139)'];
+const light = ['rgb(24, 23, 27)', 'rgb(89, 86, 96)', 'rgb(198, 202, 205)', 'rgb(113, 113, 122)'];
+const dark = ['rgb(255, 255, 255)', 'rgb(161, 161, 170)', 'rgba(136, 141, 146, 0.4)', 'rgb(113, 113, 122)'];
 
 test.beforeEach(async ({ page, mockApi }) => {
     await page.route('**/*', route => {

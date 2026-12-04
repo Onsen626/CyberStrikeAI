@@ -201,7 +201,7 @@ const Tabs = forwardRef<HTMLDivElement, TabsProps>(
               {/* Selected pill */}
               {selectedRect && (
                 <motion.div
-                  className={cn("absolute bg-active pointer-events-none", shape.bg)}
+                  className={cn("absolute bg-[var(--cs-selected)] shadow-[var(--cs-selection-shadow)] pointer-events-none", shape.bg)}
                   initial={false}
                   animate={{
                     left: selectedRect.left,
@@ -222,7 +222,7 @@ const Tabs = forwardRef<HTMLDivElement, TabsProps>(
                 {hoverRect && !isHoveringSelected && (
                   <motion.div
                     key={hoverRun}
-                    className={cn("absolute bg-active pointer-events-none", shape.bg)}
+                    className={cn("absolute bg-hover pointer-events-none", shape.bg)}
                     initial={{
                       left: hoverRect.left,
                       width: hoverRect.width,
@@ -250,7 +250,7 @@ const Tabs = forwardRef<HTMLDivElement, TabsProps>(
               <AnimatePresence>
                 {focusRect && (
                   <motion.div
-                    className={cn("absolute pointer-events-none z-20 border border-[color:var(--focus-ring,#6B97FF)]", shape.focusRing)}
+                    className={cn("absolute pointer-events-none z-20 border border-[color:var(--focus-ring)]", shape.focusRing)}
                     initial={false}
                     animate={{
                       left: focusRect.left - 2,

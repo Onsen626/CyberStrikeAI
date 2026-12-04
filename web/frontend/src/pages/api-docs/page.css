@@ -19,7 +19,7 @@
 .api-docs-reference-tabs { border-bottom: 1px solid var(--semi-color-border); }
 .api-docs-reference-content { padding-block: 5px; }
 .api-docs-reference-panel { width: 100%; overflow: hidden; color: var(--semi-color-text-0); }
-.api-docs-reference-panel:focus-visible { outline: 2px solid var(--semi-color-primary-light-active); }
+.api-docs-reference-panel:focus-visible { outline: 2px solid var(--focus-ring); }
 
 .api-docs-try { display: flex; flex-direction: column; gap: 10px; }
 .api-docs-try-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }

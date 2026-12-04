@@ -151,9 +151,9 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
             ? [[351.09, 461], [351.09, 63], [351.09, 49], [20, 24], [257.92, 20], [49.17, 16], [319.09, 4]]
             : [[324, 461], [324, 63], [324, 49], [20, 24], [230.83, 20], [49.17, 16], [292, 4]]);
         expect(metrics.slice(3, 6).map(item => item.font)).toEqual([
-            ['12px', '24px', '400', desktop ? 'rgb(115, 127, 147)' : 'rgb(146, 159, 181)'],
-            ['14px', '20px', '400', desktop ? 'rgb(25, 36, 56)' : 'rgb(232, 237, 246)'],
-            ['12px', '16px', '400', desktop ? 'rgb(70, 82, 105)' : 'rgb(189, 199, 216)']
+            ['12px', '24px', '400', desktop ? 'rgb(89, 86, 96)' : 'rgb(161, 161, 170)'],
+            ['14px', '20px', '400', desktop ? 'rgb(24, 23, 27)' : 'rgb(255, 255, 255)'],
+            ['12px', '16px', '400', desktop ? 'rgb(54, 52, 60)' : 'rgb(228, 228, 231)']
         ]);
         expect(metrics[4].overflow).toEqual(['nowrap', 'hidden', 'ellipsis']);
         expect(metrics[4].clipped).toBe(true);
@@ -167,7 +167,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         const progress = await bar.evaluate(progressMetrics, '--semi-color-primary');
         console.log('top tools progress', width, JSON.stringify(progress));
         expect(progress).toMatchObject({ height: 4, margins: ['4px', '4px'], radius: '6px', fill: 100,
-            color: progress.expectedColor, background: desktop ? 'rgba(36, 55, 88, 0.035)' : 'rgba(167, 184, 215, 0.043)' });
+            color: progress.expectedColor, background: desktop ? 'rgb(233, 231, 238)' : 'rgb(47, 45, 54)' });
         expect(progress.transition).toBe(desktop ? '0.3s' : '0s');
     });
 }
@@ -195,7 +195,7 @@ for (const [width, theme, bySeverity, displayed, value, spoken, tone, token] of 
         await info.attach('risk-track-layout', { body: JSON.stringify(progress), contentType: 'application/json' });
         console.log('risk score progress', displayed, JSON.stringify(progress));
         expect(progress).toMatchObject({ height: 4, margins: ['4px', '4px'], radius: '6px', color: progress.expectedColor,
-            background: theme === 'light' ? 'rgba(36, 55, 88, 0.035)' : 'rgba(167, 184, 215, 0.043)' });
+            background: theme === 'light' ? 'rgb(233, 231, 238)' : 'rgb(47, 45, 54)' });
         await expect(bar).toHaveAttribute('aria-valuetext', spoken, { timeout: 1500 });
     });
 }

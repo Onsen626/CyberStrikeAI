@@ -319,7 +319,7 @@ export default function GraphTab({
                         {nodes.length ? (
                             <div className="assessment-graph-legend" role="group" aria-label="节点图例">
                                 {[...new Set(nodes.map(node => node.kind))].map(kind => (
-                                    <span key={kind} style={{ '--graph-node-color': GRAPH_KIND_COLOR[kind] || '#86909c' }}>
+                                    <span key={kind} style={{ '--graph-node-color': GRAPH_KIND_COLOR[kind] || '#71717a' }}>
                                         <GraphNodeIcon type={kind} />{kindText(t, kind)}
                                     </span>
                                 ))}

@@ -17,6 +17,7 @@
 }
 .cs-toast-item [data-slot="banner"] {
     box-sizing: border-box;
+    border: 1px solid var(--cs-line);
     inline-size: fit-content;
     max-inline-size: 100%;
     container-type: normal;

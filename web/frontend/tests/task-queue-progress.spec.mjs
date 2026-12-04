@@ -34,8 +34,8 @@ function metrics(el) {
 }
 
 for (const [width, theme, motion, trackColor, listColor, detailColor] of [
-    [1440, 'light', 'no-preference', 'rgba(36, 55, 88, 0.035)', 'rgb(59, 179, 70)', 'rgb(56, 95, 198)'],
-    [390, 'dark', 'reduce', 'rgba(167, 184, 215, 0.043)', 'rgb(93, 194, 100)', 'rgb(155, 184, 255)']
+    [1440, 'light', 'no-preference', 'rgb(233, 231, 238)', 'rgb(23, 163, 74)', 'rgb(124, 58, 237)'],
+    [390, 'dark', 'reduce', 'rgb(47, 45, 54)', 'rgb(23, 163, 74)', 'rgb(124, 58, 237)']
 ]) {
     test(`${width}px ${theme}: queue progress preserves the finished count and detail refresh`, async ({ page, mockApi }, info) => {
         await page.setViewportSize({ width, height: 900 });

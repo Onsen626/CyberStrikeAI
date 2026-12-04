@@ -14,7 +14,7 @@
 }
 
 .c2-event-message:hover {
-    color: var(--semi-color-primary);
+    color: var(--cs-accent-text);
 }
 
 .c2-event-detail {

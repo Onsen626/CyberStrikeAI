@@ -158,7 +158,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         for (const metrics of observations.layout) {
             expect(metrics).toMatchObject({
                 size: ['32px', '32px'], distance: 0, height: 130.39, textOpacity: '0.5', hidden: 'true',
-                color: theme === 'dark' ? 'rgb(155, 184, 255)' : 'rgb(56, 95, 198)'
+                color: 'rgb(124, 58, 237)'
             });
         }
         expect([observations.firstStatus, observations.refreshStatus]).toEqual([1, 1]);
@@ -198,7 +198,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
             ? [[351.09, 520.13], [351.09, 130.19], [351.09, 78.19], [351.09, 80], [351.09, 19.19]]
             : [[324, 600.13], [324, 130.19], [324, 94.19], [324, 80], [324, 19.19]]);
         expect(metrics[3].lines).toBe(4);
-        expect(metrics[4].text).toEqual(['12px', '19.2px', '400', isDesktop ? 'rgb(115, 127, 147)' : 'rgb(146, 159, 181)']);
+        expect(metrics[4].text).toEqual(['12px', '19.2px', '400', isDesktop ? 'rgb(89, 86, 96)' : 'rgb(161, 161, 170)']);
         const reads = mockApi.requests.length;
 
         await name.focus();
@@ -207,7 +207,7 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         await page.keyboard.press('Shift+Tab');
         await expect(name).toBeFocused();
         await expect.poll(async () => (await name.evaluate(measure)).outline).toEqual([
-            'solid', '2px', isDesktop ? 'rgb(214, 226, 255)' : 'rgb(50, 72, 109)', '3px'
+            'solid', '2px', 'rgb(150, 74, 243)', '3px'
         ]);
         console.log('project focus metrics', width, JSON.stringify(await name.evaluate(measure)));
         const target = '#/projects?id=' + encodeURIComponent(book.id);

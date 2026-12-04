@@ -28,12 +28,14 @@ for (const theme of ['light', 'dark']) {
         expect(await page.evaluate(() => window.copied)).toBe(JSON.stringify(hits, null, 2));
         const result = alerts(page).filter({ hasText: '已复制' });
         await expect(result).toBeVisible({ timeout: 1500 });
+        await expect(result).not.toHaveCSS('box-shadow', 'none');
+        await expect(result).toHaveCSS('border-top-width', '1px');
         await expect(copy).toBeFocused();
         const box = await result.boundingBox();
         expect(Math.abs(box.x + box.width / 2 - page.viewportSize().width / 2)).toBeLessThan(2);
         expect(box.y).toBeCloseTo(12, 0);
         const color = await result.evaluate(el => [getComputedStyle(el).color, getComputedStyle(el).backgroundColor]);
-        expect(color).toEqual(theme === 'light' ? ['rgb(23, 23, 23)', 'rgb(255, 255, 255)'] : ['rgb(245, 245, 245)', 'rgb(38, 38, 38)']);
+        expect(color).toEqual(theme === 'light' ? ['rgb(24, 23, 27)', 'rgb(255, 255, 255)'] : ['rgb(255, 255, 255)', 'rgb(26, 26, 36)']);
         const close = result.getByRole('button', { name: '关闭' });
         await copy.press('Tab');
         await expect(dialog.getByRole('button', { name: '收起' })).toBeFocused();

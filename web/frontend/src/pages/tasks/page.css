@@ -73,7 +73,7 @@
     white-space: nowrap;
     max-width: 100%;
 }
-.task-queue-name:hover .task-queue-title { color: var(--semi-color-primary); }
+.task-queue-name:hover .task-queue-title { color: var(--cs-accent-text); }
 .task-queue-sub {
     font-size: 11px;
     color: var(--semi-color-text-3);

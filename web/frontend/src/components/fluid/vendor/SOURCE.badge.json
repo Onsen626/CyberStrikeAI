@@ -6,5 +6,5 @@
   "registrySha256": "e109281883806c27db811d69624113a5e36b27b22e5ee6e3027ba3b437b5d8af",
   "originalFileSha256": "bada45464d802ac080622bc44346755fc70bdaea62ad52e3766d6e1f77c8bd90",
   "originalFile": "registry/default/badge.tsx",
-  "localChanges": "Only relative import paths."
+  "localChanges": "Relative import paths. Color styles use the shared application palette."
 }

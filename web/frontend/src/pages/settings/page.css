@@ -5,7 +5,7 @@
 .settings-tabs[data-orientation="vertical"] { display: flex; }
 .settings-tab-content { min-width: 0; width: 100%; }
 .settings-tab-panel { min-width: 0; overflow: hidden; }
-.settings-tab-panel:focus-visible { outline: 2px solid var(--semi-color-primary-light-active); }
+.settings-tab-panel:focus-visible { outline: 2px solid var(--focus-ring); }
 
 .settings-tabs {
     --settings-tab-font: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -25,7 +25,7 @@
 .settings-tab:hover, .settings-tab:active, .settings-tab[data-active] { color: var(--semi-color-text-0); }
 .settings-tab[data-active] { font-weight: 600; cursor: default; }
 .settings-tab:focus-visible {
-    outline: 2px solid var(--semi-color-primary-light-active);
+    outline: 2px solid var(--focus-ring);
     outline-offset: -2px;
 }
 .settings-tab-list[data-orientation="vertical"] {
@@ -91,7 +91,7 @@
     border: 0;
     border-radius: var(--semi-border-radius-small);
     background: transparent;
-    color: var(--semi-color-primary);
+    color: var(--cs-accent-text);
     cursor: pointer;
 }
 .settings-tab-overflow:not(:disabled):hover { background: var(--semi-color-fill-0); }
@@ -102,7 +102,7 @@
     width: max-content;
     min-width: 105px;
     max-height: 300px;
-    background: var(--semi-color-bg-3);
+    background: var(--cs-shell-elevated);
 }
 .settings-tab-overflow-menu [role="menuitem"] + [role="menuitem"] { margin-top: -2px; }
 

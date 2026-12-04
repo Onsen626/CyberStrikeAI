@@ -1,9 +1,6 @@
 /* The project keeps preflight disabled. Only Fluid table cells get the reset they need. */
 .cs-fluid-data-table {
-    --cs-table-rule: #e5e5e5;
-}
-html[data-theme="dark"] .cs-fluid-data-table {
-    --cs-table-rule: #525252;
+    --cs-table-rule: var(--cs-line);
 }
 .cs-fluid-data-table .cs-table-scroll {
     isolation: isolate;

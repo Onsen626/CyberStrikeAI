@@ -71,7 +71,7 @@ const STYLE = [
     {
         selector: 'edge',
         style: {
-            width: 2.15, 'line-color': '#8197b6', 'target-arrow-color': '#8197b6',
+            width: 2.15, 'line-color': '#a793be', 'target-arrow-color': '#a793be',
             'target-arrow-shape': 'triangle', 'arrow-scale': 0.85,
             'curve-style': 'bezier', opacity: 0.73
         }

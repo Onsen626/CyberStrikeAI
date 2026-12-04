@@ -14,9 +14,11 @@
     flex-direction: column;
     color: var(--foreground);
     background-color: var(--cs-shell-surface);
+    outline: 1px solid var(--cs-line);
+    outline-offset: -1px;
     box-shadow: var(--semi-shadow-elevated);
 }
-.cs-fluid-drawer:focus { outline: none; }
+.cs-fluid-drawer:focus { outline-color: var(--cs-line); }
 .cs-fluid-drawer.cs-fluid-drawer-start {
     left: auto;
     right: auto;

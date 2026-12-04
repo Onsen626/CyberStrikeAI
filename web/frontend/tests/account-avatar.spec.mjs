@@ -41,7 +41,7 @@ for (const [theme, user, initial, name, mobile] of [
         await expect(avatar).toHaveCSS('width', '24px');
         await expect(avatar).toHaveCSS('height', '24px');
         await expect(avatar).toHaveCSS('border-radius', '50%');
-        await expect(avatar).toHaveCSS('background-color', theme === 'dark' ? 'rgb(29, 117, 219)' : 'rgb(101, 178, 252)');
+        await expect(avatar).toHaveCSS('background-color', 'rgb(105, 65, 198)');
         await expect(avatar).toHaveCSS('color', 'rgb(255, 255, 255)');
         const glyph = avatar.locator('.semi-avatar-label');
         const text = await glyph.count() ? glyph : avatar;

@@ -26,7 +26,7 @@ for (const theme of ['light', 'dark']) {
                     await expect(line).toHaveAttribute('aria-hidden', 'true');
                     await expect(line).toHaveCSS('height', '16px');
                     await expect(line).toHaveCSS('background-color', theme === 'dark'
-                        ? 'rgba(167, 184, 215, 0.043)' : 'rgba(36, 55, 88, 0.035)');
+                        ? 'rgb(47, 45, 54)' : 'rgb(233, 231, 238)');
                     await expect(line).toHaveCSS('animation-name', 'none');
                 }
                 const rects = await lines.evaluateAll(nodes => nodes.map(el => {
@@ -48,7 +48,7 @@ for (const theme of ['light', 'dark']) {
             await expect(hint).toBeVisible();
             await expect(hint).toHaveCSS('font-size', '12px');
             await expect(hint).toHaveCSS('line-height', '19.2px');
-            await expect(hint).toHaveCSS('color', theme === 'dark' ? 'rgb(146, 159, 181)' : 'rgb(115, 127, 147)');
+            await expect(hint).toHaveCSS('color', theme === 'dark' ? 'rgb(161, 161, 170)' : 'rgb(89, 86, 96)');
             await expect(hint).toHaveCSS('font-family', /^"Inter Variable"/);
             expect(mockApi.writes()).toEqual([]);
         });
@@ -62,7 +62,7 @@ for (const theme of ['light', 'dark']) {
                 await expect(alert).toHaveAttribute('data-status', 'warning');
                 if (theme === 'light') {
                     await expect(alert).toHaveCSS('background-color', 'rgb(255, 248, 234)');
-                    await expect(alert).toHaveCSS('border-top-color', 'rgb(252, 136, 0)');
+                    await expect(alert).toHaveCSS('border-top-color', 'rgb(245, 158, 12)');
                 }
                 await expect(alert.getByRole('button')).toHaveCount(0);
                 expect(mockApi.calls('GET', path)).toEqual([]);

@@ -49,7 +49,7 @@ for (const width of [390, 1440]) {
                 await expect(doc.locator('h2')).toHaveCSS('font-size', '19.5px');
                 await expect(paragraph).toHaveCSS('font-size', '13px');
                 await expect(paragraph).toHaveCSS('font-family', /^"Inter Variable"/);
-                await expect(paragraph).toHaveCSS('color', theme === 'dark' ? 'rgb(245, 245, 245)' : 'rgb(23, 23, 23)');
+                await expect(paragraph).toHaveCSS('color', theme === 'dark' ? 'rgb(255, 255, 255)' : 'rgb(24, 23, 27)');
                 await link.press('Enter');
                 await expect(page).toHaveURL(/#\/knowledge-retrieval-logs$/);
                 expect(mockApi.writes()).toEqual([]);
@@ -68,7 +68,7 @@ for (const width of [390, 1440]) {
                 await expect(title).toHaveCSS('font-size', '14px');
                 await expect(title).toHaveCSS('font-weight', '600');
                 await expect(title).toHaveCSS('line-height', '20px');
-                await expect(title).toHaveCSS('color', theme === 'dark' ? 'rgb(232, 237, 246)' : 'rgb(25, 36, 56)');
+                await expect(title).toHaveCSS('color', theme === 'dark' ? 'rgb(255, 255, 255)' : 'rgb(24, 23, 27)');
                 await expect(title).toHaveCSS('font-family', /^"Inter Variable"/);
                 await expect(title).toHaveCSS('font-variation-settings', '"opsz" 18, "wght" 550');
                 const body = viewer.locator('pre');

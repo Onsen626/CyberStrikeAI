@@ -25,6 +25,7 @@ test('table header toggles only loaded and selectable rows and reports their rec
     await expect(activity).toHaveText('无');
     await expect(header).not.toBeChecked();
     await first.press('Space');
+    await expect(scope.locator('[data-slot=selection-fill]').first()).not.toHaveCSS('box-shadow', 'none');
     await expect(header).toHaveAttribute('aria-checked', 'mixed');
     await expect(header).toBeChecked({ indeterminate: true });
     await page.keyboard.press('Shift+Tab');

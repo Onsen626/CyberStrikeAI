@@ -52,6 +52,6 @@ async function expectCardText(node, theme) {
     await expect(node).toHaveCSS('font-size', '12px');
     await expect(node).toHaveCSS('line-height', '20px');
     await expect(node).toHaveCSS('font-weight', '400');
-    await expect(node).toHaveCSS('color', theme === 'dark' ? 'rgb(146, 159, 181)' : 'rgb(115, 127, 147)');
+    await expect(node).toHaveCSS('color', theme === 'dark' ? 'rgb(161, 161, 170)' : 'rgb(89, 86, 96)');
     await expect(node).toHaveCSS('font-family', /^"Inter Variable"/);
 }

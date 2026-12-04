@@ -79,14 +79,14 @@ test.describe('read-only update feedback', () => {
             console.log('failure metrics', width, JSON.stringify(layout), JSON.stringify(copy));
             expect(layout.box.slice(2)).toEqual(width === 1440 ? [928, 192] : [324, 212]);
             expect(layout.background).toBe(theme === 'light' ? 'rgb(254, 242, 237)' : 'rgba(252, 114, 90, 0.2)');
-            expect(layout.border).toEqual(['0px', theme === 'light' ? 'rgb(249, 57, 32)' : 'rgb(252, 114, 90)', '0px']);
+            expect(layout.border).toEqual(['0px', 'rgb(220, 38, 37)', '0px']);
             expect(layout.body.slice(0, 2)).toEqual(width === 1440
                 ? [['svg', [189, 86, 20, 20]], ['UL', [221, 46, 518, 120]]]
                 : [['svg', [12, 96, 20, 20]], ['UL', [44, 66, 268, 120]]]);
             expect(layout.details).toEqual([['40px', '14px', 'disc']]);
             expect(copy.box.slice(2)).toEqual(width === 1440 ? [518, 20] : [268, 40]);
             expect(copy.font.slice(0, 2)).toEqual(['14px', '20px']);
-            expect(copy.font[3]).toBe(theme === 'light' ? 'rgb(25, 36, 56)' : 'rgb(232, 237, 246)');
+            expect(copy.font[3]).toBe(theme === 'light' ? 'rgb(24, 23, 27)' : 'rgb(255, 255, 255)');
             checkReads(mockApi);
         });
 
@@ -101,7 +101,7 @@ test.describe('read-only update feedback', () => {
                 console.log(key, width, JSON.stringify(geometry));
                 expect(geometry.box.slice(2)).toEqual([key === 'update.noJob' ? 98 : 126, 17]);
                 expect(geometry.font.slice(0, 2)).toEqual(['14px', '20px']);
-                expect(geometry.font[3]).toBe(theme === 'light' ? 'rgb(115, 127, 147)' : 'rgb(146, 159, 181)');
+                expect(geometry.font[3]).toBe(theme === 'light' ? 'rgb(89, 86, 96)' : 'rgb(161, 161, 170)');
             }
             await expect(main.getByRole('alert')).toHaveCount(0);
             checkReads(mockApi);

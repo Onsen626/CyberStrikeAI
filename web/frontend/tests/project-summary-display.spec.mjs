@@ -59,7 +59,7 @@ for (const [width, theme, active] of [[1440, 'light', true], [390, 'dark', false
                 return [css.fontSize, css.lineHeight, css.color];
             });
             console.log('description metrics:', metrics);
-            expect(metrics).toEqual(['13px', '20px', 'rgb(70, 82, 105)']);
+            expect(metrics).toEqual(['13px', '20px', 'rgb(54, 52, 60)']);
         } else {
             await expect(summary.getByText(label('projects.noProjectDescription'), { exact: true })).toBeVisible();
         }

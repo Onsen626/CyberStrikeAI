@@ -12,12 +12,12 @@
     padding-inline: 12px;
     gap: 8px;
     border-radius: var(--semi-border-radius-small);
-    color: var(--semi-color-primary);
+    color: var(--cs-accent-text);
     font: 600 14px/20px "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 .cs-refresh-button[data-refresh-appearance="legacy-light"]:active:not([aria-busy="true"]) { --tint: var(--semi-color-fill-2); }
 .cs-refresh-button[data-refresh-appearance="legacy-light"]:focus-visible {
-    outline: 2px solid var(--semi-color-primary-light-active);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 3px;
     box-shadow: none;
 }
@@ -29,10 +29,10 @@
     height: 32px;
     padding-inline: 8px;
     border-radius: var(--semi-border-radius-small);
-    color: var(--semi-color-primary);
+    color: var(--cs-accent-text);
 }
 .cs-refresh-button[data-refresh-appearance="legacy-ghost-icon"]:focus-visible {
-    outline: 2px solid var(--semi-color-primary-light-active);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 3px;
     box-shadow: none;
 }

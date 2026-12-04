@@ -40,12 +40,12 @@ for (const theme of ['light', 'dark']) {
         }, theme);
         const rows = page.getByRole('table').getByRole('row');
         await expect(rows).toHaveCount(records.length + 1);
-        const hues = { gray: 'var(--accent)', red: '#ef4444', green: '#22c55e', amber: '#f59e0b', blue: '#3b82f6' };
+        const hues = { gray: 'var(--accent)', red: '#dc2625', green: '#17a34a', amber: '#f59e0c', blue: '#7c3aed' };
         async function badge(scope, name, tone) {
             const node = scope.locator('.cs-fluid-scope > span').filter({ hasText: name });
             await expect(node).toHaveText(name);
             await expect(node).toHaveCSS('height', '20px');
-            await expect(node).toHaveCSS('color', theme === 'dark' ? 'rgb(245, 245, 245)' : 'rgb(23, 23, 23)');
+            await expect(node).toHaveCSS('color', theme === 'dark' ? 'rgb(255, 255, 255)' : 'rgb(24, 23, 27)');
             expect(await node.evaluate((el, hue) => {
                 const probe = document.createElement('span');
                 probe.style.backgroundColor = hue.startsWith('#') ? 'color-mix(in srgb, ' + hue + ' 15%, var(--background))' : hue;

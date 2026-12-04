@@ -10,9 +10,9 @@ const OPTIONS = ['system', 'light', 'dark'];
 function readPreference() {
     try {
         const stored = localStorage.getItem(STORAGE_KEY);
-        return OPTIONS.includes(stored) ? stored : 'system';
+        return OPTIONS.includes(stored) ? stored : 'dark';
     } catch (error) {
-        return 'system';
+        return 'dark';
     }
 }
 
@@ -33,6 +33,8 @@ function apply(preference) {
     root.setAttribute('data-theme', resolved);
     root.setAttribute('data-theme-preference', preference);
     root.style.colorScheme = resolved;
+    const themeColor = getComputedStyle(root).getPropertyValue('--cs-sidebar').trim();
+    if (themeColor) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor);
     document.body?.setAttribute('theme-mode', resolved === 'dark' ? 'dark' : 'light');
     return resolved;
 }

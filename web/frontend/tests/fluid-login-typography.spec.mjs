@@ -1,9 +1,9 @@
-import { test, expect, label } from './fixtures.mjs';
+import { test, expect, label, screenshot } from './fixtures.mjs';
 
 test.use({ authenticated: false });
 for (const width of [390, 1440]) {
     for (const theme of ['light', 'dark']) {
-        test(`login headings and supporting text at ${width}px, ${theme}`, async ({ page, mockApi }) => {
+        test(`login headings and supporting text at ${width}px, ${theme}`, async ({ page, mockApi }, info) => {
             await page.setViewportSize({ width, height: 900 });
             await page.emulateMedia({ colorScheme: theme });
             await page.goto('/static/app/');
@@ -22,9 +22,10 @@ for (const width of [390, 1440]) {
             }
             const hint = page.getByText(label('login.welcomeHint', '登录你的安全工作台，继续探索。'), { exact: true });
             await expect(hint).toHaveCSS('line-height', '20px');
-            await expect(hint).toHaveCSS('color', theme === 'dark' ? 'rgb(146, 159, 181)' : 'rgb(115, 127, 147)');
+            await expect(hint).toHaveCSS('color', theme === 'dark' ? 'rgb(161, 161, 170)' : 'rgb(89, 86, 96)');
             await expect(heading).toHaveCSS('font-family', /Inter Variable/, { timeout: 1000 });
             await expect(hint).toHaveCSS('font-family', /Inter Variable/);
+            await screenshot(page, info, `login-${width}-${theme}`);
             expect(mockApi.writes()).toEqual([]);
         });
     }

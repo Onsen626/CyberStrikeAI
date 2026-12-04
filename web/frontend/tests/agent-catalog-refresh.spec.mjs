@@ -119,8 +119,8 @@ for (const [width, theme, motion] of [[1440, 'light', 'no-preference'], [320, 'd
         await info.attach('agent-refresh-observations', { body: JSON.stringify(result), contentType: 'application/json' });
         for (const sample of samples) expect(sample).toMatchObject({
             size: [76, 32], icon: ['16px', '16px'], typography: ['14px', '20px', '600'], radius: '6px',
-            foreground: theme === 'light' ? 'rgb(56, 95, 198)' : 'rgb(155, 184, 255)',
-            background: theme === 'light' ? 'rgba(36, 55, 88, 0.035)' : 'rgba(167, 184, 215, 0.043)',
+            foreground: theme === 'light' ? 'rgb(105, 65, 198)' : 'rgb(196, 167, 255)',
+            background: theme === 'light' ? 'rgb(233, 231, 238)' : 'rgb(47, 45, 54)',
             label: '刷新', focused: true, focusVisible: true
         });
         expect(samples.map(sample => sample.pointer)).toEqual(['auto', 'none', 'auto']);

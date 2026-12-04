@@ -8,9 +8,9 @@
 }
 .dn-label svg, .dn-row > svg { width: 18px; height: 18px; flex-shrink: 0; stroke-width: 1.65; }
 .dn-navigation .dn-label { display: flex; align-items: center; gap: 10px; text-align: start; }
-.dn-navigation .dn-row[aria-current="page"] { color: var(--foreground); font-weight: 600; background: var(--cs-nav-selected); }
+.dn-navigation .dn-row[aria-current="page"] { color: var(--foreground); font-weight: 600; background: var(--cs-nav-selected); box-shadow: var(--cs-selection-shadow); }
 .is-compact .dn-navigation .dn-row { padding-inline: 0; justify-content: center; }
-.dn-navigation .dn-row[data-current-group] { color: var(--foreground); background: var(--cs-nav-selected); }
+.dn-navigation .dn-row[data-current-group] { color: var(--foreground); background: var(--cs-nav-selected); box-shadow: var(--cs-selection-shadow); }
 .dn-popup.cs-shell-popover { width: max-content; min-width: 0; max-width: min(280px, var(--available-width)); background-color: var(--cs-shell-elevated); }
 .dn-popup [role="menuitem"] { height: auto; min-height: 36px; }
 .dn-popup [role="menuitem"] .truncate { white-space: normal; overflow-wrap: anywhere; }

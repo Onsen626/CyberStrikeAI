@@ -4,7 +4,7 @@
   "retrieved": "2026-12-03",
   "registry": "https://www.fluidfunctionalism.com/r/button.json",
   "registrySha256": "3f2309192c0aadca9a86f40019e05764323ef5763b17f47a60037fb6180d5b8f",
-  "localChanges": "Only the upstream @/lib/ import paths are rewritten to ./ for local bundling. Button and its runtime imports do not import Motion.",
+  "localChanges": "The upstream @/lib/ import paths are rewritten to ./ for local bundling. Button and its runtime imports do not import Motion. Color styles use the shared application palette.",
   "originalFiles": {
     "registry/radix/button.tsx": "aca6eb64d1ae1ee0c894749dc3ec23ba3be376885184b49f67fc93d874f24bdd",
     "registry/default/lib/icon-context.tsx": "0118f0736c813c0eaa692c4182f9b3222bc1f1d7c474c90fd230e9f725a7fd0b",

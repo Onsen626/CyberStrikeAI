@@ -120,7 +120,7 @@ test.describe('asset filter changes with an existing selection', () => {
         await bar.getByRole('button',{name:/高级筛选/}).click();
         await bar.getByRole('combobox',{name:label('assets.allStatuses')}).click();
         await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
-        await expect(page.locator('.asset-filter-menu')).toHaveCSS('background-color','rgb(32, 40, 55)');
+        await expect(page.locator('.asset-filter-menu')).toHaveCSS('background-color','rgb(9, 9, 15)');
         expect(mockApi.writes()).toEqual([]);
     });
 });

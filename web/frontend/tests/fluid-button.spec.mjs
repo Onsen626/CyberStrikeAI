@@ -130,8 +130,8 @@ for (const [width, theme, motion] of [[1440, 'light', 'no-preference'], [390, 'd
         expect([restName, pendingName]).toEqual(['- button "刷新"', '- button "刷新"']);
         expect(rest).toMatchObject({
             size: [76, 36], label: '刷新', glyph: ['16px', '16px'], type: ['13px', '20px', '400'], radius: '8px',
-            color: theme === 'light' ? 'rgb(23, 23, 23)' : 'rgb(245, 245, 245)',
-            surface: theme === 'light' ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.25)',
+            color: theme === 'light' ? 'rgb(24, 23, 27)' : 'rgb(255, 255, 255)',
+            surface: theme === 'light' ? 'color(srgb 0.0941176 0.0901961 0.105882 / 0.09)' : 'color(srgb 1 1 1 / 0.09)',
             pointer: 'auto', disabled: false, busy: null, focused: false, spins: false, inViewport: true
         });
         expect(focused).toEqual({ ...rest, focused: true, outline: ['solid', '2px', '2px'] });
@@ -147,10 +147,10 @@ test('skills: button uses system theme, visible keyboard focus and reduced trans
     await page.mouse.move(0, 0);
     await expect(page.locator('html')).toHaveAttribute('data-theme-preference', 'system');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(refresh).toHaveCSS('color', 'rgb(245, 245, 245)');
+    await expect(refresh).toHaveCSS('color', 'rgb(255, 255, 255)');
     await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    await expect(refresh).toHaveCSS('color', 'rgb(23, 23, 23)');
+    await expect(refresh).toHaveCSS('color', 'rgb(24, 23, 27)');
     await page.keyboard.press('Tab');
     await refresh.focus();
     await expect(refresh).toBeFocused();

@@ -23,7 +23,7 @@ async function catalog(page, mockApi, scheme = 'light') {
             const s = getComputedStyle(el);
             return [s.fontWeight, s.fontSize, s.lineHeight, s.color];
         });
-        expect(style).toEqual(['600', '14px', '20px', scheme === 'dark' ? 'rgb(232, 237, 246)' : 'rgb(25, 36, 56)']);
+        expect(style).toEqual(['600', '14px', '20px', scheme === 'dark' ? 'rgb(255, 255, 255)' : 'rgb(24, 23, 27)']);
     }
     await expect(table.getByText(books[0].filePath)).toHaveCount(0);
     return main;

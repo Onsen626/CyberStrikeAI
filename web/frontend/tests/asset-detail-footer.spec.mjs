@@ -5,8 +5,8 @@ const factsPath = '/api/assets/library-footer/facts';
 const reads = ['/api/auth/validate', '/api/notifications/summary', '/api/assets', '/api/projects', factsPath];
 
 for (const { width, theme, permissions, key, border } of [
-    { width: 1440, theme: 'light', permissions: ['asset:write', 'asset:delete'], key: 'Enter', border: 'rgba(36, 55, 88, 0.1)' },
-    { width: 390, theme: 'dark', permissions: [], key: 'Space', border: 'rgba(167, 184, 215, 0.12)' }
+    { width: 1440, theme: 'light', permissions: ['asset:write', 'asset:delete'], key: 'Enter', border: 'rgb(222, 220, 227)' },
+    { width: 390, theme: 'dark', permissions: [], key: 'Space', border: 'rgb(39, 39, 42)' }
 ]) {
     test.describe(width + 'px footer', () => {
         test.use({ appPermissions: ['auth:self', 'asset:read', 'project:read', ...permissions] });

@@ -20,13 +20,13 @@ test('token usage: summary values render with daily rows and update to zero afte
     await expect(daily.getByRole('columnheader', { name: label('dashboard.usageTotal', '总令牌数'), exact: true })).toHaveCSS('text-align', 'right');
     await expect(daily.getByRole('cell', { name: '1,200', exact: true })).toHaveCSS('text-align', 'right');
     await expect(grid.locator('.cs-stat-value')).toHaveText(['1,200', '800', '400', '600', '100', '50', '4', '75.0%']);
-    await expect(grid.locator('.semi-skeleton-title')).toHaveCount(0);
+    await expect(grid.locator('.cs-stat-skeleton')).toHaveCount(0);
     await page.screenshot({ path: testInfo.outputPath('token-usage-populated.png'), fullPage: true });
 
     await main.getByRole('combobox').filter({ hasText: '7 天' }).click();
     await page.getByRole('option', { name: /30 天$/ }).click();
     await expect(grid.locator('.cs-stat-value')).toHaveText(['0', '0', '0', '0', '0', '0', '0', '—']);
-    await expect(grid.locator('.semi-skeleton-title')).toHaveCount(0);
+    await expect(grid.locator('.cs-stat-skeleton')).toHaveCount(0);
     await expect(daily.getByText(label('tokenUsageUI.noDailyData', '暂无每日用量记录'), { exact: true })).toBeVisible();
     expect(mockApi.writes()).toEqual([]);
 });
@@ -40,11 +40,11 @@ test('token usage: explicit dashboard loading still resolves and links to visibl
     });
     await page.goto('/static/app/#/dashboard');
     const metric = page.getByRole('button', { name: label('dashboard.tokenUsage', 'Token 用量（7 天）'), exact: true });
-    await expect(metric.locator('.semi-skeleton-title')).toBeVisible();
+    await expect(metric.locator('.cs-stat-skeleton')).toBeVisible();
     await expect(metric.locator('.cs-stat-value')).toHaveCount(0);
     releaseUsage();
     await expect(metric.locator('.cs-stat-value')).toHaveText('1,200');
-    await expect(metric.locator('.semi-skeleton-title')).toHaveCount(0);
+    await expect(metric.locator('.cs-stat-skeleton')).toHaveCount(0);
     await metric.click();
     await expect(page).toHaveURL(/#\/settings\?section=token-usage$/);
     const main = await ready(page);
