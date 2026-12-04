@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import {
     test, expect, visit, ready, screenshot, label, conversationListFixture,
     READ_PERMISSIONS, UI_PERMISSIONS, PROJECT, FACT, VULNERABILITY, ASSESSMENT,
-    CONVERSATION, STREAM_REPLY, APP_VERSION
+    CONVERSATION, STREAM_REPLY
 } from './fixtures.mjs';
 
 // Read the real registry without importing lazy JSX into Node. New pages join the sweep automatically.
@@ -30,7 +30,6 @@ const PAGE_READS = {
     'c2-events': ['/api/c2/events'],
     'c2-profiles': ['/api/c2/profiles'],
     'chat-files': ['/api/chat-uploads'],
-    'mcp-monitor': ['/api/monitor', '/api/monitor/calls-timeline'],
     'mcp-management': ['/api/external-mcp', '/api/config/tools'],
     'knowledge-retrieval-logs': ['/api/knowledge/retrieval-logs'],
     'knowledge-management': ['/api/knowledge/items', '/api/knowledge/index-status'],
@@ -153,7 +152,7 @@ test('dashboard: exact populated metrics and anonymous records', async ({ page }
     const metricCards = main.locator('.cs-stat-grid .cs-stat-card');
     await expect(metricCards).toHaveCount(metrics.length);
     for (const [name, value] of metrics) {
-        await expect(button(main, name).locator('.cs-stat-value')).toHaveText(value);
+        await expect(metricCards.filter({ has: page.getByText(name, { exact: true }) }).locator('.cs-stat-value')).toHaveText(value);
     }
     expect((await metricCards.last().boundingBox()).y).toBeCloseTo((await metricCards.first().boundingBox()).y, 0);
     await expect(button(main, PROJECT.name)).toBeVisible();
@@ -249,8 +248,6 @@ test('dashboard: severity segment and legend carry the active status into the vu
 for (const [key, fallback, target] of [
     ['dashboard.runningConversations', '运行中任务', 'tasks'],
     ['dashboard.vulnTotal', '漏洞总数', 'vulnerabilities'],
-    ['dashboard.toolCalls', '工具调用', 'mcp-monitor'],
-    ['dashboard.successRate', '执行成功率', 'mcp-monitor'],
     ['dashboard.tokenUsage', 'Token 用量（7 天）', 'settings?section=token-usage']
 ]) {
     test(`dashboard: metric navigates to ${target} (${key})`, async ({ page }) => {
@@ -261,16 +258,16 @@ for (const [key, fallback, target] of [
     });
 }
 
-test('navigation: four named groups, direct page selection and collapse persistence', async ({ page }) => {
+test('navigation: three named groups, direct page selection and collapse persistence', async ({ page }) => {
     await visit(page, 'asset-library');
     const sidebar = page.locator('.cs-sider');
-    const version = sidebar.getByText(APP_VERSION, { exact: true });
-    await expect(version).toBeVisible();
-    await expect(sidebar.locator('.cs-nav-section')).toHaveCount(4);
+    const wordmark = sidebar.locator('img.is-wordmark');
+    await expect(wordmark).toBeVisible();
+    await expect(sidebar.locator('.cs-nav-section')).toHaveCount(3);
     await expect(sidebar.getByRole('navigation')).toHaveCount(1);
     for (const [key, fallback] of [
         ['groupWorkspace', '工作台'], ['groupOperations', '安全作业'],
-        ['groupCapabilities', '能力中心'], ['groupPlatform', '平台管理']
+        ['groupCapabilities', '能力中心']
     ]) {
         const section = sidebar.getByRole('region', { name: label(`nav.${key}`, fallback), exact: true });
         await expect(section).toBeVisible();
@@ -280,23 +277,23 @@ test('navigation: four named groups, direct page selection and collapse persiste
         await expect(sidebar.getByRole('button', { name: label(key), exact: true })).toHaveCount(0);
     }
     await expect(sidebar.locator('[aria-current="page"]')).toHaveCount(0);
-    const overview = sidebar.getByRole('button', { name: label('nav.assetOverview', '资产概览'), exact: true });
-    await overview.click();
-    await expect(page).toHaveURL(/#\/asset-overview$/);
-    await expect(overview).toHaveAttribute('aria-current', 'page');
+    const vulnerabilities = sidebar.getByRole('button', { name: label('nav.vulnerabilities', '漏洞管理'), exact: true });
+    await vulnerabilities.click();
+    await expect(page).toHaveURL(/#\/vulnerabilities$/);
+    await expect(vulnerabilities).toHaveAttribute('aria-current', 'page');
 
     const wide = await sidebar.boundingBox();
     await button(sidebar, label('nav.collapse', '收起菜单')).click();
     await expect(page.locator('.cs-shell')).toHaveClass(/is-collapsed/);
-    await expect(version).toBeHidden();
+    await expect(wordmark).toBeHidden();
     await expect.poll(async () => (await sidebar.boundingBox()).width).toBeLessThan(wide.width);
     await page.reload();
     await ready(page);
     await expect(page.locator('.cs-shell')).toHaveClass(/is-collapsed/);
     await button(sidebar, label('nav.expand', '展开菜单')).click();
     await expect(page.locator('.cs-shell')).not.toHaveClass(/is-collapsed/);
-    await expect(version).toBeVisible();
-    await expect(overview).toHaveAttribute('aria-current', 'page');
+    await expect(wordmark).toBeVisible();
+    await expect(vulnerabilities).toHaveAttribute('aria-current', 'page');
     await expect.poll(() => page.evaluate(() => localStorage.getItem('csai-nav-collapsed'))).toBe('0');
 });
 
@@ -408,10 +405,10 @@ test('navigation: collapsed submenus fit their labels and center beside the pare
     await expect(page.locator('.cs-shell')).toHaveClass(/is-collapsed/);
 
     const mcp = sidebar.getByRole('button', { name: 'MCP', exact: true });
-    const monitor = page.getByRole('menuitem', { name: label('nav.mcpMonitor', 'MCP状态监控'), exact: true });
+    const management = page.getByRole('menuitem', { name: label('nav.mcpManagement', 'MCP管理'), exact: true });
     const mcpMenu = page.getByRole('menu', { name: 'MCP', exact: true });
     await mcp.hover();
-    await expect(monitor).toBeVisible();
+    await expect(management).toBeVisible();
     const mcpBox = await mcp.boundingBox();
     await expect.poll(async () => {
         const menu = await mcpMenu.boundingBox();
@@ -419,7 +416,7 @@ test('navigation: collapsed submenus fit their labels and center beside the pare
     }).toBeLessThanOrEqual(1);
     // Read both boxes in the same frame: the portal may still be animating on entry.
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
-    await expect.poll(() => monitor.locator('.truncate:not([aria-hidden])').evaluate(text => {
+    await expect.poll(() => management.locator('.truncate:not([aria-hidden])').evaluate(text => {
         const menu = text.closest('[role=menu]').getBoundingClientRect();
         const box = text.getBoundingClientRect();
         return Math.abs((box.left - menu.left) - (menu.right - box.right));
@@ -2072,26 +2069,26 @@ test('shared JsonViewer: real settings response expands and collapses', async ({
 test.describe('mobile @mobile', () => {
     test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
-    test('navigation opens, closes and selects the asset overview without horizontal overflow', async ({ page }) => {
+    test('navigation opens, closes and selects vulnerabilities without horizontal overflow', async ({ page }) => {
         await visit(page, 'dashboard');
         await expect(page.locator('.cs-sider')).toHaveCount(0);
         const open = button(page.locator('.cs-header'), label('common.expandPanel', '展开面板'));
         await open.click();
         const nav = page.getByRole('dialog').filter({ has: page.locator('.cs-sidebar-inner') });
         await expect(nav).toBeVisible();
-        await expect(nav.getByText(APP_VERSION, { exact: true })).toBeVisible();
+        await expect(nav.getByRole('button', { name: 'Penny' })).toBeVisible();
         await assertDrawerFits(page, nav);
         await button(nav, label('common.close', '关闭')).click();
         await expect(nav).toHaveCount(0);
         await open.click();
-        await nav.getByRole('button', { name: label('nav.assetOverview', '资产概览'), exact: true }).click();
-        await expect(page).toHaveURL(/#\/asset-overview$/);
+        await nav.getByRole('button', { name: label('nav.vulnerabilities', '漏洞管理'), exact: true }).click();
+        await expect(page).toHaveURL(/#\/vulnerabilities$/);
         await expect(nav).toHaveCount(0);
         const main = await ready(page);
-        await expect(main.getByRole('heading', { name: label('assets.overviewTitle', '资产概览') })).toBeVisible();
+        await expect(main.getByRole('heading', { name: label('nav.vulnerabilities', '漏洞管理') })).toBeVisible();
         await assertNoOverflow(page);
         await open.click();
-        await expect(nav.getByRole('button', { name: label('nav.assetOverview', '资产概览'), exact: true })).toHaveAttribute('aria-current', 'page');
+        await expect(nav.getByRole('button', { name: label('nav.vulnerabilities', '漏洞管理'), exact: true })).toHaveAttribute('aria-current', 'page');
         await button(nav, label('common.close', '关闭')).click();
     });
 

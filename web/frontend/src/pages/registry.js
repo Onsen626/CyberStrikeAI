@@ -21,7 +21,6 @@ export const PAGES = {
     'c2-events': lazy(() => import('./c2-events')),
     'c2-profiles': lazy(() => import('./c2-profiles')),
     'chat-files': lazy(() => import('./chat-files')),
-    'mcp-monitor': lazy(() => import('./mcp-monitor')),
     'mcp-management': lazy(() => import('./mcp-management')),
     'knowledge-retrieval-logs': lazy(() => import('./knowledge-retrieval-logs')),
     'knowledge-management': lazy(() => import('./knowledge-management')),

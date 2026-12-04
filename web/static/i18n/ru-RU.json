@@ -236,7 +236,7 @@
     "security": "Безопасность",
     "toolGuard": "Блокировка вызовов",
     "dashboard": "Обзор",
-    "chat": "Чат",
+    "chat": "Chat",
     "assets": "Управление активами",
     "assetOverview": "Обзор активов",
     "assetLibrary": "Библиотека активов",
@@ -270,7 +270,7 @@
     "c2Events": "События",
     "c2Profiles": "Профили трафика",
     "platformRbac": "Доступ к платформе",
-    "deepAssessments": "Глубокая оценка"
+    "deepAssessments": "Задачи"
   },
   "navGroups": {
     "workbench": "Рабочая область",

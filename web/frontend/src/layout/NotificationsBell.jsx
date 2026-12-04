@@ -51,7 +51,6 @@ export function NotificationsBell({ navigate }) {
         setVisible(false);
         if (item.type === 'vulnerability_created' && item.vulnerabilityId) navigate(`/vulnerabilities?id=${encodeURIComponent(item.vulnerabilityId)}`);
         else if ((item.type === 'task_completed' || item.type === 'long_running_tasks') && item.conversationId) navigate(`/chat?conversation=${encodeURIComponent(item.conversationId)}`);
-        else if (item.type === 'task_failed') navigate('/mcp-monitor');
         else if (item.type === 'hitl_pending') navigate('/hitl');
         else if (item.type === 'c2_session_online') navigate('/c2-sessions');
     };
@@ -77,7 +76,7 @@ export function NotificationsBell({ navigate }) {
                         <div className="cs-notification-list">
                             {items.length === 0 && <span className="cs-notification-empty">{t('notifications.empty', null, '暂无新通知')}</span>}
                             {items.map(item => (
-                                <button type="button" key={item.id || `${item.type}-${item.ts}`} className="cs-notification-item" onClick={() => openItem(item)}>
+                                <button type="button" disabled={item.type === 'task_failed'} key={item.id || `${item.type}-${item.ts}`} className="cs-notification-item" onClick={() => openItem(item)}>
                                     <span className={`cs-notification-dot level-${item.level || 'p2'}`} />
                                     <span className="cs-notification-body">
                                         <span className="cs-notification-title">{item.title || item.message || item.type}</span>

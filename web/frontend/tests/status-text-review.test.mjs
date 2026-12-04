@@ -8,7 +8,7 @@ const review = readFileSync(new URL('../../../docs/zh-CN/fluid-status-text-revie
 test('the status text review gives each registered route one explicit disposition', () => {
     const routes = [...registry.matchAll(/import\('\.[/]([^']+)'\)/g)].map(([, route]) => route);
     const rows = [...review.matchAll(/^\| `([\w-]+)` \| (共用与专用|专用|无适用文案) \| ([^|]+) \|$/gm)];
-    assert.equal(routes.length, 31);
+    assert.equal(routes.length, 29);
     assert.deepEqual(rows.map(([, route]) => route).sort(), routes.sort());
     for (const [, route, , reason] of rows) assert.ok(reason.trim(), route);
 });

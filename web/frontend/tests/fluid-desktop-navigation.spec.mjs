@@ -1,30 +1,30 @@
 import { test, expect, visit, label } from "./fixtures.mjs";
 
 const asset = label("nav.assets"), overview = label("nav.assetOverview"), library = label("nav.assetLibrary");
-const mcp = "MCP", monitor = label("nav.mcpMonitor"), management = label("nav.mcpManagement");
+const mcp = "MCP", management = label("nav.mcpManagement");
 
-test('asset overview is a first-level item and related pages keep their direct links', async ({ page }) => {
+test('tasks is a first-level item and related pages keep their direct links', async ({ page }) => {
     await visit(page, 'asset-library');
     const side = page.getByRole('complementary');
     await expect(side).toHaveCSS('width', '224px');
     const nav = side.getByRole('navigation');
     expect(await nav.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
-    const operations = nav.getByRole('region', { name: '安全作业', exact: true });
-    const item = operations.getByRole('button', { name: overview, exact: true });
+    const workspace = nav.getByRole('region', { name: '工作台', exact: true });
+    const item = workspace.getByRole('button', { name: label("nav.deepAssessments"), exact: true });
     await expect(item.locator('svg')).toHaveCount(1, { timeout: 1500 });
     expect(await item.getAttribute('aria-expanded')).toBeNull();
-    for (const name of [asset, library, label('nav.infoCollect')]) {
+    for (const name of [overview, asset, library, label('nav.infoCollect')]) {
         await expect(nav.getByRole('button', { name, exact: true })).toHaveCount(0);
     }
     await item.press('Enter');
-    await expect(page).toHaveURL(/#\/asset-overview$/);
+    await expect(page).toHaveURL(/#\/deep-assessments$/);
     await expect(item).toHaveAttribute('aria-current', 'page');
     const info = await visit(page, 'info-collect');
     await expect(info.getByRole('heading', { name: label('nav.infoCollect'), exact: true })).toBeVisible();
 });
 
 test('64px rail remembers its width; hover previews without stealing focus and keyboard selects a page', async ({ page }) => {
-    await visit(page, 'mcp-monitor');
+    await visit(page, 'mcp-management');
     const side = page.getByRole('complementary');
     await side.getByRole('button', { name: label('nav.collapse', '收起菜单') }).click();
     await page.reload();
@@ -41,7 +41,7 @@ test('64px rail remembers its width; hover previews without stealing focus and k
     const [rail, icon] = await Promise.all([side.boundingBox(), group.locator('svg').boundingBox()]);
     expect(Math.abs(rail.x + rail.width / 2 - icon.x - icon.width / 2)).toBeLessThanOrEqual(1);
     const row = name => menu.getByRole('menuitem', { name, exact: true });
-    await expect(row(monitor)).toHaveAttribute('aria-current', 'page');
+    await expect(row(management)).toHaveAttribute('aria-current', 'page');
     await expect.poll(async () => {
         const [g, m] = await Promise.all([group.boundingBox(), menu.boundingBox()]);
         return m && m.x >= g.x + g.width && Math.abs(g.y + g.height/2 - m.y - m.height/2) <= 1;
@@ -52,11 +52,11 @@ test('64px rail remembers its width; hover previews without stealing focus and k
     await expect(menu).toBeHidden();
     await group.focus();
     await group.press('ArrowDown');
-    await expect(row(monitor)).toBeFocused();
+    await expect(row(management)).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(group).toBeFocused();
     await group.press('ArrowDown');
-    await expect(row(monitor)).toBeFocused();
+    await expect(row(management)).toBeFocused();
     await page.keyboard.press('ArrowDown');
     await expect(row(management)).toBeFocused();
     await page.keyboard.press('Enter');
@@ -65,11 +65,11 @@ test('64px rail remembers its width; hover previews without stealing focus and k
     await expect(group).toBeFocused();
 });
 
-test('one row highlight follows the pointer across the asset overview and vulnerability entries', async ({ page }) => {
+test('one row highlight follows the pointer across the task and vulnerability entries', async ({ page }) => {
     await visit(page, 'asset-overview');
     const side = page.getByRole('complementary');
     const fill = side.locator('[data-slot="fluid-hover-highlight"]');
-    for (const name of [overview, label('nav.vulnerabilities')]) {
+    for (const name of [label('nav.deepAssessments'), label('nav.vulnerabilities')]) {
         const row = side.getByRole('button', { name, exact: true });
         await row.hover();
         await expect(fill).toHaveCount(1, { timeout: 2500 });
@@ -87,7 +87,7 @@ test('long submenu labels wrap and a popup that cannot center stays inside a sho
         await route.fulfill({ json: locale });
     });
     await page.setViewportSize({ width: 920, height: 300 });
-    await visit(page, 'mcp-monitor');
+    await visit(page, 'mcp-management');
     const side = page.getByRole('complementary');
     await side.getByRole('button', { name: label('nav.collapse', '收起菜单') }).click();
     await expect(side).toHaveCSS('width', '64px');
@@ -107,15 +107,15 @@ test('long submenu labels wrap and a popup that cannot center stays inside a sho
     await expect(page).toHaveURL(/#\/mcp-management$/);
 });
 
-test('phone keeps its existing drawer and opens the overview directly', async ({ page }) => {
+test('phone keeps its existing drawer and opens tasks directly', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await visit(page, 'asset-library');
     await expect(page.getByRole('complementary')).toHaveCount(0);
     await page.getByRole('button', { name: label('common.expandPanel', '展开面板'), exact: true }).click();
     const drawer = page.getByRole('dialog');
-    await expect(drawer.getByRole('button', { name: overview, exact: true })).toBeVisible();
-    await drawer.getByRole('button', { name: overview, exact: true }).click();
-    await expect(page).toHaveURL(/#\/asset-overview$/);
+    await expect(drawer.getByRole('button', { name: label("nav.deepAssessments"), exact: true })).toBeVisible();
+    await drawer.getByRole('button', { name: label('nav.deepAssessments'), exact: true }).click();
+    await expect(page).toHaveURL(/#\/deep-assessments$/);
     await expect(drawer).toBeHidden();
 });
 
@@ -146,13 +146,13 @@ const hiddenLabels = [
 ];
 
 test("selected sections are absent in expanded, collapsed and mobile navigation", async ({ page }) => {
-    await visit(page, "dashboard");
+    await visit(page, "chat");
     const nav = page.locator(".dn-navigation");
     const item = name => nav.getByRole("button", { name, exact: true });
     const check = async () => {
-        await expect(item(label("nav.dashboard", "仪表盘"))).toHaveAttribute("aria-current", "page");
-        await expect(item(label("nav.settings", "系统设置"))).toBeVisible();
-        await expect(item(overview)).toBeVisible();
+        await expect(item("Chat")).toHaveAttribute("aria-current", "page");
+        await expect(item(label("nav.settings", "系统设置"))).toHaveCount(0);
+        await expect(item(overview)).toHaveCount(0);
         await expect(item(mcp)).toBeVisible();
         for (const name of hiddenLabels) await expect(item(name)).toHaveCount(0, { timeout: 1500 });
     };

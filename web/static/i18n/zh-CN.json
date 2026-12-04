@@ -236,7 +236,7 @@
     "security": "安全防护",
     "toolGuard": "调用拦截",
     "dashboard": "仪表盘",
-    "chat": "对话",
+    "chat": "Chat",
     "assets": "资产管理",
     "assetOverview": "资产概览",
     "assetLibrary": "资产库",
@@ -270,7 +270,7 @@
     "c2Events": "事件",
     "c2Profiles": "流量伪装",
     "platformRbac": "平台权限",
-    "deepAssessments": "深度测评"
+    "deepAssessments": "任务"
   },
   "navGroups": {
     "workbench": "工作台",

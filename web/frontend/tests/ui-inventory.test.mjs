@@ -9,9 +9,9 @@ import test from 'node:test';
 const script = fileURLToPath(new URL('../scripts/ui-inventory.mjs', import.meta.url));
 const run = path => execFileSync(process.execPath, [path], { encoding: 'utf8' });
 
-test('published inventory covers all 31 pages and matches current sources', () => {
+test('published inventory covers all 29 pages and matches current sources', () => {
     const output = run(script);
-    assert.equal(output.split('\n').filter(line => line.startsWith('| `')).length, 31);
+    assert.equal(output.split('\n').filter(line => line.startsWith('| `')).length, 29);
     const doc = readFileSync(new URL('../../../docs/zh-CN/fluid-controls-inventory.md', import.meta.url), 'utf8');
     assert.ok(doc.endsWith(output), 'regenerate the page table after changing UI imports');
 });

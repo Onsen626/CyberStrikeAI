@@ -1256,6 +1256,7 @@ test.describe('sign-in integration', () => {
         await form.getByRole('button', { name: /登录$/ }).click();
         await ready(page);
         await expect(form).toHaveCount(0);
-        await expect(page.locator('.cs-sider').getByText(version, { exact: true })).toBeVisible();
+        await expect(page).toHaveURL(/#\/chat$/);
+        await expect(page.locator('.cs-sider').getByRole('button', { name: 'Chat', exact: true })).toHaveAttribute('aria-current', 'page');
     });
 });

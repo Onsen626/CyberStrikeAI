@@ -2,18 +2,20 @@
  * 导航配置：id 即路由段（#/<id>），与后端页面和权限键保持一致。
  */
 import {
-    IconArticle, IconBolt, IconBook, IconBranch, IconBriefcase, IconCheckList,
-    IconComment, IconFlag, IconFolder, IconHome, IconLock, IconPuzzle,
-    IconServer, IconSetting, IconShield, IconTerminal, IconUser, IconUserGroup
+    IconArticle, IconBolt, IconBook, IconBriefcase, IconCheckList,
+    IconFlag, IconFolder, IconHome, IconLock, IconPuzzle,
+    IconSetting, IconTerminal, IconUser, IconUserGroup
 } from '@douyinfe/semi-icons';
+
+import { BookmarkCheck, GitBranch, ListTodo, MessageSquare, Server, Shield } from 'lucide-react';
 
 const ASSET_ACCESS = ['asset:read', 'fofa:execute'];
 
 export const NAV_TREE = [
     { id: 'dashboard', i18n: 'nav.dashboard', fallback: '仪表盘', icon: IconHome },
-    { id: 'chat', i18n: 'nav.chat', fallback: '对话', icon: IconComment },
-    { id: 'deep-assessments', i18n: 'nav.deepAssessments', fallback: '深度测评', icon: IconArticle },
-    { id: 'hitl', i18n: 'nav.hitl', fallback: '人机协同', icon: IconUser, permission: 'hitl:read' },
+    { id: 'chat', i18n: 'nav.chat', fallback: 'Chat', permission: 'chat:read', icon: MessageSquare },
+    { id: 'deep-assessments', i18n: 'nav.deepAssessments', fallback: '任务', permission: 'assessments:read', icon: ListTodo },
+    { id: 'hitl', i18n: 'nav.hitl', fallback: '人机协同', icon: BookmarkCheck, permission: 'hitl:read' },
     { id: 'projects', i18n: 'nav.projects', fallback: '项目管理', icon: IconBriefcase },
     {
         id: 'asset-overview', i18n: 'nav.assetOverview', fallback: '资产概览',
@@ -27,9 +29,9 @@ export const NAV_TREE = [
             { id: 'info-collect', i18n: 'nav.infoCollect', fallback: '信息收集' }
         ]
     },
-    { id: 'vulnerabilities', i18n: 'nav.vulnerabilities', fallback: '漏洞管理', icon: IconShield },
+    { id: 'vulnerabilities', i18n: 'nav.vulnerabilities', fallback: '漏洞管理', permission: 'vulnerability:read', icon: Shield },
     { id: 'tasks', i18n: 'nav.tasks', fallback: '任务管理', icon: IconCheckList },
-    { id: 'workflows', i18n: 'nav.workflows', fallback: '工作流', icon: IconBranch },
+    { id: 'workflows', i18n: 'nav.workflows', fallback: '工作流', permission: 'workflow:read', icon: GitBranch },
     { id: 'webshell', i18n: 'nav.webshell', fallback: 'WebShell管理', icon: IconTerminal },
     {
         id: 'c2', i18n: 'nav.c2', fallback: 'C2', icon: IconBolt,
@@ -44,10 +46,9 @@ export const NAV_TREE = [
     },
     { id: 'chat-files', i18n: 'nav.chatFiles', fallback: '文件管理', icon: IconFolder },
     {
-        id: 'mcp', i18n: 'nav.mcp', fallback: 'MCP', icon: IconServer,
+        id: 'mcp', i18n: 'nav.mcp', fallback: 'MCP', icon: Server,
         children: [
-            { id: 'mcp-monitor', i18n: 'nav.mcpMonitor', fallback: 'MCP状态监控' },
-            { id: 'mcp-management', i18n: 'nav.mcpManagement', fallback: 'MCP管理' }
+            { id: 'mcp-management', i18n: 'nav.mcpManagement', fallback: 'MCP管理', permission: 'mcp:read' }
         ]
     },
     {
@@ -83,10 +84,9 @@ export const NAV_TREE = [
 
 // Sidebar sections select visible entries; NAV_TREE still supplies route metadata and titles.
 export const NAV_SECTIONS = [
-    { id: 'workspace', i18n: 'nav.groupWorkspace', fallback: '工作台', pages: ['dashboard', 'chat', 'deep-assessments', 'hitl'] },
-    { id: 'operations', i18n: 'nav.groupOperations', fallback: '安全作业', pages: ['asset-overview', 'vulnerabilities', 'tasks', 'workflows'] },
+    { id: 'workspace', i18n: 'nav.groupWorkspace', fallback: '工作台', pages: ['chat', 'deep-assessments', 'hitl'] },
+    { id: 'operations', i18n: 'nav.groupOperations', fallback: '安全作业', pages: ['vulnerabilities', 'workflows'] },
     { id: 'capabilities', i18n: 'nav.groupCapabilities', fallback: '能力中心', pages: ['mcp'] },
-    { id: 'platform', i18n: 'nav.groupPlatform', fallback: '平台管理', pages: ['settings'] }
 ];
 
 /** 扁平页签列表，用于标题解析和导航高亮。 */
@@ -96,4 +96,16 @@ export function findPage(id) {
     return NAV_PAGES.find(item => item.id === id) || NAV_TREE.find(item => item.id === id) || null;
 }
 
-export const DEFAULT_PAGE = 'dashboard';
+export function firstNavigationPage(hasPermission, hasAnyPermission) {
+    const allowed = item => (!item.permission || hasPermission(item.permission))
+        && (!item.anyPermission || hasAnyPermission(item.anyPermission));
+    for (const section of NAV_SECTIONS) {
+        for (const id of section.pages) {
+            const item = findPage(id);
+            if (!allowed(item)) continue;
+            const first = item.children ? item.children.find(allowed) : item;
+            if (first) return first.id;
+        }
+    }
+    return hasPermission('config:read') ? 'settings' : null;
+}

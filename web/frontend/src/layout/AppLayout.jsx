@@ -3,8 +3,10 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
     Form, withField
 } from '@douyinfe/semi-ui';
-import { IconMenu } from '@douyinfe/semi-icons';
-import { ChevronLeft, ChevronRight, KeyRound, Languages, LogOut, Moon, RefreshCw, Sun } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { spring } from '../components/fluid/vendor/table/springs';
+import { Tooltip } from '../components/fluid/vendor/base/tooltip';
+import { Menu, PanelLeftOpen, Settings, KeyRound, Languages, LogOut, Moon, RefreshCw, Sun } from 'lucide-react';
 import { Button as FluidButton } from '../components/fluid/Button';
 import { DropdownContent, DropdownLabel, DropdownMenu, DropdownSeparator, DropdownTrigger } from '../components/fluid/vendor/base/dropdown';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage } from '../components/fluid/vendor/base/breadcrumb';
@@ -41,7 +43,7 @@ function buildNavItems(tree, t, hasPermission, hasAnyPermission) {
                 : null;
             if (children && children.length === 0) return null;
             return {
-                itemKey: children ? item.id : item.id,
+                itemKey: item.id,
                 text: t(item.i18n, null, item.fallback),
                 icon: item.icon ? <item.icon aria-hidden="true" /> : undefined,
                 items: children
@@ -160,7 +162,7 @@ function UserMenu({ navigate, mobile }) {
                         onSelect={() => refresh().then(() => toastSuccess(t('auth.sessionRefreshed', null, '会话已刷新'))).catch(error => toastError(error))} />
                     <DropdownSeparator />
                     <MenuItem index={2} label={t('auth.logout', null, '退出登录')} icon={LogOut}
-                        onSelect={async () => { await logout(); navigate('/dashboard'); }} />
+                        onSelect={async () => { await logout(); navigate('/'); }} />
                 </DropdownContent>
             </DropdownMenu>
             <FluidDrawer
@@ -201,7 +203,7 @@ export default function AppLayout() {
     const [openKeys, setOpenKeys] = useState([]);
 
     const segments = location.pathname.replace(/^\//, '').split('/');
-    const pageId = segments[0] || 'dashboard';
+    const pageId = segments[0];
     const page = findPage(pageId);
     const navItems = useMemo(() => buildNavItems(NAV_TREE, t, hasPermission, hasAnyPermission), [t, hasPermission, hasAnyPermission]);
 
@@ -227,34 +229,36 @@ export default function AppLayout() {
         });
     };
 
+    const reduceMotion = useReducedMotion();
+    const settingsLabel = t('nav.settings', null, '系统设置');
     const compact = collapsed && !mobile;
-    const CollapseIcon = compact ? ChevronRight : ChevronLeft;
+    const CollapseIcon = compact ? PanelLeftOpen : Menu;
     const brandContent = (
         <img
             src={compact ? '/static/penny-mark.png' : '/static/penny-wordmark.png'}
+            width={compact ? 161 : 2172} height={compact ? 180 : 724}
             alt=""
             className={`cs-brand-logo ${compact ? 'is-mark' : 'is-wordmark'}`}
         />
     );
     const navNode = (
         <div className={`cs-sidebar-inner ${compact ? 'is-compact' : ''}`}>
-            <FluidButton className="cs-brand" variant="ghost"
-                onClick={() => navigate('/dashboard')}
-                aria-label="Penny">
-                {mobile ? <span className="cs-mobile-brand-content">{brandContent}</span> : brandContent}
-            </FluidButton>
-            <DesktopNavigation id={mobile ? undefined : desktopNavId}
-                {...{ navItems, compact, mobile, pageId, openKeys, setOpenKeys, onSelect, t }} />
-            {!mobile && (
-                <div className="cs-nav-footer">
-                    <FluidButton variant="ghost" size="compact" className="cs-nav-collapse"
+            <div className="cs-nav-heading">
+                <FluidButton className="cs-brand" variant="ghost"
+                    onClick={() => navigate('/')}
+                    aria-label="Penny">
+                    {mobile ? <span className="cs-mobile-brand-content">{brandContent}</span> : brandContent}
+                </FluidButton>
+                {!mobile && (
+                    <FluidButton variant="ghost" size="icon-compact" className="cs-nav-collapse"
                         aria-label={t(compact ? 'nav.expand' : 'nav.collapse', null, compact ? '展开菜单' : '收起菜单')}
                         aria-expanded={!compact} aria-controls={desktopNavId} onClick={toggleCollapsed}>
                         <CollapseIcon aria-hidden="true" size={16} />
-                        {!compact && t('nav.collapse', null, '收起菜单')}
                     </FluidButton>
-                </div>
-            )}
+                )}
+            </div>
+            <DesktopNavigation id={mobile ? undefined : desktopNavId}
+                {...{ navItems, compact, mobile, pageId, openKeys, setOpenKeys, onSelect, t }} />
         </div>
     );
 
@@ -263,7 +267,8 @@ export default function AppLayout() {
     const parentTitle = parentPage ? t(parentPage.i18n, null, parentPage.fallback) : '';
 
     return (
-        <div className={`cs-shell ${collapsed && !mobile ? 'is-collapsed' : ''}`}>
+        <div className={`cs-shell ${collapsed && !mobile ? 'is-collapsed' : ''}`}
+            style={{ '--cs-theme-duration': `${spring.moderate.duration}s` }}>
             {!mobile && <aside className="cs-sider">{navNode}</aside>}
             {mobile && (
                 <FluidDrawer
@@ -284,14 +289,14 @@ export default function AppLayout() {
                         {mobile && (
                             <FluidButton variant="ghost" size="icon" className="cs-mobile-nav-trigger"
                                 onClick={() => setDrawerOpen(true)} aria-label={t('common.expandPanel', null, '展开面板')}>
-                                <span className="cs-mobile-nav-glyph"><IconMenu aria-hidden="true" /></span>
+                                <span className="cs-mobile-nav-glyph"><Menu size={16} aria-hidden="true" /></span>
                             </FluidButton>
                         )}
                         <div className="cs-fluid-scope">
                             <Breadcrumb className="cs-header-crumb" size="compact">
                                 <BreadcrumbList>
                                     <BreadcrumbItem>
-                                        <BreadcrumbLink href="#/dashboard">{t('nav.groupWorkspace', null, '工作台')}</BreadcrumbLink>
+                                        <BreadcrumbLink href="#/">{t('nav.groupWorkspace', null, '工作台')}</BreadcrumbLink>
                                     </BreadcrumbItem>
                                     {parentTitle && <BreadcrumbItem>
                                         <BreadcrumbPage role={undefined} aria-disabled={undefined} aria-current={undefined}>
@@ -307,12 +312,21 @@ export default function AppLayout() {
                         <NotificationsBell navigate={navigate} />
                         <LanguageMenu />
                         <ThemeMenu />
+                        {hasPermission('config:read') && (
+                            <Tooltip content={settingsLabel} side="bottom">
+                                <FluidButton variant="ghost" size="icon-compact" aria-label={settingsLabel}
+                                    aria-current={pageId === 'settings' ? 'page' : undefined} onClick={() => onSelect({ itemKey: 'settings' })}>
+                                    <Settings aria-hidden="true" />
+                                </FluidButton>
+                            </Tooltip>
+                        )}
                         <UserMenu navigate={navigate} mobile={mobile} />
                     </div>
                 </header>
-                <main className={`cs-content ${pageId === 'chat' ? 'cs-content-workspace' : ''}`} id="main-content">
+                <motion.main key={pageId} initial={reduceMotion ? false : { opacity: 0 }}
+                    animate={{ opacity: 1 }} transition={spring.moderate} className={`cs-content ${pageId === 'chat' ? 'cs-content-workspace' : ''}`} id="main-content">
                     <Outlet context={{ navigate, pageId, mobile }} />
-                </main>
+                </motion.main>
             </div>
         </div>
     );

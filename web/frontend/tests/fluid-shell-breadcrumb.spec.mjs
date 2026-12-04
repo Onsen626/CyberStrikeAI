@@ -4,11 +4,11 @@ test('desktop public breadcrumb exposes a real workspace link and announces the 
     await visit(page, 'asset-library');
     const trail = page.getByRole('banner').getByRole('navigation');
     const workspace = trail.getByRole('link', { name: label('nav.groupWorkspace', '工作台'), exact: true });
-    await expect(workspace).toHaveAttribute('href', '#/dashboard');
+    await expect(workspace).toHaveAttribute('href', '#/');
     await expect(trail.locator('[aria-current="page"]')).toHaveText(label('nav.assetLibrary'));
     await workspace.focus();
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(/#\/dashboard$/);
+    await expect(page).toHaveURL(/#\/chat$/);
     expect(mockApi.writes()).toEqual([]);
 });
 

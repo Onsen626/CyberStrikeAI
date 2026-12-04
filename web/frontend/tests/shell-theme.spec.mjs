@@ -8,13 +8,13 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
         await expect(header).toContainText(label('nav.settings', '系统设置'));
         let current = label('theme.system', '跟随系统');
         for (const [name, theme, surface, elevation, background] of [
-            [label('theme.dark', '暗色'), 'dark', 'rgb(29, 29, 29)', 'rgb(38, 38, 38)', 'rgb(23, 23, 23)'],
+            [label('theme.dark', '暗色'), 'dark', 'rgb(24, 23, 27)', 'rgb(38, 38, 38)', 'rgb(6, 1, 10)'],
             [label('theme.light', '浅色'), 'light', 'rgb(255, 255, 255)', 'rgb(255, 255, 255)', 'rgb(250, 250, 250)'],
         ]) {
             await header.getByRole('button', { name: current, exact: true }).click();
             await page.getByRole('menuitemradio', { name, exact: true }).click();
             await expect(page.locator('body')).toHaveAttribute('theme-mode', theme);
-            await expect(header).toHaveCSS('background-color', surface);
+            await expect(header).toHaveCSS('background-color', background);
             await expect(page.locator('.cs-shell')).toHaveCSS('background-color', background);
             await expect(page).toHaveURL(/#\/settings\?section=models$/);
             await header.getByRole('button', { name: name, exact: true }).click();
@@ -26,7 +26,7 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
                 const dialog = page.getByRole('dialog', { name: label('nav.navigation', '导航') });
                 await expect(dialog).toBeVisible();
                 await expect(dialog.locator('.cs-sidebar-inner')).toHaveCSS('background-color', surface);
-                await dialog.getByRole('button', { name: label('nav.dashboard', '仪表盘'), exact: true }).click();
+                await dialog.getByRole('button', { name: 'Chat', exact: true }).click();
                 await expect(dialog).toBeHidden();
                 await page.goto('/static/app/#/settings?section=models');
                 await expect(header).toContainText(label('nav.settings', '系统设置'));
@@ -35,7 +35,7 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
                 await header.getByRole('button', { name: label('auth.userMenu', '用户菜单'), exact: true }).click();
                 await page.getByRole('menu').getByRole('menuitem', { name: label('auth.changePassword', '修改密码'), exact: true }).click();
                 const password = page.getByRole('dialog', { name: label('auth.changePassword', '修改密码') });
-                await expect(password).toHaveCSS('background-color', surface);
+                await expect(password).toHaveCSS('background-color', theme === 'dark' ? 'rgb(29, 29, 29)' : surface);
                 await page.keyboard.press('Escape');
                 await expect(password).toBeHidden();
             }
@@ -50,7 +50,7 @@ test.describe('shell with a restricted account', () => {
     test('hidden navigation does not grant access to a direct page link', async ({ page, mockApi }) => {
         await visit(page, 'dashboard');
         const sidebar = page.getByRole('complementary');
-        await expect(sidebar.getByRole('button', { name: label('nav.dashboard', '仪表盘'), exact: true })).toBeVisible();
+        await expect(sidebar.getByRole('button', { name: label('nav.dashboard', '仪表盘'), exact: true })).toHaveCount(0);
         await expect(sidebar.getByRole('button', { name: label('nav.security', '安全防护'), exact: true })).toHaveCount(0);
         const settings = await visit(page, 'settings?section=appearance');
         await expect(settings.getByRole('tab', { name: label('nav.toolGuard'), exact: true })).toHaveCount(0);

@@ -189,8 +189,7 @@ export default function DashboardPage() {
                 label: t('dashboard.toolCalls', null, '工具调用'),
                 value: displayCount(summary?.totalCalls),
                 detail: `涉及工具 ${displayCount(summary?.toolCount)}`,
-                icon: <IconTerminal />,
-                onClick: () => navigate('/mcp-monitor')
+                icon: <IconTerminal />
             },
             {
                 id: 'rate',
@@ -198,8 +197,7 @@ export default function DashboardPage() {
                 value: rate === null ? '—' : formatPercent(rate),
                 detail: effective === null ? '执行结果暂不可用' : effective === 0 ? '尚无已完成调用' : `失败 ${displayCount(failedCalls)} 次`,
                 tone: rate !== null && rate < 0.8 ? 'warning' : undefined,
-                icon: <IconCheckCircleStroked />,
-                onClick: () => navigate('/mcp-monitor')
+                icon: <IconCheckCircleStroked />
             },
             {
                 id: 'tokens',
@@ -220,7 +218,7 @@ export default function DashboardPage() {
         const pending = countList(data?.hitlPending, 'items', 'pending');
         if (pending > 0) list.push({ id: 'pending', text: `${displayCount(pending)} 项审批待处理`, page: '/hitl' });
         const failed = asCount(data?.monitorStats?.summary?.failedCalls);
-        if (failed > 0) list.push({ id: 'failed', text: `工具调用失败 ${displayCount(failed)} 次`, page: '/mcp-monitor' });
+        if (failed > 0) list.push({ id: 'failed', text: `工具调用失败 ${displayCount(failed)} 次` });
         const mcpTotal = asCount(data?.externalMcp?.total);
         const mcpConnected = asCount(data?.externalMcp?.connected);
         if (mcpTotal !== null && mcpConnected !== null && mcpTotal > mcpConnected) {
@@ -278,11 +276,11 @@ export default function DashboardPage() {
                     description={(
                         <Space wrap spacing={8}>
                             <Text strong>需要关注</Text>
-                            {alerts.map(item => (
+                            {alerts.map(item => item.page ? (
                                 <Button key={item.id} theme="borderless" type="warning" icon={<IconArrowRight />} iconPosition="right" onClick={() => navigate(item.page)}>
                                     {item.text}
                                 </Button>
-                            ))}
+                            ) : <Text key={item.id}>{item.text}</Text>)}
                         </Space>
                     )}
                 />
@@ -313,7 +311,6 @@ export default function DashboardPage() {
                     </SectionCard>
                     <SectionCard
                         title={t('dashboard.toolsTop', null, '工具调用 Top')}
-                        extra={<Button theme="borderless" size="small" onClick={() => navigate('/mcp-monitor')}>调用监控</Button>}
                     >
                         <TopTools data={data?.monitorStats} loading={loading} />
                     </SectionCard>

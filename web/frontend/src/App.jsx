@@ -5,7 +5,7 @@ import AppLayout from './layout/AppLayout';
 import LoginPage from './layout/LoginPage';
 import { useAuth } from './lib/auth';
 import { useT } from './lib/i18n';
-import { findPage } from './lib/nav';
+import { findPage, firstNavigationPage } from './lib/nav';
 import { FluidConfirmationProvider } from './components/fluid/Confirmation';
 import { PAGES } from './pages/registry';
 
@@ -44,17 +44,21 @@ function PageHost() {
 }
 
 export default function App() {
-    const { authenticated, checking } = useAuth();
+    const t = useT();
+    const { authenticated, checking, hasPermission, hasAnyPermission } = useAuth();
     if (checking) return <Loading />;
     if (!authenticated) return <LoginPage />;
+    const home = firstNavigationPage(hasPermission, hasAnyPermission);
+    const landing = home ? <Navigate to={`/${home}`} replace /> :
+        <StatusPage code="403" title={t('common.forbidden', null, '当前账号没有访问该页面的权限')} />;
     return (
         <Routes>
             <Route element={<AppLayout />}>
-                <Route path="/" element={<Navigate to="/dashboard" replace />} />
+                <Route path="/" element={landing} />
                 <Route path="/system-update" element={<Navigate to="/settings?section=update" replace />} />
                 <Route path="/tool-guard" element={<Navigate to="/settings?section=tool-guard" replace />} />
                 <Route path="/:pageId" element={<PageHost />} />
-                <Route path="*" element={<Navigate to="/dashboard" replace />} />
+                <Route path="*" element={landing} />
             </Route>
         </Routes>
     );

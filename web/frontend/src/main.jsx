@@ -1,6 +1,7 @@
 import '@douyinfe/semi-ui/react19-adapter';
 
 import React from 'react';
+import { MotionConfig } from 'motion/react';
 import { createRoot } from 'react-dom/client';
 import { HashRouter } from 'react-router-dom';
 import { ConfigProvider } from '@douyinfe/semi-ui';
@@ -33,11 +34,13 @@ function Shell() {
 
 createRoot(document.getElementById('root')).render(
     <React.StrictMode>
-        <ThemeProvider>
-            <I18nProvider>
-                <Shell />
-                <FluidToastHost />
-            </I18nProvider>
-        </ThemeProvider>
+        <MotionConfig reducedMotion="user">
+            <ThemeProvider>
+                <I18nProvider>
+                    <Shell />
+                    <FluidToastHost />
+                </I18nProvider>
+            </ThemeProvider>
+        </MotionConfig>
     </React.StrictMode>
 );

@@ -3,7 +3,7 @@ import { expect, test, visit } from './fixtures.mjs';
 
 const allowed = new Set([
     '/api/auth/validate', '/api/notifications/summary', '/api/knowledge/items',
-    '/api/knowledge/categories', '/api/knowledge/stats', '/api/knowledge/index-status', '/api/monitor', '/api/monitor/stats', '/api/monitor/calls-timeline'
+    '/api/knowledge/categories', '/api/knowledge/stats', '/api/knowledge/index-status', '/api/external-mcp', '/api/external-mcp/stats', '/api/config/tools'
 ]);
 const resource = lang => JSON.parse(readFileSync(new URL('../../static/i18n/' + lang + '.json', import.meta.url)));
 const chinese = resource('zh-CN');
@@ -11,7 +11,7 @@ const english = resource('en-US');
 
 for (const [language, theme, extras] of [['zh-CN', 'light', []], ['ar-SA', 'dark', ['asset:read']]]) {
     test.describe(language + ' ' + theme, () => {
-        test.use({ appPermissions: ['auth:self', 'knowledge:read', ...extras], reducedMotion: 'reduce' });
+        test.use({ appPermissions: ['auth:self', 'knowledge:read', 'mcp:read', 'chat:read', 'assessments:read', 'vulnerability:read', 'workflow:read', ...extras], reducedMotion: 'reduce' });
         test('catalog navigation preserves order, geometry, keyboard and scroll', async ({ page, mockApi }) => {
             const localized = resource(language);
             const get = (group, key) => localized[group]?.[key] ?? chinese[group]?.[key] ?? english[group]?.[key];
@@ -26,7 +26,7 @@ for (const [language, theme, extras] of [['zh-CN', 'light', []], ['ar-SA', 'dark
                     return key === 'csai_lang' ? 'ar-SA' : read.call(this, key);
                 };
             });
-            await page.setViewportSize({ width: 390, height: 540 });
+            await page.setViewportSize({ width: 390, height: 400 });
             await page.emulateMedia({ colorScheme: theme });
             await page.route('**/api/**', route => {
                 const request = route.request(), path = new URL(request.url()).pathname;
@@ -49,10 +49,10 @@ for (const [language, theme, extras] of [['zh-CN', 'light', []], ['ar-SA', 'dark
             await trigger.press('Enter');
             await expect(drawer).toBeVisible();
             await expect(drawer).toHaveCSS('width', '264px');
-            const groups = ['groupWorkspace', 'groupOperations', 'groupCapabilities', 'groupPlatform'].map(nav);
+            const groups = ['groupWorkspace', 'groupOperations', 'groupCapabilities'].map(nav);
             const scroll = drawer.locator('.cs-nav-scroll');
             const sections = scroll.locator(':scope > section');
-            await expect(sections).toHaveCount(4);
+            await expect(sections).toHaveCount(3);
             for (const [i, name] of groups.entries()) await expect(sections.nth(i)).toHaveAccessibleName(name);
             await group.press('Enter');
             const visibleNames = await sections.evaluateAll(nodes => nodes.map(section =>
@@ -61,16 +61,15 @@ for (const [language, theme, extras] of [['zh-CN', 'light', []], ['ar-SA', 'dark
                 )
             ));
             const names = [
-                ['dashboard', 'chat', 'deepAssessments'],
-                [...(extras.includes('asset:read') ? ['assetOverview'] : []), 'vulnerabilities', 'tasks', 'workflows'],
-                ['mcp', 'mcpMonitor', 'mcpManagement'],
-                ['settings']
+                ['chat', 'deepAssessments'],
+                ['vulnerabilities', 'workflows'],
+                ['mcp', 'mcpManagement']
             ];
             expect(visibleNames).toEqual(names.map(group => group.map(key => ({
                 mcp: 'MCP'
             })[key] ?? nav(key))));
             await expect(entry(nav('assets'))).toHaveCount(0);
-            await expect(entry(nav('assetOverview'))).toHaveCount(extras.includes('asset:read') ? 1 : 0);
+            await expect(entry(nav('assetOverview'))).toHaveCount(0);
             await expect(group).toHaveAttribute('aria-expanded', 'true');
             await expect(entry(nav('knowledge'))).toHaveCount(0);
             const bounds = (el, container) => el.evaluate((node, kind) => {
@@ -78,7 +77,7 @@ for (const [language, theme, extras] of [['zh-CN', 'light', []], ['ar-SA', 'dark
                 return [r.x - origin.x, r.y - origin.y,r.width,r.height].map(Math.round);
             }, container);
             const rtl = language === 'ar-SA';
-            for (const [i, element] of [entry(nav('dashboard')), group, monitor, management].entries()) {
+            for (const [i, element] of [entry(nav('chat')), group, management].entries()) {
                 const text = element.locator('.semi-navigation-item-text, .dn-label-text').filter({ visible: true }).first();
                 expect(await bounds(element, 'section')).toEqual([12, [38,38,85,124][i], 240, 36]);
                 const [x, y, width, height] = await bounds(text, 'section');
@@ -87,7 +86,7 @@ for (const [language, theme, extras] of [['zh-CN', 'light', []], ['ar-SA', 'dark
                 ]);
             }
             expect(await sections.evaluateAll(nodes => nodes.map(node => Math.round(node.getBoundingClientRect().height))))
-                .toEqual([152, extras.includes('asset:read') ? 191 : 152, 160, 74]);
+                .toEqual([113, 113, 121]);
             const canScroll = () => scroll.evaluate(el => el.scrollHeight > el.clientHeight);
             expect(await canScroll()).toBe(true);
             await scroll.hover({ position: { x: 110, y: 150 } });
@@ -110,20 +109,20 @@ for (const [language, theme, extras] of [['zh-CN', 'light', []], ['ar-SA', 'dark
             await group.press('Enter');
             await expect(group).toHaveAttribute('aria-expanded', 'true');
             await group.press('Tab');
-            await expect(monitor).toBeFocused();
-            await monitor.press('Space');
+            await expect(management).toBeFocused();
+            await management.press('Space');
             await expect(page).toHaveURL(/#\/knowledge-management$/);
             expect(mockApi.calls('GET', '/api/monitor')).toHaveLength(0);
-            await monitor.press('Enter');
-            await expect(page).toHaveURL(/#\/mcp-monitor$/);
+            await management.press('Enter');
+            await expect(page).toHaveURL(/#\/mcp-management$/);
             await expect(drawer).toBeHidden();
-            await expect(main.getByRole('heading', { name: get('mcp', 'monitorTitle'), exact: true })).toBeVisible();
+            await expect(main.getByRole('heading', { name: get('mcp', 'managementTitle'), exact: true })).toBeVisible();
             await page.reload();
-            await expect(main.getByRole('heading', { name: get('mcp', 'monitorTitle'), exact: true })).toBeVisible();
+            await expect(main.getByRole('heading', { name: get('mcp', 'managementTitle'), exact: true })).toBeVisible();
             await trigger.press('Enter');
             await expect(group).toHaveAttribute('aria-expanded', 'true');
-            await expect(monitor).toHaveCSS('font-weight', '600');
-            await expect(management).not.toHaveCSS('font-weight', '600');
+            await expect(monitor).toHaveCount(0);
+            await expect(management).toHaveCSS('font-weight', '600');
             expect(mockApi.writes()).toEqual([]);
         });
     });

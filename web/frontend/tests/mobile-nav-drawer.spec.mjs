@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, visit } from './fixtures.mjs';
 
-test.use({ appPermissions: ['auth:self', 'knowledge:read'] });
+test.use({ appPermissions: ['auth:self', 'knowledge:read', 'mcp:read'] });
 const permittedReads = new Set([
     '/api/auth/validate', '/api/notifications/summary',
     '/api/knowledge/items', '/api/knowledge/stats', '/api/knowledge/categories',
-    '/api/knowledge/index-status', '/api/monitor', '/api/monitor/stats', '/api/monitor/calls-timeline'
+    '/api/knowledge/index-status', '/api/external-mcp', '/api/external-mcp/stats', '/api/config/tools'
 ]);
 const layout = el => {
     const r = el.getBoundingClientRect();
@@ -83,14 +83,14 @@ for (const [lang, theme] of [['zh-CN', 'light'], ['ar-SA', 'dark']]) {
 
         await open('Enter');
         expect(mockApi.calls('GET', '/api/monitor')).toHaveLength(0);
-        await item('mcpMonitor').press('Enter');
-        await expect(page).toHaveURL(/#\/mcp-monitor$/);
+        await item('mcpManagement').press('Enter');
+        await expect(page).toHaveURL(/#\/mcp-management$/);
         await expect(drawer).toBeHidden();
-        await expect(main.getByRole('heading', { name: messages.mcp.monitorTitle, exact: true })).toBeVisible();
+        await expect(main.getByRole('heading', { name: messages.mcp.managementTitle, exact: true })).toBeVisible();
         await expect.poll(activeTag).toBe('BODY');
         await open('Enter');
         await expect(group).toHaveAttribute('aria-expanded', 'true');
-        await expect(item('mcpMonitor')).toHaveAttribute('aria-current', 'page');
+        await expect(item('mcpManagement')).toHaveAttribute('aria-current', 'page');
         await close.press('Enter');
         await expect(drawer).toBeHidden();
         expect(mockApi.writes()).toEqual([]);

@@ -82,7 +82,7 @@ test.describe('public route feedback', () => {
 test('desktop shared row highlight follows the safe navigation rows without changing their destinations', async ({ page, mockApi }) => {
     await visit(page, 'asset-library');
     const sidebar = page.getByRole('complementary');
-    const current = sidebar.getByRole('button', { name: label('nav.assetOverview'), exact: true });
+    const current = sidebar.getByRole('button', { name: label('nav.chat'), exact: true });
     const adjacent = sidebar.getByRole('button', { name: label('nav.vulnerabilities'), exact: true });
     await expect(current).toBeVisible();
     const fill = sidebar.locator('[data-slot="fluid-hover-highlight"]');
@@ -121,7 +121,7 @@ test('desktop icon rail retains its width and the MCP submenu stays beside its t
         return trigger && panel && panel.x >= trigger.x + trigger.width
             && Math.abs(panel.y + panel.height / 2 - trigger.y - trigger.height / 2) <= 1;
     }).toBe(true);
-    await submenu.getByRole('menuitem', { name: label('nav.mcpMonitor'), exact: true }).click();
-    await expect(page).toHaveURL(/#\/mcp-monitor$/);
+    await submenu.getByRole('menuitem', { name: label('nav.mcpManagement'), exact: true }).click();
+    await expect(page).toHaveURL(/#\/mcp-management$/);
     expect(mockApi.writes()).toEqual([]);
 });

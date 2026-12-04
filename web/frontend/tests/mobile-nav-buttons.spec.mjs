@@ -5,7 +5,7 @@ const allowed = new Set([
     '/api/auth/validate', '/api/notifications/summary', '/api/knowledge/items',
     '/api/knowledge/categories', '/api/knowledge/stats', '/api/knowledge/index-status'
 ]);
-test.use({ appPermissions: ['auth:self', 'knowledge:read'], reducedMotion: 'reduce' });
+test.use({ appPermissions: ['auth:self', 'knowledge:read', 'mcp:read'], reducedMotion: 'reduce' });
 
 for (const [lang, theme] of [['zh-CN', 'light'], ['zh-CN', 'dark'], ['ar-SA', 'light'], ['ar-SA', 'dark']]) {
     test(`mobile catalog navigation in ${lang}, ${theme}`, async ({ page, mockApi }, info) => {
@@ -66,7 +66,7 @@ for (const [lang, theme] of [['zh-CN', 'light'], ['zh-CN', 'dark'], ['ar-SA', 'l
             drawer: await drawer.evaluate(el => getComputedStyle(el).backgroundColor)
         }), contentType: 'application/json' });
         // Observe real pointer and keyboard activation without running the
-        // brand's dashboard navigation in this knowledge-only browser session.
+        // brand's homepage navigation in this knowledge-only browser session.
         await brand.evaluate(el => el.addEventListener('click', event => {
             const clicks = Number(el.dataset.testClickCount ?? 0);
             el.dataset.testClickCount = String(clicks + 1);

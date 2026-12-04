@@ -6,9 +6,6 @@ const chatId = 'library-loading-conversation';
 const conversation = { id: chatId, title: '馆藏记录讨论', updatedAt: stamp, createdAt: stamp };
 const chatPath = `/api/conversations/${chatId}`;
 const note = '这是模拟馆藏记录。';
-const monitorPath = '/api/monitor';
-const record = { id: 'library-read', toolName: '书目校对记录', status: 'completed', startTime: stamp };
-const executionPath = `${monitorPath}/execution/${record.id}`;
 const logsPath = '/api/hitl/logs';
 const log = { id: 'library-review', toolName: '已校对馆藏目录', status: 'decided', decision: 'approve', decidedBy: 'human', reviewer: 'human', createdAt: stamp };
 const logDetailPath = `${logsPath}/${log.id}`;
@@ -96,16 +93,6 @@ test.describe('history load', () => {
 });
 
 for (const config of [
-    {
-        key: 'monitor', permissions: ['mcp:read', 'monitor:read'], route: 'mcp-monitor?source=library',
-        queries: [monitorPath, `${monitorPath}/stats`, `${monitorPath}/calls-timeline`, executionPath],
-        mockList(mockApi) {
-            mockApi.respond('GET', monitorPath, { json: { executions: [record], total: 1 } });
-            mockApi.respond('GET', `${monitorPath}/stats`, { json: { summary: {}, topTools: [] } });
-            mockApi.respond('GET', `${monitorPath}/calls-timeline`, { json: { summary: {}, points: [] } });
-        }, detailPath: executionPath, response: record, loader: '.mcp-monitor-detail-loading',
-        action: label('mcpMonitor.viewDetail', '查看详情')
-    },
     {
         key: 'logs', permissions: ['hitl:read'], route: 'hitl?tab=logs&source=library',
         queries: [logsPath, logDetailPath], mockList(mockApi) {
