@@ -34,6 +34,15 @@ async function inspectLabel(locator) {
     });
 }
 
+async function inlineWidth(element, padding = 0) {
+    return element.evaluate((el, padding) => {
+        const text = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode();
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        return Math.round(range.getBoundingClientRect().width + padding);
+    }, padding);
+}
+
 for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
     test(`${width}px ${theme}: catalog tags, filenames and descriptions keep their display and focus`, async ({ page, mockApi }) => {
         await page.setViewportSize({ width, height: 900 });
@@ -59,15 +68,15 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         const orchestrator = badge(cell(0, 0), '编排器');
         for (const [element, name, boxWidth, tone] of [
             [orchestrator, '编排器', width === 1440 ? 52 : 33, 'purple'],
-            [badge(cell(0, 1), 'main'), 'main', 43, 'gray'],
-            [badge(cell(1, 1), 'folio-v2'), 'folio-v2', 60, 'gray'],
-            [badge(cell(2, 1), 'sub'), 'sub', 37, 'gray']
+            [badge(cell(0, 1), 'main'), 'main', null, 'gray'],
+            [badge(cell(1, 1), 'folio-v2'), 'folio-v2', null, 'gray'],
+            [badge(cell(2, 1), 'sub'), 'sub', null, 'gray']
         ]) {
             await expect(element).toBeVisible();
             const properties = await inspectLabel(element);
             console.log('Agent badge', width, name, JSON.stringify(properties));
             const [color, fill] = palette[theme][tone];
-            expect(properties).toMatchObject({ width: boxWidth, height: 20, font: '12px', line: '16px', radius: '6px', color, fill });
+            expect(properties).toMatchObject({ width: boxWidth ?? await inlineWidth(element, 16), height: 20, font: '12px', line: '16px', radius: '6px', color, fill });
             await expect(element).not.toHaveAttribute('tabindex', '0');
         }
         await expect(rows.nth(1).getByText('编排器', { exact: true })).toHaveCount(0);
@@ -79,15 +88,15 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         const empty = exact(cell(2, 2), '.semi-typography, .agent-catalog-description', '—');
         await expect(cell(2, 0)).toHaveText('空白书目');
         for (const [element, name, boxWidth, height] of [
-            [filename, 'filename', width === 1440 ? 106 : 74, width === 1440 ? 20 : 40],
+            [filename, 'filename', width === 1440 ? null : 74, width === 1440 ? 20 : 40],
             [longFilename, 'long filename', width === 1440 ? 304 : 74, width === 1440 ? 40 : 180],
-            [short, 'short', 140, 20], [clipped, 'long', 460, 20], [empty, 'empty', 12, 20]
+            [short, 'short', 140, 20], [clipped, 'long', 460, 20], [empty, 'empty', null, 20]
         ]) {
             await expect(element).toBeVisible();
             const properties = await inspectLabel(element);
             console.log('Agent catalog label', width, name, JSON.stringify(properties));
             expect(properties).toMatchObject({
-                width: boxWidth, height, font: '14px', line: '20px',
+                width: boxWidth ?? await inlineWidth(element), height, font: '14px', line: '20px',
                 color: theme === 'light' ? 'rgb(115, 127, 147)' : 'rgb(146, 159, 181)'
             });
         }

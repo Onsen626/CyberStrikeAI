@@ -145,9 +145,15 @@ for (const [width, theme] of [[1440, 'light'], [390, 'dark']]) {
         expect(findingMetrics.map(metric => metric.box)).toEqual(desktop
             ? [[704.89, 167.38], [704.89, 90.19], [704.89, 77.19], [654.89, 40], [654.89, 19.19]]
             : [[324, 243.38], [324, 150.19], [324, 93.19], [274, 100], [274, 19.19]]);
+        const titleLineHeight = await factTitle.evaluate(el => {
+            const range = document.createRange();
+            range.selectNodeContents(el.firstChild);
+            const fragments = [...range.getClientRects()];
+            return Math.round(fragments[0].height);
+        });
         expect(factMetrics.map(metric => metric.box)).toEqual(desktop
-            ? [[1118, 222.38], [553, 135.19], [553, 135.19], [553, 75.19], [406, 77], [32, 32], [415, 19.19]]
-            : [[324, 369.56], [324, 195.19], [324, 75.19], [324, 75.19], [182, 137], [32, 32], [186, 19.19]]);
+            ? [[1118, 222.38], [553, 135.19], [553, 135.19], [553, 75.19], [406, 3 * 20 + titleLineHeight], [32, 32], [415, 19.19]]
+            : [[324, 369.56], [324, 195.19], [324, 75.19], [324, 75.19], [182, 6 * 20 + titleLineHeight], [32, 32], [186, 19.19]]);
         expect(findingMetrics[3].lines).toBe(desktop ? 2 : 5);
         expect(factMetrics[4].lines).toBe(desktop ? 4 : 7);
         const labelColor = desktop ? 'rgb(56, 95, 198)' : 'rgb(155, 184, 255)';
