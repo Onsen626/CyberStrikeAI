@@ -10,11 +10,11 @@
 
 | 页面 | 进度 | 已有验证依据 | 已覆盖的细节、待迁移或待对照的控件 | 已有对照证明的保留项 |
 | --- | --- | --- | --- | --- |
-| `dashboard` | 部分已验证 | [指标卡及键盘跳转](../../web/frontend/tests/fluid-overview-records.spec.mjs)、[最近项目列表](../../web/frontend/tests/dashboard-recent-projects.md)、[调用排行及风险进度条](../../web/frontend/tests/dashboard-top-tools.md)、[近期记录](../../web/frontend/tests/dashboard-recent-records.md)、[能力与运行态](../../web/frontend/tests/dashboard-capability.md)、[共用状态](../../web/frontend/tests/shared-status.spec.mjs)、[摘要卡加载](../../web/frontend/tests/dashboard-summary-loading.md) | 最近项目和摘要卡加载已[复验](#public-display)。页面专用筛选和图表仍逐项核对。能力列表保留八个导航地址、顺序和焦点。 严重程度分布卡的状态选择器仍需比较键盘选择、清空和网址参数 risk_status。 | — |
+| `dashboard` | 部分已验证 | [指标卡及键盘跳转](../../web/frontend/tests/fluid-overview-records.spec.mjs)、[最近项目列表](../../web/frontend/tests/dashboard-recent-projects.md)、[调用排行及风险进度条](../../web/frontend/tests/dashboard-top-tools.md)、[近期记录](../../web/frontend/tests/dashboard-recent-records.md)、[能力与运行态](../../web/frontend/tests/dashboard-capability.md)、[共用状态](../../web/frontend/tests/shared-status.spec.mjs)、[摘要卡加载](../../web/frontend/tests/dashboard-summary-loading.md) | 最近项目和摘要卡加载已[复验](#public-display)。页面专用筛选和图表仍逐项核对。能力列表保留八个导航地址、顺序和焦点。 [状态筛选和数据缺失提示](#public-display-gaps)已复验。 | — |
 | `chat` | 部分已验证 | [空白提交提示和草稿换行](../../web/frontend/tests/ui.spec.mjs)、[计划进度与草稿](../../web/frontend/tests/read-only-progress-surfaces.md)、[加载提示对照](../../web/frontend/tests/readonly-inline-loading.md)、[删除确认弹窗](../../web/frontend/tests/record-confirmation-migration.md)、[行内删除确认](../../web/frontend/tests/chat-row-confirmation.md)、[选择与紧凑分页](../../web/frontend/tests/chat-sidebar-selection-pager.md)、[分组列表与加载状态](../../web/frontend/tests/chat-history-list.md)、[标题和空状态](../../web/frontend/tests/chat-history-list.spec.mjs)、[历史搜索与项目筛选](../../web/frontend/tests/chat-sidebar-filters.md)、[侧栏刷新](../../web/frontend/tests/chat-sidebar-refresh.spec.mjs)、[重命名表单](../../web/frontend/tests/chat-sidebar-rename.spec.mjs)、[重命名与置顶按钮](../../web/frontend/tests/chat-sidebar-row-actions.spec.mjs)、[新建与批量管理](../../web/frontend/tests/chat-sidebar-toolbar.spec.mjs)、[手机会话抽屉](../../web/frontend/tests/chat-history-drawer.spec.mjs) | 保留输入编辑、阅读位置、规划与审批操作；人工验收待填写。 由 #19 处理；本批不修改页面。 | — |
 | `deep-assessments` | 部分已验证 | 继承主题、页面标题及公共卡片；[列表与验收覆盖进度](../../web/frontend/tests/read-only-progress-surfaces.md) | 测评表单、图表和任务操作未取得等效替换证据。  | — |
 | `hitl` | 部分已验证 | [审批日志的只读决策标签](../../web/frontend/tests/hitl-log-decision-badges.md)、[审批日志搜索](../../web/frontend/tests/hitl-log-search.md)、[审批日志分页与选择对照](../../web/frontend/tests/hitl-log-table.md)、[详情抽屉对照](../../web/frontend/tests/hitl-log-detail.md)、[加载提示对照](../../web/frontend/tests/readonly-inline-loading.md) | Fluid 表格保留原记录位置。详情使用 FluidDrawer，保留关闭时的遮罩和自然 Tab 顺序，支持减少动态效果。审批与管理操作保持原样。 顶栏审批由 #28 处理；日志的已有验证只覆盖上列位置。 | — |
-| `projects` | 部分已验证 | [普通目录筛选](../../web/frontend/tests/project-list-library.spec.mjs)、[资料表单](../../web/frontend/tests/project-list-form-a11y.spec.mjs)、[详情概要](../../web/frontend/tests/project-summary-display.spec.mjs)、[详情刷新](../../web/frontend/tests/project-detail-refresh.md)、[详情页签](../../web/frontend/tests/project-detail-tabs.md)、[设置名称和说明](../../web/frontend/tests/project-settings-text.spec.mjs)、[设置状态与分隔线](../../web/frontend/tests/project-settings-status.md)、[对话列表文字与表格刷新](../../web/frontend/tests/project-conversation-display.spec.mjs)、[事实行内确认](../../web/frontend/tests/project-fact-confirmation.md)、[选择与紧凑分页](../../web/frontend/tests/chat-sidebar-selection-pager.md) | 目录、分页和详情概要已[复验](#public-display)。项目详情仍有旧控件；保留工作流程及对话相关操作。 事实编辑、所属项目选择和角色相关字段仍需核对草稿与取消行为。 | — |
+| `projects` | 部分已验证 | [普通目录筛选](../../web/frontend/tests/project-list-library.spec.mjs)、[资料表单](../../web/frontend/tests/project-list-form-a11y.spec.mjs)、[详情概要](../../web/frontend/tests/project-summary-display.spec.mjs)、[详情刷新](../../web/frontend/tests/project-detail-refresh.md)、[详情页签](../../web/frontend/tests/project-detail-tabs.md)、[设置名称和说明](../../web/frontend/tests/project-settings-text.spec.mjs)、[设置状态与分隔线](../../web/frontend/tests/project-settings-status.md)、[对话列表文字与表格刷新](../../web/frontend/tests/project-conversation-display.spec.mjs)、[事实行内确认](../../web/frontend/tests/project-fact-confirmation.md)、[选择与紧凑分页](../../web/frontend/tests/chat-sidebar-selection-pager.md) | 目录、分页和详情概要已[复验](#public-display)；[记录空态](#public-display-gaps)已区分等待、失败和空列表。项目详情仍有旧控件；保留工作流程及对话相关操作。 事实编辑、所属项目选择和角色相关字段仍需核对草稿与取消行为。 | — |
 | `asset-overview` | 部分已验证 | [统计周期](../../web/frontend/tests/asset-overview-period.spec.mjs)、[进度条](../../web/frontend/tests/asset-overview-progress.spec.mjs)、[提示及空数据](../../web/frontend/tests/asset-overview-feedback.spec.mjs)、[只读文字](../../web/frontend/tests/asset-overview-text.spec.mjs) | 信息收集入口和页面原有工具栏排列保持原状。 只读信息提示需分别确认悬停与键盘行为；导航不变。 | — |
 | `asset-library` | 部分已验证 | [筛选](../../web/frontend/tests/fluid-asset-filters.spec.mjs)、[分类](../../web/frontend/tests/asset-editor-classification.spec.mjs)、[详情](../../web/frontend/tests/asset-detail-readonly.spec.mjs)、[详情分隔线和关闭](../../web/frontend/tests/asset-detail-footer.spec.mjs) | 运行环境及标签保留有已记录差异的旧控件；其他表单、文件选择和操作继续分别核对。  | 环境选择：清空后再次打开时的首次方向键不同；标签输入：同名项、分隔和失焦录入不同。见[环境选择](../../web/frontend/tests/asset-editor-environment-keyboard.md)、[标签输入](../../web/frontend/tests/asset-editor-tags.md)。 |
 | `info-collect` | 仅核对公共外壳 | 继承主题、页面标题及公共提示 | 搜索、查询、结果操作保持原样。  | — |
@@ -122,8 +122,8 @@ npx playwright test -c "$ISSUE10_STATIC/node.config.mjs" 'knowledge-.*\.spec\.mj
 
 | 页面源码 | 本批运行的浏览器用例 | 验证内容及剩余事项 |
 | --- | --- | --- |
-| [dashboard/index.jsx](../../web/frontend/src/pages/dashboard/index.jsx) | [dashboard-recent-projects](../../web/frontend/tests/dashboard-recent-projects.spec.mjs) | 首次加载和刷新、四张摘要卡、键盘焦点、最近项目名称和空列表。沿用现有组件；图表筛选和数据缺失警告的替换仍待验证。 |
-| [projects/index.jsx](../../web/frontend/src/pages/projects/index.jsx)、[projects/detail.jsx](../../web/frontend/src/pages/projects/detail.jsx) | [project-list-library](../../web/frontend/tests/project-list-library.spec.mjs)、[project-summary-display](../../web/frontend/tests/project-summary-display.spec.mjs) | 目录筛选、清除后焦点、分页、深链接；只读详情标题、状态、置顶、描述及空描述。两处源码未改动。事实列表空态文字仍待核对。 |
+| [dashboard/index.jsx](../../web/frontend/src/pages/dashboard/index.jsx) | [dashboard-recent-projects](../../web/frontend/tests/dashboard-recent-projects.spec.mjs) | 首次加载和刷新、四张摘要卡、键盘焦点、最近项目名称和空列表。沿用现有组件；图表筛选和数据缺失警告在此提交时待验证，后续结果见[本批复验](#public-display-gaps)。 |
+| [projects/index.jsx](../../web/frontend/src/pages/projects/index.jsx)、[projects/detail.jsx](../../web/frontend/src/pages/projects/detail.jsx) | [project-list-library](../../web/frontend/tests/project-list-library.spec.mjs)、[project-summary-display](../../web/frontend/tests/project-summary-display.spec.mjs) | 目录筛选、清除后焦点、分页、深链接；只读详情标题、状态、置顶、描述及空描述。两处源码未改动。事实列表空态在此提交时待核对，后续结果见[本批复验](#public-display-gaps)。 |
 | [api-docs/index.jsx](../../web/frontend/src/pages/api-docs/index.jsx) | [api-docs-catalog](../../web/frontend/tests/api-docs-catalog.spec.mjs)、[api-readonly-tabs](../../web/frontend/tests/api-readonly-tabs.spec.mjs) | 目录通过 `aria-current` 标出当前按钮，键盘切换及筛选回退与详情一致。共享 LoadingStatus 提供加载文字，失败信息使用 alert，键盘重新读取成功后清空提示。保留原有可见文字、按钮和选择回调。仅测试本地模拟目录，没有发送示例请求。 |
 
 **复现修改前的两个缺口。** 在独立副本检出 `cfb86170`，仅从 `e9063c0d` 取出测试，然后在前端目录运行：
@@ -146,3 +146,35 @@ npx playwright test -c "$ISSUE10_STATIC/node.config.mjs" api-docs-catalog api-re
 ```
 
 本地结果：开发服务 21/21，临时生产包 21/21；完整 Node 检查 18/18。浏览器只使用模拟数据；远端 CI 未运行。
+
+<a id="public-display-gaps"></a>
+
+### 仪表盘筛选、数据缺失提示和项目记录空态
+
+基线 `470c8de6`；源码与[浏览器用例](../../web/frontend/tests/public-display-gaps.spec.mjs)提交 `6b276a62`。使用桌面浅色（1440 像素）和手机深色（390 像素），均通过本地模拟 GET 读取数据。
+
+| 位置 | 基线观察 | 修改或保留依据 |
+| --- | --- | --- |
+| [仪表盘图表状态筛选](../../web/frontend/src/pages/dashboard/vulnerability-overview.jsx) | 两个视口读取的无障碍名称都是 `selected`；现有翻译为“状态筛选”。 | 用 `aria-labelledby` 关联现有翻译，保留原 Select。通过键盘从“待处理”选择“已确认”时，只增加一次 `?status=confirmed` 读取；选择“全部状态”移除 `risk_status`，保留其他网址参数和键盘焦点。 |
+| [仪表盘数据缺失提示](../../web/frontend/src/pages/dashboard/index.jsx) | 单个来源失败时，现有提示带有 alert 角色，说明有 1 项未加载；全部失败时说明本次未取得数据；恢复后提示消失。 | 两个视口均通过。保留现有 Banner，不增加第二处读屏提醒。 |
+| [项目目录的共享事实黑板](../../web/frontend/src/pages/projects/index.jsx) | 首次读取尚未完成时，卡片已经显示“暂无事实”，没有 status 提示。源码也将摘要读取失败时返回的 null 解释为空列表。 | 用原有翻译分别呈现加载中、加载失败和成功后的空状态。保留已有记录的渲染分支和只读权限，确认摘要参数仍为 `fact_limit=6`。 |
+
+**复现命令。** 在独立的基线副本中仅加入测试文件：`git restore --source=6b276a62 -- web/frontend/tests/public-display-gaps.spec.mjs`。进入 `web/frontend`，取消设置 `CI` 和 `FRONTEND_CI_SCOPE`。筛选名称修改前，`npx playwright test public-display-gaps -g 'chart status' --workers=1 --reporter=list` 两项失败。修改名称后、修改项目空态前，`npx playwright test public-display-gaps --workers=2 --reporter=list` 四项通过，两项项目空态失败。
+
+修改后开发服务：`npx playwright test public-display-gaps project-empty-catalog dashboard-recent-projects --workers=2 --reporter=list`。生产包沿用本文的本地构建与服务命令，同一命令在 `test` 后加入 `-c "$ISSUE10_STATIC/node.config.mjs"`。组合测试还覆盖仪表盘刷新焦点、项目创建入口原有权限及取消操作。本地开发服务 18/18，临时生产包 18/18，完整 Node 检查 18/18。未运行远端 CI。
+
+### #10 普通控件的剩余事项
+
+以下按控件记录待验证的行为；各页面其余范围仍以文首逐页表和[源码清单](fluid-controls-inventory.md)为准。后文所列既有测试用来标出已经覆盖的范围，本批实际运行的文件见上一段。
+
+| 控件或位置 | 保留现有实现的原因及证据 |
+| --- | --- |
+| 项目记录编辑器的摘要输入框、分类与置信度选择器、置顶复选框 | [字段源码](../../web/frontend/src/pages/projects/fact-form.jsx)仍管理草稿和弹层位置；[记录确认用例](../../web/frontend/tests/project-fact-confirmation.md)覆盖确认操作，尚需单独验证编辑时的键盘顺序、取消及重新打开后的值。 |
+| 资产概览表格中的截断提示；资产导入的文件选择和文本预览 | [概览源码](../../web/frontend/src/pages/asset-overview/index.jsx)的 TooltipText 需对照悬停与焦点；[导入弹窗](../../web/frontend/src/pages/asset-library/components/AssetImportModal.jsx)需对照文件取消、预览与错误反馈，不提交导入。已有[资产归属选择器用例](../../web/frontend/tests/asset-project-picker.spec.mjs)覆盖筛选、清除和取消，不重复计为缺口。 |
+| 资产编辑器的环境选择、标签输入 | 已比较候选组件。[环境选择](../../web/frontend/tests/asset-editor-environment-keyboard.md)清空后重新展开时首次方向键不同；[标签输入](../../web/frontend/tests/asset-editor-tags.md)的输入法回车、超限片段及标签按键行为不同。保留原组件。 |
+| 智能体目录行内详情按钮、编辑表单的名称和说明 | [目录源码](../../web/frontend/src/pages/agents-management/index.jsx)保留原按钮与表单；[详情抽屉](../../web/frontend/tests/agent-catalog-detail.spec.mjs)已有焦点回归，字段校验、取消后草稿和替换按钮后的行为仍待对照。 |
+| 角色编辑抽屉的筛选输入、选择器和跨页复选框 | [抽屉源码](../../web/frontend/src/pages/roles-management/role-editor-drawer.jsx)维护本页和已选记录；[目录测试](../../web/frontend/tests/roles-catalog-display.spec.mjs)覆盖目录，抽屉内部的跨页保留与取消仍待单独验证。 |
+| 技能统计的单行清空和页头清空按钮 | [页面源码](../../web/frontend/src/pages/skills-monitor/index.jsx)分别绑定单条和全部操作；[既有用例](../../web/frontend/tests/skill-stats-refresh.md)覆盖刷新。按钮显隐、焦点及取消仍待模拟验证，本批未触发清空。 |
+| 权限管理抽屉中的字段和选择菜单 | [角色文字字段](../../web/frontend/tests/rbac-role-text-fields.spec.mjs)已有本地校验和取消证据；[抽屉记录](../../web/frontend/tests/rbac-drawer-display/README.md)记录外观。嵌套菜单、分配和凭据操作的行为未在本批验收。 |
+
+知识管理的 Semi Form 继续负责校验和字段状态，Space 负责排列；[知识表单验证](../../web/frontend/tests/knowledge-search-form.spec.mjs)已有证据。仪表盘图表筛选与数据缺失提示均保留现有组件并通过本批行为检查。Chat、系统设置和顶栏审批由现有专项处理；接口调试、工作流配置及执行类入口未纳入本批普通控件验收。仅检查公共外壳的页面仍保留原标记。

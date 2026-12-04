@@ -3,7 +3,7 @@ import { FluidDataTable } from '../../components/fluid/FluidDataTable';
 /** 项目管理：项目列表（含仪表盘统计）、项目详情、深链接 ?id=。 */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Tag, Typography } from '@douyinfe/semi-ui';
+import { Tag } from '@douyinfe/semi-ui';
 import { Plus, Search, X } from '../../components/icons';
 import { RefreshButton } from '../../components/fluid/RefreshButton';
 import { Button as FluidButton } from '../../components/fluid/Button';
@@ -24,7 +24,6 @@ import ProjectDetail from './detail';
 import { errorProp, errText } from './helpers';
 import './page.css';
 
-const { Text } = Typography;
 const PROJECT_PAGE_SIZE = 10;
 
 async function loadProjects() {
@@ -338,7 +337,11 @@ export default function ProjectsPage() {
                                         ))}
                                     </ul>
                                 ) : (
-                                    <Text type="tertiary">{t('projects.noFacts', null, '暂无事实')}</Text>
+                                    <span role="status" className="project-recent-facts-status">
+                                        {overview.loading ? t('common.loading', null, '加载中…')
+                                            : overview.error || !summary ? t('common.loadFailed', null, '加载失败')
+                                            : t('projects.noFacts', null, '暂无事实')}
+                                    </span>
                                 )}
                             </SectionCard>
                         </>
