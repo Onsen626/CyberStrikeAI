@@ -25,7 +25,7 @@ for (const { width, theme, permissions, key, border } of [
                 projects: [{ id: catalog.project_id, name: catalog.project_name }], total: 1
             } });
             mockApi.respond('GET', factsPath, { json: { facts: [] } });
-            const main = await visit(page, 'asset-library');
+            const main = await visit(page, 'asset-library?q=' + encodeURIComponent('地方志'));
             const view = main.getByRole('button', { name: label('common.view', '查看'), exact: true });
             await view.press('Enter');
             const dialog = page.getByRole('dialog', { name: label('assets.detailTitle', '资产详情') });
@@ -98,6 +98,7 @@ for (const { width, theme, permissions, key, border } of [
             await expect(dialog).toBeHidden();
             await expect(view).toBeFocused();
             await expect(page).not.toHaveURL(/[?&]id=/);
+            expect(new URLSearchParams(new URL(page.url()).hash.split('?')[1]).get('q')).toBe('地方志');
             expect(mockApi.calls('GET', factsPath)).toHaveLength(2);
             expect(mockApi.requests.every(r => r.method === 'GET' && reads.includes(r.path))).toBe(true);
 

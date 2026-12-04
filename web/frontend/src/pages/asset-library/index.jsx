@@ -191,10 +191,8 @@ function AssetLibraryWorkspace({ projectId, scope, projectResource, searchParams
 
     const closeDetail = () => {
         setDetailAsset(null);
-        if (deepId) {
-            resolvedDeep.current = '';
-            writeDeepLink('');
-        }
+        resolvedDeep.current = '';
+        writeDeepLink('');
     };
 
     const openEditor = asset => {
