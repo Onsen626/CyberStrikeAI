@@ -15,7 +15,8 @@ export default function DeepAssessmentsPage() {
     const [params, setParams] = useSearchParams();
     const id = params.get('id') || params.get('assessment_id') || '';
     const requestedTab = params.get('tab') || 'overview';
-    const tab = requestedTab === 'evidence-path' ? 'evidence' : requestedTab;
+    const tab = ['acceptance', 'evidence-path'].includes(requestedTab) ? 'findings'
+        : requestedTab === 'evidence' ? 'tools' : requestedTab;
 
     const openTask = useCallback(taskId => {
         const next = new URLSearchParams();
@@ -54,10 +55,6 @@ export default function DeepAssessmentsPage() {
                 id={id}
                 tab={tab}
                 criterion={Number(params.get('criterion')) || 0}
-                evidencePath={requestedTab === 'evidence-path'}
-                evidenceStepId={params.get('step_id') || ''}
-                evidenceFactId={requestedTab === 'evidence-path' ? params.get('fact_id') || '' : ''}
-                observation={params.get('observation') || ''}
                 onTabChange={changeTab}
                 onBack={backToList}
                 onDeleted={backToList}

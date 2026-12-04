@@ -4,7 +4,7 @@ import { Button, Space, Tag, Typography } from '@douyinfe/semi-ui';
 import { api } from '../../lib/http';
 import { useT } from '../../lib/i18n';
 import { useResource } from '../../components/hooks';
-import { SectionCard, DataTable, ErrorBanner, SeverityTag, KeyValueList, JsonViewer, toastError, Drawer } from '../../components/ui';
+import { SectionCard, ErrorBanner, SeverityTag, KeyValueList, JsonViewer, toastError, Drawer } from '../../components/ui';
 import { formatDateTime } from '../../lib/format';
 import { truncateText } from './labels';
 
@@ -45,52 +45,6 @@ export default function FindingsTab({ id, reloadToken }) {
 
     const vuln = detail?.vulnerability || null;
 
-    const columns = [
-        {
-            title: '漏洞标题',
-            dataIndex: 'title',
-            render: (value, record) => (
-                <div className="assessment-list-name">
-                    <Text strong ellipsis={{ showTooltip: true }}>{value || record.id}</Text>
-                    {record.target ? <Text type="tertiary" size="small" className="assessment-ellipsis">{record.target}</Text> : null}
-                </div>
-            )
-        },
-        {
-            title: '严重级别',
-            dataIndex: 'severity',
-            width: 100,
-            render: value => <SeverityTag severity={value} />
-        },
-        {
-            title: t('deepAssessments.status', null, '状态'),
-            dataIndex: 'status',
-            width: 100,
-            render: value => <Tag size="small">{VULN_STATUS[value] || value || '—'}</Tag>
-        },
-        {
-            title: '来源意图',
-            dataIndex: 'assessment_step_title',
-            width: 220,
-            render: (value, record) => value || record.assessment_step_id || '—'
-        },
-        {
-            title: '登记时间',
-            dataIndex: 'created_at',
-            width: 170,
-            render: value => formatDateTime(value)
-        },
-        {
-            title: '操作',
-            width: 90,
-            render: (_, record) => (
-                <Button size="small" theme="borderless" onClick={() => openDetail(record)} loading={detailLoading}>
-                    详情
-                </Button>
-            )
-        }
-    ];
-
     return (
         <div className="assessment-tab">
             <SectionCard
@@ -99,15 +53,17 @@ export default function FindingsTab({ id, reloadToken }) {
                 extra={<Button size="small" onClick={() => resource.reload()} loading={resource.loading}>刷新</Button>}
             >
                 <ErrorBanner error={resource.error} onRetry={() => resource.reload()} />
-                <DataTable
-                    columns={columns}
-                    dataSource={findings}
-                    rowKey="id"
-                    loading={resource.loading}
-                    pagination={false}
-                    onRow={record => ({ onClick: () => openDetail(record), style: { cursor: 'pointer' } })}
-                    emptyText="暂未登记漏洞。"
-                />
+                <ul className="assessment-findings">
+                    {findings.map(record => <li key={record.id}>
+                        <SeverityTag severity={record.severity} />
+                        <button className="assessment-finding-title" onClick={() => openDetail(record)} disabled={detailLoading}>
+                            {record.title || record.id}
+                        </button>
+                        <Tag size="small">{VULN_STATUS[record.status] || record.status || '—'}</Tag>
+                        <p>{[record.target, record.description || record.assessment_step_title].filter(Boolean).join(' · ')}</p>
+                    </li>)}
+                </ul>
+                {!resource.loading && !resource.error && findings.length === 0 && <p>暂未登记漏洞。</p>}
                 <div className="assessment-pager">
                     <Space>
                         <Button size="small" disabled={offset === 0} onClick={() => setOffset(value => Math.max(0, value - 20))}>

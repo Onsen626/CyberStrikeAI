@@ -500,3 +500,24 @@
     border: 1px solid var(--semi-color-border); border-radius: var(--semi-border-radius-large);
 }
 .task-draft-section legend { padding-inline: 6px; font-weight: 600; color: var(--semi-color-text-0); }
+
+.assessment-tabs .cs-underlined-tabs [role="tab"][aria-selected="true"] {
+    border-bottom-color: var(--focus-ring);
+}
+.assessment-log { list-style: none; padding: 0; margin: 0; }
+.assessment-log li { display: grid; grid-template-columns: auto minmax(5em, auto) 1fr; align-items: baseline; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--semi-color-border); }
+.assessment-log time { font-variant-numeric: tabular-nums; color: var(--semi-color-text-2); }
+.assessment-log .assessment-event-message { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+    .assessment-log li { grid-template-columns: auto 1fr; gap: 4px 8px; }
+    .assessment-log .assessment-event-message { grid-column: 1 / -1; }
+    .assessment-tabs { padding-inline: 8px; min-width: 0; }
+    .assessment-tabs .cs-underlined-tabs { column-gap: 12px; }
+}
+.assessment-findings { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.assessment-findings li { border: 1px solid var(--semi-color-border); border-radius: var(--semi-border-radius-medium); padding: 14px; }
+.assessment-finding-title { color: var(--semi-color-text-0); background: transparent; border: 0; font: inherit; font-weight: 600; cursor: pointer; text-align: start; overflow-wrap: anywhere; }
+.assessment-finding-title:focus-visible { outline: 2px solid var(--focus-ring); }
+.assessment-findings p { color: var(--semi-color-text-2); margin: 6px 0 0; overflow-wrap: anywhere; }
+
+.assessment-tabs .cs-card-heading-title:only-child { margin-inline-end: auto; }

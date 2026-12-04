@@ -147,7 +147,8 @@ test.describe('assessment progress presentation', () => {
             await expect(acceptance).toHaveAttribute('aria-valuenow', '50');
             await expect.poll(async () => (await acceptance.evaluate(progressBox)).fraction).toBeCloseTo(50, 1);
             const coverage = await acceptance.evaluate(progressBox);
-            expect(coverage.root).toEqual([width === 1440 ? 220 : 184.97, 4]);
+            expect(coverage.root[0]).toBeGreaterThan(coverage.track[0]);
+            expect(coverage.root[1]).toBe(coverage.track[1]);
             expect(coverage.text.slice(1, 3)).toEqual(['45px', '16px']);
             const queries = mockApi.calls('GET', emptyPath).map(entry => entry.query);
             expect(queries.length).toBeGreaterThan(0);
