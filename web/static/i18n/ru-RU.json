@@ -792,6 +792,8 @@
     "generatedFromFact": "Создано из факта проекта {{factKey}}"
   },
   "chat": {
+    "createConversation": "Новый диалог",
+    "historyTitle": "История диалогов",
     "chooseWorkspace": "Выберите рабочую область диалога",
     "reasoningOverrideBlocked": "Этот канал использует уровень рассуждения из системных настроек.",
     "defaultWorkspace": "Рабочая область по умолчанию",

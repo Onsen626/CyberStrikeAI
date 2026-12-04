@@ -1,3 +1,4 @@
+import { openHistoryDrawer } from './chat-history-helpers.mjs';
 import { conversationListFixture, expect, label, STAMP, test, visit } from './fixtures.mjs';
 
 const east = { id: 'library-east', name: '东馆书目' };
@@ -27,7 +28,7 @@ for (const [width, colorScheme, hasTouch] of [[1440, 'light', false], [390, 'dar
             mockApi.respond('GET', '/api/projects', { json: { projects: [east, west] } });
             mockApi.respond('GET', endpoint, (_, query) => ({ json: conversationListFixture(notes, query) }));
             const main = await visit(page, 'chat');
-            if (hasTouch) await main.getByRole('button', { name: /会话$/ }).tap();
+            await openHistoryDrawer(page);
             const sidebar = page.locator('.chat-sidebar-inner:visible');
             const textbox = sidebar.getByRole('textbox', { name: label('chat.searchHistory', '搜索历史对话'), exact: true });
             const projectFilterLabel = label('chat.filterByProject', '按项目过滤');

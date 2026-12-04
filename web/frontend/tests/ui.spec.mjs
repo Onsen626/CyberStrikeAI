@@ -1,3 +1,4 @@
+import { openHistoryDrawer, closeHistoryDrawer, historyDrawer } from './chat-history-helpers.mjs';
 import { readFileSync } from 'node:fs';
 import {
     test, expect, visit, ready, screenshot, label, conversationListFixture,
@@ -560,12 +561,12 @@ for (const width of [1440, 1024, 390]) {
             expect(projectBounds.x + projectBounds.width).toBeLessThan(contextBox.x + contextBox.width - 16);
             const box = await card.boundingBox();
             const inputBox = await input.boundingBox();
-            expect(contextBox.y).toBeCloseTo(box.y + 1, 0);
-            expect(contextBox.y + contextBox.height).toBeLessThan(inputBox.y);
+            expect(inputBox.y).toBeGreaterThan(box.y);
+            expect(inputBox.y + inputBox.height).toBeLessThanOrEqual(contextBox.y);
             for (const control of await context.getByRole('combobox').all()) {
                 await expect(control).toBeInViewport({ ratio: 1 });
                 const bounds = await control.boundingBox();
-                expect(bounds.y + bounds.height).toBeLessThanOrEqual(inputBox.y);
+                expect(bounds.y).toBeGreaterThanOrEqual(inputBox.y + inputBox.height);
             }
             const attachment = button(composer, label('chat.attachmentsLabel', '附件'));
             const hitl = button(composer, label('chat.hitlTitle'));
@@ -794,7 +795,9 @@ test.describe('chat: read-only permissions', () => {
         await expect(button(main, label('chat.attachmentsLabel', '附件'))).toBeDisabled();
         await expect(main.getByText(label('chat.noWritePermission', '当前账号没有对话写入权限（chat:write），发送已禁用。'), { exact: true })).toBeVisible();
         await readsCompleted(mockApi, ['/api/projects', '/api/conversations']);
-        await expect(button(main, label('chat.batchManage', '批量管理'))).toHaveCount(0);
+        await openHistoryDrawer(page);
+        await expect(button(historyDrawer(page), label('chat.batchManage', '批量管理'))).toHaveCount(0);
+        await closeHistoryDrawer(page);
         await expect(main.locator('.chat-composer-context').getByRole('combobox').filter({ hasText: label('chat.defaultWorkspace', '默认工作区') })).toBeDisabled();
         await expect(main.locator('.chat-composer-mode')).toBeDisabled();
         // Send real keyboard events, without force-enabling a disabled application control.
@@ -818,11 +821,13 @@ test.describe('chat: execution permission boundary', () => {
 
 test('chat: select stored conversation and restore it after reload', async ({ page, mockApi }) => {
     const main = await visit(page, 'chat');
-    await main.getByRole('button', { name: new RegExp(`^${CONVERSATION.title}`) }).click();
+    await openHistoryDrawer(page);
+    await historyDrawer(page).getByRole('button', { name: new RegExp(`^${CONVERSATION.title}`) }).click();
     await expect(page).toHaveURL(new RegExp(`#/chat\\?conversation=${CONVERSATION.id}$`));
     await expect(main.getByRole('heading', { name: CONVERSATION.title, exact: true })).toBeVisible();
     for (const message of CONVERSATION.messages) await expect(main.getByText(message.content, { exact: true })).toBeVisible();
-    const row = main.locator('.chat-conv-main').filter({ hasText: CONVERSATION.title });
+    await openHistoryDrawer(page);
+    const row = historyDrawer(page).locator('.chat-conv-main').filter({ hasText: CONVERSATION.title });
     await expect(row).toHaveAttribute('aria-current', 'true');
     await page.reload();
     await ready(page);
@@ -896,7 +901,7 @@ test.describe('chat: batch selection', () => {
         test(`select, clear and delete only the current page at ${width}px`, async ({ page, mockApi }, testInfo) => {
             await page.setViewportSize({ width, height: 1000 });
             const main = await visit(page, 'chat');
-            if (width < 900) await button(main, label('chat.conversations', '会话')).click();
+            await openHistoryDrawer(page);
             const sidebar = page.locator('.chat-sidebar-inner:visible');
             await expect(sidebar.locator('.chat-conv-item')).toHaveCount(20);
             await button(sidebar, label('chat.batchManage', '批量管理')).click();
@@ -955,7 +960,7 @@ test.describe('chat: batch selection', () => {
         test(`compact pager announces the current list page at ${width}px`, async ({ page, mockApi }) => {
             await page.setViewportSize({ width, height: 900 });
             const main = await visit(page, 'chat');
-            if (width < 900) await button(main, label('chat.conversations', '会话')).click();
+            await openHistoryDrawer(page);
             const sidebar = page.locator('.chat-sidebar-inner:visible');
             const pager = sidebar.locator('.chat-sidebar-pager');
             const previous = button(pager, 'Previous');
@@ -1000,7 +1005,8 @@ test.describe('chat: batch selection', () => {
 
     test('keeps default workspace and project conversations in their own collapsible pages', async ({ page }) => {
         const main = await visit(page, 'chat');
-        const sidebar = main.locator('.chat-sidebar-inner');
+        await openHistoryDrawer(page);
+        const sidebar = historyDrawer(page).locator('.chat-sidebar-inner');
         const workspace = button(sidebar, label('chat.defaultWorkspace') + ' 23');
         const project = button(sidebar, PROJECT.name + ' 21');
         await expect(workspace).toHaveAttribute('aria-expanded', 'true');
@@ -1022,6 +1028,7 @@ test.describe('chat: batch selection', () => {
 
     test('resets selections on pagination, search, project filtering and cancel', async ({ page, mockApi }) => {
         await visit(page, 'chat');
+        await openHistoryDrawer(page);
         const sidebar = page.locator('.chat-sidebar-inner:visible');
         const manage = button(sidebar, label('chat.batchManage', '批量管理'));
         const bar = sidebar.locator('.chat-batch-bar');

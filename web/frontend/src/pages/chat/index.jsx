@@ -622,7 +622,6 @@ export default function Page() {
             onPageChange={setPage}
             selectedId={conversationId}
             onSelect={selectConversation}
-            onCreate={createConversation}
             onRename={renameConversation}
             onPin={togglePin}
             onDelete={deleteConversation}
@@ -633,15 +632,23 @@ export default function Page() {
     );
 
     return (
-        <div className="chat-page">
-            {!narrow && <aside className="chat-sidebar">{sidebar}</aside>}
+        <div className="chat-page" onKeyDown={event => {
+            // The drawer and its portalled controls share this React event path.
+            // Escape in a filter, rename form or confirmation belongs to that control.
+            if (event.key !== 'Escape' || !sidebarOpen) return;
+            const target = event.target;
+            if (!target.closest('[role="dialog"]')?.classList.contains('cs-chat-history-drawer')) return;
+            if (target.closest('.chat-conv-edit, [role="listbox"], [role="combobox"][aria-expanded="true"]')) return;
+            setSidebarOpen(false);
+        }}>
             <section className="chat-main">
                 <ChatHeader
                     conversation={conversation}
                     mode={mode}
                     hitlCount={hitlPending.length}
                     conversationId={conversationId}
-                    narrow={narrow}
+                    canWrite={canWrite}
+                    onCreate={createConversation}
                     sidebarOpen={sidebarOpen}
                     onToggleSidebar={() => setSidebarOpen(true)}
                     onRefresh={() => {
@@ -755,14 +762,13 @@ export default function Page() {
                 />
             )}
             <FluidDrawer
-                visible={narrow && sidebarOpen}
+                visible={sidebarOpen}
                 placement="start"
                 width={300}
-                preservePageFocus
-                animate
                 closeOnEsc={false}
+                returnFocusId="chat-history-trigger"
                 onCancel={() => setSidebarOpen(false)}
-                title={t('chat.conversations', null, '会话列表')}
+                title={t('chat.historyTitle', null, '历史会话')}
                 className="cs-chat-history-drawer"
             >
                 {sidebar}

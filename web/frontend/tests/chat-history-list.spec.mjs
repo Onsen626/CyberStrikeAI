@@ -1,3 +1,4 @@
+import { openHistoryDrawer, historyDrawer } from './chat-history-helpers.mjs';
 import { conversationListFixture, expect, label, STAMP, test, visit } from './fixtures.mjs';
 
 const book = { id: 'library-history-project', name: '市立图书馆馆藏' };
@@ -14,7 +15,7 @@ const accepted = new Set(['/api/auth/validate', '/api/notifications/summary', '/
 const empty = label('chat.noHistoryConversations', '暂无历史对话');
 const noData = label('common.noData', '暂无数据');
 const loading = label('common.loading', '加载中…');
-const sidebarTitle = label('chat.conversations', '会话');
+const sidebarTitle = label('chat.historyTitle', '历史会话');
 const recentLabel = label('chat.recentConversations', '最近对话');
 const button = (area, name) => area.getByRole('button', { name, exact: true });
 const listResponse = url => ({ json: conversationListFixture([archive, defaultOther, ...items], url) });
@@ -51,7 +52,7 @@ for (const [width, colorScheme, hasTouch] of [[1440, 'light', false], [390, 'dar
             await expect(reading.getByText('馆藏目录·第36页', { exact: true })).toBeVisible();
             const offset = await reading.evaluate(el => { el.scrollTop = 124; return el.scrollTop; });
             expect(offset).toBe(124);
-            if (hasTouch) await main.getByRole('button', { name: /会话$/ }).tap();
+            await openHistoryDrawer(page);
             const sidebar = page.locator('.chat-sidebar-inner:visible');
             const group = button(sidebar, book.name + ' 2');
             await expect(sidebar.getByText(archive.title, { exact: true })).toBeVisible();
@@ -105,12 +106,12 @@ for (const [width, colorScheme, hasTouch] of [[1440, 'light', false], [390, 'dar
             const failure = '模拟馆藏清单暂未返回';
             mockApi.respond('GET', listPath, { status: 503, json: { error: failure } });
             const main = await visit(page, 'chat');
-            if (hasTouch) await main.getByRole('button', { name: /会话$/ }).tap();
+            await openHistoryDrawer(page);
             const sidebar = page.locator('.chat-sidebar-inner:visible');
             const status = sidebar.getByRole('status').filter({ hasText: empty });
             const emptyTitle = sidebar.getByText(empty, { exact: true });
             const summary = sidebar.getByText(noData, { exact: true });
-            const heading = sidebar.getByText(sidebarTitle, { exact: true });
+            const heading = historyDrawer(page).getByText(sidebarTitle, { exact: true });
             const recent = sidebar.getByText(recentLabel + ' · 0', { exact: true });
             const appearance = control => control.evaluate(el => {
                 const css = getComputedStyle(el);
@@ -139,7 +140,7 @@ for (const [width, colorScheme, hasTouch] of [[1440, 'light', false], [390, 'dar
             const textColor = hasTouch ? 'rgb(232, 237, 246)' : 'rgb(25, 36, 56)';
             const mutedColor = hasTouch ? 'rgb(146, 159, 181)' : 'rgb(115, 127, 147)';
             expect(metrics).toEqual({
-                heading: ['15px', '20px', '600', textColor],
+                heading: ['18px', '24px', '600', textColor],
                 recent: ['12px', '16px', '400', mutedColor],
                 empty: ['16px', '22px', '400', textColor],
                 summary: ['14px', '20px', '400', mutedColor],
@@ -148,7 +149,7 @@ for (const [width, colorScheme, hasTouch] of [[1440, 'light', false], [390, 'dar
             expect(mockApi.calls('GET', listPath)).toHaveLength(failedReads + 1);
             expect(mockApi.writes()).toEqual([]);
             const defaultSemantics = {
-                heading: await sidebar.getByRole('heading', { name: sidebarTitle, exact: true }).count(),
+                heading: await historyDrawer(page).getByRole('heading', { name: sidebarTitle, exact: true }).count(),
                 status: await status.count(),
                 summaryInStatus: await status.getByText(noData, { exact: true }).count()
             };

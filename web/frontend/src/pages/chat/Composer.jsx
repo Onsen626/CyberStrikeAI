@@ -163,6 +163,17 @@ export default function Composer({
             )}
             <div className="chat-composer-shell">
                 <div className="chat-composer-box">
+                    <TextArea
+                        className="chat-textarea"
+                        borderless
+                        value={value}
+                        onChange={onChange}
+                        onKeyDown={handleKeyDown}
+                        disabled={blocked}
+                        autosize={{ minRows: 2, maxRows: 8 }}
+                        aria-label={t('chat.composerLabel', null, '对话内容')}
+                        placeholder={t('chat.composerPlaceholder', null, '描述目标、授权范围与需求，或附上相关材料…')}
+                    />
                     <div className="chat-composer-context">
                         <span id={modeLabelId} hidden>{t('chat.agentModeSelectAria', null, '选择对话执行模式')}</span>
                         <Select
@@ -250,17 +261,6 @@ export default function Composer({
                             ))}
                         </div>
                     )}
-                    <TextArea
-                        className="chat-textarea"
-                        borderless
-                        value={value}
-                        onChange={onChange}
-                        onKeyDown={handleKeyDown}
-                        disabled={blocked}
-                        autosize={{ minRows: 2, maxRows: 8 }}
-                        aria-label={t('chat.composerLabel', null, '对话内容')}
-                        placeholder={t('chat.composerPlaceholder', null, '描述目标、授权范围与需求，或附上相关材料…')}
-                    />
                     <div className="chat-composer-toolbar">
                         <div className="chat-composer-controls">
                             <Tooltip content={t('chat.selectFile', null, '选择附件')}>

@@ -7,8 +7,8 @@ const plan = detail + '/plan-tasks';
 const pending = '/api/hitl/pending';
 const reads = [list, detail, pending, plan];
 const allowed = new Set(['/api/auth/validate', '/api/notifications/summary', '/api/projects', ...reads]);
-const historyLabel = label('chat.conversations', '会话');
-const drawerLabel = label('chat.conversations', '会话列表');
+const historyLabel = label('chat.historyTitle');
+const drawerLabel = historyLabel;
 const refreshLabel = label('chat.refreshConversation', '刷新对话');
 const refreshHint = label('chat.refreshConversationHint', '重新读取会话列表、消息、待审批项和执行计划');
 const pinnedLabel = label('chat.pinned', '已置顶');
@@ -79,7 +79,7 @@ for (const [mode, modeKey, width, colorScheme] of modes) {
             const metrics = {
                 heading: await appearance(heading), description: await appearance(description), mode: await appearance(modeLabel, true),
                 pinned: await appearance(pinned, true), waiting: await appearance(waiting, true), refresh: await appearance(refresh),
-                menu: touch ? await appearance(menu) : null
+                menu: await appearance(menu)
             };
             console.log('conversation header metrics', mode, JSON.stringify(metrics));
             expect(metrics.heading.font).toEqual(touch ? ['20px', '28px', '600'] : ['18px', '25.2px', '600']);
@@ -91,21 +91,16 @@ for (const [mode, modeKey, width, colorScheme] of modes) {
                 expect(badge.font).toEqual(['12px', '16px', '400']);
                 expect(badge.radius).toBe('6px');
             }
-            let menuSemantics;
-            if (touch) {
-                expect([metrics.menu.width, metrics.menu.height]).toEqual([68, 32]);
-                const closed = await menu.getAttribute('aria-expanded');
-                const exactName = await button(header, historyLabel).count();
-                await menu.tap();
-                const panel = page.getByRole('dialog', { name: drawerLabel, exact: true });
-                await expect(panel).toBeVisible();
-                const open = await menu.getAttribute('aria-expanded');
-                await button(panel, label('common.close', '关闭')).tap();
-                await expect(panel).toBeHidden();
-                menuSemantics = [closed, open, await menu.getAttribute('aria-expanded'), exactName];
-            } else {
-                await expect(menu).toHaveCount(0);
-            }
+            expect(metrics.menu.height).toBe(32);
+            const closed = await menu.getAttribute('aria-expanded');
+            const exactName = await button(header, historyLabel).count();
+            await menu.click();
+            const panel = page.getByRole('dialog', { name: drawerLabel, exact: true });
+            await expect(panel).toBeVisible();
+            const open = await header.locator('.chat-header-history').getAttribute('aria-expanded');
+            await button(panel, label('common.close', '关闭')).click();
+            await expect(panel).toBeHidden();
+            const menuSemantics = [closed, open, await menu.getAttribute('aria-expanded'), exactName];
 
             let release;
             const gate = new Promise(resolve => { release = resolve; });
@@ -131,7 +126,7 @@ for (const [mode, modeKey, width, colorScheme] of modes) {
             await expect(main.getByText('这是固定的模拟目录说明。', { exact: true })).toBeVisible();
             await expect(page).toHaveURL(url => url.hash === '#/chat?conversation=' + entry.id);
             expect(mockApi.writes()).toEqual([]);
-            if (touch) expect(menuSemantics).toEqual(['false', 'true', 'false', 1]);
+            expect(menuSemantics).toEqual(['false', 'true', 'false', 1]);
         });
     });
 }
