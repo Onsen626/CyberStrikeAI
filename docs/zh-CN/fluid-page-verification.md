@@ -380,3 +380,27 @@ npx playwright test project-record-edit-draft -g 'keeps focus on the expanded se
 基线两种视口的四项定向测试均在 Fluid 控件标记检查处失败。选择器候选四项均在展开后的焦点检查处失败，比较补丁仅供测试使用。生产包复验采用本文已有的 `ISSUE10_STATIC` 服务配置。
 
 开发服务及临时生产包各通过 13/13。生产包命令：`npx playwright test -c "$ISSUE10_STATIC/node.config.mjs" project-record-edit-draft --reporter=list`。从仓库根目录运行 `node --test web/frontend/tests/*.test.mjs`，19/19 通过。未运行远端 CI。
+
+**四个选择器的组合对照（`36197438`）**：保留 Semi。此次在实际项目页面使用仓库已有的 `Combobox + ComboboxInput + ComboboxContent + ComboboxList + ComboboxItem`，沿用原选项、受控值和修改回调。组合用法来自 `asset-library/components/AssetFilterBar.jsx`，菜单使用现有抽屉提供的容器。未重复运行上次直接替换 Select 的候选。
+
+| 步骤 | 原版行为 | Fluid 组合实测 |
+| --- | --- | --- |
+| 从关闭状态按回车 | 四处均展开，焦点保留在触发器上；编辑菜单在抽屉内。 | 四处均未展开。 |
+| 展开后按下方向键、回车 | 列表分类显示“target（目标）”、置信度显示“待确认”；查询分别包含 `category=target`、`confidence=tentative`。编辑时从自定义分类和已确认开始，相同操作分别显示“auth（认证）”和“已确认”。 | 单独将展开键换为下方向键后，四处均可展开并保留输入焦点，编辑菜单也在抽屉内。随后相同的下方向键、回车在列表得到原值；编辑分类却显示“target（目标）”，编辑置信度显示“已废弃”。 |
+| 再展开，移动一项后按 Escape | 列表保留已选值、没有新增读取，焦点回到筛选框。编辑抽屉整体关闭，焦点回到原行的编辑按钮；重新打开后显示原记录值。 | 使用下方向键展开的列表两项均通过取消及焦点检查。编辑两项在确认值检查处已经失败，未计为通过。 |
+
+复验在含本次测试的独立副本中执行，目录为 `web/frontend`。两个补丁只供对照，不进入应用构建。用例仅使用模拟接口；四项选择器用例没有写请求。
+
+```sh
+pattern='keeps focus on the expanded selector'
+npx playwright test project-record-edit-draft -g "$pattern" --reporter=list
+(cd ../.. && git apply web/frontend/tests/comparisons/project-record-combobox.diff)
+npx playwright test project-record-edit-draft -g "$pattern" --reporter=list --timeout=6000
+(cd ../.. && git apply web/frontend/tests/comparisons/project-record-combobox-arrow.diff)
+npx playwright test project-record-edit-draft -g "$pattern" --reporter=list --timeout=7000
+(cd ../.. && git apply -R web/frontend/tests/comparisons/project-record-combobox-arrow.diff && git apply -R web/frontend/tests/comparisons/project-record-combobox.diff)
+```
+
+上述三次对照依次为原版 4/4、组合使用原展开键 0/4、组合使用下方向键展开 2/4。四处均缺少原回车展开行为，两处编辑字段还有确认值差异；未增加键盘事件处理或修改共享组件。
+
+保留原实现后，开发服务完整记录表单测试 13/13，临时生产包的四项选择器检查 4/4，完整 Node 检查 19/19。

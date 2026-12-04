@@ -167,19 +167,47 @@ test.describe('record selector keyboard behavior', () => {
         test(location + ' ' + field + ' keeps focus on the expanded selector', async ({ page, mockApi }) => {
             mockApi.respond('GET', facts, (_, url) => ({ json: url.searchParams.has('fact_key') ? record : [record] }));
             const main = await visit(page, 'projects?id=' + PROJECT.id + '&tab=facts');
-            let root = main.locator('.project-toolbar').filter({ has: page.getByRole('checkbox', { name: label('projects.hideDeprecated') }) });
+            let root = main.locator('.project-toolbar').filter({ has: page.locator('.project-fact-checkbox') });
             if (location === 'editor') {
                 await button(main.getByRole('row').filter({ hasText: record.fact_key }), label('common.edit')).press('Enter');
                 root = page.getByRole('dialog', { name: label('projects.editFact') });
                 await expect(root.getByPlaceholder(/摘要：/)).toHaveValue(record.summary);
             }
-            const select = root.getByRole('combobox').nth(index);
+            const select = root.locator('[role=combobox]').nth(index);
+            const popup = (location === 'editor' ? root : page).getByRole('listbox');
+            const edit = button(main.getByRole('row').filter({ hasText: record.fact_key }), label('common.edit'));
+            const shown = () => select.evaluate(el => el instanceof HTMLInputElement ? el.value : el.textContent);
+            const readQueries = () => mockApi.calls('GET', facts).map(r => r.query);
+            const initial = location === 'editor' ? ['catalog（自定义）', '已确认'][index] : '全部';
+            const chosen = (location === 'editor' ? ['auth（认证）', '已确认'] : ['target（目标）', '待确认'])[index];
+            await expect.poll(shown).toBe(initial);
             await select.press('Enter');
-            await expect(page.getByRole('option').first()).toBeVisible();
+            await expect(popup.getByRole('option').first()).toBeVisible();
             await expect(select).toBeFocused();
             await page.keyboard.press('ArrowDown');
             await page.keyboard.press('Enter');
             await expect(select).toHaveAttribute('aria-expanded', 'false');
+            await expect.poll(shown).toBe(chosen);
+            await expect(select).toBeFocused();
+            if (location === 'list') {
+                await expect.poll(() => new URLSearchParams(readQueries().at(-1)).get(field)).toBe(['target', 'tentative'][index]);
+            }
+            const beforeCancel = readQueries();
+            await select.press('Enter');
+            await expect(popup.getByRole('option').first()).toBeVisible();
+            await page.keyboard.press('ArrowDown');
+            await page.keyboard.press('Escape');
+            if (location === 'editor') {
+                await expect(root).toBeHidden();
+                await expect(edit).toBeFocused();
+                await edit.press('Enter');
+                await expect.poll(shown).toBe(initial);
+            } else {
+                await expect(select).toHaveAttribute('aria-expanded', 'false');
+                await expect(select).toBeFocused();
+                await expect.poll(shown).toBe(chosen);
+                expect(readQueries()).toEqual(beforeCancel);
+            }
             expect(mockApi.writes()).toEqual([]);
         });
     }
