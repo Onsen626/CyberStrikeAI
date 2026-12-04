@@ -305,6 +305,8 @@ const MessageScroller = forwardRef<HTMLDivElement, MessageScrollerProps>(
       if (!el) return;
       // Our own write: nothing to learn from it.
       if (event.nativeEvent.isTrusted && Math.abs(el.scrollTop - writtenTopRef.current) < 1) return;
+      // After the reader moves away, returning to the old offset is a new scroll.
+      writtenTopRef.current = -1;
       followRef.current = maxTop(el) - el.scrollTop <= END_THRESHOLD;
       stopGlide();
       syncAtEnd();
