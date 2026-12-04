@@ -3,7 +3,7 @@ name: cyberstrike-pi-demo
 description: 满配示例技能包：SKILL.md + scripts/、references/、assets/ 等可选目录；验证 Pi skill 与 HTTP 包内路径（仅授权安全测试与教学）。
 ---
 
-# CyberStrike × Pi 满配技能演示
+# Penny × Pi 满配技能演示
 
 本包与 [Agent Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) 一致：**`SKILL.md` 为清单 + 主说明**（无单独 `SKILL.yaml`）。同目录可有 **`scripts/`**、**`references/`**、**`assets/`** 等任意子目录（只要路径安全、未触达包深度/文件数上限），由 **`ListPackageFiles` / `resource_path`** 与 Pi 本机工具读取。补充说明见 `FORMS.md`、`REFERENCE.md`。
 

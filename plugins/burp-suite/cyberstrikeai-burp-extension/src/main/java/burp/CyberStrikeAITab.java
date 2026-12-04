@@ -111,7 +111,7 @@ final class CyberStrikeAITab implements ITab {
         row1.add(hostField);
         row1.add(new JLabel("Port"));
         row1.add(portField);
-        useHttpsBox.setToolTipText("Use https:// for CyberStrikeAI (self-signed certs are trusted automatically)");
+        useHttpsBox.setToolTipText("Use https:// for Penny (self-signed certs are trusted automatically)");
         row1.add(useHttpsBox);
         row1.add(new JLabel("Username"));
         row1.add(usernameField);
@@ -867,7 +867,7 @@ final class CyberStrikeAITab implements ITab {
 
     @Override
     public String getTabCaption() {
-        return "CyberStrikeAI";
+        return "Penny";
     }
 
     @Override
