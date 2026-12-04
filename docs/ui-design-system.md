@@ -6,18 +6,19 @@
 
 - 页面：`web/frontend/src/pages/<页面 id>/index.jsx`，路由 `#/<页面 id>`。
 - 共享组件：`web/frontend/src/components/ui.jsx`（PageHeader、SectionCard、DataTable、StatGrid、ErrorBanner、MarkdownView、JsonViewer、Drawer 等）。
-- 外壳样式：`web/frontend/src/styles/app.css`，只放布局与共享排版；颜色一律用 Semi 变量。
+- 外壳样式：`web/frontend/src/styles/app.css`，包含共享布局与控件样式，并引入同目录的主题配色文件 palette.css。
 - 构建产物：`web/static/app/`，由 Go 直接提供。
 
 ## 颜色与主题
 
-新强调色以 `#6B97FF` 为设计起点。各主题的实际值以样式和浏览器回归测试为准，通过覆盖 `--semi-color-primary` 等变量接入 Semi 主题，
-暗色由 `body[theme-mode="dark"]` 驱动，偏好保存在 `localStorage['cyberstrike-theme']`（system/light/dark）。
+main 的颜色定义见 web/frontend/src/styles/palette.css。品牌、焦点、选中背景和阴影分别设置。具体色值、控件示例及源码链接见[组件替换与配色现状](zh-CN/fork-architecture-review.html#components)。
+
+ThemeProvider 从本地存储读取 cyberstrike-theme（system/light/dark），并同步设置 html 的 data-theme 和 body 的 theme-mode 属性。
 
 ## 组件约定
 
-- 列表页用 `DataTable` + `useResource`，统一 loading / 空态 / 错误态（`ErrorBanner`）。
-- 指标卡用 `StatGrid`/`StatCard`；详情抽屉用 `Drawer`（封装 Semi `SideSheet`）。
+- 列表页按调用位置使用 FluidDataTable 或 `DataTable` + `useResource`，统一 loading / 空态 / 错误态（`ErrorBanner`）。
+- 指标卡用 `StatGrid`/`StatCard`；详情抽屉有 FluidDrawer 和 `Drawer`（封装 Semi `SideSheet`）。
 - 危险操作用 `confirmAction`；反馈用 `toastSuccess`/`toastError`。
 - Markdown 统一走 `MarkdownView`（marked + DOMPurify），不要自行插入 HTML。
 
